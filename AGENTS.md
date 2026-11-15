@@ -88,6 +88,7 @@ Every feature, fix, and refactor walks this pipeline. A stage may not start unti
 - Every implementation file carries `// Trace: UC-xxxx` (or the language equivalent) on each public unit.
 - A gate that cannot be run automatically must be run by a named human, not by the agent that produced the work.
 - Gate failures are cheap and expected. Fix the governing artifact, regenerate, and resubmit. Never argue a failing gate into passing.
+- Commit at every verifiable increment: each artifact edit, each test file that runs red, each green gate. Use `<type>: <summary> (REQ-xxxx)`. Why: sessions die and context is lost; uncommitted work does not exist. A crash must cost at most the last increment, never the whole task.
 
 ---
 
@@ -127,6 +128,7 @@ A task is complete only when **all** of these hold:
 - [ ] Docs updated in the same change (changelog, README, ADR if a decision changed).
 - [ ] A human can read the diff and explain it out loud.
 - [ ] No invented packages, APIs, or flags. If you were unsure it existed, you are not done.
+- [ ] Every increment is committed; the working tree holds no uncommitted generated work.
 
 ---
 
