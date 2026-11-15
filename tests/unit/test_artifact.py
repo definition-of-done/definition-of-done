@@ -1,0 +1,168 @@
+# Trace: UC-0003
+"""Failing tests for the artifact loader — DD-0001 §3, errors AR001/AR002/WA001.
+
+Why: the loader is the single door through which every downstream consumer
+(validator, tracer, CLI) reads an artifact. These tests pin the exact
+AR001/AR002 texts (HLD-0001 §9.2), the degraded-document fallback (WA001),
+and the id/derived-type rules so error handling can never drift.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from dod.artifact import Artifact, load_artifact
+from dod.errors import ArtifactNotFound, InvalidArtifact
+
+AR001 = "Artifact not found: {path}. Run 'dod init' to create a workspace."
+AR002 = "Invalid artifact {path}: field '{field}' is required (line 1)."
+WA001 = (
+    "Warning [WA001] {path}:1: malformed front matter; treating file as "
+    "having no metadata. Fix the '---' block."
+)
+
+
+def _write(root: Path, rel: str, text: str) -> Path:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _make_workspace(root: Path) -> Path:
+    (root / ".dod" / "docs").mkdir(parents=True)
+    (root / ".dod" / "specs").mkdir(parents=True)
+    return root
+
+
+# ------------------------------------------------------------------- happy path
+
+
+def test_load_reads_all_fields_and_body(tmp_path: Path) -> None:
+    root = _make_workspace(tmp_path)
+    path = _write(
+        root,
+        ".dod/docs/REQ-0001.md",
+        "---\nid: REQ-0001\ntitle: Example\nstatus: approved\ntags: [a, b]\n---\n# Body\n",
+    )
+    art = load_artifact(path)
+    assert art.id == "REQ-0001"
+    assert art.type == "REQ"
+    assert art.path == path
+    assert art.data == {
+        "id": "REQ-0001",
+        "title": "Example",
+        "status": "approved",
+        "tags": ["a", "b"],
+    }
+    assert art.body == "# Body\n"
+    assert art.degraded is False
+    assert art.warnings == []
+
+
+def test_derived_type_strips_trailing_digits(tmp_path: Path) -> None:
+    root = _make_workspace(tmp_path)
+    path = _write(root, ".dod/docs/UC-0003.md", "---\nid: UC-0003\n---\nb\n")
+    assert load_artifact(path).type == "UC"
+
+
+def test_derived_type_keeps_letters_when_id_has_no_digits(tmp_path: Path) -> None:
+    # Why: ARCH-0001 §3 derives the type by stripping the trailing serial;
+    # an id without digits has nothing to strip, so the whole id is the type.
+    root = _make_workspace(tmp_path)
+    path = _write(root, ".dod/docs/ARCH.md", "---\nid: ARCH\n---\nb\n")
+    assert load_artifact(path).type == "ARCH"
+
+
+def test_load_file_without_front_matter_is_not_degraded(tmp_path: Path) -> None:
+    # Why: "no front matter" is a legal plain document (parse returns {});
+    # only a MALFORMED block degrades. Missing 'id' is still AR002.
+    root = _make_workspace(tmp_path)
+    path = _write(root, ".dod/docs/NOTE.md", "# Just a note\n")
+    with pytest.raises(InvalidArtifact) as exc:
+        load_artifact(path)
+    assert str(exc.value) == AR002.format(path=path, field="id")
+
+
+# ---------------------------------------------------------------- AR001 missing
+
+
+def test_load_missing_file_raises_ar001(tmp_path: Path) -> None:
+    root = _make_workspace(tmp_path)
+    missing = root / ".dod" / "docs" / "REQ-9999.md"
+    with pytest.raises(ArtifactNotFound) as exc:
+        load_artifact(missing)
+    assert str(exc.value) == AR001.format(path=missing)
+
+
+def test_artifact_not_found_is_dod_error() -> None:
+    from dod.errors import DodError
+
+    assert issubclass(ArtifactNotFound, DodError)
+    assert issubclass(InvalidArtifact, DodError)
+
+
+# ---------------------------------------------------------------- AR002 invalid
+
+
+def test_load_missing_id_raises_ar002(tmp_path: Path) -> None:
+    root = _make_workspace(tmp_path)
+    path = _write(root, ".dod/docs/REQ-0001.md", "---\ntitle: No id\n---\nbody\n")
+    with pytest.raises(InvalidArtifact) as exc:
+        load_artifact(path)
+    assert str(exc.value) == AR002.format(path=path, field="id")
+
+
+def test_load_empty_id_raises_ar002(tmp_path: Path) -> None:
+    root = _make_workspace(tmp_path)
+    path = _write(root, ".dod/docs/REQ-0001.md", "---\nid:\n---\nbody\n")
+    with pytest.raises(InvalidArtifact) as exc:
+        load_artifact(path)
+    assert str(exc.value) == AR002.format(path=path, field="id")
+
+
+def test_load_list_id_raises_ar002(tmp_path: Path) -> None:
+    # Why: 'id' must be a scalar; a flow list is the only other value the
+    # parser can produce and it is just as invalid.
+    root = _make_workspace(tmp_path)
+    path = _write(root, ".dod/docs/REQ-0001.md", "---\nid: [a, b]\n---\nbody\n")
+    with pytest.raises(InvalidArtifact) as exc:
+        load_artifact(path)
+    assert str(exc.value) == AR002.format(path=path, field="id")
+
+
+# ---------------------------------------------------------- WA001 degraded mode
+
+
+def test_malformed_front_matter_degrades_not_fails(tmp_path: Path) -> None:
+    # Why: HLD-0001 §2.1 recovery — a malformed block must not make the file
+    # unreadable: id="", whole text as body, degraded flag and one WA001
+    # warning for the CLI to surface.
+    root = _make_workspace(tmp_path)
+    text = "---\nid REQ-0001\n---\nbody\n"
+    path = _write(root, ".dod/docs/REQ-0001.md", text)
+    art = load_artifact(path)
+    assert art.id == ""
+    assert art.type == ""
+    assert art.data == {}
+    assert art.body == text
+    assert art.degraded is True
+    assert art.warnings == [WA001.format(path=path)]
+
+
+def test_unclosed_front_matter_degrades(tmp_path: Path) -> None:
+    root = _make_workspace(tmp_path)
+    text = "---\nid: REQ-0001\nno closing fence\n"
+    path = _write(root, ".dod/docs/REQ-0001.md", text)
+    art = load_artifact(path)
+    assert art.degraded is True
+    assert art.body == text
+    assert art.warnings == [WA001.format(path=path)]
+
+
+def test_degraded_field_is_false_on_good_files(tmp_path: Path) -> None:
+    root = _make_workspace(tmp_path)
+    path = _write(root, ".dod/docs/REQ-0001.md", "---\nid: REQ-0001\n---\nb\n")
+    assert load_artifact(path).degraded is False
