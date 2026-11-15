@@ -1,0 +1,61 @@
+---
+id: DD-0001
+kind: dd
+title: "DD-0001 — Front-matter parser and artifact loader (index)"
+status: in-progress
+---
+
+# DD-0001 — Front-matter parser and artifact loader (index)
+
+## Objective
+Implement the front-matter parser and artifact loader of the `dod` CLI per
+`docs/DD-0001.md` (the authoritative contract): zero-dependency Python
+package, tests-first, split into independently completable slices.
+
+## Sub-plans (execution order)
+| Slice | Plan | Deliverable | Covers (DD-0001) |
+|---|---|---|---|
+| a | `DD-0001a.plan` | Doc amendments: align HLD-0001/DD-0001/DD-0002 with the implemented contract | — (docs) |
+| b | `DD-0001b.plan` | Package skeleton: `pyproject.toml`, `src/dod/{__init__,errors,front_matter,workspace,artifact}.py` stubs, `tests/__init__.py` | structure |
+| c | `DD-0001c.plan` | Failing tests: workspace discovery | §2, WS001 |
+| d | `DD-0001d.plan` | Failing tests: `parse_block` / `parse` | §1, §6 (FM001, FM002) |
+| e | `DD-0001e.plan` | Failing tests: `render` round-trip | §1 |
+| f | `DD-0001f.plan` | Implement `workspace.py` (green c) | §2, WS001 |
+| g | `DD-0001g.plan` | Implement `front_matter.py` (green d+e) | §1, §6 (FM001, FM002) |
+| h | `DD-0001h.plan` | Artifact loader + degraded fallback (AR001, AR002, WARN) | §3, §4, §6 |
+
+Run: a → b → (c, d, e in any order) → (f, g in any order) → h.
+h depends on c–g: `load()` calls `parse_block()` and `Workspace.discover()`.
+
+## Binding constraints (apply to every slice)
+- **Interfaces** — exactly as in `docs/DD-0001.md`:
+  `parse_block(text, fence="---") -> tuple[dict[str, str | list[str]], int]`,
+  `parse(text) -> dict`, `render(fields) -> str`,
+  `Workspace.discover(start) -> Workspace` (properties `docs`, `specs`,
+  `roles_dir`, `all_artifacts()`), `Artifact` dataclass,
+  `load(path, root) -> Artifact`, `degraded_fields(text) -> dict | None`.
+- **Error ids** — only those in `docs/DD-0001.md` §6: FM001 malformed block
+  (error), FM002 unknown field (WARN), AR001 ID/filename mismatch (error),
+  AR002 unreadable file (error), WS001 workspace not found (error, hint
+  `dod init`), plus the WARN degraded-front-matter fallback of §4.
+  Do not invent new ids.
+- **Zero runtime dependencies** — stdlib only; `gherkin-official` is a
+  dev extra only; no PyYAML.
+- **No `conftest.py` fixtures** — STD-0001: tests are independent,
+  `tmp_path` only.
+- **Tests-first** — slices c/d/e open issue #15 (tests), f/g/h open
+  issue #16 (implementation); each DoD includes the spec gate.
+- **Commits** — `<type>: <summary> (REQ-0001)`.
+
+## Out of scope (Slice 2)
+`dod/cli.py` and the `dod` executable: `pyproject.toml` declares
+`dod = dod.cli:main` (slice b) but the module ships with the CLI slice.
+`dod validate` / `dod lint` commands, the rule engine, and the JSON report
+(`docs/DD-0002.md`).
+
+## DoD (index level)
+- [ ] Slices a–h done, each with its commit.
+- [ ] `python -m pytest` green; `python scripts/check_specs.py` green.
+- [ ] `src/dod/` contains `__init__.py`, `errors.py`, `front_matter.py`,
+      `workspace.py`, `artifact.py` — no `cli.py` yet.
+- [ ] `REQ-0001.plan` updated: work state, decisions, next move.

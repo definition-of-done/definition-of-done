@@ -1,0 +1,59 @@
+# Plan: DD-0001e — Failing tests: artefact loading, errors, fallback
+
+## Objective
+Write `tests/test_artifacts.py` covering DD-0001 §3–§4 — `load()`, the
+`Artifact` dataclass, every `ArtifactError` path, and the bold-header
+fallback — red against the `DD-0001b` stubs. This completes the suite for
+issue #15.
+
+## Dependencies
+- `DD-0001b.plan` (importable package with stubs).
+- `DD-0001d.plan` (workspace trees: its inline tree-building pattern is
+  reused here for `root` arguments).
+
+## Requirements
+(from `DD-0001.plan` → Requirements R3, R4, R7, Decisions 3–4;
+`docs/DD-0001.md` §3–§4, §6; `docs/STD-0001.md` §2, §4)
+
+- R1 — Happy path per kind: well-formed `type: requirement|design|task|
+  note|test` files load into `Artifact` with `id`, `kind`, `fields`, `body`
+  populated and `degraded=False`; `path` is the file's `Path`.
+- R2 — Missing front-matter block (no `---` fences) → `ArtifactError` with id
+  **AR001**.
+- R3 — Malformed front-matter (bad key inside the block) → `ArtifactError`
+  with id **FM001** (front-matter errors surface through `load` with their
+  own ids).
+- R4 — Missing required field (`id` absent, or `type` absent) →
+  `ArtifactError` with id **AR002**.
+- R5 — Bold-header fallback (DD §4): a legacy file with `**ID:** UC-0001`
+  style headers loads as `Artifact(degraded=True)` with `id`/`kind` extracted
+  from the headers; `degraded_fields(text)` returns the same field map, and
+  `None` for a front-matter file.
+- R6 — `render(load(f).fields)` round-trips: `load(render(fields), ...)`
+  yields equal fields (pairs with the frontmatter round-trip test).
+- R7 — `Artifact` is frozen: `dataclasses.replace` works, attribute assignment
+  raises.
+- R8 — Test hygiene per STD §4: `tmp_path` only, **no `conftest.py`**,
+  descriptive names, no network, no repo workspace.
+
+## Work State
+- **Status:** not started
+
+## Relevant Files
+- `tests/test_artifacts.py`: the only file this sub-plan creates.
+- `docs/DD-0001.md` §3–§4, §6: load contract, fallback, error ids.
+- `docs/STD-0001.md` §2, §4: fixture prohibition and naming conventions.
+
+## Important Context
+- Red is the deliverable: fail with `NotImplementedError`/assertions, never
+  at import/collection.
+- Error assertions match ids (`match="AR002"`), not full messages — DD-0001h
+  owns the wording.
+- The fallback tests (R5) pin the HLD §2.2 migration behaviour: no WARN ids
+  are asserted here — legacy ids belong to DD-0002 and must not appear.
+- **Definition of done:** `tests/test_artifacts.py` exists; `pytest` collects
+  it cleanly; all tests fail for behaviour reasons;
+  `git add tests/test_artifacts.py && git commit -m "test: artifact load()
+  contract (REQ-0001)"` with `Closes #15` in the body — the full red suite
+  (c+d+e) completes the tests issue.
+- **Next:** `DD-0001f.plan` (implement frontmatter).

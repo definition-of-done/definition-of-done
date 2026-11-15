@@ -1,0 +1,48 @@
+---
+id: DD-0001c
+kind: dd
+title: "DD-0001c — Failing tests: workspace discovery"
+status: todo
+---
+
+# DD-0001c — Failing tests: workspace discovery
+
+## Objective
+Write the failing test suite for `Workspace.discover` and
+`all_artifacts` per `docs/DD-0001.md` §2, opening issue #15 (tests).
+Green comes with slice f.
+
+## Requirements
+- `docs/DD-0001.md` §2 (workspace discovery) and §6 (WS001).
+- STD-0001: independent tests, `tmp_path` only, no `conftest.py` fixtures.
+
+## Decisions
+- Tests import from `dod.workspace` / `dod.errors` (stubs from slice b), so
+  they fail with `NotImplementedError` until slice f lands.
+- One test per behaviour; no shared setup helpers.
+
+## Work state
+- todo
+
+## Relevant files
+- `tests/test_workspace.py` — create.
+
+## Important context — behaviours to pin
+- `Workspace.discover(start)` finds the nearest ancestor containing
+  `docs/index.md`; `start` may be the root itself or a nested directory.
+- Properties: `root` (the workspace dir), `docs` (= `root/"docs"`),
+  `specs` (= `root/"specs"`), `roles_dir` (= `root/"roles"`).
+- `all_artifacts()` returns `docs/*.md` + `specs/*.feature` +
+  `roles/*/SKILL.md`, sorted by path; missing `specs/` or `roles/` yield
+  empty contributions, never an error.
+- No ancestor with `docs/index.md` → `WorkspaceNotFound` whose message
+  names the searched start and hints `dod init` (WS001, per §6 and
+  HLD-0001 §9.3).
+- Symlinks/hidden dirs: not tested here (out of scope for §2).
+
+## DoD
+- [ ] Issue #15 opened (tests: workspace discovery).
+- [ ] `tests/test_workspace.py` complete; `python -m pytest
+      tests/test_workspace.py` fails on every test (stub or assertion).
+- [ ] `python scripts/check_specs.py` green.
+- [ ] Commit: `test: add failing workspace discovery tests (REQ-0001)`.

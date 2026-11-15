@@ -1,0 +1,57 @@
+# DD-0001f · Implémentation `frontmatter.py` (Étapes 3a — frontmatter)
+
+**Statut :** Prêt à exécuter (bloque sur DD-0001b, DD-0001c)
+**Parent :** DD-0001 (DD-0001.plan) — Slice 1
+**Enfants :** —
+**See also :** REQ-0001.plan, docs/DD-0001.md §1 + §6, docs/STD-0001.md, DD-0001c.plan (tests), DD-0001b.plan (stubs)
+
+## Objective
+Implémenter `dd_core/frontmatter.py` pour rendre **verts** les tests de DD-0001c.
+Ne rien faire d'autre : pas de workspace, pas d'artefacts, pas de CLI.
+
+## Requirements
+- REQ-0001 — le projet doit être outillé.
+- DD-0001 — Slice 1, Étapes 3a (frontmatter) de la roadmap.
+
+## Decisions
+- [2026-11-14] Implémentation **sans dépendance** (pas de PyYAML) : mini-grammaire
+  plat de docs/DD-0001.md §1, pas de YAML complet.
+- [2026-11-14] Une seule fonction de bascule de fence `_toggle_fence(line, fence)` ;
+  pas de logique de fence dupliquée entre `parse_block` et `parse`.
+- [2026-11-14] Erreurs portées par `DD0001Error` (définie en DD-0001c) : codes **FM001**
+  (frontmatter non fermé) et **FM002** (clé invalide ou deux-points manquant).
+
+## Comportement figé (rappel des tests c)
+- `parse_block(text, fence="---") -> (fields, next_line)` ; `parse(text) -> dict` ;
+  `render(fields) -> str` (clé triée, fin de ligne `\n`).
+- Clé : `[A-Za-z][A-Za-z0-9_-]*` ; deux-points obligatoire ; valeur = reste de la ligne
+  (strip) ; pas de listes, pas de valeurs multilignes, pas de citations.
+- Fence de fermeture manquant → FM001 ; clé invalide → FM002.
+- `render` est l'inverse de `parse` sur les clés valides (propriété arrondi).
+
+## Work State
+- [ ] Implémenter `parse_block`, `parse`, `render` dans `src/dd_core/frontmatter.py`.
+- [ ] `pytest tests/test_frontmatter.py -q -p no:cacheprovider` → **tout vert**.
+- [ ] `ruff check src tests` sans erreur.
+- [ ] Commit : `feat: implement frontmatter parser (REQ-0001)`.
+
+## Relevant Files
+- `src/dd_core/frontmatter.py` — implémentation (stub créé en b).
+- `tests/test_frontmatter.py` — tests à passer (créés en c).
+- `docs/DD-0001.md` — spec §1 (source de vérité).
+- `docs/STD-0001.md` — conventions (ne pas modifier).
+
+## Important Context
+- **Ne pas toucher aux tests** pour les faire passer : si un test semble faux, le
+  corriger en connaissance de cause et le dire dans le commit (mais la spec fait foi).
+- `parse_block` retourne un tuple `(dict, int)` — pas un objet `FrontMatter`.
+- La ligne `next_line` est l'index (0-based) de la première ligne **après** le bloc.
+- `render` doit produire un bloc trié, fence `---`, une clé par ligne, `: ` entre clé et
+  valeur, et se terminer par un `\n` final (le fence de fermeture est inclus).
+- `conftest.py` : **interdits** (STD-0001 §5).
+
+## DoD
+- [ ] `pytest tests/test_frontmatter.py -q -p no:cacheprovider` → 0 échec.
+- [ ] `ruff check src tests` sans erreur.
+- [ ] Zéro dépendance runtime ajoutée.
+- [ ] Commit créé, convention `<type>: <summary> (REQ-0001)` respectée.

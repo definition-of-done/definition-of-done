@@ -1,0 +1,65 @@
+---
+id: DD-0001d
+kind: dd
+title: "DD-0001d — Failing tests: parse_block and parse"
+status: todo
+---
+
+# DD-0001d — Failing tests: `parse_block` / `parse`
+
+## Objective
+Write the failing pytest suite for the §1 grammar — `parse_block` and
+`parse` — opening issue #15 (tests). Tests only; green comes with slice g.
+
+## Requirements
+- `docs/DD-0001.md` §1 (grammar, algorithm, exact messages) and §6 (FM001).
+- STD-0001: independent tests, `tmp_path` only, no `conftest.py` fixtures.
+
+## Decisions
+- File `tests/test_front_matter_parse.py`; imports from `dod.front_matter`
+  and `dod.errors` (slice-b stubs), so every test fails with
+  `NotImplementedError` — the right reason (Stage 5).
+- The parser keeps unknown fields verbatim; FM002 is a validate-level
+  finding (DD-0002), not a parser diagnostic. No `warnings.warn` tests.
+- Only the two §1 messages are asserted verbatim (substring); every other
+  rejection asserts `FrontMatterError` + `.line`, not exact wording —
+  §9.3 fixes the message content, not its phrasing.
+- Closing fence is matched after `rstrip` (symmetric with line 1's
+  tolerated trailing whitespace); leading whitespace never tolerated —
+  that is what makes indented lines a rejection.
+
+## Work state
+- todo
+
+## Relevant files
+- `tests/test_front_matter_parse.py` — create.
+
+## Important context — behaviours to pin
+- Happy path: `fields` dict + `lines_consumed` = block lines incl. both
+  fences; body starts at `splitlines()[lines_consumed:]`.
+- Line 1 not `---` → FM001, `.line == 1`, message contains
+  "file must start with a '---' front-matter block"; trailing whitespace
+  on line 1 is accepted.
+- Unterminated block → message contains "unterminated front-matter block".
+- Keys: `id`, `Status`, `status_note`, `a-b1` accepted; `1x`, `-x`, `_x`,
+  `a b` rejected (`.line` = offending line).
+- Rejections (each its own test): block list `- item`, indented line
+  (nested mapping), `<<: *ref` anchor, multi-line scalar (indented
+  continuation), tab before key, line without `:`.
+- Duplicate key → `FrontMatterError`, `.line` = second occurrence.
+- Blank lines and `#` comments skipped; `key:` → `""`; `key:  spaced `
+  → value stripped.
+- Flow lists: `[a, b]` → `["a", "b"]`; `[]` → `[]`; `[a, , b]` drops the
+  empty item; items unquoted (one layer, same unescape rule as scalars).
+- Quoted scalars: one layer stripped, `\\` `\n` `\"` `\'` unescaped;
+  `"\"x\""` → `"x"` (one layer only). Plain scalars literal: `C:\path`,
+  `a # b` unchanged.
+- `parse(text)` returns the same dict, no count.
+- `fence="+++"` parses `+++`-framed blocks (DD-0005 reuse).
+
+## DoD
+- [ ] Issue #15 opened (tests: front-matter parse).
+- [ ] `python -m pytest tests/test_front_matter_parse.py` fails on every
+      test with `NotImplementedError` (not import errors).
+- [ ] `python scripts/check_specs.py` green.
+- [ ] Commit: `test: add failing front-matter parse tests (REQ-0001)`.

@@ -1,0 +1,59 @@
+---
+id: DD-0001b
+kind: dd
+title: "DD-0001b — Package skeleton: pyproject and dod module stubs"
+status: todo
+---
+
+# DD-0001b — Package skeleton: pyproject and dod module stubs
+
+## Objective
+Create the installable `dod` package skeleton — `pyproject.toml` plus the
+module files with their public signatures — so slices c–h add behaviour
+without touching project structure.
+
+## Requirements
+- REQ-0001 (tooling foundation); `docs/DD-0001.md` §0 (runtime: Python 3.11+,
+  zero runtime dependencies) and §5 (layout).
+- `pip install -e .` must succeed and `import dod` must work afterwards.
+
+## Decisions
+- Layout `src/dod/` (src-layout), modules exactly: `__init__.py`,
+  `errors.py`, `front_matter.py`, `workspace.py`, `artifact.py`.
+- `pyproject.toml` declares `dod = dod.cli:main` under `[project.scripts]`
+  but `cli.py` is NOT created — the executable activates with the Slice 2
+  CLI slice (index plan, "Out of scope").
+- `gherkin-official` only as `[project.optional-dependencies] dev`; no
+  PyYAML anywhere.
+- Stubs define the public names with docstrings and `raise
+  NotImplementedError` bodies — importable, not yet functional.
+- `tests/__init__.py` created here; no `conftest.py` (STD-0001).
+
+## Work state
+- todo
+
+## Relevant files
+- `pyproject.toml` — create.
+- `src/dod/__init__.py` — create; re-export the public API names.
+- `src/dod/errors.py` — create; `FrontMatterError(ValueError)` with `line`
+  attribute, `ArtifactError`, `WorkspaceNotFound` (per DD-0001 §6).
+- `src/dod/front_matter.py` — create; stubs `parse_block(text,
+  fence="---")`, `parse(text)`, `render(fields)`.
+- `src/dod/workspace.py` — create; stub `Workspace.discover(start)`.
+- `src/dod/artifact.py` — create; stubs `Artifact`, `load(path, root)`,
+  `degraded_fields(text)`.
+- `tests/__init__.py` — create (empty).
+
+## Important context
+- Stub signatures must match `docs/DD-0001.md` verbatim — slices c–g write
+  tests and code against them; a mismatch here fails every later slice.
+- Keep `__init__.py` exports minimal (the names above); no import-time
+  side effects.
+
+## DoD
+- [ ] `pip install -e .` succeeds; `python -c "import dod"` succeeds.
+- [ ] All five modules import cleanly; stubs raise `NotImplementedError`.
+- [ ] `pyproject.toml`: no runtime dependencies; `gherkin-official` in dev
+      extra only; `dod = dod.cli:main` declared.
+- [ ] `python scripts/check_specs.py` green.
+- [ ] Commit: `feat: add dod package skeleton (REQ-0001)`.

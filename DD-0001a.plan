@@ -1,0 +1,70 @@
+---
+id: DD-0001a
+kind: dd
+title: "DD-0001a — Align HLD-0001 and DD-0002 with the DD-0001 contract"
+status: todo
+---
+
+# DD-0001a — Align HLD-0001 and DD-0002 with the DD-0001 contract
+
+## Objective
+Amend the design docs so the implemented contract matches `docs/DD-0001.md`
+verbatim: resolve the conflicts between `docs/HLD-0001.md`, `docs/DD-0001.md`
+and `docs/DD-0002.md` with explicit, recorded decisions.
+
+## Requirements
+- REQ-0001 (traceability and tooling foundation).
+- `docs/DD-0001.md` is the authoritative contract for the parser/loader;
+  amendments route through this plan, never silently in code.
+
+## Decisions
+- Doc-only slice: no code, no tests.
+- Each conflict below gets exactly one outcome: the text of the losing doc
+  is edited to match the winning one, and the edit cites the winning section.
+- Conflict 2 needs a human decision before this slice can close.
+
+## Work state
+- todo
+
+## Relevant files
+- `docs/HLD-0001.md` — grammar §2.1–2.2, module map §M1, decomposition §10,
+  message standard §9.3.
+- `docs/DD-0001.md` — contract being aligned to (§1, §2, §4, §6).
+- `docs/DD-0002.md` — §5 (parse/render fallback).
+
+## Important context — conflicts to resolve
+1. **Fence.** HLD §2.1: block "delimited by a line of three dashes";
+   DD-0001 §1: fence is `---`, "a line of 3+ dashes". → Amend HLD §2.1 to
+   the DD-0001 wording.
+2. **Key charset and block lists.** HLD §2.2: keys `[a-z][a-z0-9-]*`, no
+   block lists; DD-0001 §1: keys `[A-Za-z][A-Za-z0-9_-]*` plus block lists
+   (`- item` lines). → NEEDS HUMAN DECISION. Recommended: relax HLD §2.2 to
+   the DD-0001 grammar (superset; existing docs unaffected).
+3. **Message standard vs exception messages.** HLD §9.3 requires every
+   human-facing message to carry what/where/what-next; the DD-0001 §1 FM001
+   example ("missing closing '---' at line 12") and §6 WS001 hint carry only
+   parts 1–2. → Amend DD-0001 §1/§6 to add the fix hint (e.g. "close the
+   block before any content" / "run `dod init`"), keeping §9.3 binding.
+4. **Decomposition.** HLD §10 assigns workspace discovery (M1) to DD-0002,
+   but DD-0001 §2 defines `Workspace` and §3 `load()` depends on it. → Amend
+   HLD §10: DD-0001 covers M1 (discovery) + M2a/M2b; DD-0002 keeps trace
+   extraction + graph queries (M3).
+5. **Discovery API and patterns.** HLD §M1: `find_root(start)` +
+   `discover(root) -> Artifacts`, patterns incl. `marketing/claims.md` and
+   `src/**`; DD-0001 §2: `Workspace.discover(start)` with properties `docs`,
+   `specs`, `roles_dir`, `all_artifacts()` = `docs/*.md` + `specs/*.feature`
+   + `roles/*/SKILL.md`. → Amend HLD §M1 to the Workspace API; note that
+   `marketing/claims.md` / `src/**` discovery belongs to the slice that
+   consumes them.
+6. **Fallback parser.** DD-0002 §5: "PyYAML `safe_load`" fallback vs
+   DD-0001 §4 zero-dependency `degraded_fields()`. → Amend DD-0002 §5 to
+   call `degraded_fields()`.
+7. **Render fallback.** DD-0002 §5: "render with PyYAML" vs DD-0001 §1
+   `render()` (stdlib only). → Amend DD-0002 §5 to call `render()`.
+
+## DoD
+- [ ] Conflicts 1, 3–7 resolved by doc edits; each edit cites its winning
+      section.
+- [ ] Conflict 2 decided and recorded (decision text in this plan).
+- [ ] `python scripts/check_specs.py` green (specs untouched, must stay).
+- [ ] Commit: `docs: align HLD-0001 and DD-0002 with DD-0001 contract (REQ-0001)`.

@@ -1,0 +1,57 @@
+# DD-0001g · Implémentation `workspace.py` (Étape 3b — workspace)
+
+**Statut :** Prêt à exécuter (bloque sur DD-0001b, DD-0001d)
+**Parent :** DD-0001 (DD-0001.plan) — Slice 1
+**Enfants :** —
+**See also :** REQ-0001.plan, docs/DD-0001.md §2, docs/STD-0001.md, DD-0001d.plan (tests), DD-0001b.plan (stubs)
+
+## Objective
+Implémenter `dd_core/workspace.py` pour rendre **verts** les tests de DD-0001d.
+Rien d'autre.
+
+## Requirements
+- REQ-0001 — le projet doit être outillé.
+- DD-0001 — Slice 1, Étape 3b (workspace) de la roadmap.
+
+## Decisions
+- [2026-11-14] `Workspace` est une `@dataclass(frozen=True)` avec `root: Path` et
+  `@property` pour `docs_dir`, `specs_dir`, `roles_dir` (pas de sous-répertoires manquants
+  tolérés : la racine est validée par `discover`).
+- [2026-11-14] `discover(start)` : `Path(start).resolve()`, puis `start` puis
+  `start.parents` (ordre montant) ; premier répertoire contenant `index.md` → racine ;
+  sinon `WorkspaceNotFound("no workspace found from <start>")`.
+- [2026-11-14] `all_artifacts()` : `sorted(docs_dir.rglob("*.md"))`, **`index.md` exclus**
+  (c'est le marqueur, pas un artefact), retourne `list[Path]` **relatifs à `root`**, triés.
+
+## Comportement figé (rappel des tests d)
+- `Workspace.discover(start) -> Workspace` ; `.root` résolu absolu.
+- `docs/DD-0001.md` → `.docs_dir` ; `specs/` → `.specs_dir` ; `roles/` → `.roles_dir`.
+- `WorkspaceNotFound` hérite de `Exception` (défini en b, message exact).
+- `all_artifacts()` : `list[Path]` relatifs à `root`, triés, `index.md` exclu.
+
+## Work State
+- [ ] Implémenter `Workspace` + `discover` + `all_artifacts` dans `src/dd_core/workspace.py`.
+- [ ] `pytest tests/test_workspace.py -q -p no:cacheprovider` → **tout vert**.
+- [ ] `ruff check src tests` sans erreur.
+- [ ] Commit : `feat: implement workspace discovery (REQ-0001)`.
+
+## Relevant Files
+- `src/dd_core/workspace.py` — implémentation (stub créé en b).
+- `tests/test_workspace.py` — tests à passer (créés en d).
+- `docs/DD-0001.md` — spec §2 (source de vérité).
+- `docs/STD-0001.md` — conventions (ne pas modifier).
+
+## Important Context
+- **Ne pas toucher aux tests** pour les faire passer.
+- `discover` retourne un `Workspace` (pas `root`) ; `WorkspaceNotFound` n'est **pas** un
+  `DD0001Error` (pas de code d'erreur numérique).
+- `all_artifacts()` retourne des chemins **relatifs à `root`** (pas absolus) — c'est ce
+  que testent les tests d ; tri stable pour les diffs.
+- `index.md` est le marqueur de racine : jamais artefact.
+- `conftest.py` : **interdits** (STD-0001 §5).
+
+## DoD
+- [ ] `pytest tests/test_workspace.py -q -p no:cacheprovider` → 0 échec.
+- [ ] `ruff check src tests` sans erreur.
+- [ ] Zéro dépendance runtime ajoutée.
+- [ ] Commit créé, convention `<type>: <summary> (REQ-0001)` respectée.

@@ -1,0 +1,57 @@
+# Plan: DD-0001h — Implement Artifact/load() and close the slice
+
+## Objective
+Implement `src/dod/artifacts.py` until `tests/test_artifacts.py` is green,
+then run the full gate (suite + spec checker + docs) that completes the
+DD-0001 slice and closes issue #16.
+
+## Dependencies
+- `DD-0001b.plan` (stubs), `DD-0001e.plan` (the red tests),
+  `DD-0001f.plan` + `DD-0001g.plan` (frontmatter and workspace green).
+
+## Requirements
+(from `docs/DD-0001.md` §3, §6; `DD-0001.plan` → Decisions 5–6; `docs/STD-0001.md` §1, §4, §6)
+
+- R1 — `Artifact.load()` order of checks: exactly-one source
+  (`NoSourceError` / `MultipleSourcesError`) → empty check
+  (`EmptySourceError`) → dispatch on `kind`.
+- R2 — `kind="spec"`: parse text with `gherkin-official`
+  (`gherkin_parser.parse`); wrap parse failures in `GherkinSyntaxError`
+  carrying the original message and source; build the `Spec` dataclass
+  (DD-0002 §2 fields) with `id` from the artifact, scenarios/description/
+  tags from the AST.
+- R3 — `kind="schema"`: `json.loads`; failure → `SchemaSyntaxError`.
+  Unknown/missing `kind` → `ArtifactError`.
+- R4 — The renderer used by R7's idempotence test lives here
+  (`render_spec(spec) -> str`): canonical Gherkin text from the `Spec`,
+  stable under re-parse. If DD-0002's renderer doesn't exist yet, this
+  sub-plan writes the minimal version and DD-0002 extends, not replaces, it.
+- R5 — Fallback error types stay as stubs (`NotImplementedError` on use):
+  DD-0004 implements them. They must exist and subclass correctly (DD-0001
+  §6) — that is in scope; behaviour is not.
+- R6 — Docstrings cite DD-0001 §3; STD §6 messages.
+
+## Work State
+- **Status:** not started
+
+## Relevant Files
+- `src/dod/artifacts.py`: the implementation.
+- `tests/test_artifacts.py`: the gate.
+- `docs/DD-0001.md` §3, §6: normative text.
+- `docs/index.md`: update if the docs inventory lists implemented modules.
+
+## Important Context
+- gherkin-official's Python package is `gherkin-official` (import
+  `gherkin_parser`); it is already a dev dependency from DD-0001b. The
+  scratch venv (`/tmp/opencode/gherkin-venv`) has it.
+- Full-suite gate before committing:
+  1. `pytest` — all green, zero skips.
+  2. `/tmp/opencode/gherkin-venv/bin/python scripts/check_specs.py` — exit 0
+     (venv setup: `python3 -m venv /tmp/opencode/gherkin-venv && /tmp/opencode/gherkin-venv/bin/pip install gherkin-official`).
+  3. `git diff` review: only `src/dod/` changed versus DD-0001g's commit.
+- Close-out commit body: `Closes #16` (implementation issue; #15 closed by
+  DD-0001e).
+- **Definition of done:** full `pytest` green; spec gate exit 0; issues #15
+  and #16 both closed; `git commit -m "feat: artifact load() (REQ-0001)"`;
+  REQ-0001.plan's work state updated to record DD-0001 complete.
+- **Next:** DD-0002 slice (spec model + renderer), planned separately.
