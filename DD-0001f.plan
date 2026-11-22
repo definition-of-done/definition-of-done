@@ -1,57 +1,73 @@
-# DD-0001f · Implémentation `frontmatter.py` (Étapes 3a — frontmatter)
+---
+id: DD-0001f
+kind: dd
+title: "DD-0001f — Implement the front-matter parser"
+status: done
+---
 
-**Statut :** Prêt à exécuter (bloque sur DD-0001b, DD-0001c)
-**Parent :** DD-0001 (DD-0001.plan) — Slice 1
-**Enfants :** —
-**See also :** REQ-0001.plan, docs/DD-0001.md §1 + §6, docs/STD-0001.md, DD-0001c.plan (tests), DD-0001b.plan (stubs)
+# DD-0001f — Implement the front-matter parser
+
+**Status:** Done (2026-11-22)
+**Parent:** DD-0001 (DD-0001.plan) — Slice 1
+**Children:** —
+**See also:** REQ-0001.plan, docs/DD-0001.md §1 + §6, docs/STD-0001.md, DD-0001c.plan (tests), DD-0001b.plan (stubs)
 
 ## Objective
-Implémenter `dd_core/frontmatter.py` pour rendre **verts** les tests de DD-0001c.
-Ne rien faire d'autre : pas de workspace, pas d'artefacts, pas de CLI.
+Implement `src/dod/front_matter.py` so the DD-0001c tests turn **green**.
+Nothing else: no workspace, no artifacts, no CLI.
 
 ## Requirements
-- REQ-0001 — le projet doit être outillé.
-- DD-0001 — Slice 1, Étapes 3a (frontmatter) de la roadmap.
+- REQ-0001 — the project must be tool-supported.
+- DD-0001 — Slice 1, Step 3a (front matter) of the roadmap.
 
 ## Decisions
-- [2026-11-14] Implémentation **sans dépendance** (pas de PyYAML) : mini-grammaire
-  plat de docs/DD-0001.md §1, pas de YAML complet.
-- [2026-11-14] Une seule fonction de bascule de fence `_toggle_fence(line, fence)` ;
-  pas de logique de fence dupliquée entre `parse_block` et `parse`.
-- [2026-11-14] Erreurs portées par `DD0001Error` (définie en DD-0001c) : codes **FM001**
-  (frontmatter non fermé) et **FM002** (clé invalide ou deux-points manquant).
+- [2026-11-14] **Zero-dependency** implementation (no PyYAML): the flat
+  mini-grammar of docs/DD-0001.md §1 only, never full YAML.
+- [2026-11-14] Errors are raised as `FrontMatterError` (defined in
+  `dod/front_matter.py`, exported from `dod/__init__.py`) carrying the
+  1-based `.line` of the offending line; the DD-0001 §6 finding id for a
+  malformed block is **FM001** (FM002 is a loader-level WARN, not the
+  parser's job).
+- [2026-11-21] Module naming follows the implemented tree, not the DD
+  prose: `dod/front_matter.py` (not `dd_core/frontmatter.py`); tests live
+  in `tests/unit/test_front_matter.py`.
 
-## Comportement figé (rappel des tests c)
-- `parse_block(text, fence="---") -> (fields, next_line)` ; `parse(text) -> dict` ;
-  `render(fields) -> str` (clé triée, fin de ligne `\n`).
-- Clé : `[A-Za-z][A-Za-z0-9_-]*` ; deux-points obligatoire ; valeur = reste de la ligne
-  (strip) ; pas de listes, pas de valeurs multilignes, pas de citations.
-- Fence de fermeture manquant → FM001 ; clé invalide → FM002.
-- `render` est l'inverse de `parse` sur les clés valides (propriété arrondi).
+## Frozen behaviour (pinned by the c tests)
+- `parse_block(text, fence="---") -> (fields, consumed_lines)`; `consumed_lines`
+  counts every physical line of the block, both fences included.
+- `parse(text, fence="---") -> (data, body)`: no leading fence → `({}, text)`;
+  malformed, unclosed, or lone-fence blocks **degrade** to `({}, text)`
+  (HLD-0001 §2.1 recovery) — `parse` never raises on a fenced-but-broken block.
+- `render(data, body, fence="---") -> str`: the exact inverse of `parse`.
+  Round-trip property `parse(render(data, body)) == (data, body)`.
+- Key: `[A-Za-z][A-Za-z0-9_-]*`; colon mandatory; duplicate key → error.
+- Values: plain scalars, double-quoted scalars (escapes `\n \t \" \\`),
+  flow lists `[a, b]`, and block lists (`- item` lines accumulate under the
+  last key). `#` starts a comment only at line start or after leading
+  whitespace, never mid-value.
+- `render` emits block lists as `- item` lines, `[]` for the empty list,
+  double-quotes ambiguous scalars (empty, colon, `#`, stray spaces), and
+  raises `TypeError` on non-string scalars.
 
 ## Work State
-- [ ] Implémenter `parse_block`, `parse`, `render` dans `src/dd_core/frontmatter.py`.
-- [ ] `pytest tests/test_frontmatter.py -q -p no:cacheprovider` → **tout vert**.
-- [ ] `ruff check src tests` sans erreur.
-- [ ] Commit : `feat: implement frontmatter parser (REQ-0001)`.
+- Done: `parse_block`, `parse`, `render` implemented per the frozen behaviour
+  above; 44 tests green, ruff clean, committed as
+  `feat: implement front-matter parser (REQ-0001)`.
 
 ## Relevant Files
-- `src/dd_core/frontmatter.py` — implémentation (stub créé en b).
-- `tests/test_frontmatter.py` — tests à passer (créés en c).
-- `docs/DD-0001.md` — spec §1 (source de vérité).
-- `docs/STD-0001.md` — conventions (ne pas modifier).
+- `src/dod/front_matter.py` — implementation (stub created in b).
+- `tests/unit/test_front_matter.py` — tests to pass (created in c).
+- `docs/DD-0001.md` — spec §1 (source of truth).
+- `docs/STD-0001.md` — coding standards (do not modify).
 
 ## Important Context
-- **Ne pas toucher aux tests** pour les faire passer : si un test semble faux, le
-  corriger en connaissance de cause et le dire dans le commit (mais la spec fait foi).
-- `parse_block` retourne un tuple `(dict, int)` — pas un objet `FrontMatter`.
-- La ligne `next_line` est l'index (0-based) de la première ligne **après** le bloc.
-- `render` doit produire un bloc trié, fence `---`, une clé par ligne, `: ` entre clé et
-  valeur, et se terminer par un `\n` final (le fence de fermeture est inclus).
-- `conftest.py` : **interdits** (STD-0001 §5).
+- **Do not touch the tests** to make them pass: if a test looks wrong, fix
+  it knowingly and say so in the commit (but the spec is the authority).
+- `parse_block` returns a `(dict, int)` tuple — not a `FrontMatter` object.
+- `conftest.py` files are **forbidden** (STD-0001 §5).
 
 ## DoD
-- [ ] `pytest tests/test_frontmatter.py -q -p no:cacheprovider` → 0 échec.
-- [ ] `ruff check src tests` sans erreur.
-- [ ] Zéro dépendance runtime ajoutée.
-- [ ] Commit créé, convention `<type>: <summary> (REQ-0001)` respectée.
+- [x] `pytest tests/unit/test_front_matter.py -q -p no:cacheprovider` → 0 failures.
+- [x] `ruff check src tests` clean.
+- [x] Zero new runtime dependencies.
+- [x] Commit created, `<type>: <summary> (REQ-0001)` convention respected.
