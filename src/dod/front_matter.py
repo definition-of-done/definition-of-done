@@ -1,314 +1,300 @@
 # Trace: UC-0003
-"""Strict front-matter parser and renderer — DD-0001 §2.
+"""Strict front-matter parser and renderer — DD-0001 §1, §6 (FM001, FM002).
 
 Why: the whole trust model of the project depends on a deterministic,
 dependency-free parser whose every input decision is written down in
-DD-0001 §2.2. This module implements exactly that algorithm and nothing
-else: no YAML, no implicit conversions, no leniency beyond the documented
-recovery rules. The renderer is the exact inverse of :func:`parse` so the
-CLI can rewrite a file's front matter without reformatting its body.
+DD-0001 §1. This module implements exactly that grammar and nothing else:
+no YAML, no implicit conversions, no leniency beyond the documented
+recovery rules. Two doors, one grammar: ``parse_block`` is the strict door
+and raises ``FrontMatterError`` with a 1-based line; ``parse`` is the
+loader's door and never raises for input shape — a malformed or unclosed
+block degrades to ``({}, text)`` so the file stays readable and the defect
+reportable (WA001, DD-0001 §3). ``render`` is the exact inverse of the
+parser so the CLI can rewrite a file's front matter without reformatting
+its body (DD-0001 §5).
 """
 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
-from typing import Any
 
-__all__ = ["FrontMatterError", "parse", "render"]
-
-# Why: one compiled pattern per scalar shape, tried in the order DD-0001 §2.2
-# fixes them (null → bool → int → float → quoted string → plain string).
-# Anchoring both ends means anything that merely *starts* like a number falls
-# through to the string rules instead of being silently coerced.
-_NULL_RE = re.compile(r"^(?:~|null|Null|NULL|)$")
-_TRUE_RE = re.compile(r"^(?:true|True|TRUE)$")
-_FALSE_RE = re.compile(r"^(?:false|False|FALSE)$")
-_INT_RE = re.compile(r"^[-+]?\d+$")
-_FLOAT_RE = re.compile(r"^[-+]?(\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)$")
-_PLAIN_SAFE_RE = re.compile(r"^[A-Za-z0-9 _./\\-]+$")
-_HEX_RE = re.compile(r"[0-9a-fA-F]{2}")
+__all__ = ["FrontMatterError", "parse", "parse_block", "render"]
 
 
 class FrontMatterError(ValueError):
-    """Invalid front matter. Carries the 1-based document line number.
+    """Malformed block. .line holds the 1-based line number when known.
 
-    Why: the CLI prints ``<path>:<line>: <message>`` (DD-0001 §6), so every
-    error must know its line; line 1 is the document's first line, not the
-    front matter's second.
+    Why: ``str(err)`` is the message alone. The check layer (DD-0002) owns
+    the finding text and formats position and rule id into it per
+    HLD-0001 §9.3; appending "(line N)" here would fight that formatting
+    (DD-0001 §1, pinned by test_parse_block_error_carries_message_and_line).
     """
 
-    def __init__(self, message: str, line: int):
-        super().__init__(f"{message} (line {line})")
+    def __init__(self, message: str, line: int | None = None):
+        self.message = message
         self.line = line
+        super().__init__(message)
 
 
-def parse(text: str) -> tuple[dict[str, Any], str, list[str]]:
-    """Split *text* into ``(data, body, warnings)`` — DD-0001 §2.2.
+# Why: one compiled pattern per scalar shape, tried in order, so the first
+# match is the only match. A key is ASCII letters first, then
+# letters/digits/underscore/hyphen; digits, hyphens, underscores, spaces and
+# leading whitespace may not lead — that is what makes "a b: x" and
+# "  id: x" unambiguous rejections (DD-0001 §1 step 2).
+_KEY_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*\Z")
+_DOUBLE_QUOTED_RE = re.compile(r'"((?:[^"\\]|\\.)*)"\Z')
+_SINGLE_QUOTED_RE = re.compile(r"'((?:[^'\\]|\\.)*)'\Z")
+_NUMBER_RE = re.compile(r"[+-]?\d+(?:\.\d+)?\Z")
 
-    Why: a single function owns every lenient decision (fence normalisation,
-    tab rejection, duplicate keys, block-list quirks) so the rules are
-    auditable in one place; callers never re-implement them.
-    """
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-    if not text.startswith("---\n"):
-        # Recovery: no front matter at all is a warning, not an error.
-        return {}, text, ["missing front matter"]
-
-    lines = text.split("\n")
-    close = _find_closing_fence(lines)
-    if close is None:
-        return {}, text, ["unterminated front matter"]
-
-    body = "\n".join(lines[close + 1:])
-    warnings: list[str] = []
-    data: dict[str, Any] = {}
-    _parse_mapping(lines, 1, close, data, warnings)
-    return data, body, warnings
+# Why: DD-0001 §1 step 3 defines exactly five escapes inside a quoted
+# scalar; an unknown escape is a defect to report, not something to guess.
+_ESCAPES = {"n": "\n", "t": "\t", '"': '"', "'": "'", "\\": "\\"}
 
 
-def _find_closing_fence(lines: list[str]) -> int | None:
-    """Return the index of the closing ``---`` line, or None.
+def _unescape(raw: str, line: int) -> str:
+    """Resolve the documented escapes inside a quoted scalar.
 
-    Why: the opening fence is only a front-matter fence when a second one
-    exists; otherwise the document is prose that merely starts with ``---``
-    (DD-0001 §2.2 step 1).
-    """
-    for i in range(1, len(lines)):
-        if lines[i].rstrip() == "---":
-            return i
-    return None
-
-
-@dataclass
-class _PendingList:
-    """A ``key:`` line whose block list has not been flushed yet.
-
-    Why: a block list is only recognised by its first ``- `` item, which
-    appears on the line *after* the key; the pending record holds the target
-    mapping and key until that item (or a non-item line) settles the choice.
-    """
-
-    mapping: dict[str, Any]
-    key: str
-    items: list[Any]
-
-
-def _parse_mapping(
-    lines: list[str],
-    start: int,
-    end: int,
-    target: dict[str, Any],
-    warnings: list[str],
-) -> None:
-    """Parse front-matter lines ``lines[start:end]`` into *target*.
-
-    Why: the §2.2 line scan is a flat loop with an explicit indent stack —
-    the parser never recurses, which keeps line numbering, error reporting
-    and the one-level nesting rule trivial to audit.
-    """
-    pending: _PendingList | None = None
-    # Stack of (indent, mapping); the root mapping starts at column 0.
-    stack: list[tuple[int, dict[str, Any]]] = [(0, target)]
-    for i in range(start, end):
-        doc_line = i + 1
-        raw = lines[i]
-        if raw.strip() == "":
-            if pending is not None:
-                # Why: a blank line inside a block list is an empty-string
-                # item, not a separator — YAML drops it silently, we don't.
-                pending.items.append("")
-            continue
-        if raw.lstrip(" ").startswith("\t"):
-            raise FrontMatterError("tab-indentation", doc_line)
-        stripped = raw.lstrip(" ")
-        if stripped.startswith("#"):
-            continue  # whole-line comment
-        if stripped.startswith("- ") or stripped == "-":
-            if pending is None:
-                raise FrontMatterError("bad-indentation", doc_line)
-            pending.items.append(_parse_scalar(_item_value(stripped), doc_line))
-            continue
-
-        # A key line settles any pending block list before anything else.
-        if pending is not None:
-            pending.mapping[pending.key] = pending.items
-            pending = None
-
-        line_indent = len(raw) - len(stripped)
-        while line_indent < stack[-1][0]:
-            stack.pop()
-        if line_indent > stack[-1][0]:
-            raise FrontMatterError("bad-indentation", doc_line)
-
-        key, value = _split_key(stripped, doc_line)
-        current = stack[-1][1]
-        if key in current:
-            raise FrontMatterError(f"duplicate-key: {key}", doc_line)
-        if value == "":
-            child_indent, child_is_item = _lookahead(lines, i + 1, end)
-            if child_indent is None:
-                current[key] = None
-            elif child_is_item:
-                pending = _PendingList(current, key, [])
-            else:
-                child: dict[str, Any] = {}
-                current[key] = child
-                stack.append((child_indent, child))
-        else:
-            current[key] = _parse_scalar(value, doc_line)
-
-    if pending is not None:
-        pending.mapping[pending.key] = pending.items
-
-
-def _split_key(stripped: str, doc_line: int) -> tuple[str, str]:
-    """Split ``key: value`` on the first colon and validate the key.
-
-    Why: the key character set is the one hard structural rule of the format
-    (DD-0001 §2.1); rejecting anything else here keeps the renderer's output
-    parseable by this same parser.
-    """
-    colon = stripped.find(":")
-    if colon == -1:
-        raise FrontMatterError("bad-key", doc_line)
-    key = stripped[:colon]
-    if not key or not re.fullmatch(r"[A-Za-z0-9_-]+", key):
-        raise FrontMatterError("bad-key", doc_line)
-    return key, stripped[colon + 1:]
-
-
-def _lookahead(lines: list[str], start: int, end: int) -> tuple[int | None, bool]:
-    """Find the next content line: ``(indent or None, is_list_item)``.
-
-    Why: ``key:`` with an empty value is only a container when a deeper line
-    follows; blank and comment lines are transparent to that decision.
-    """
-    for i in range(start, end):
-        raw = lines[i]
-        if raw.strip() == "" or raw.lstrip(" ").startswith("#"):
-            continue
-        stripped = raw.lstrip(" ")
-        is_item = stripped.startswith("- ") or stripped == "-"
-        return len(raw) - len(stripped), is_item
-    return None, False
-
-
-def _item_value(stripped: str) -> str:
-    """Extract the scalar text after a ``- `` list-item marker."""
-    return stripped[2:] if stripped.startswith("- ") else ""
-
-
-def _parse_scalar(value: str, doc_line: int) -> Any:
-    """Convert one scalar *value* text to a Python value — DD-0001 §2.2.
-
-    Why: every conversion is explicit and ordered; anything ambiguous (a
-    leading zero, a bare word like ``ON``) stays a string so no data is ever
-    silently reinterpreted.
-    """
-    if _NULL_RE.match(value):
-        return None
-    if _TRUE_RE.match(value):
-        return True
-    if _FALSE_RE.match(value):
-        return False
-    if _INT_RE.match(value):
-        return int(value)
-    if _FLOAT_RE.match(value):
-        return float(value)
-    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-        return _unquote(value, doc_line)
-    if value == "" or not _PLAIN_SAFE_RE.match(value):
-        raise FrontMatterError("bad-scalar", doc_line)
-    return value
-
-
-def _unquote(value: str, doc_line: int) -> str:
-    """Return the unescaped interior of a quoted scalar."""
-    quote, inner = value[0], value[1:-1]
-    if quote == '"':
-        return _unescape_double(inner, doc_line)
-    return inner.replace("\\'", "'").replace("\\\\", "\\")
-
-
-def _unescape_double(inner: str, doc_line: int) -> str:
-    """Expand double-quoted escapes; reject unknown ones.
-
-    Why: a half-supported escape (``\\q``) would silently corrupt data;
-    DD-0001 §2.2 makes it an error instead.
+    Why: quotes are the subset's only escape mechanism (DD-0001 §1); both
+    quote kinds share one rule so authors never have to remember which.
     """
     out: list[str] = []
     i = 0
-    while i < len(inner):
-        ch = inner[i]
-        if ch != "\\":
+    while i < len(raw):
+        ch = raw[i]
+        if ch == "\\":
+            if i + 1 >= len(raw) or raw[i + 1] not in _ESCAPES:
+                raise FrontMatterError(
+                    f"invalid escape sequence in quoted value at position {i + 1}",
+                    line,
+                )
+            out.append(_ESCAPES[raw[i + 1]])
+            i += 2
+        else:
             out.append(ch)
             i += 1
-            continue
-        if i + 1 >= len(inner):
-            raise FrontMatterError("bad-escape", doc_line)
-        nxt = inner[i + 1]
-        if nxt == "x":
-            if i + 3 >= len(inner) + 1 or not _HEX_RE.fullmatch(inner[i + 2:i + 4]):
-                raise FrontMatterError("bad-escape", doc_line)
-            out.append(chr(int(inner[i + 2:i + 4], 16)))
-            i += 4
-            continue
-        simple = {"n": "\n", "r": "\r", "t": "\t", "\\": "\\", '"': '"'}
-        if nxt not in simple:
-            raise FrontMatterError("bad-escape", doc_line)
-        out.append(simple[nxt])
-        i += 2
     return "".join(out)
 
 
-def render(data: dict[str, Any], body: str) -> str:
-    """Serialise *data* and prepend it to *body* — DD-0001 §2.3.
+def _parse_scalar(token: str, line: int) -> str:
+    """Parse one scalar: a quoted value (one layer stripped, unescaped) or
+    a plain value taken verbatim.
 
-    Why: the exact inverse of :func:`parse` (insertion order, two-space
-    indent, block lists, minimal quoting), so the CLI can rewrite front
-    matter without touching the body.
+    Why: plain scalars are literal — no escape processing and no colon
+    rejection — because artifact authors write Windows paths (``C:\\path``)
+    and ids with colons, and YAML-style magic would corrupt both
+    (DD-0001 §1 step 3).
     """
-    lines = ["---"]
-    _render_mapping(data, lines, 0)
-    lines.append("---")
-    return "\n".join(lines) + "\n" + body
+    if token.startswith('"'):
+        match = _DOUBLE_QUOTED_RE.fullmatch(token)
+        if match is None:
+            raise FrontMatterError(f"unterminated quoted value {token!r}", line)
+        return _unescape(match.group(1), line)
+    if token.startswith("'"):
+        match = _SINGLE_QUOTED_RE.fullmatch(token)
+        if match is None:
+            raise FrontMatterError(f"unterminated quoted value {token!r}", line)
+        return _unescape(match.group(1), line)
+    return token
 
 
-def _render_mapping(data: dict[str, Any], lines: list[str], depth: int) -> None:
-    """Append *data* as YAML mapping lines indented *depth* levels."""
-    pad = "  " * depth
-    for key, value in data.items():
-        if isinstance(value, dict):
-            lines.append(f"{pad}{key}:")
-            _render_mapping(value, lines, depth + 1)
-        elif isinstance(value, list):
-            lines.append(f"{pad}{key}:")
-            for item in value:
-                lines.append(f"{pad}  - {_render_scalar(item)}")
-        else:
-            lines.append(f"{pad}{key}: {_render_scalar(value)}")
+def _parse_value(rest: str, line: int) -> str | list[str]:
+    """Parse the text after ``key:`` into a str or list[str].
 
-
-def _render_scalar(value: Any) -> str:
-    """Render one Python value as a scalar token — DD-0001 §2.3."""
-    if value is None:
+    Why: split out of parse_block so the quoted-vs-flow-vs-plain decision
+    is one auditable function (DD-0001 §1 value grammar). An inline comment
+    is cut only at a whitespace-prefixed ``#`` mid-value, so ``UC-0003#4``
+    and ``#leading`` survive as value text (HLD-0001 §2.1).
+    """
+    v = rest.strip()
+    if not v:
         return ""
-    if value is True:
-        return "true"
-    if value is False:
-        return "false"
-    if isinstance(value, int):
-        return str(value)
-    if isinstance(value, float):
-        return repr(value)
-    if _PLAIN_SAFE_RE.match(value) and not _INT_RE.match(value) and value != "":
+    if v.startswith("["):
+        if not v.endswith("]"):
+            raise FrontMatterError(f"malformed flow list {v!r}", line)
+        # Why: empty items are dropped, so "[]" and "[,]" both mean the
+        # empty list and "[a, , b]" means [a, b] (DD-0001 §1 step 3).
+        items = [item.strip() for item in v[1:-1].split(",")]
+        return [_parse_scalar(item, line) for item in items if item]
+    if v.startswith('"') or v.startswith("'"):
+        # Why quoted before the comment cut: inside a quoted value '#' is
+        # never a comment, and the quotes must be stripped as one unit
+        # (DD-0001 §1 step 3, HLD-0001 §2.1).
+        return _parse_scalar(v, line)
+    cut = v.find(" #")
+    if cut != -1:
+        v = v[:cut]
+    return v
+
+
+def parse_block(text: str, fence: str = "---") -> tuple[dict[str, str | list[str]], int]:
+    """Parse a fenced front-matter block; return ``(data, consumed_lines)``.
+
+    ``consumed_lines`` counts every line of the block including both fences,
+    so the body starts at ``text.splitlines()[consumed_lines]`` (DD-0001 §1).
+    Raises ``FrontMatterError`` with the 1-based line number of the offending
+    line. The scan is sequential — one pass, no lookahead — because the
+    recovery rules (block lists, comments inside lists) are defined by what
+    was read so far, and a pre-search for the closing fence would misreport
+    a non-matching fence line inside the block as "unterminated".
+    """
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != fence:
+        raise FrontMatterError(
+            f"file must start with a {fence!r} front-matter block — add a "
+            f"{fence!r} metadata block at the top of the file",
+            1,
+        )
+
+    data: dict[str, str | list[str]] = {}
+    pending: str | None = None  # key whose block list is being accumulated
+    i = 1
+    while i < len(lines):
+        raw = lines[i]
+        stripped = raw.strip()
+        if stripped == fence:
+            return data, i + 1
+        if not stripped or stripped.startswith("#"):
+            # Blank and comment lines are ignored everywhere, including
+            # inside a block list — they never reset `pending` (HLD-0001 §2.1).
+            i += 1
+            continue
+        if stripped.startswith("- "):
+            if pending is None:
+                raise FrontMatterError(
+                    f"block list item {stripped!r} before any key — every "
+                    f"'- item' line must follow the key it belongs to",
+                    i + 1,
+                )
+            item = _parse_scalar(stripped[2:].strip(), i + 1)
+            current = data.get(pending)
+            if not isinstance(current, list):
+                # Why: a block list replaces a scalar value — under the
+                # grammar the scalar was never a complete value (DD-0001
+                # §1 step 3, pinned by ..._block_list_after_scalar_replaces_value).
+                current = []
+                data[pending] = current
+            current.append(item)
+            i += 1
+            continue
+        # Why partition on the UNSTRIPPED raw: leading whitespace before a
+        # key is an error (DD-0001 §1 step 2), and stripping first would
+        # silently accept "  id: x" as valid.
+        key, sep, rest = raw.partition(":")
+        if not sep:
+            raise FrontMatterError(
+                f"expected 'key: value', got {stripped!r} — front-matter "
+                f"lines are 'key: value' pairs",
+                i + 1,
+            )
+        key = key.rstrip()
+        if not _KEY_RE.fullmatch(key):
+            raise FrontMatterError(f"invalid key {key!r}", i + 1)
+        if key in data:
+            raise FrontMatterError(f"duplicate key {key!r}", i + 1)
+        data[key] = _parse_value(rest, i + 1)
+        pending = key
+        i += 1
+
+    raise FrontMatterError(
+        f"unterminated front-matter block — add the closing {fence!r} line "
+        f"after the metadata",
+        len(lines),  # the last line actually read (DD-0001 §1 step 4)
+    )
+
+
+def parse(text: str, fence: str = "---") -> tuple[dict[str, str | list[str]], str]:
+    """Split a document into ``(data, body)``, bytes preserved exactly.
+
+    A document that does not start with ``fence`` has no front matter:
+    ``({}, text)``. A document that starts with ``fence`` but whose block is
+    malformed or unclosed DEGRADES the same way (HLD-0001 §2.1 recovery):
+    the whole text stays as body so the file remains readable and the defect
+    reportable (the loader emits WA001, DD-0001 §3). ``parse`` never raises
+    for input shape — that guarantee is what makes every artifact loadable.
+    """
+    if not text:
+        return {}, ""
+    kept = text.splitlines(keepends=True)
+    if kept[0].strip() != fence:
+        return {}, text
+    try:
+        data, consumed = parse_block(text, fence)
+    except FrontMatterError:
+        return {}, text
+    # Why keepends: the body must come back byte-identical (DD-0001 §6),
+    # including the absence of a trailing newline.
+    return data, "".join(kept[consumed:])
+
+
+def _needs_quoting(value: str) -> bool:
+    """True when a scalar would not round-trip verbatim through the parser.
+
+    Why: render's only job is lossless rewriting, so any value the parser
+    would read back differently — empty, ambiguous spaces, a leading '#' or
+    '[', an inline ' #' or ': ', or something that looks like a number or
+    boolean — gets quoted (DD-0001 §1 render spec).
+    """
+    if not value or value != value.strip():
+        return True
+    if value[0] in "#[":
+        return True
+    if ": " in value or " #" in value:
+        return True
+    if _NUMBER_RE.fullmatch(value):
+        return True
+    return value in ("true", "false")
+
+
+def _render_scalar(value: str) -> str:
+    """Emit a scalar verbatim when it round-trips; else double-quote it.
+
+    Why: escaping mirrors _unescape exactly (``\\\\ \" \\n \\t``), so
+    parse(render(x)) == x holds for every scalar the renderer accepts.
+    """
+    if not _needs_quoting(value):
         return value
     escaped = (
         value.replace("\\", "\\\\")
         .replace('"', '\\"')
         .replace("\n", "\\n")
-        .replace("\r", "\\r")
         .replace("\t", "\\t")
     )
     return f'"{escaped}"'
+
+
+def render(data: dict[str, str | list[str]], body: str) -> str:
+    """Render front matter and body back to document text.
+
+    Shape (DD-0001 §1, pinned byte-exact by the tests): opening fence, one
+    ``key: value`` line per entry in insertion order, closing fence, then
+    the untouched body. Lists render block-style — a bare ``key:`` line
+    followed by column-0 ``- item`` lines, the shape HLD-0001 §2.1 and the
+    parser both read; the empty list renders ``key: []``. Raises TypeError
+    on non-str scalars or non-str items: the parser only ever produces
+    str/list[str], and accepting anything else would hide caller bugs and
+    break the round-trip guarantee (DD-0001 §6).
+    """
+    out: list[str] = ["---\n"]
+    for key, value in data.items():
+        if isinstance(value, list):
+            if not value:
+                out.append(f"{key}: []\n")
+                continue
+            out.append(f"{key}:\n")
+            for item in value:
+                if not isinstance(item, str):
+                    raise TypeError(
+                        f"front-matter list item for {key!r} must be str, "
+                        f"got {type(item).__name__}"
+                    )
+                out.append(f"- {_render_scalar(item)}\n")
+        else:
+            if not isinstance(value, str):
+                raise TypeError(
+                    f"front-matter value for {key!r} must be str, "
+                    f"got {type(value).__name__}"
+                )
+            out.append(f"{key}: {_render_scalar(value)}\n")
+    out.append("---\n")
+    out.append(body)
+    return "".join(out)
