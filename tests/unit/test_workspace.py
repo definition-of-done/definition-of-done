@@ -4,7 +4,7 @@
 Why: every CLI command starts by locating the workspace, and WS001 is the
 single error users see when they run outside one. The tests pin the walk-up
 rule, the precedence when several markers exist, and the exact WS001 text
-(HLD-0001 §9.2) including the "no .git fallback" clause.
+(DD-0001 §2) including the "no .git fallback" clause.
 """
 
 from __future__ import annotations
@@ -20,8 +20,13 @@ WS001 = "No workspace found: no .dod/ or .git/ in this or any parent directory."
 
 
 def _make_dod(root: Path) -> Path:
-    """Create a minimal but valid workspace root at *root* and return it."""
-    (root / ".dod").mkdir()
+    """Create a minimal but valid workspace root at *root* and return it.
+
+    Why parents=True: callers pass paths that may not exist yet (e.g. an
+    inner workspace one level below an outer one), so the helper must be
+    able to create the whole chain, not just the marker directories.
+    """
+    (root / ".dod").mkdir(parents=True)
     (root / ".dod" / "docs").mkdir()
     (root / ".dod" / "specs").mkdir()
     return root

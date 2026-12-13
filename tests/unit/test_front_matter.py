@@ -77,7 +77,10 @@ def test_parse_block_block_list() -> None:
     # accumulate into one list under the last key.
     data, consumed = parse_block(_block("tags: ", "- a", "- b"))
     assert data == {"tags": ["a", "b"]}
-    assert consumed == 6
+    # Why: consumed counts every block line including both fences (DD-0001 §1):
+    # fence, key, 2 items, closing fence = 5 lines, so consumed == 5 and the
+    # body starts at text.splitlines()[5] (same indexing test 1 pins).
+    assert consumed == 5
 
 
 def test_parse_block_block_list_after_scalar_replaces_value() -> None:
@@ -91,7 +94,10 @@ def test_parse_block_block_list_after_scalar_replaces_value() -> None:
 def test_parse_block_comment_and_blank_lines_ignored() -> None:
     data, consumed = parse_block(_block("# a comment", "", "id: UC-0003"))
     assert data == {"id": "UC-0003"}
-    assert consumed == 6
+    # Why: consumed counts every block line including both fences (DD-0001 §1):
+    # fence, comment, blank, key, closing fence = 5 lines, consumed == 5;
+    # the body starts at text.splitlines()[5] (same indexing test 1 pins).
+    assert consumed == 5
 
 
 def test_parse_block_custom_fence() -> None:
