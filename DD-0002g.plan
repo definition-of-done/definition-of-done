@@ -1,0 +1,43 @@
+---
+id: DD-0002g
+kind: dd
+title: "DD-0002g — Implement collection.py (green b)"
+status: todo
+---
+
+# DD-0002g — Implement `src/dod/collection.py` (issue #18, part 1)
+
+## Objective
+Implement the `Workspace` collection class per amended DD-0002 §2 until
+`tests/unit/test_collection.py` (slice b) is green. Nothing else: no graph,
+no index, no CLI.
+
+## Requirements
+- `docs/DD-0002.md` §2 as amended in slice a (G4/G5/G7/G8 resolutions are the
+  contract). DD-0001 imports read-only: `discover` from `workspace.py`,
+  `load_artifact`/`Artifact` from `artifact.py`, `InvalidArtifact` from
+  `errors.py`. No edits to any DD-0001 file.
+- Every public unit carries `# Trace: DD-0002 §N`; non-trivial functions
+  carry a "why" comment (STD-0001, AGENTS §7).
+- Zero runtime dependencies; stdlib only.
+
+## Implementation notes
+- `Workspace` resolved from a start path via `discover()`; layout preference
+  `.dod/docs` + `.dod/specs` else root `docs/` + `specs/` (G7).
+- `all_artifacts()`: walk `docs_dir/**/*.md`, sorted by path; `load_artifact`
+  per file; `InvalidArtifact` → message appended to `problems`, walk continues
+  (HLD §9.2). Degraded artifacts included with warnings (G8).
+- `all_specs()`: lightweight header reader for `specs_dir/*.feature` —
+  `# id:` (fallback filename stem), `# uc:`, `# req:` + all `@REQ-xxxx` tags;
+  sorted; tolerant of missing keys (G5). No Gherkin parsing here (DD-0003's
+  `check_spec_coverage` owns that; `gherkin-official` is not imported).
+
+## DoD
+- [ ] `pytest tests/unit/test_collection.py` green; full suite green (64 + b).
+- [ ] `ruff check src tests scripts` + `mypy` clean; `check_specs.py` green.
+- [ ] No DD-0001 file modified (`git diff --stat` shows only
+      `src/dod/collection.py` + tests).
+- [ ] Commit: `feat: workspace artifact and spec collection (REQ-0001)`.
+
+## Work state
+- todo

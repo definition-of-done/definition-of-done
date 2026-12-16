@@ -1,0 +1,50 @@
+---
+id: DD-0002h
+kind: dd
+title: "DD-0002h — Implement trace.py (green c, d, e)"
+status: todo
+---
+
+# DD-0002h — Implement `src/dod/trace.py` (issue #18, part 2)
+
+## Objective
+Implement `EDGE_TYPES`, `TraceSource`, `TraceGraph`, and `explain` per amended
+DD-0002 §1/§3 until the build, prose, and queries sections of
+`tests/unit/test_trace.py` (slices c/d/e) are green.
+
+## Requirements
+- `docs/DD-0002.md` §1, §3, §4 as amended (G1/G2/G3/G6 resolutions). Imports
+  read-only from DD-0001 (`Workspace` from `collection.py` is slice g's, also
+  read-only here) and `DodError` from `errors.py`.
+- Determinism is contractual: nodes sorted by id; edges by (type, frm, to);
+  JSON keys sorted; no timestamps, no dict-order leakage (HLD §9.2).
+- `# Trace: DD-0002 §N` on every public unit; "why" comments on non-trivial
+  functions. Zero runtime dependencies.
+
+## Implementation notes
+- Errors module-local: `TraceBuildError(DodError)` (duplicate id),
+  `TraceNotFound(DodError)` (unknown node) — `errors.py` untouched (G6).
+- Exact §9.3 messages as module constants (DD-0001 precedent: AR001/AR002
+  pattern) — tests and users match on them.
+- Build pipeline: collect artifacts via `ws.all_artifacts()` (skip empty-id /
+  degraded, G8) + specs via `ws.all_specs()` → nodes; structured edges from
+  fields (`req:`, `hld:`, `# uc:`, `# req:`); prose edges from bodies via the
+  `\b(REQ|UC|HLD|DD)-\d{4}\b` scan + kind-pair legality filter; self-edges
+  dropped and recorded (path, line, id); dangling targets kept + flagged;
+  `trace_sources` contribute CODE edges typed by file location (tests/ →
+  `test_covers_*`, else `code_implements_dd`).
+- Single sequential pass per source; no lookahead; no network, no LLM, no
+  subprocess (DD-0002 header: deterministic core).
+- `explain`: text report (summary, out/in grouped by type, roll-up,
+  `(missing)` markers) + `--format=json` shape `{"node", "out", "in",
+  "reaches"}` keys sorted; `TraceNotFound` lists 3 closest ids via
+  `difflib.get_close_matches`.
+
+## DoD
+- [ ] `pytest tests/unit/test_trace.py` green; full suite green.
+- [ ] `ruff` + `mypy` clean; `check_specs.py` green.
+- [ ] No DD-0001 file modified.
+- [ ] Commit: `feat: trace graph builder and queries (REQ-0001)`.
+
+## Work state
+- todo

@@ -1,0 +1,47 @@
+---
+id: DD-0002c
+kind: dd
+title: "DD-0002c — Failing tests: TraceGraph.build structured edges"
+status: todo
+---
+
+# DD-0002c — Failing tests: `TraceGraph.build` (issue #17, part 2)
+
+## Objective
+Failing tests for graph construction from structured fields, determinism, and
+the duplicate-id build error. Appends a "build" section to
+`tests/unit/test_trace.py` (DD-0001 precedent: one file per module, sections
+grow across slices).
+
+## Requirements
+- `docs/DD-0002.md` §1 (as amended): `EDGE_TYPES`, `build(ws,
+  trace_sources=())`, node/edge determinism, `TraceBuildError`. HLD §9.2
+  (determinism). Fixture tree built with `tmp_path` mirroring the repo's real
+  artifacts (REQ/UC/HLD/DD md + specs).
+
+## Test inventory (minimum)
+- Structured edges, one per derivable type: UC `req:` → `uc_covers_req`;
+  HLD `req:` → `hld_fulfills_req`; DD `hld:` → `dd_details_hld`; SPEC
+  `# uc:` → `spec_implements_uc`; SPEC `# req:`/`@REQ-` tags →
+  `uc_covers_req`-equivalent spec→REQ edge per amended §1.
+- `EDGE_TYPES` pins the full 12-entry table, name → (from_kind, to_kind),
+  child→parent direction (G1).
+- Determinism: nodes sorted by id; `edges()` sorted by (type, frm, to); two
+  builds over identically-populated trees are `==`; dict-iteration order of
+  front matter never leaks (build tree with reversed field order → same edge
+  list).
+- Duplicate node id (two files, same `id:`): `TraceBuildError`, message names
+  both paths and the fix (rename one id or delete one file), per HLD §9.3.
+- Empty-id / degraded artifacts (WA001) are skipped as nodes, never crash
+  (G8); their warnings remain visible via `all_artifacts()` (cross-check with
+  slice b's contract).
+- `edges()` filters: `type=`, `frm=`, `to=`, combinations; empty result is
+  `[]`, never None.
+
+## DoD
+- [ ] Section fails on `import dod.trace` — red for the right reason.
+- [ ] Suite otherwise green; `ruff` + `mypy` + `check_specs.py` green.
+- [ ] Commit: `test: add failing trace-graph build tests (REQ-0001)`.
+
+## Work state
+- todo

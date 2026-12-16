@@ -1,0 +1,51 @@
+---
+id: DD-0002d
+kind: dd
+title: "DD-0002d — Failing tests: prose extraction, self-edges, dangling, TraceSource"
+status: todo
+---
+
+# DD-0002d — Failing tests: prose + injected sources (issue #17, part 3)
+
+## Objective
+Failing tests for body-text edge extraction with the kind-pair legality
+filter, dropped self-edges, dangling edges, and `TraceSource` injection.
+Appends a "prose" section to `tests/unit/test_trace.py`.
+
+## Requirements
+- `docs/DD-0002.md` §1 (prose rules + `TraceSource` as amended) and §4
+  (self-edge drop, dangling-keep semantics); DD §5 test hooks ("UC body
+  mentioning HLD → dropped; DD body mentioning REQ → kept").
+
+## Test inventory (minimum)
+- Candidate regex `\b(REQ|UC|HLD|DD)-\d{4}\b` collects from bodies; each
+  candidate typed by kind-pair legality against the source node's kind:
+  - UC body mentioning `REQ-0001` → `uc_covers_req` kept (UC→REQ legal).
+  - UC body mentioning `UC-0002` (itself or another UC) → dropped silently
+    (no (UC,UC) edge; cross-references are normal).
+  - UC body mentioning `HLD-0001` → dropped (no (UC,HLD) edge type).
+  - DD body mentioning `REQ-0001` → `dd_fulfills_req` kept.
+  - HLD body mentioning `HLD-0001` → dropped.
+- Self-edge: an artifact whose body cites its own id → edge dropped at build;
+  the drop is exposed for TR002 formatting: (path, line, id) recorded
+  (DD-0003 owns the Finding — G3 split).
+- Dangling: body/field cites `REQ-9999` with no such node → edge kept and
+  marked dangling (queryable via `edges()`; `explain` prints `(missing)`);
+  no exception at build.
+- `TraceSource` injection: a fake source (dict-backed, mirroring DD-0003 §2's
+  `CodeIndex.traces` shape) contributes edges — file under `tests/` citing
+  `DD-0001` → `test_covers_dd`; citing `UC-0002` → `test_covers_uc`; file
+  outside `tests/` citing `DD-0001` → `code_implements_dd`; citing an
+  illegitimate pair → dropped. Default `trace_sources=()` → zero CODE edges,
+  graph builds fine without touching source files (DD §1: M3 never imports
+  M4's scanner).
+- Line numbers: prose-derived and source-derived edges carry the citing
+  file+line for finding messages (HLD §9.2 rule 3).
+
+## DoD
+- [ ] Section red on the un-amended/un-implemented contract — right reason.
+- [ ] Suite otherwise green; `ruff` + `mypy` + `check_specs.py` green.
+- [ ] Commit: `test: add failing prose-extraction and trace-source tests (REQ-0001)`.
+
+## Work state
+- todo

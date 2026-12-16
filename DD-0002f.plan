@@ -1,0 +1,48 @@
+---
+id: DD-0002f
+kind: dd
+title: "DD-0002f — Failing tests: index render and sync"
+status: todo
+---
+
+# DD-0002f — Failing tests: `src/dod/index.py` (issue #17, part 5)
+
+## Objective
+Failing tests for the index table renderer and sentinel-based sync. New file
+`tests/unit/test_index.py`.
+
+## Requirements
+- `docs/DD-0002.md` §2 (format is public contract) + §4 IX rows (as amended:
+  DD-0002 detects, DD-0003 formats); HLD-0001 §3 index contract; DD §5 test
+  hooks ("golden before/after, sentinel preservation with hostile surrounding
+  text, idempotence").
+
+## Test inventory (minimum)
+- `render_table(graph)` golden: header + separator exactly per §2; rows
+  sorted by REQ id; a REQ with no edges still gets a row of dashes (gaps are
+  shown on purpose); cells list ids sorted, comma-separated; >6 ids collapse
+  to `first, … (+N)`; Tests column groups file paths relative to repo root;
+  Collateral column present (all `—` until DD-0005 collects collateral).
+- `sync_index(ws, graph) -> bool`:
+  - replaces content between `<!-- dod:index:begin -->` / `<!-- dod:index:end
+    -->` only — hostile text before/after the block survives byte-identical;
+  - appends the block when the file has no sentinels (file may not exist →
+    created);
+  - returns True when the file changed, False when already current
+    (**idempotence**: second call on synced file returns False, bytes
+    unchanged);
+  - never touches text outside the sentinels (diff pin).
+- Sentinel states for IX001 detection (amended §2 helper): paired → ok;
+  begin without end → unpaired; no file / no sentinels → absent. (Findings
+  IX001/2/3 formatting is DD-0003's — G3 split; these tests pin only the
+  detection primitive.)
+- Determinism: two syncs from identical graphs produce identical bytes; no
+  timestamps in output.
+
+## DoD
+- [ ] File red on `import dod.index` — right reason.
+- [ ] Suite otherwise green; `ruff` + `mypy` + `check_specs.py` green.
+- [ ] Commit: `test: add failing index render and sync tests (REQ-0001)`.
+
+## Work state
+- todo

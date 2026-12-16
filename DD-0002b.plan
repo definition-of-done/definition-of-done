@@ -1,0 +1,43 @@
+---
+id: DD-0002b
+kind: dd
+title: "DD-0002b — Failing tests: Workspace collection"
+status: todo
+---
+
+# DD-0002b — Failing tests: `src/dod/collection.py` (issue #17, part 1)
+
+## Objective
+Write the failing pytest suite for the `Workspace` collection contract as
+amended in slice a. Tests only; green comes with slice g.
+
+## Requirements
+- `docs/DD-0002.md` §2 (as amended): `Workspace`, `all_artifacts()`,
+  `all_specs()`, `problems`. STD-0001: independent tests, `tmp_path` only, no
+  `conftest.py`. File: `tests/unit/test_collection.py` (issue #17 names
+  `tests/test_collection.py`-adjacent scope; `tests/unit/` convention wins,
+  deviation recorded in DD-0002.plan).
+
+## Test inventory (minimum; refine while writing)
+- Layout resolution: complete `.dod/` (docs/ + specs/) → `docs_dir`/`specs_dir`
+  under `.dod/`; bare `.git/` workspace → root `docs/` + `specs/`; missing
+  dirs → empty, not an error.
+- `root` matches `discover()`'s return for the same tree (integration with
+  DD-0001, imported read-only).
+- `all_artifacts()`: sorted by path; only `docs/**/*.md`; degraded artifacts
+  (WA001) included with `warnings`; `problems` collects `InvalidArtifact`
+  messages for id-less files and the walk continues (HLD §9.2: never silently
+  skip); non-md files ignored.
+- `all_specs()`: id from `# id:` comment (fallback: filename stem), `uc` from
+  `# uc:`, `reqs` from `# req:` plus every `@REQ-xxxx` tag in the body;
+  sorted; malformed header lines tolerated (missing keys → empty, never raise).
+
+## DoD
+- [ ] All tests fail on import (`No module named dod.collection` or the
+      amended contract's absence) — red for the right reason.
+- [ ] `pytest -q` otherwise green (DD-0001's 64 untouched); `ruff` + `mypy`
+      clean; `check_specs.py` green.
+- [ ] Commit: `test: add failing workspace collection tests (REQ-0001)`.
+
+## Work state
+- todo

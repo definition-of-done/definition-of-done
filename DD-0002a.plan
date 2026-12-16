@@ -1,0 +1,57 @@
+---
+id: DD-0002a
+kind: dd
+title: "DD-0002a — Amend DD-0002 §1–§4: resolve planning gaps G1–G8"
+status: todo
+---
+
+# DD-0002a — Doc amendments (docs-only slice)
+
+## Objective
+Amend `docs/DD-0002.md` so every interface the tests will pin exists in the
+contract first (Golden Rule: artifact chain before code). Resolve G1–G8 as
+recommended in `DD-0002.plan`; record each resolution with its reason and the
+rejected alternative.
+
+## Requirements
+- REQ-0001 (tooling foundation); DD-0002 §1–§5; HLD-0001 §9.2/§9.3;
+  ARCH-0001 §4.1. AGENTS.md §4: no code before the contract exists.
+- **DD-0001 read-only**: `docs/DD-0001.md` and everything DD-0001 owns are
+  not touched by this slice.
+
+## Scope of edits (all in `docs/DD-0002.md`)
+1. **§1** — edge-direction convention note (G1: child→parent; ARCH/HLD tables
+   describe the same links parent→child); `build(self, ws, trace_sources=())`
+   signature (G2); `TraceSource` Protocol definition matched to DD-0003 §2's
+   `CodeIndex` (`.traces: dict[str, list[tuple[Path, int]]]`); edge-typing
+   rule for Trace-comment citations (tests/ → `test_covers_*`, else
+   `code_implements_dd`; illegitimate kind-pairs dropped like prose);
+   `TraceBuildError(DodError)` for duplicate ids (G6); empty-id/degraded
+   artifacts skipped as nodes (G8); `orphans(kind)` semantics (zero edges of
+   any type); ROLE/ENTRY table entries are public surface with no M3 collector
+   this slice.
+2. **§2** — index path resolution (G7: `.dod/docs` + `.dod/specs` when a
+   complete `.dod/` exists, else root `docs/` + `specs/`); `Workspace`
+   collection contract moved here from DD-0001 §2's deferral note (G4/G5/G8:
+   `collection.py` module, `all_artifacts()`, `all_specs()` spec-header
+   reader, `problems` list); sentinel-state helper name for IX001 detection.
+3. **§4** — ownership-split note (G3): DD-0002 detects and exposes (dangling
+   flag, dropped self-edges with path+line, sentinel state); DD-0003's
+   `check_trace`/`check_index` format TR001/TR002/IX001-3 Findings. DD-0002's
+   own human-facing texts (TraceNotFound, explain rendering) unchanged.
+4. **New §10 revision log** — each amendment as a dated entry with decision,
+   reason, rejected alternative (DD-0001 §9 pattern).
+
+## Human-gated item (do not execute without confirmation)
+- G1 option: one-line clarifying note at HLD-0001 §3.1 ("edge direction is
+  child→parent per DD-0002 §1 EDGE_TYPES; this table lists links in reading
+  order"). HLD is approved upstream text — propose, don't edit unilaterally.
+
+## DoD
+- [ ] G1–G8 all recorded in DD-0002.md with decision + reason + alternative.
+- [ ] No other doc edited (except the human-gated HLD note, if confirmed).
+- [ ] `python scripts/check_specs.py` green (specs untouched).
+- [ ] Commit: `docs: amend DD-0002 §1–§4, resolve G1–G8 for Stage 5 (REQ-0001)`.
+
+## Work state
+- todo

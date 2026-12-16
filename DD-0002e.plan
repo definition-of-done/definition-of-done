@@ -1,0 +1,47 @@
+---
+id: DD-0002e
+kind: dd
+title: "DD-0002e — Failing tests: queries, explain, TraceNotFound"
+status: todo
+---
+
+# DD-0002e — Failing tests: `reachable`/`orphans`/`explain` (issue #17, part 4)
+
+## Objective
+Failing tests for the query API and `dod trace` rendering primitives.
+Appends a "queries" section to `tests/unit/test_trace.py`.
+
+## Requirements
+- `docs/DD-0002.md` §1 (`reachable`, `orphans`) and §3 (`explain`, JSON,
+  TraceNotFound exact text); DD §5 ("cycles must terminate: visited set").
+
+## Test inventory (minimum)
+- `reachable(node, direction=...)`: forward and backward on a small graph;
+  `types=` filter restricts traversal to named edge types; **cycle**
+  (A→B→A) terminates and returns the finite set; unreachable node → itself
+  only or empty per amended §3 (pin whichever the amendment states).
+- `orphans(kind)`: nodes of *kind* with zero edges of any type (G-index note);
+  deliberate orphan in fixture; non-orphaned node of same kind absent; other
+  kinds' nodes never appear.
+- `explain(graph, node_id)` golden output: node summary line; outgoing edges
+  grouped by type; incoming likewise; reachability roll-up in the DD's form
+  ("reaches 2 UCs, 3 specs, 12 tests"); dangling targets printed with
+  `(missing)`; deterministic text (no timestamps, sorted groups).
+- `explain` JSON format: `{"node": ..., "out": [...], "in": [...],
+  "reaches": {...}}` with keys sorted; byte-stable across two runs (HLD
+  §9.2).
+- Unknown id → `TraceNotFound`: message per DD §3 exact text
+  (`no node 'UC-0099' — no matching node in the graph. Check the id, or run
+  'dod trace' to see what the graph contains.`) plus the 3 closest ids from
+  `difflib.get_close_matches`; empty graph → same behavior, closest list may
+  be empty.
+- `explain` on a degraded/skipped node's id → TraceNotFound (degraded
+  artifacts are not nodes, G8).
+
+## DoD
+- [ ] Section red — right reason.
+- [ ] Suite otherwise green; `ruff` + `mypy` + `check_specs.py` green.
+- [ ] Commit: `test: add failing trace query and explain tests (REQ-0001)`.
+
+## Work state
+- todo

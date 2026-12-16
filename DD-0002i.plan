@@ -1,0 +1,47 @@
+---
+id: DD-0002i
+kind: dd
+title: "DD-0002i — Implement index.py (green f) and close out DD-0002"
+status: todo
+---
+
+# DD-0002i — Implement `src/dod/index.py` + closeout (issue #18, part 3)
+
+## Objective
+Implement `render_table`, `sync_index`, and the sentinel-state helper per
+amended DD-0002 §2 until `tests/unit/test_index.py` (slice f) is green; then
+close out the DD: full gates, plan status flips, issues #17/#18 closed with
+audit comments, everything pushed.
+
+## Requirements
+- `docs/DD-0002.md` §2 as amended (index format is public contract — pin the
+  exact sentinel lines and table shape byte-for-byte in tests first, already
+  done in slice f).
+- `# Trace: DD-0002 §N` on public units; "why" comments; zero runtime
+  dependencies; imports read-only from DD-0001/DD-0002 modules.
+
+## Implementation notes
+- `sync_index` is a pure text operation: locate sentinels, replace between
+  them, or append the block; never reformat anything outside; return changed
+  bool. Unpaired sentinels: detection helper reports the state (IX001 is
+  DD-0003's Finding — G3); the `--fix` rewrite semantics belong to DD-0003
+  §4 / DD-0004, not here.
+- `render_table`: rows sorted by REQ id; dash rows for edge-less REQs; cells
+  sorted, `>6 → first, … (+N)`; Tests column paths relative to repo root;
+  Collateral column all `—` until DD-0005.
+
+## Closeout checklist
+- [ ] Full suite green: `.venv/bin/python -m pytest -q` (64 + all DD-0002
+      tests); `ruff check src tests scripts`; `mypy`;
+      `scripts/check_specs.py` GATE PASS.
+- [ ] `DD-0002.plan` status → done with true commit list; slices b–i work
+      states updated (honest records, DD-0001 lessons applied — no false
+      "done" claims).
+- [ ] `docs/DD-0002.md` §10 revision log complete (slice a entries verified).
+- [ ] Push to main; close #17 and #18 with audit comments listing commits and
+      gate results (DD-0001 closeout pattern).
+- [ ] Commit(s): `feat: index renderer and sync (REQ-0001)`, then
+      `docs: close out DD-0002 plans and revision log (REQ-0001)`.
+
+## Work state
+- todo
