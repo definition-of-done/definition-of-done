@@ -5,6 +5,12 @@ Why: every CLI command starts by locating the workspace, and WS001 is the
 single error users see when they run outside one. The tests pin the walk-up
 rule, the precedence when several markers exist, and the exact WS001 text
 (DD-0001 §2) including the "no .git fallback" clause.
+
+Scenario coverage: @UC-0003-S1 — this suite is its Stage 5 evidence for the
+tests-first and declared-scope clauses (written before implementation, tests/
+only, AGENTS.md §6). No approved scenario covers discovery behavior at unit
+level; @UC-0003-S2-S4 are enforced by the Stage 6/7 gates and trace tooling
+(DD-0002, DD-0003, DD-0004), which will cite these suites when they land.
 """
 
 from __future__ import annotations

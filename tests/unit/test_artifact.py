@@ -5,6 +5,12 @@ Why: the loader is the single door through which every downstream consumer
 (validator, tracer, CLI) reads an artifact. These tests pin the exact
 AR001/AR002 texts (HLD-0001 §9.2), the degraded-document fallback (WA001),
 and the id/derived-type rules so error handling can never drift.
+
+Scenario coverage: @UC-0003-S1 — this suite is its Stage 5 evidence for the
+tests-first and declared-scope clauses (written before implementation, tests/
+only, AGENTS.md §6). No approved scenario covers loader behavior at unit
+level; @UC-0003-S2-S4 are enforced by the Stage 6/7 gates and trace tooling
+(DD-0002, DD-0003, DD-0004), which will cite these suites when they land.
 """
 
 from __future__ import annotations
