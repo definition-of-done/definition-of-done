@@ -22,10 +22,11 @@ __all__ = ["Artifact", "load_artifact"]
 
 # Why: exact texts are contract (DD-0001 §3, pinned by tests) — tests and
 # users match on them, so they are constants here, never inline format
-# strings.
-AR001 = "Artifact not found: {path}. Run 'dod init' to create a workspace."
-AR002 = "Invalid artifact {path}: field 'id' is required (line 1)."
-WA001 = (
+# strings. Private per STD-0001 §2: the raise sites below are the only
+# consumers; they are not part of the declared public interface.
+_AR001 = "Artifact not found: {path}. Run 'dod init' to create a workspace."
+_AR002 = "Invalid artifact {path}: field 'id' is required (line 1)."
+_WA001 = (
     "Warning [WA001] {path}:1: malformed front matter; treating file as "
     "having no metadata. Fix the '---' block."
 )
@@ -62,7 +63,7 @@ def load_artifact(path: Path) -> Artifact:
     not a scalar; malformed blocks degrade instead of raising (WA001).
     """
     if not path.is_file():
-        raise ArtifactNotFound(AR001.format(path=path))
+        raise ArtifactNotFound(_AR001.format(path=path))
 
     text = path.read_text(encoding="utf-8")
     lines = text.splitlines(keepends=True)
@@ -78,7 +79,7 @@ def load_artifact(path: Path) -> Artifact:
                 path=path,
                 data={},
                 body=text,
-                warnings=[WA001.format(path=path)],
+                warnings=[_WA001.format(path=path)],
                 degraded=True,
             )
         # Why: splitlines(keepends=True) keeps the body byte-identical;
@@ -89,7 +90,7 @@ def load_artifact(path: Path) -> Artifact:
 
     raw_id = data.get("id")
     if not isinstance(raw_id, str) or not raw_id.strip():
-        raise InvalidArtifact(AR002.format(path=path))
+        raise InvalidArtifact(_AR002.format(path=path))
 
     return Artifact(
         id=raw_id,
