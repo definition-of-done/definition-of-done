@@ -74,6 +74,7 @@ slice appends its section to the module's test file (DD-0001 precedent:
 | G6 | Duplicate node id: DD §4 says "build error → exit 1" but names no class. | Module-local `TraceBuildError(DodError)` in `trace.py` (import `DodError`, do not edit `errors.py`); message per §9.3 lists both paths and the fix. CLI exit mapping stays DD-0004's job. |
 | G7 | Index path: `docs/index.md` — under `.dod/docs/` or root `docs/`? | `Workspace.docs_dir`: `.dod/docs` + `.dod/specs` when a complete `.dod/` exists, else root `docs/` + `specs/` (this repo: root). Record in DD-0002 §2. |
 | G8 | `all_artifacts()` failure semantics: `load_artifact` raises `InvalidArtifact` on id-less files; a walker must not die on one bad file. | `all_artifacts()` returns loadable artifacts sorted by path; per-file `InvalidArtifact` messages are collected on `Workspace.problems` (never silently skipped, HLD §9.2). Graph additionally skips `degraded`/empty-id artifacts (no key) — recorded in DD-0002 §1. |
+| G9 | Shapes the tests must pin but §1–§3 left undefined: `Edge` fields, self-edge record accessor, `reachable` direction/cycle/unknown semantics, `explain` JSON entry point, index row set + column derivations. Found 2026-12-16 during test-writing prep. | **Resolved before any test was written** (Golden Rule): all five pinned in DD-0002 §1–§3 + §10 G9 entry — `Edge` dataclass, `self_edges`, `direction` ∈ {out,in}, `explain(fmt=)`, rows = REQ nodes with spelled-out derivations. No human gate needed: these are DD-0002-internal shapes with no conflicting upstream text. |
 
 Also recorded in slice a: `orphans(kind)` means "nodes of *kind* with zero
 edges of any type" (matches DD-0003 ORP001); ROLE/ENTRY edge types stay in the
@@ -85,11 +86,14 @@ public `EDGE_TYPES` table but M3 collects no role/collateral sources this slice
   `all_artifacts() -> list[Artifact]`, `all_specs() -> list[SpecHeader]`,
   `problems: list[str]`).
 - `trace.py`: `EDGE_TYPES` (12 entries, child→parent), `TraceSource` Protocol,
-  `TraceGraph` (`build(ws, trace_sources=())`, `edges(type=, frm=, to=)`,
+  `Edge` frozen dataclass (`type, frm, to, file, line, dangling`),
+  `TraceGraph` (`build(ws, trace_sources=())`, `self_edges`,
+  `edges(type=, frm=, to=)`,
   `reachable(node, direction=, types=)`, `orphans(kind)`), `explain(graph,
-  node_id)`, `TraceBuildError`, `TraceNotFound`.
-- `index.py`: `render_table(graph) -> str`, `sync_index(ws, graph) -> bool`,
-  sentinel-state helper for IX001 detection.
+  node_id, *, fmt="text")`, `TraceBuildError`, `TraceNotFound`.
+- `index.py`: `render_table(graph) -> str` (rows = REQ nodes only; column
+  derivations in §2), `sync_index(ws, graph) -> bool`,
+  `index_state(ws) -> 'ok'|'unpaired'|'absent'` sentinel primitive.
 - Determinism (HLD §9.2): nodes sorted by id; edges by (type, frm, to); JSON
   keys sorted; no timestamps anywhere.
 
