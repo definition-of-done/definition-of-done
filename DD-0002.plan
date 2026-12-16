@@ -29,6 +29,15 @@ verifiable slices.
   module-local (`FrontMatterError` precedent) — `errors.py` gains no classes.
 - Tests first: each test slice commits red-for-the-right-reason; implementation
   slices turn them green. No contract weakened to pass (Golden Rule).
+- **Red = behavioural, never a collection error** (DD-0001e precedent: "fail
+  with `NotImplementedError`/assertions, never at import/collection"). The
+  FIRST test slice for each new module also commits a stub module
+  (`collection.py` in slice b, `trace.py` in slice c, `index.py` in slice f)
+  whose signatures match the amended contract and whose bodies raise
+  `NotImplementedError`. Why: an import error interrupts pytest for the WHOLE
+  suite, breaking the "all four gates green at every commit" constraint below;
+  a stub keeps the 64 DD-0001 tests running while the new ones fail on
+  behaviour. Implementation slices g–i replace the stub bodies.
 - Zero runtime dependencies; stdlib only. Gates use `.venv/bin/python`:
   `pytest -q`, `ruff check src tests scripts`, `mypy`, `scripts/check_specs.py`.
   All four green at every commit.
@@ -41,11 +50,11 @@ verifiable slices.
 | Slice | Plan | Deliverable | Turns green | Commit shape |
 |---|---|---|---|---|
 | a | `DD-0002a.plan` | Doc amendments: resolve G1–G8 in `docs/DD-0002.md` (+ optional HLD §3.1 note, human-gated) | — (docs) | `docs:` |
-| b | `DD-0002b.plan` | Failing tests: `Workspace` collection (`tests/unit/test_collection.py`) | — | `test:` |
-| c | `DD-0002c.plan` | Failing tests: `TraceGraph.build` structured edges, determinism, duplicate-id error | — | `test:` |
+| b | `DD-0002b.plan` | Failing tests: `Workspace` collection (`tests/unit/test_collection.py`) + `collection.py` stub | — | `feat:` + `test:` |
+| c | `DD-0002c.plan` | Failing tests: `TraceGraph.build` structured edges, determinism, duplicate-id error + `trace.py` stub | — | `feat:` + `test:` |
 | d | `DD-0002d.plan` | Failing tests: prose extraction, legality filter, self-edges, dangling, `TraceSource` | — | `test:` |
 | e | `DD-0002e.plan` | Failing tests: `reachable`/`orphans`, `explain` + JSON, `TraceNotFound` | — | `test:` |
-| f | `DD-0002f.plan` | Failing tests: `render_table`, `sync_index`, sentinel states (`tests/unit/test_index.py`) | — | `test:` |
+| f | `DD-0002f.plan` | Failing tests: `render_table`, `sync_index`, sentinel states (`tests/unit/test_index.py`) + `index.py` stub | — | `feat:` + `test:` |
 | g | `DD-0002g.plan` | Implement `src/dod/collection.py` | b | `feat:` |
 | h | `DD-0002h.plan` | Implement `src/dod/trace.py` | c, d, e | `feat:` |
 | i | `DD-0002i.plan` | Implement `src/dod/index.py`; close out #17/#18 | f | `feat:` + `docs:` |
@@ -93,8 +102,15 @@ public `EDGE_TYPES` table but M3 collects no role/collateral sources this slice
   recorded: G4 approved (`collection.py`); G1 — HLD untouched, resolution
   lives in DD-0002 §1/§10 only. Commit: `docs: amend DD-0002 §1–§4, resolve
   G1–G8 for Stage 5 (REQ-0001)`.
-- No code, no tests yet.
+- 2026-12-16: **slice b done** — stub `941cb53` + 14 red tests `aee367f`
+  (64 passed + 14 failed, no interruption; ruff/mypy/check_specs green).
+  Mid-slice correction recorded in DD-0002b.plan: red must be behavioural
+  (stub module), because an import error interrupts pytest for the whole
+  suite — the same rule now pinned for the trace.py stub (slice c) and the
+  index.py stub (slice f) in the constraints above.
+- Next: slice c (`tests/unit/test_trace.py` build section + `trace.py` stub).
 
 ## Next move
-1. Slice b: `tests/unit/test_collection.py` (red).
-2. Then c–f (red tests), g–i (green + closeout), one commit per slice.
+1. Slice c: `trace.py` stub + build-section tests (red, behavioural).
+2. Then d–f (red tests), g–i (green + closeout), one commit per slice
+   (plus each module's stub commit alongside its first test slice).

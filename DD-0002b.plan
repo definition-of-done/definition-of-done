@@ -2,7 +2,7 @@
 id: DD-0002b
 kind: dd
 title: "DD-0002b — Failing tests: Workspace collection"
-status: todo
+status: done
 ---
 
 # DD-0002b — Failing tests: `src/dod/collection.py` (issue #17, part 1)
@@ -32,12 +32,32 @@ amended in slice a. Tests only; green comes with slice g.
   `# uc:`, `reqs` from `# req:` plus every `@REQ-xxxx` tag in the body;
   sorted; malformed header lines tolerated (missing keys → empty, never raise).
 
+## Decisions (2026-12-16, mid-slice correction)
+- Red must be behavioural, not a collection error (DD-0001e precedent). The
+  first run failed at import (`No module named 'dod.collection'`), which
+  INTERRUPTS pytest for the whole suite — violating the plan's "all four gates
+  green at every commit" constraint. Correction: slice b also commits a stub
+  `src/dod/collection.py` (signatures per amended §2, bodies raise
+  `NotImplementedError`), so the 14 tests fail on behaviour and DD-0001's 64
+  keep running. `SpecHeader` is a real frozen dataclass (pure data shape, zero
+  logic); `Workspace.__init__`/accessors are the stubs slice g replaces.
+- Trace anchor `UC-0002` (DD-0002's spec anchor) on the module header, matching
+  the test file.
+
 ## DoD
-- [ ] All tests fail on import (`No module named dod.collection` or the
-      amended contract's absence) — red for the right reason.
-- [ ] `pytest -q` otherwise green (DD-0001's 64 untouched); `ruff` + `mypy`
-      clean; `check_specs.py` green.
-- [ ] Commit: `test: add failing workspace collection tests (REQ-0001)`.
+- [x] Stub `src/dod/collection.py` committed FIRST:
+      `feat: collection module stub for red tests (REQ-0001)` → `941cb53`.
+- [x] All 14 tests fail with `NotImplementedError` — red for the right reason,
+      pytest collects cleanly (no interruption).
+- [x] `pytest -q` = 64 passed + 14 failed (DD-0001's 64 untouched); `ruff` +
+      `mypy` clean; `check_specs.py` green.
+- [x] Commit: `test: add failing workspace collection tests (REQ-0001)` →
+      `aee367f`.
 
 ## Work state
-- todo
+- done (2026-12-16) — `tests/unit/test_collection.py`: 14 tests (layout ×5,
+  all_artifacts ×4, all_specs ×5), real tmp_path trees, exact AR002/WA001
+  message pins, `# Trace: UC-0002` header, house style per test_workspace.py.
+  Stub `src/dod/collection.py` (`941cb53`): `SpecHeader` real frozen
+  dataclass; `Workspace.__init__`/accessors raise NotImplementedError.
+  Mid-slice correction recorded above (behavioural red, not import red).
