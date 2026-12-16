@@ -126,6 +126,33 @@ def _parse_value(rest: str, line: int) -> str | list[str]:
     return v
 
 
+def _block_list_owner(pending: str | None, item_line: str, line: int) -> str:
+    """Return the key a ``- item`` line belongs to.
+
+    Why: a block list attaches to the last key seen; a ``- item`` before
+    any key has no owner, and that is a defect to report, not something
+    to guess (DD-0001 §1 step 3).
+    """
+    if pending is None:
+        raise FrontMatterError(
+            f"block list item {item_line!r} before any key — every "
+            f"'- item' line must follow the key it belongs to",
+            line,
+        )
+    return pending
+
+
+def _list_under(data: dict[str, str | list[str]], key: str) -> list[str]:
+    """Return the list *key* owns, replacing a scalar value.
+
+    Why: a block list replaces a scalar — under the grammar the scalar was
+    never a complete value (DD-0001 §1 step 3, pinned by
+    test_parse_block_block_list_after_scalar_replaces_value).
+    """
+    current = data.get(key)
+    return current if isinstance(current, list) else []
+
+
 def parse_block(text: str, fence: str = "---") -> tuple[dict[str, str | list[str]], int]:
     """Parse a fenced front-matter block; return ``(data, consumed_lines)``.
 
@@ -159,21 +186,10 @@ def parse_block(text: str, fence: str = "---") -> tuple[dict[str, str | list[str
             i += 1
             continue
         if stripped.startswith("- "):
-            if pending is None:
-                raise FrontMatterError(
-                    f"block list item {stripped!r} before any key — every "
-                    f"'- item' line must follow the key it belongs to",
-                    i + 1,
-                )
-            item = _parse_scalar(stripped[2:].strip(), i + 1)
-            current = data.get(pending)
-            if not isinstance(current, list):
-                # Why: a block list replaces a scalar value — under the
-                # grammar the scalar was never a complete value (DD-0001
-                # §1 step 3, pinned by ..._block_list_after_scalar_replaces_value).
-                current = []
-                data[pending] = current
-            current.append(item)
+            owner = _block_list_owner(pending, stripped, i + 1)
+            items = _list_under(data, owner)
+            items.append(_parse_scalar(stripped[2:].strip(), i + 1))
+            data[owner] = items
             i += 1
             continue
         # Why partition on the UNSTRIPPED raw: leading whitespace before a
