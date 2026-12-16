@@ -10,7 +10,8 @@ status: todo
 ## Objective
 Implement `EDGE_TYPES`, `TraceSource`, `TraceGraph`, and `explain` per amended
 DD-0002 §1/§3 until the build, prose, and queries sections of
-`tests/unit/test_trace.py` (slices c/d/e) are green.
+`tests/unit/test_trace.py` (slices c/d/e) are green. Replace the slice-c stub
+bodies; signatures stay as pinned.
 
 ## Requirements
 - `docs/DD-0002.md` §1, §3, §4 as amended (G1/G2/G3/G6 resolutions). Imports

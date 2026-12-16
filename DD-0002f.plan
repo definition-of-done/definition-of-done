@@ -40,7 +40,10 @@ Failing tests for the index table renderer and sentinel-based sync. New file
   timestamps in output.
 
 ## DoD
-- [ ] File red on `import dod.index` — right reason.
+- [ ] Stub `src/dod/index.py` committed first (`render_table`, `sync_index`,
+      `index_state` signatures per amended §2, bodies raise
+      `NotImplementedError`) — red is behavioural, never a collection error.
+- [ ] File red with `NotImplementedError`; pytest collects cleanly.
 - [ ] Suite otherwise green; `ruff` + `mypy` + `check_specs.py` green.
 - [ ] Commit: `test: add failing index render and sync tests (REQ-0001)`.
 

@@ -9,8 +9,9 @@ status: todo
 
 ## Objective
 Implement the `Workspace` collection class per amended DD-0002 §2 until
-`tests/unit/test_collection.py` (slice b) is green. Nothing else: no graph,
-no index, no CLI.
+`tests/unit/test_collection.py` (slice b) is green. Replace the slice-b stub
+bodies (`NotImplementedError` → contract); signatures stay as pinned. Nothing
+else: no graph, no index, no CLI.
 
 ## Requirements
 - `docs/DD-0002.md` §2 as amended in slice a (G4/G5/G7/G8 resolutions are the

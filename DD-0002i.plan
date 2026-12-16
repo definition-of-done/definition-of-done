@@ -9,7 +9,8 @@ status: todo
 
 ## Objective
 Implement `render_table`, `sync_index`, and the sentinel-state helper per
-amended DD-0002 §2 until `tests/unit/test_index.py` (slice f) is green; then
+amended DD-0002 §2 until `tests/unit/test_index.py` (slice f) is green; replace
+the slice-f stub bodies. Then
 close out the DD: full gates, plan status flips, issues #17/#18 closed with
 audit comments, everything pushed.
 
