@@ -1,4 +1,25 @@
+---
+id: DD-0001g
+kind: dd
+title: "DD-0001g — Implémentation workspace.py (superseded; see outcome record)"
+status: done
+---
+
 # DD-0001g · Implémentation `workspace.py` (Étape 3b — workspace)
+
+## Outcome record (2026-12-16) — SUPERSEDED
+This plan targets the abandoned `dd_core` package and a `Workspace`
+dataclass API that was never built. The implemented contract (DD-0001 §2,
+as amended 2026-12-13) is: `discover(start) -> Path` — no `Workspace` class
+(deferred to DD-0002 with `all_artifacts()`); markers are a complete `.dod/`
+(`docs/` + `specs/`) or `.git/`, **not** `index.md`; an invalid `.dod/` is
+skipped and the walk continues; `WorkspaceNotFound` carries the exact WS001
+text pinned in DD-0001 §2. The tests live in `tests/unit/test_workspace.py`
+(not `tests/test_workspace.py`). Delivered in `src/dod/workspace.py`,
+commit `9fd62b2` (2026-12-13); 10 tests green since the `_make_dod` helper
+fix (`36b9ab9`). The French text below is kept as the historical record of
+the slice's original intent; where it conflicts with the outcome record,
+the outcome record wins.
 
 **Statut :** Prêt à exécuter (bloque sur DD-0001b, DD-0001d)
 **Parent :** DD-0001 (DD-0001.plan) — Slice 1
@@ -30,10 +51,10 @@ Rien d'autre.
 - `all_artifacts()` : `list[Path]` relatifs à `root`, triés, `index.md` exclu.
 
 ## Work State
-- [ ] Implémenter `Workspace` + `discover` + `all_artifacts` dans `src/dd_core/workspace.py`.
-- [ ] `pytest tests/test_workspace.py -q -p no:cacheprovider` → **tout vert**.
-- [ ] `ruff check src tests` sans erreur.
-- [ ] Commit : `feat: implement workspace discovery (REQ-0001)`.
+- Superseded — see outcome record above. Actual delivery: `discover(start)
+  -> Path` in `src/dod/workspace.py`, commit `9fd62b2` (2026-12-13);
+  `pytest tests/unit/test_workspace.py` 10/10 green; `ruff` + `mypy` clean;
+  zero runtime dependencies.
 
 ## Relevant Files
 - `src/dd_core/workspace.py` — implémentation (stub créé en b).
@@ -51,7 +72,6 @@ Rien d'autre.
 - `conftest.py` : **interdits** (STD-0001 §5).
 
 ## DoD
-- [ ] `pytest tests/test_workspace.py -q -p no:cacheprovider` → 0 échec.
-- [ ] `ruff check src tests` sans erreur.
-- [ ] Zéro dépendance runtime ajoutée.
-- [ ] Commit créé, convention `<type>: <summary> (REQ-0001)` respectée.
+- Superseded — see outcome record above; the real gates passed on
+  2026-12-16 (`a9b99f5`): pytest 64/64, ruff clean, mypy --strict clean,
+  check_specs GATE PASS, zero runtime dependencies added.

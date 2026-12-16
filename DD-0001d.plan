@@ -2,10 +2,23 @@
 id: DD-0001d
 kind: dd
 title: "DD-0001d — Failing tests: parse_block and parse"
-status: todo
+status: done
 ---
 
 # DD-0001d — Failing tests: `parse_block` / `parse`
+
+## Outcome record (2026-12-13)
+Done, commit `1b3ad75` (2026-11-14), green since `8a83c16`. Deviations from
+the text below: the tests live in `tests/unit/test_front_matter.py` (not
+`tests/test_front_matter_parse.py`) and also cover `render` round-trip and
+the artifact loader (siblings e/h). Two pins below were superseded by the
+human decision 2026-11-15 and the committed tests: block lists are
+**allowed** (not rejected), and a ` #`-prefixed inline comment **is**
+stripped from plain values (`id: UC-0003 # note` → `UC-0003`); `C:\path`
+still survives verbatim. Two `consumed == 6` pins were arithmetic errors
+against §1's definition and were corrected to 5 in `36b9ab9` (recorded in
+DD-0001 §9). Indented keys remain rejected; indented block-list items are
+accepted (HLD-0001 §2.1).
 
 ## Objective
 Write the failing pytest suite for the §1 grammar — `parse_block` and
@@ -29,7 +42,7 @@ Write the failing pytest suite for the §1 grammar — `parse_block` and
   that is what makes indented lines a rejection.
 
 ## Work state
-- todo
+- done — see outcome record above
 
 ## Relevant files
 - `tests/test_front_matter_parse.py` — create.

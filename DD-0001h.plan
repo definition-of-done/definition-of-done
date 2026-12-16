@@ -1,4 +1,29 @@
+---
+id: DD-0001h
+kind: dd
+title: "DD-0001h — Implement Artifact/load() and close the slice (superseded; see outcome record)"
+status: done
+---
+
 # Plan: DD-0001h — Implement Artifact/load() and close the slice
+
+## Outcome record (2026-12-16) — SUPERSEDED
+The API planned below never existed and was never needed. The implemented
+contract (DD-0001 §3, as amended 2026-12-13) is `load_artifact(path) ->
+Artifact` in `src/dod/artifact.py` (not `src/dod/artifacts.py`, not a
+`load()` classmethod): `ArtifactNotFound` (AR001) for a missing file,
+`InvalidArtifact` (AR002) for a missing/empty/non-scalar `id`, and WA001
+degradation (empty data, whole text as body, `degraded=True`) for a
+malformed block — never an exception. `NoSourceError`,
+`MultipleSourcesError`, `EmptySourceError`, and `GherkinSyntaxError` do not
+exist; Gherkin parsing is not the artifact loader's job (`scripts/check_specs.py`
+uses the installed `gherkin` dev extra). The §4 bold-header fallback is
+deferred (DD-0001 §4 status note). Delivered in commit `9fd62b2`
+(2026-12-13) with `src/dod/errors.py` (`DodError` → `WorkspaceNotFound` /
+`ArtifactNotFound` / `InvalidArtifact`) and the rewritten `src/dod/__init__.py`;
+12 artifact tests green since `9fd62b2`. The text below is kept as the
+historical record; where it conflicts with the outcome record, the outcome
+record wins.
 
 ## Objective
 Implement `src/dod/artifacts.py` until `tests/test_artifacts.py` is green,
@@ -32,7 +57,9 @@ DD-0001 slice and closes issue #16.
 - R6 — Docstrings cite DD-0001 §3; STD §6 messages.
 
 ## Work State
-- **Status:** not started
+- **Status:** done (2026-12-13) — superseded API, see outcome record above;
+  the slice closed the DD-0001 epic with all gates green (2026-12-16,
+  `a9b99f5`); issue #16 closes on push.
 
 ## Relevant Files
 - `src/dod/artifacts.py`: the implementation.

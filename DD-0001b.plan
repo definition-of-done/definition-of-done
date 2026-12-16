@@ -2,10 +2,16 @@
 id: DD-0001b
 kind: dd
 title: "DD-0001b — Package skeleton: pyproject and dod module stubs"
-status: todo
+status: done
 ---
 
 # DD-0001b — Package skeleton: pyproject and dod module stubs
+
+## Outcome record (2026-12-13)
+Done, commit `637bbc0` (2026-11-14): `pyproject.toml` + `src/dod/` module
+stubs + plan tree. The stubs' signatures were later replaced by the tested
+contract (see DD-0001.plan "Binding constraints"); the package name is `dod`
+as planned — the `dd_core` name in some sibling plans is stale.
 
 ## Objective
 Create the installable `dod` package skeleton — `pyproject.toml` plus the
@@ -30,7 +36,7 @@ without touching project structure.
 - `tests/__init__.py` created here; no `conftest.py` (STD-0001).
 
 ## Work state
-- todo
+- done — see outcome record above
 
 ## Relevant files
 - `pyproject.toml` — create.

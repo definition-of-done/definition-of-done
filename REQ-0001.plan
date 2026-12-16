@@ -20,17 +20,16 @@ Completed
 - Stages 1–3 approved (#2/#3/#4). Stage-4 set (HLD-0001/0002, DD-0001..0005) posted for signoff on #10.
 - docs/STD-0001.md coding standards written (clean code, kept simple; cites HLD-0001 §7 deps, §1 layout, §9/§9.3 errors+messages). Commit db81bac, pushed. APPROVED in chat 2026-11-07; status flipped, commit 6eba1ec, pushed.
 - Stage-5 breakdown posted: plan comment on #10 (https://github.com/definition-of-done/definition-of-done/issues/10#issuecomment-6707102922) and DD-0001 T0–T9 checklist on #15 (https://github.com/definition-of-done/definition-of-done/issues/15#issuecomment-6707103058). Checklist on #15 is the live tick-list for DD-0001.
+- #10 Stage-4 signoff closed. DD-0001 (#15/#16) executed 2026-11-14 → 2026-12-16: skeleton 637bbc0, failing tests 1b3ad75; then doc amendment of DD-0001 §1–§9 + HLD-0001 §2.1/M1/§4 to the tested contract 015611f, test-pin fixes 36b9ab9, workspace + errors + artifact 9fd62b2, front-matter rework 8a83c16, ruff/mypy clean a9b99f5. Gates 2026-12-16: pytest 64/64, ruff clean, mypy --strict clean, check_specs GATE PASS (6 specs). Honest plan records for slices a–h committed (DD-0001.plan is the index; DD-0001f's false "done 2026-11-22" retracted in its outcome record). Issues #15/#16 close on push.
 Active
-- Nothing in flight — all content committed and pushed; waiting on #10 signoff.
+- Nothing in flight — DD-0001 complete; all its commits pushed and issues #15/#16 closed. Next pair is DD-0002 (#17/#18).
 Blocked
-- #10 Stage-4 signoff requires a named human comment approved / approved-with-conditions.
 - #7 market validation: 4 of 5 conversations remain (owner-side; steve done at 3/5 signals).
-- Stage-5 pairs (#15→#24), Stage-6/7/8 (#25, #26, #9), parallel tracks (#6, #8, #11, #12) all blocked on #10.
+- Stage-5 pairs #19→#24, Stage-6/7/8 (#25, #26, #9) follow in dependency order; parallel tracks (#6, #8, #11, #12) unchanged.
 Next Move
-1. On #10 signoff: amend ARCH-0001 with the v3 baseline pointer, flip REQ-0001 front matter to stage: stage-5, commit.
-2. Start #15 at T0 (test harness: pytest config, conftest fixtures, empty src/dod/__init__.py) and work the T0–T9 checklist on #15; then #17→#24 in dependency order, decomposing each DD when it goes active. All Stage 5 code follows STD-0001.
-3. At #23/#24 (DD-0005): resolve in writing that DD-0005 §5 references to a validate subcommand and traces_to edge have no counterpart in DD-0004 §4 / DD-0002 EDGE_TYPES — amend the doc (likely reword to entry_supports/entry_evidence and dod check) rather than inventing surface.
-4. Keep committing docs/feat/fix with (REQ-0001) suffix; push to main.
+1. Decompose DD-0002 when #17 goes active (tests first: trace graph + index builder), then implement (#18). Carry forward the DD-0001 lesson: the committed tests are the executable contract — amend governing docs before regenerating code, and record every supersession in the DD's §9.
+2. At #23/#24 (DD-0005): resolve in writing that DD-0005 §5 references to a validate subcommand and traces_to edge have no counterpart in DD-0004 §4 / DD-0002 EDGE_TYPES — amend the doc (likely reword to entry_supports/entry_evidence and dod check) rather than inventing surface.
+3. Keep committing docs/feat/fix with (REQ-0001) suffix; push to main.
 Relevant Files
 - docs/STD-0001.md: coding standards (binding on all src/ and tests/ code from first Stage-5 commit).
 - docs/HLD-0001.md: §9.3 message standard (normative), §9.1 exit mapping, §4 CLI table, §5 check registry, §1 layout, §10 test workspaces.
@@ -41,7 +40,8 @@ Relevant Files
 Important Context
 - Tooling hazard: read/edit tools have returned stale content for repo docs (phantom sections, old versions). Ground truth = shell cat/sed/grep + git diff; verify edits and commits (git log/git status) immediately after making them.
 - Repo definition-of-done/definition-of-done, branch main; REQ-0001.plan now tracked in git (this commit).
-- gh issue view fails (Projects-classic GraphQL deprecation) — use gh api repos/definition-of-done/definition-of-done/issues/N.
-- Spec gate: /tmp/opencode/gherkin-venv/bin/python scripts/check_specs.py (throwaway venv; recreate with python3 -m venv + pip install gherkin-official if missing).
+- gh auth repaired by the human 2026-12-16 (account pappes, keyring, scopes include repo); `gh issue view`/`gh api` work again.
+- Gates run from the project venv: `.venv/bin/python -m pytest -q`, `.venv/bin/python -m ruff check src tests scripts`, `.venv/bin/python -m mypy`, `.venv/bin/python scripts/check_specs.py` (gherkin-official is a dev extra installed in .venv — the old /tmp throwaway venv is no longer needed). Bare `python` is 2.7; never use it.
+- 2026-12-16: plan files are being translated to English in a separate session. That translation must not change content, intent, statuses, or commit references. After it lands, diff the translated plans against the committed versions (git diff) and verify no fact drifted.
 - Naming resolved 2026-11-07: `dod` and "Definition of Done" are interchangeable for the tool (org is definition-of-done); `sdlc`/SDLC means the generic process only, never the tool. Issue bodies #15-#22/#26 fixed: sdlc/... module paths replaced with the DD-correct dod/ modules (incl. DD-0003 gates/checks/codescan, DD-0004 +init.py) and #26 quickstart now `dod check` + `dod trace --require REQ-0001`.
 - DD module map: DD-0001 = frontmatter/workspace/artifacts (FM001/FM002/AR001/AR002/WS001); DD-0002 = trace.py/index.py (EDGE_TYPES, TraceGraph, TR001/TR002/IX001/IX002); DD-0003 = gates framework + checks.py + codescan.py (Finding/CheckResult/register/run_all); DD-0004 = cli.py/report.py/init.py (exit codes 0/1/2, templates as package data); DD-0005 = collateral.py/collateral_schema.py (parse_block with fence="+++", Entry, validate).

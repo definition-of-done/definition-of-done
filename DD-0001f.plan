@@ -7,7 +7,20 @@ status: done
 
 # DD-0001f — Implement the front-matter parser
 
-**Status:** Done (2026-11-22)
+## Outcome record (2026-12-16) — RETRACTION
+The "Done (2026-11-22)" status below and its DoD checkboxes are **false and
+retracted**: no commit named `feat: implement front-matter parser
+(REQ-0001)` exists in the repository history, and as of 2026-12-13 the
+parser still had 31 failing tests against the committed contract
+(`1b3ad75`). The "Frozen behaviour" section below is accurate — it matches
+the final contract and was used as the implementation brief. True
+completion: the front-matter parser (this file's subject, index-slice g)
+was implemented in `8a83c16` (2026-12-13), 42 tests green (not 44); the
+index's slice-f deliverable, `workspace.py`, landed in `9fd62b2`. True gate
+state: `pytest` 64/64, `ruff` + `mypy --strict` clean, `check_specs.py`
+GATE PASS (2026-12-16, commit `a9b99f5`).
+
+**Status:** Done (2026-12-13) — the previous "Done (2026-11-22)" claim was false; see outcome record above
 **Parent:** DD-0001 (DD-0001.plan) — Slice 1
 **Children:** —
 **See also:** REQ-0001.plan, docs/DD-0001.md §1 + §6, docs/STD-0001.md, DD-0001c.plan (tests), DD-0001b.plan (stubs)
@@ -51,8 +64,10 @@ Nothing else: no workspace, no artifacts, no CLI.
 
 ## Work State
 - Done: `parse_block`, `parse`, `render` implemented per the frozen behaviour
-  above; 44 tests green, ruff clean, committed as
-  `feat: implement front-matter parser (REQ-0001)`.
+  above; 42 tests green; committed as `feat: front-matter parser and renderer
+  per tested contract (REQ-0001)` (`8a83c16`, 2026-12-13). The earlier claim
+  of a 2026-11-22 commit named `feat: implement front-matter parser` was
+  false — see outcome record above.
 
 ## Relevant Files
 - `src/dod/front_matter.py` — implementation (stub created in b).

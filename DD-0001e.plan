@@ -1,4 +1,24 @@
+---
+id: DD-0001e
+kind: dd
+title: "DD-0001e — Failing tests: artefact loading, errors, fallback"
+status: done
+---
+
 # Plan: DD-0001e — Failing tests: artefact loading, errors, fallback
+
+## Outcome record (2026-12-13)
+Done, commit `1b3ad75` (tests), green since `9fd62b2`. Deviations from the
+text below: the tests live in `tests/unit/test_artifact.py` (12 tests, not
+`tests/test_artifacts.py`) and pin the implemented contract —
+`load_artifact(path) -> Artifact` with `ArtifactNotFound` (AR001),
+`InvalidArtifact` (AR002), and WA001 degradation for malformed blocks.
+The planned `load()`, `ArtifactError`, `kind` taxonomy
+(`requirement|design|task|note|test`), and bold-header fallback tests are
+superseded: `type` is derived by stripping the trailing id serial, and the
+§4 fallback is deferred (DD-0001 §4 status note). The render round-trip
+tests — the index's slice-e deliverable — landed in
+`tests/unit/test_front_matter.py` in the same commit.
 
 ## Objective
 Write `tests/test_artifacts.py` covering DD-0001 §3–§4 — `load()`, the
@@ -37,7 +57,7 @@ issue #15.
   descriptive names, no network, no repo workspace.
 
 ## Work State
-- **Status:** not started
+- **Status:** done (2026-12-13) — see outcome record above
 
 ## Relevant Files
 - `tests/test_artifacts.py`: the only file this sub-plan creates.

@@ -2,10 +2,20 @@
 id: DD-0001c
 kind: dd
 title: "DD-0001c — Failing tests: workspace discovery"
-status: todo
+status: done
 ---
 
 # DD-0001c — Failing tests: workspace discovery
+
+## Outcome record (2026-12-13)
+Done, commit `1b3ad75` (2026-11-14), green since `36b9ab9` + `9fd62b2`.
+Deviations from the text below: the tests live in
+`tests/unit/test_workspace.py` (not `tests/test_workspace.py`); they pin
+`discover(start) -> Path` with `.dod/` (complete: `docs/` + `specs/`) or
+`.git/` markers — **not** `docs/index.md`, and **not** `all_artifacts()`
+(deferred to DD-0002 with the `Workspace` class, DD-0001 §2/§9); the exact
+WS001 text is pinned in DD-0001 §2. One helper bug (`_make_dod` needed
+`parents=True`) was fixed test-side in `36b9ab9`; no contract weakened.
 
 ## Objective
 Write the failing test suite for `Workspace.discover` and
@@ -22,7 +32,7 @@ Green comes with slice f.
 - One test per behaviour; no shared setup helpers.
 
 ## Work state
-- todo
+- done — see outcome record above
 
 ## Relevant files
 - `tests/test_workspace.py` — create.

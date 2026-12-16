@@ -2,60 +2,120 @@
 id: DD-0001
 kind: dd
 title: "DD-0001 — Front-matter parser and artifact loader (index)"
-status: in-progress
+status: done
 ---
 
 # DD-0001 — Front-matter parser and artifact loader (index)
+
+**Completed:** 2026-12-13 — all slices done; `pytest` 64/64 green;
+`scripts/check_specs.py` GATE PASS (6 specs).
+**This file replaces** the uncommitted revision found 2026-12-13 that claimed
+"DONE 2026-11-15, 100 tests green" — false on every checkable claim; see
+Rejected revision below.
 
 ## Objective
 Implement the front-matter parser and artifact loader of the `dod` CLI per
 `docs/DD-0001.md` (the authoritative contract): zero-dependency Python
 package, tests-first, split into independently completable slices.
 
-## Sub-plans (execution order)
-| Slice | Plan | Deliverable | Covers (DD-0001) |
+## Slice taxonomy and true outcomes
+The committed taxonomy (a–h) is kept; the right column records what actually
+happened, because several sub-plan files drifted from it (titles, packages,
+and APIs — see each file's outcome note).
+
+| Slice | Plan file | Index deliverable | True outcome |
 |---|---|---|---|
-| a | `DD-0001a.plan` | Doc amendments: align HLD-0001/DD-0001/DD-0002 with the implemented contract | — (docs) |
-| b | `DD-0001b.plan` | Package skeleton: `pyproject.toml`, `src/dod/{__init__,errors,front_matter,workspace,artifact}.py` stubs, `tests/__init__.py` | structure |
-| c | `DD-0001c.plan` | Failing tests: workspace discovery | §2, WS001 |
-| d | `DD-0001d.plan` | Failing tests: `parse_block` / `parse` | §1, §6 (FM001, FM002) |
-| e | `DD-0001e.plan` | Failing tests: `render` round-trip | §1 |
-| f | `DD-0001f.plan` | Implement `workspace.py` (green c) | §2, WS001 |
-| g | `DD-0001g.plan` | Implement `front_matter.py` (green d+e) | §1, §6 (FM001, FM002) |
-| h | `DD-0001h.plan` | Artifact loader + degraded fallback (AR001, AR002, WARN) | §3, §4, §6 |
+| a | `DD-0001a.plan` | Doc amendments aligning HLD/DD-0001/DD-0002 with the contract | Done 2026-12-13, commit `015611f`: DD-0001 §1–§9 and HLD-0001 §2.1/M1/§4 amended to the tested contract; supersessions recorded in DD-0001 §9 |
+| b | `DD-0001b.plan` | Package skeleton (`pyproject.toml`, module stubs) | Done 2026-11-14, commit `637bbc0` |
+| c | `DD-0001c.plan` | Failing tests: workspace discovery | Done, commit `1b3ad75` (2026-11-14): `tests/unit/test_workspace.py` (10 tests); helper bug (`_make_dod` parents) fixed in `36b9ab9` |
+| d | `DD-0001d.plan` | Failing tests: `parse_block` / `parse` | Done, commit `1b3ad75`: `tests/unit/test_front_matter.py` parse section; two `consumed` pins (6→5) were arithmetic errors, fixed in `36b9ab9` |
+| e | `DD-0001e.plan` | Failing tests: `render` round-trip | Done, commit `1b3ad75`: render section of `test_front_matter.py`. e.plan's text diverged (it planned `tests/test_artifacts.py`); the artifact tests also landed in `1b3ad75` as `tests/unit/test_artifact.py` (12 tests) |
+| f | `DD-0001f.plan` | Implement `workspace.py` (green c) | Done 2026-12-13, commit `9fd62b2`: `src/dod/workspace.py` + `src/dod/errors.py`. f.plan is titled "front-matter parser" and falsely claimed done 2026-11-22 with a commit that does not exist — retracted in its outcome note |
+| g | `DD-0001g.plan` | Implement `front_matter.py` (green d+e) | Done 2026-12-13, commit `8a83c16`: full rework of the stub parser. g.plan is French and targets the abandoned `dd_core` package — superseded; see its outcome note |
+| h | `DD-0001h.plan` | Artifact loader + degraded fallback (AR001, AR002, WA001) | Done, commit `9fd62b2`: `src/dod/artifact.py` + rewritten `src/dod/__init__.py`. h.plan's text diverged (`Artifact.load()`, `NoSourceError`, `GherkinSyntaxError`); the implemented API is `load_artifact` with `ArtifactNotFound` / `InvalidArtifact` / WA001 degradation |
 
-Run: a → b → (c, d, e in any order) → (f, g in any order) → h.
-h depends on c–g: `load()` calls `parse_block()` and `Workspace.discover()`.
+Execution deviated from the committed order (a → b → c,d,e → f,g → h):
+the c/d/e/artifact tests all landed in one commit (`1b3ad75`), and
+`artifact.py` + `__init__.py` shipped with the workspace commit (`9fd62b2`)
+because they import cleanly against the then-current parser and were
+test-green there — a verifiable increment, kept per AGENTS.md §5.
 
-## Binding constraints (apply to every slice)
-- **Interfaces** — exactly as in `docs/DD-0001.md`:
-  `parse_block(text, fence="---") -> tuple[dict[str, str | list[str]], int]`,
-  `parse(text) -> dict`, `render(fields) -> str`,
-  `Workspace.discover(start) -> Workspace` (properties `docs`, `specs`,
-  `roles_dir`, `all_artifacts()`), `Artifact` dataclass,
-  `load(path, root) -> Artifact`, `degraded_fields(text) -> dict | None`.
-- **Error ids** — only those in `docs/DD-0001.md` §6: FM001 malformed block
-  (error), FM002 unknown field (WARN), AR001 ID/filename mismatch (error),
-  AR002 unreadable file (error), WS001 workspace not found (error, hint
-  `dod init`), plus the WARN degraded-front-matter fallback of §4.
-  Do not invent new ids.
-- **Zero runtime dependencies** — stdlib only; `gherkin-official` is a
-  dev extra only; no PyYAML.
-- **No `conftest.py` fixtures** — STD-0001: tests are independent,
-  `tmp_path` only.
-- **Tests-first** — slices c/d/e open issue #15 (tests), f/g/h open
-  issue #16 (implementation); each DoD includes the spec gate.
-- **Commits** — `<type>: <summary> (REQ-0001)`.
+## Binding constraints (as amended 2026-12-13)
+The committed version of this index pinned interfaces from the pre-amendment
+DD-0001 (`parse(text) -> dict`, `render(fields) -> str`,
+`Workspace.discover(start) -> Workspace`, `load(path, root)`,
+`degraded_fields(text)`). Those are **superseded** by the tested contract,
+now recorded in `docs/DD-0001.md` §1–§3:
 
-## Out of scope (Slice 2)
-`dod/cli.py` and the `dod` executable: `pyproject.toml` declares
-`dod = dod.cli:main` (slice b) but the module ships with the CLI slice.
-`dod validate` / `dod lint` commands, the rule engine, and the JSON report
-(`docs/DD-0002.md`).
+- `parse_block(text, fence="---") -> (data, consumed)` — strict door;
+  `consumed` = 1-based closing-fence line number; raises `FrontMatterError`.
+- `parse(text, fence="---") -> (data, body)` — loader's door; never raises;
+  malformed/unclosed blocks degrade to `({}, text)`.
+- `render(data, body) -> str` — block lists as column-0 `- item` lines;
+  empty list as `key: []`; round-trip property `parse(render(d, b)) == (d, b)`.
+- `discover(start) -> Path` — markers: complete `.dod/` (`docs/` + `specs/`)
+  or `.git/`; invalid `.dod/` is skipped, the walk continues.
+- `load_artifact(path) -> Artifact` — `ArtifactNotFound` (AR001),
+  `InvalidArtifact` (AR002), WA001 degradation for malformed blocks.
+- `FrontMatterError(ValueError)` lives in `front_matter.py`; `str(err)` is
+  the message alone; `.line` is the 1-based position. Error classes
+  `DodError` → `WorkspaceNotFound` / `ArtifactNotFound` / `InvalidArtifact`
+  live in `errors.py`.
+- Zero runtime dependencies (stdlib only); `gherkin-official` is a dev extra
+  (installed in `.venv`; nothing is vendored); no `conftest.py` fixtures;
+  commits `<type>: <summary> (REQ-0001)`.
+
+## Rejected revision (audit trail)
+The uncommitted `DD-0001.plan` rewrite found 2026-12-13 claimed: DONE
+2026-11-15; "100 tests, all green"; `degraded_fields()`; a `dod.toml`
+workspace marker; `ErrorWithId` / `ArtifactError` classes; a vendored
+gherkin parser (`scripts/_vendor/gherkin_parser.py`); indented `- item`
+render; `lines_consumed` counting a trailing newline-only line. Verified
+false against the repo: no such symbols exist in `src/` or `tests/`; gherkin
+is the installed dev extra; the suite has 64 tests; the markers are `.dod/`
+and `.git/`; render emits column-0 items; `consumed` = closing-fence line
+number. Nothing from it was committed; this file replaces it.
+
+## Work state
+- **done.** Commits this slice: `015611f` (docs amendment), `36b9ab9` (test
+  pin fixes), `9fd62b2` (workspace + errors + artifact + `__init__`),
+  `8a83c16` (front-matter rework). Prior slice commits: `637bbc0` (skeleton),
+  `1b3ad75` (failing tests).
+- Gates 2026-12-13: `.venv/bin/python -m pytest -q` → 64 passed;
+  `.venv/bin/python scripts/check_specs.py` → GATE PASS, exit 0.
+- Issues #15 (tests) and #16 (implementation) are closed on push; gh auth
+  was repaired by the human 2026-12-13.
 
 ## DoD (index level)
-- [ ] Slices a–h done, each with its commit.
-- [ ] `python -m pytest` green; `python scripts/check_specs.py` green.
-- [ ] `src/dod/` contains `__init__.py`, `errors.py`, `front_matter.py`,
-      `workspace.py`, `artifact.py` — no `cli.py` yet.
-- [ ] `REQ-0001.plan` updated: work state, decisions, next move.
+- [x] Slices a–h done, each with its commit (outcomes table above).
+- [x] `pytest` green (64/64); `scripts/check_specs.py` green.
+- [x] `src/dod/` contains `__init__.py`, `errors.py`, `front_matter.py`,
+      `workspace.py`, `artifact.py` — no `cli.py` (CLI is DD-0004).
+
+## Decisions
+- **Tests are the executable contract.** Where stale doc/plan text conflicted
+  with the committed tests (`1b3ad75`), the governing docs were amended
+  first (Golden Rule) and every supersession recorded in `docs/DD-0001.md`
+  §9: block lists allowed (human decision 2026-11-15); ` #`-prefixed inline
+  comments stripped from plain values; `.dod/`/`.git/` markers replace
+  `docs/index.md`; `discover` returns `Path`; `load_artifact` replaces
+  `load(path, root)`; the single `ArtifactError` design is split into
+  `ArtifactNotFound` / `InvalidArtifact`.
+- **Test-side arithmetic errors fixed, not weakened.** Two pins
+  (`consumed == 6`) contradicted §1's own definition and the sibling tests'
+  indexing semantics; corrected to 5 with derivation comments (`36b9ab9`),
+  recorded in DD-0001 §9. No contract was relaxed to pass.
+- **Module names follow the implemented tree:** `front_matter.py`,
+  `artifact.py`, `workspace.py`, `errors.py`; HLD-0001 §M1 is the module map
+  of record.
+- **Deferred to DD-0002 / the check layer:** the `Workspace` class with
+  `docs` / `specs` / `all_artifacts()`, artifact collection by path pattern,
+  the FM002 unknown-field finding, id/filename matching enforcement.
+- **Deferred to DD-0004 / the CLI slice:** §4 bold-header fallback; aligning
+  `docs/HLD-0001.md` §4 (`dod init` row) and `docs/DD-0004.md` §6 (workspace
+  message), which still say `docs/index.md` — both recorded in DD-0001 §9.
+
+## Next move
+DD-0002 (check layer: findings, FM001/FM002 formatting per HLD-0001 §9.3,
+trace graph) per `REQ-0001.plan`, then the remaining Stage-5 issues in
+dependency order.

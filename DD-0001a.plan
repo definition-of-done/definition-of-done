@@ -2,10 +2,24 @@
 id: DD-0001a
 kind: dd
 title: "DD-0001a — Align HLD-0001 and DD-0002 with the DD-0001 contract"
-status: todo
+status: done
 ---
 
 # DD-0001a — Align HLD-0001 and DD-0002 with the DD-0001 contract
+
+## Outcome record (2026-12-13)
+Done, commit `015611f`. The slice executed in the opposite direction from
+the text below: the committed tests (`1b3ad75`) are the executable contract,
+so `docs/DD-0001.md` §1–§9 and `docs/HLD-0001.md` §2.1/M1/§4 were amended
+to the tested contract, with every supersession recorded in DD-0001 §9.
+Conflict 2 (block lists) was decided by the human 2026-11-15: allowed —
+parse accepts any indentation, render emits column-0 `- item` lines. The
+other conflicts were resolved as recorded there: keys `[A-Za-z][A-Za-z0-9_-]*`,
+`discover(start) -> Path` with `.dod/`/`.git/` markers (not `docs/index.md`),
+`degraded_fields()` does not exist — the loader degrades inside
+`load_artifact` (WA001) instead. `docs/DD-0002.md` §5 alignment and the
+HLD §4 / DD-0004 §6 `docs/index.md` leftovers are deferred to the DD-0002
+and DD-0004 slices (recorded in DD-0001 §9).
 
 ## Objective
 Amend the design docs so the implemented contract matches `docs/DD-0001.md`
@@ -24,7 +38,7 @@ and `docs/DD-0002.md` with explicit, recorded decisions.
 - Conflict 2 needs a human decision before this slice can close.
 
 ## Work state
-- todo
+- done (2026-12-13) — see outcome record above
 
 ## Relevant files
 - `docs/HLD-0001.md` — grammar §2.1–2.2, module map §M1, decomposition §10,
@@ -63,8 +77,11 @@ and `docs/DD-0002.md` with explicit, recorded decisions.
    `render()` (stdlib only). → Amend DD-0002 §5 to call `render()`.
 
 ## DoD
-- [ ] Conflicts 1, 3–7 resolved by doc edits; each edit cites its winning
-      section.
-- [ ] Conflict 2 decided and recorded (decision text in this plan).
-- [ ] `python scripts/check_specs.py` green (specs untouched, must stay).
-- [ ] Commit: `docs: align HLD-0001 and DD-0002 with DD-0001 contract (REQ-0001)`.
+- [x] Conflicts 1, 3–7 resolved by doc edits; each edit cites its winning
+      section. (Resolved 2026-12-13 against the tested contract; see outcome
+      record — several outcomes differ from the resolutions sketched below.)
+- [x] Conflict 2 decided and recorded (human decision 2026-11-15: block
+      lists allowed; recorded in docs/DD-0001.md §9).
+- [x] `python scripts/check_specs.py` green (specs untouched, must stay).
+- [x] Commit: `docs: amend DD-0001 §1–§9 to the tested contract; align
+      HLD-0001 §2.1/M1 (REQ-0001)` — `015611f`.
