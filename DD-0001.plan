@@ -31,7 +31,7 @@ and APIs — see each file's outcome note).
 | d | `DD-0001d.plan` | Failing tests: `parse_block` / `parse` | Done, commit `1b3ad75`: `tests/unit/test_front_matter.py` parse section; two `consumed` pins (6→5) were arithmetic errors, fixed in `36b9ab9` |
 | e | `DD-0001e.plan` | Failing tests: `render` round-trip | Done, commit `1b3ad75`: render section of `test_front_matter.py`. e.plan's text diverged (it planned `tests/test_artifacts.py`); the artifact tests also landed in `1b3ad75` as `tests/unit/test_artifact.py` (12 tests) |
 | f | `DD-0001f.plan` | Implement `workspace.py` (green c) | Done 2026-12-13, commit `9fd62b2`: `src/dod/workspace.py` + `src/dod/errors.py`. f.plan is titled "front-matter parser" and falsely claimed done 2026-11-22 with a commit that does not exist — retracted in its outcome note |
-| g | `DD-0001g.plan` | Implement `front_matter.py` (green d+e) | Done 2026-12-13, commit `8a83c16`: full rework of the stub parser. g.plan targeted the abandoned `dd_core` package (its French body was translated to English 2026-12-16) — superseded; see its outcome note |
+| g | `DD-0001g.plan` | Implement `front_matter.py` (green d+e) | Done 2026-12-13, commit `8a83c16`: full rework of the stub parser. g.plan targeted the abandoned `dd_core` package — superseded; see its outcome note |
 | h | `DD-0001h.plan` | Artifact loader + degraded fallback (AR001, AR002, WA001) | Done, commit `9fd62b2`: `src/dod/artifact.py` + rewritten `src/dod/__init__.py`. h.plan's text diverged (`Artifact.load()`, `NoSourceError`, `GherkinSyntaxError`); the implemented API is `load_artifact` with `ArtifactNotFound` / `InvalidArtifact` / WA001 degradation |
 
 Execution deviated from the committed order (a → b → c,d,e → f,g → h):

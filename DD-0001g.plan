@@ -18,8 +18,8 @@ text pinned in DD-0001 §2. The tests live in `tests/unit/test_workspace.py`
 (not `tests/test_workspace.py`). Delivered in `src/dod/workspace.py`,
 commit `9fd62b2` (2026-12-13); 10 tests green since the `_make_dod` helper
 fix (`36b9ab9`). The text below is kept as the historical record of the
-slice's original intent, translated from the original French on 2026-12-16;
-where it conflicts with the outcome record, the outcome record wins.
+slice's original intent; where it conflicts with the outcome record,
+the outcome record wins.
 
 **Status:** Ready to execute (blocked on DD-0001b, DD-0001d)
 **Parent:** DD-0001 (DD-0001.plan) — Slice 1
