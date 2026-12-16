@@ -2,7 +2,7 @@
 id: DD-0002a
 kind: dd
 title: "DD-0002a — Amend DD-0002 §1–§4: resolve planning gaps G1–G8"
-status: todo
+status: done
 ---
 
 # DD-0002a — Doc amendments (docs-only slice)
@@ -42,16 +42,22 @@ rejected alternative.
 4. **New §10 revision log** — each amendment as a dated entry with decision,
    reason, rejected alternative (DD-0001 §9 pattern).
 
-## Human-gated item (do not execute without confirmation)
-- G1 option: one-line clarifying note at HLD-0001 §3.1 ("edge direction is
-  child→parent per DD-0002 §1 EDGE_TYPES; this table lists links in reading
-  order"). HLD is approved upstream text — propose, don't edit unilaterally.
+## Human-gated items — RESOLVED 2026-12-16
+- G1 HLD note: **declined** — HLD-0001 §3.1 stays untouched; the direction
+  convention is recorded in DD-0002 §1 + §10 only.
+- G4 module home: **approved** — new `src/dod/collection.py`, DD-0002-owned.
 
 ## DoD
-- [ ] G1–G8 all recorded in DD-0002.md with decision + reason + alternative.
-- [ ] No other doc edited (except the human-gated HLD note, if confirmed).
-- [ ] `python scripts/check_specs.py` green (specs untouched).
-- [ ] Commit: `docs: amend DD-0002 §1–§4, resolve G1–G8 for Stage 5 (REQ-0001)`.
+- [x] G1–G8 all recorded in DD-0002.md with decision + reason + alternative
+      (new §10 revision log; §1/§2/§4 carry the amended contract).
+- [x] No other doc edited (HLD untouched per the human decision above).
+- [x] `.venv/bin/python scripts/check_specs.py` green (specs untouched).
+- [x] Commit: `docs: amend DD-0002 §1–§4, resolve G1–G8 for Stage 5
+      (REQ-0001)`.
 
 ## Work state
-- todo
+- done (2026-12-16) — `docs/DD-0002.md`: header module list + `collection.py`
+  rationale; §1 direction convention, `TraceSource` Protocol, `build`
+  signature, node-admission rules, `TraceBuildError`, `orphans` semantics,
+  citation typing; §2 `index_state`, Workspace/paths contract, spec reader;
+  §4 ownership split + `TraceBuildError` row; §10 revision log (G1–G8).

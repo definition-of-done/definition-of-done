@@ -57,10 +57,10 @@ slice appends its section to the module's test file (DD-0001 precedent:
 ## Contract gaps found while planning (resolve in slice a, record in DD-0002 §10)
 | # | Gap | Recommendation |
 |---|---|---|
-| G1 | Edge direction: DD-0002 §1 `EDGE_TYPES` is child→parent (`uc_covers_req`: UC→REQ); ARCH §4.1 / HLD §3.1 tables read parent→child. DD-0003 §3 consumes DD-0002's direction ("no **incoming** `uc_covers_req`"). | DD-0002 wins (executable contract, and both consumers agree). Record the convention in DD-0002 §1; propose a one-line clarifying note at HLD §3.1 — **human-gated** (HLD is approved upstream text). |
+| G1 | Edge direction: DD-0002 §1 `EDGE_TYPES` is child→parent (`uc_covers_req`: UC→REQ); ARCH §4.1 / HLD §3.1 tables read parent→child. DD-0003 §3 consumes DD-0002's direction ("no **incoming** `uc_covers_req`"). | **Resolved 2026-12-16 (human):** DD-0002 wins; HLD-0001 stays untouched — the direction convention is recorded in DD-0002 §1 + §10 only. |
 | G2 | `TraceSource` shape unspecified in DD-0002 §1, but DD-0004 pins `build(ws, trace_sources=CodeIndex.scan(ws.root))` and DD-0003 §2's `CodeIndex` has `.traces: dict[str, list[tuple[Path, int]]]`. | Define a `TraceSource` Protocol in DD-0002 §1 that `CodeIndex` satisfies structurally; `build(self, ws, trace_sources=())`. Edge typing rule for cited ids: file under `tests/` → `test_covers_*`; otherwise → `code_implements_dd` (non-matching kind-pairs dropped by the same legality filter as prose). |
 | G3 | TR001/TR002/IX001/IX002 appear in both DD-0002 §4 and DD-0003 §3 (`check_trace`, `check_index`). | Split: DD-0002 **detects and exposes data** (dangling flag on edges, dropped self-edges with path+line, index sentinel state); DD-0003 **formats Findings**. DD-0002 §4 gains a note; its human-facing text (TraceNotFound, explain) stays. |
-| G4 | Where does the deferred `Workspace` class live? DD-0001 §2 defers it to DD-0002 but names no module; `workspace.py` is DD-0001-owned (read-only window). | New module `src/dod/collection.py`, DD-0002-owned; DD-0002 header's module list amended. `discover()` stays in `workspace.py`, untouched. |
+| G4 | Where does the deferred `Workspace` class live? DD-0001 §2 defers it to DD-0002 but names no module; `workspace.py` is DD-0001-owned (read-only window). | **Resolved 2026-12-16 (human):** new module `src/dod/collection.py`, DD-0002-owned; DD-0002 header's module list amended. `discover()` stays in `workspace.py`, untouched. |
 | G5 | SPEC nodes: feature files carry commented headers (`# id:` / `# uc:` / `# req:`), so `load_artifact` cannot read them (no parsable `---` block → AR002). | Lightweight spec reader in `collection.py`: `all_specs()` returns id (from `# id:`, fallback filename stem), `uc` (from `# uc:`), `reqs` (from `# req:` + all `@REQ-xxxx` tags). Edges: `spec_implements_uc`, `uc_covers_req` per req. |
 | G6 | Duplicate node id: DD §4 says "build error → exit 1" but names no class. | Module-local `TraceBuildError(DodError)` in `trace.py` (import `DodError`, do not edit `errors.py`); message per §9.3 lists both paths and the fix. CLI exit mapping stays DD-0004's job. |
 | G7 | Index path: `docs/index.md` — under `.dod/docs/` or root `docs/`? | `Workspace.docs_dir`: `.dod/docs` + `.dod/specs` when a complete `.dod/` exists, else root `docs/` + `specs/` (this repo: root). Record in DD-0002 §2. |
@@ -85,10 +85,16 @@ public `EDGE_TYPES` table but M3 collects no role/collateral sources this slice
   keys sorted; no timestamps anywhere.
 
 ## Work state
-- 2026-12-16: plan tree written (this file + a–i). No code, no tests yet.
-  Slice a is the next move; G1's HLD note and G4's module choice need human
-  confirmation at slice-a review.
+- 2026-12-16: plan tree written (this file + a–i), committed `8bc96d6`;
+  breakdown posted to #17.
+- 2026-12-16: **slice a done** — `docs/DD-0002.md` amended (header module
+  list, §1 direction/TraceSource/admission/typing, §2 index_state + Workspace
+  contract, §4 ownership split, new §10 revision log). Human decisions
+  recorded: G4 approved (`collection.py`); G1 — HLD untouched, resolution
+  lives in DD-0002 §1/§10 only. Commit: `docs: amend DD-0002 §1–§4, resolve
+  G1–G8 for Stage 5 (REQ-0001)`.
+- No code, no tests yet.
 
 ## Next move
-1. Execute slice a (amend `docs/DD-0002.md`, record resolutions in a new §10).
-2. Then b–f (red tests), g–i (green + closeout), one commit per slice.
+1. Slice b: `tests/unit/test_collection.py` (red).
+2. Then c–f (red tests), g–i (green + closeout), one commit per slice.
