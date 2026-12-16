@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from dod.artifact import Artifact, load_artifact
+from dod.artifact import load_artifact
 from dod.errors import ArtifactNotFound, InvalidArtifact
 
 AR001 = "Artifact not found: {path}. Run 'dod init' to create a workspace."

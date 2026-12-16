@@ -7,7 +7,6 @@ import re
 import sys
 
 from gherkin.parser import Parser
-from gherkin.token_scanner import TokenScanner
 
 KINDS = {"happy", "edge", "failure"}
 errors = []
@@ -24,7 +23,7 @@ for path in specs:
     # 1. parses with the official Cucumber parser
     try:
         doc = Parser().parse(text)
-    except Exception as e:  # noqa: BLE001 — any parse failure is a gate failure
+    except Exception as e:  # any parse failure is a gate failure
         errors.append(f"{path}: does not parse: {e}")
         continue
 

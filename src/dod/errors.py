@@ -9,7 +9,7 @@ unexpected ones stay real tracebacks.
 
 from __future__ import annotations
 
-__all__ = ["DodError", "WorkspaceNotFound", "ArtifactNotFound", "InvalidArtifact"]
+__all__ = ["ArtifactNotFound", "DodError", "InvalidArtifact", "WorkspaceNotFound"]
 
 
 class DodError(RuntimeError):
