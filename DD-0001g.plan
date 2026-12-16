@@ -1,11 +1,11 @@
 ---
 id: DD-0001g
 kind: dd
-title: "DD-0001g — Implémentation workspace.py (superseded; see outcome record)"
+title: "DD-0001g — Implement workspace.py (superseded; see outcome record)"
 status: done
 ---
 
-# DD-0001g · Implémentation `workspace.py` (Étape 3b — workspace)
+# DD-0001g · Implement `workspace.py` (Step 3b — workspace)
 
 ## Outcome record (2026-12-16) — SUPERSEDED
 This plan targets the abandoned `dd_core` package and a `Workspace`
@@ -17,38 +17,39 @@ skipped and the walk continues; `WorkspaceNotFound` carries the exact WS001
 text pinned in DD-0001 §2. The tests live in `tests/unit/test_workspace.py`
 (not `tests/test_workspace.py`). Delivered in `src/dod/workspace.py`,
 commit `9fd62b2` (2026-12-13); 10 tests green since the `_make_dod` helper
-fix (`36b9ab9`). The French text below is kept as the historical record of
-the slice's original intent; where it conflicts with the outcome record,
-the outcome record wins.
+fix (`36b9ab9`). The text below is kept as the historical record of the
+slice's original intent, translated from the original French on 2026-12-16;
+where it conflicts with the outcome record, the outcome record wins.
 
-**Statut :** Prêt à exécuter (bloque sur DD-0001b, DD-0001d)
-**Parent :** DD-0001 (DD-0001.plan) — Slice 1
-**Enfants :** —
-**See also :** REQ-0001.plan, docs/DD-0001.md §2, docs/STD-0001.md, DD-0001d.plan (tests), DD-0001b.plan (stubs)
+**Status:** Ready to execute (blocked on DD-0001b, DD-0001d)
+**Parent:** DD-0001 (DD-0001.plan) — Slice 1
+**Children:** —
+**See also:** REQ-0001.plan, docs/DD-0001.md §2, docs/STD-0001.md, DD-0001d.plan (tests), DD-0001b.plan (stubs)
 
 ## Objective
-Implémenter `dd_core/workspace.py` pour rendre **verts** les tests de DD-0001d.
-Rien d'autre.
+Implement `dd_core/workspace.py` to make the DD-0001d tests **green**.
+Nothing else.
 
 ## Requirements
-- REQ-0001 — le projet doit être outillé.
-- DD-0001 — Slice 1, Étape 3b (workspace) de la roadmap.
+- REQ-0001 — the project must be tool-supported.
+- DD-0001 — Slice 1, Step 3b (workspace) of the roadmap.
 
 ## Decisions
-- [2026-11-14] `Workspace` est une `@dataclass(frozen=True)` avec `root: Path` et
-  `@property` pour `docs_dir`, `specs_dir`, `roles_dir` (pas de sous-répertoires manquants
-  tolérés : la racine est validée par `discover`).
-- [2026-11-14] `discover(start)` : `Path(start).resolve()`, puis `start` puis
-  `start.parents` (ordre montant) ; premier répertoire contenant `index.md` → racine ;
-  sinon `WorkspaceNotFound("no workspace found from <start>")`.
-- [2026-11-14] `all_artifacts()` : `sorted(docs_dir.rglob("*.md"))`, **`index.md` exclus**
-  (c'est le marqueur, pas un artefact), retourne `list[Path]` **relatifs à `root`**, triés.
+- [2026-11-14] `Workspace` is a `@dataclass(frozen=True)` with `root: Path` and
+  `@property` for `docs_dir`, `specs_dir`, `roles_dir` (missing sub-directories
+  are not tolerated: the root is validated by `discover`).
+- [2026-11-14] `discover(start)`: `Path(start).resolve()`, then `start`, then
+  `start.parents` (ascending order); first directory containing `index.md` →
+  root; otherwise `WorkspaceNotFound("no workspace found from <start>")`.
+- [2026-11-14] `all_artifacts()`: `sorted(docs_dir.rglob("*.md"))`, **`index.md`
+  excluded** (it is the marker, not an artifact), returns `list[Path]`
+  **relative to `root`**, sorted.
 
-## Comportement figé (rappel des tests d)
-- `Workspace.discover(start) -> Workspace` ; `.root` résolu absolu.
-- `docs/DD-0001.md` → `.docs_dir` ; `specs/` → `.specs_dir` ; `roles/` → `.roles_dir`.
-- `WorkspaceNotFound` hérite de `Exception` (défini en b, message exact).
-- `all_artifacts()` : `list[Path]` relatifs à `root`, triés, `index.md` exclu.
+## Frozen behaviour (recap of the d tests)
+- `Workspace.discover(start) -> Workspace`; `.root` resolved absolute.
+- `docs/DD-0001.md` → `.docs_dir`; `specs/` → `.specs_dir`; `roles/` → `.roles_dir`.
+- `WorkspaceNotFound` inherits from `Exception` (defined in b, exact message).
+- `all_artifacts()`: `list[Path]` relative to `root`, sorted, `index.md` excluded.
 
 ## Work State
 - Superseded — see outcome record above. Actual delivery: `discover(start)
@@ -57,19 +58,19 @@ Rien d'autre.
   zero runtime dependencies.
 
 ## Relevant Files
-- `src/dd_core/workspace.py` — implémentation (stub créé en b).
-- `tests/test_workspace.py` — tests à passer (créés en d).
-- `docs/DD-0001.md` — spec §2 (source de vérité).
-- `docs/STD-0001.md` — conventions (ne pas modifier).
+- `src/dd_core/workspace.py` — implementation (stub created in b).
+- `tests/test_workspace.py` — tests to pass (created in d).
+- `docs/DD-0001.md` — spec §2 (source of truth).
+- `docs/STD-0001.md` — conventions (do not modify).
 
 ## Important Context
-- **Ne pas toucher aux tests** pour les faire passer.
-- `discover` retourne un `Workspace` (pas `root`) ; `WorkspaceNotFound` n'est **pas** un
-  `DD0001Error` (pas de code d'erreur numérique).
-- `all_artifacts()` retourne des chemins **relatifs à `root`** (pas absolus) — c'est ce
-  que testent les tests d ; tri stable pour les diffs.
-- `index.md` est le marqueur de racine : jamais artefact.
-- `conftest.py` : **interdits** (STD-0001 §5).
+- **Do not touch the tests** to make them pass.
+- `discover` returns a `Workspace` (not `root`); `WorkspaceNotFound` is **not** a
+  `DD0001Error` (no numeric error code).
+- `all_artifacts()` returns paths **relative to `root`** (not absolute) — that
+  is what the d tests check; stable sort for diffs.
+- `index.md` is the root marker: never an artifact.
+- `conftest.py`: **forbidden** (STD-0001 §5).
 
 ## DoD
 - Superseded — see outcome record above; the real gates passed on
