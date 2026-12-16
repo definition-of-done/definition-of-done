@@ -1,3 +1,4 @@
+# Trace: UC-0003
 """Definition of Done — document-driven SDLC toolchain.
 
 Public API for the trace core (DD-0001). Library consumers import from
