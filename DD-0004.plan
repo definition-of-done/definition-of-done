@@ -1,0 +1,146 @@
+---
+id: DD-0004
+kind: dd
+title: "DD-0004 — CLI and report rendering (index plan)"
+status: planned
+---
+
+# DD-0004 — CLI and report rendering (M5, M6): plan index
+
+**Issues:** #21 (tests) / #22 (implementation). **Contract:** `docs/DD-0004.md`
+§1–§7, with HLD-0001 §4 (command surface, exit codes), §8 (data flow), §9.1
+(exit mapping), §9.3 (message standard), ARCH-0001 §4 (boundaries).
+**Depends on:** DD-0001 (workspace `discover`, error hierarchy — done,
+**read-only**); DD-0002 (`collection.py`, `trace.py`, `index.py` — in flight,
+**read-only**); DD-0003 (gates, `checks.py`, `codescan.py` — planned,
+**read-only**; its doc and `DD-0003*.plan` files belong to a parallel session).
+
+## Objective
+Deliver M5/M6: the `dod` CLI (`cli.py` — argparse tree, dispatch, exit codes),
+report rendering (`report.py` — text + JSON), and `dod init` scaffolding
+(`init.py` + `dod/templates/*` package data) — zero-dependency, tests-first, in
+small verifiable slices. `cli.py` is the only module that calls `sys.exit`
+(DD-0004 header); everything under it returns.
+
+## Hard constraints (binding on every slice)
+- **DD-0001 is read-only** (done, frozen by precedent): never edit
+  `docs/DD-0001.md`, `DD-0001*.plan`, `src/dod/{__init__,errors,front_matter,
+  workspace,artifact}.py`, or their tests. Import from them freely; if a
+  DD-0001 change is ever needed, record it in this plan and hand it to the
+  human — do not make it.
+- **DD-0002 and DD-0003 are read-only while in flight**: never edit their docs,
+  plans, modules, or tests; `docs/DD-0003.md` and `DD-0003*.plan` belong to a
+  parallel session. Pins that would require such an edit are handed to the
+  human, not made.
+- New code lives only in DD-0004-owned files: `src/dod/cli.py` (replaces the
+  `3c0b64c` stub — DD-0003.plan names it "owned by DD-0004"), `src/dod/report.py`,
+  `src/dod/init.py`, `src/dod/templates/*`, plus the
+  `[tool.setuptools.package-data]` stanza in `pyproject.toml`. New errors are
+  module-local (`FrontMatterError` precedent) — `errors.py` gains no classes.
+- Tests first: each test slice commits red-for-the-right-reason; implementation
+  slices turn them green. No contract weakened to pass (Golden Rule).
+- **Red = behavioural, never a collection error** (DD-0002b lesson): slice b
+  commits stub bodies (`NotImplementedError`, signatures matching the amended
+  contract) for `report.py` and `init.py` before any test slice imports them.
+- Zero runtime dependencies; stdlib only. Gates use `.venv/bin/python`:
+  `pytest -q`, `ruff check src tests scripts`, `mypy`, `scripts/check_specs.py`.
+  No NEW failures at every commit beyond the slice's declared expected reds
+  (baseline while DD-0002 is in flight: 64 passed, 14 failed —
+  `test_collection.py` red expected; see Work state for the ruff status of
+  the in-flight `trace.py` stub, which is read-only to this plan).
+- Commits `<type>: <summary> (REQ-0001)`. One commit per slice.
+- Tests in `tests/unit/`, `tmp_path` only, no `conftest.py` (STD-0001 §5/§7);
+  `main()` called in-process — argv tables → exit codes, no subprocess
+  (DD-0004 §7). Test-file trace anchors: `test_cli.py` → `UC-0001`,
+  `test_report.py` → `UC-0003`, `test_init.py` → `UC-0006` (§7 spec anchors).
+- Trace markers: `# Trace: DD-0004 §N` on every public unit; "why" comments on
+  non-trivial functions (STD-0001, AGENTS §7).
+- `sys.exit` lives only in `cli.py`; handlers return 0/1/2 only. Exit 3+ is
+  reserved (HLD §4).
+- `dod check`/`dod trace` perform no writes, no network, no env reads beyond
+  argv and cwd (HLD §8 — pure function of repo state). `init` is the only
+  writing command; env reads are limited to `NO_COLOR`/TTY detection (§3).
+- Messages follow the HLD §9.3 three-part standard; pinned texts render
+  verbatim (WS001 — DD-0001 §2; `TraceNotFound`, `TraceBuildError` messages —
+  DD-0002 §3–§4).
+- No invented CLI surface: the command tree is exactly what slice a resolves
+  against HLD §4 ("No other commands. Flags outside this table are usage
+  errors").
+
+## Slice taxonomy
+| Slice | Plan | Deliverable | Turns green | Commit shape |
+|---|---|---|---|---|
+| a | `DD-0004a.plan` | Doc amendments: resolve G1–G9 in `docs/DD-0004.md`, add §8 revision log; pin command tree + exit-mapping table; align §6 with WS001 (HLD §4 `dod init` row amendment human-gated per G3) | — (docs) | `docs:` |
+| b | `DD-0004b.plan` | Skeletons: `report.py` + `init.py` stubs (signatures per amended §2–§4, `NotImplementedError` bodies); `src/dod/templates/` + `[tool.setuptools.package-data]` + template-manifest constant | — | `feat:` |
+| c | `DD-0004c.plan` | Failing tests: `dod init` + `dod version` — `tests/unit/test_init.py` (refusal lists every collision; success tree matches manifest; sentinels) + `test_cli.py` dispatch/usage/exit-code section | — | `test:` |
+| d | `DD-0004d.plan` | Implement `dod init` + `dod version` (`init.py`, templates, cli dispatch + `__main__` guard) | c | `feat:` |
+| e | `DD-0004e.plan` | Failing tests: report rendering — `tests/unit/test_report.py` (grouping, finding format, footer, color/`NO_COLOR`/TTY rules, JSON SchemaVersion 1 key snapshot, sort determinism). **gated: DD-0003 slice b skeleton landed** (`Finding`/`CheckResult` importable) | — | `test:` |
+| f | `DD-0004f.plan` | Implement `src/dod/report.py` | e | `feat:` |
+| g | `DD-0004g.plan` | Failing tests: full `dod check`/`dod trace` surface — argv tables → exit codes, `--fix` post-fix reporting, BrokenPipeError silence, `--json` stdout goldens on fixture workspaces (UC-0001 pass/fail scenarios map 1:1). **gated: DD-0002 g–i landed (`collection`/`trace`/`index` green) + DD-0003 gates landed** | — | `test:` |
+| h | `DD-0004h.plan` | Implement `cmd_check`/`cmd_trace` wiring in `cli.py`: `register_all()` at startup (DD-0003.plan G10), `GateContext` construction per the G9 pin, emit dispatch, `apply_fixes` hook call | g | `feat:` |
+| i | `DD-0004i.plan` | Close out: flip statuses, close #21/#22 with audit comments (commits + gate results), update `REQ-0001.plan` state, push | — | `docs:` |
+
+Order: a → b → c → d → e → f → g → h → i. One commit per slice; test slices
+append their section to the module's test file (`test_cli.py` grows across c
+and g — DD-0001 precedent). c–d are unblocked now (init/version depend only on
+templates + `discover` + package metadata); e/f wait on the DD-0003 skeleton;
+g/h wait on both upstreams.
+
+## Contract gaps found while planning (resolve in slice a, record in DD-0004 §8 revision log — added by slice a)
+| # | Gap | Recommendation |
+|---|---|---|
+| G1 | Command-surface drift. HLD §4 closed table (`check`, `trace`, `init`, `pack`, `version` — "No other commands") vs DD-0004 §5 (`version`, `role validate`, `index`) vs DD-0002 §3 (`explain`) vs REQ-0001.plan line 6 ("dod index / check [--fix] / trace / explain / report / init") vs UC-0001 S3/S4 (`dod gate`). | **[human decision]** ship HLD §4's table exactly in this DD. `index`/`explain` land only if the human amends HLD §4 — their library surface is already pinned by DD-0002 §2–§3. `role validate`/`report` drop unless amended. |
+| G2 | Exit-code contradictions. Internal error: HLD §9.1 (crash note, never 0) vs DD-0004 §1 (exit 2) vs §6's "DD-0003 §1, exit 70" citation — exit 70 is defined nowhere. `TraceNotFound`: DD-0002 §3 pins exit 2; HLD §4's trace row says "1 orphan/missing". | HLD wins (design derives from architecture): pin one mapping table in §1 — 0 = no FAILs; 1 = artifact defects (FAIL findings; trace orphan/missing); 2 = usage/environment (unknown subcommand, bad flag, workspace-not-found, `TraceNotFound`); internal bug → §9.3 crash note + exit 1. Delete §6's exit-70 sentence as stale. **[human confirm]** |
+| G3 | `dod init` scaffold layout. §4 scaffolds cwd `docs/index.md` + `specs/.gitkeep` + `marketing/claims.md` + `.dodignore`; DD-0001 §2 pins the marker as a complete `.dod/` (`docs/` + `specs/`) whose only writer is `dod init`; DD-0001 §9 defers this alignment here; DD-0002 G7 records the dual-mode rule (`.dod/docs` + `.dod/specs` when a complete `.dod/` exists, else root `docs/` + `specs/`). | **[human decision]** init scaffolds `.dod/docs/index.md` (sentinels) + `.dod/specs/.gitkeep` per DD-0001 §2; `marketing/claims.md` and `.dodignore` — root or under `.dod/`? unpinned anywhere. Amend the HLD §4 `dod init` row to match (explicitly deferred here by DD-0001 §9). |
+| G4 | `dod pack` has no owner. §1 dispatches to "DD-0006's `audit_pack(ws, path)`"; no DD-0006 exists in `docs/`; HLD §4 lists `pack` (0 deliverable, 1 refuse, 2 bad path). | **[human decision]** include `pack` in the tree (HLD §4 binds); handler returns exit 2 with a §9.3 message ("pack audit lands with DD-0006") until that DD exists — honest refusal, never fake success. Alternative: omit the row until then (weakens "mirror §4 exactly"). |
+| G5 | UC-0001 S3/S4 cite `dod gate` / `dod gate --stage N`, absent from HLD §4; §7 anchors every UC-0001 scenario as a test hook. | Treat "gate" as process language in the spec; honour its semantics (missing/unapproved artifact → non-zero exit + plain-language name of the missing artifact and the producing role) through `dod check --stage`; no `gate` command; record the interpretation in §8. Locked Gherkin stays untouched. **[human confirm]** |
+| G6 | §6 workspace-not-found text is stale ("looked for docs/index.md"). DD-0001 §2 pins WS001 (test-pinned): `No workspace found: no .dod/ or .git/ in this or any parent directory.`; HLD §4 requires a `dod init` hint. | Mechanical: render WS001 verbatim plus the next-step line `Run 'dod init' to start one.`; pin the exact rendered form in §6 in slice a. The alignment is already recorded in DD-0001 §9 — no signoff needed. |
+| G7 | `--json` vs `--format`. HLD §4 pins `--json` on check/trace and makes out-of-table flags usage errors (exit 2); DD-0004 §2/§3 use `args.format`/`--format`; DD-0002 §3/§10 cite "the CLI's --format flag passes through (DD-0004 §5)" — stale (§5 does not cover format). | `--json` boolean flag everywhere per HLD §4; `explain`'s `fmt='json'` (DD-0002 §3) maps from `--json` if that command lands (G1). The stale DD-0002.md citations: record-only, handed to the human / DD-0002 closeout (DD-0002 docs are read-only to us). |
+| G8 | Version source. §5 says `importlib.metadata.version("definition-of-done")` — the distribution is `dod` (pyproject `name = "dod"`), so that raises `PackageNotFoundError`; `__version__` does not exist in `src/`; HLD §1's layout wants `__init__.py` `__version__` as single source (a DD-0001-owned file). | Print `importlib.metadata.version("dod")` (single source = pyproject, no source edit); record HLD §1's `__version__` expectation as a known drift for the human. **[human confirm]** |
+| G9 | §2 pseudocode names undefined. `GateContext.build`, `options_from`, `apply_fixes`, `emit` exist nowhere; DD-0003 §1 defines `GateContext` as a fields dataclass; DD-0003.plan G3 pins `RunOptions(stage, fix, only, json)`; DD-0003.plan G10 pins `register_all()` called by the CLI at startup; fix mechanics belong to DD-0003 §4 / DD-0001 §5; DD-0003 docs are read-only to us. | Slice a pins the concrete wiring in §2: `register_all()` once at startup; construct `GateContext(ws=, graph=, specs=, code=, options=RunOptions(...))` directly; `emit` = report.py dispatch (`render_text`/`render_json` selected by `--json`); `apply_fixes(ctx, results) -> None` is a DD-0003-owned hook whose signature is pinned here as a CLI-side expectation, mirror pin handed to the human for DD-0003 §4. Also: `CodeIndex.scan` (DD-0003 §2) and the gates are unbuilt → g/h gating. |
+
+Also recorded in slice a (record-only, no DD-0004 action): DD-0005 §5's
+`dod validate` (DD-0004 §4) citation is a stale/invented surface — its fix is
+assigned to DD-0005 (#23/#24) per REQ-0001.plan Next move 2; DD-0004 does not
+absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
+3.12+ drift — not DD-0004's to fix silently.
+
+## Binding API summary (as amended by slice a)
+- `cli.py`: `main(argv: list[str] | None = None) -> int` — keep the stub's
+  optional-argv signature (console script calls with no args; §7 hooks pass
+  argv). Handlers: `cmd_check(args, ws) -> int`, `cmd_trace(args, ws) -> int`,
+  `cmd_init(args, ws_dir: Path) -> int`, `cmd_version() -> int`; tree per G1,
+  exit mapping per G2. `--cwd` overrides the discovery start directory (§1).
+- `report.py`: `render_text(results: list[CheckResult], *, color: bool) -> str`,
+  `render_json(results: list[CheckResult], *, started_ms: int) -> str` — §3's
+  input shape supersedes HLD §1's `findings` shape (recorded in §8). JSON
+  SchemaVersion 1 keys frozen (additive only; breaking → version bump).
+- `init.py`: `cmd_init` + template manifest — refuses if ANY target exists
+  (exit 2, listing every collision), never overwrites; templates are package
+  data (`dod/templates/*`), human-editable files, not generated strings; no
+  git init, no git config (the harness's job).
+- Version: `importlib.metadata.version("dod")` (pending G8).
+- Determinism (HLD §9.2): findings sorted by (stage, check_id, path, line);
+  JSON keys sorted; no timestamps beyond `duration_ms`.
+
+## Work state
+- 2026-12-17: index written (this file); slice plans a–i not yet written.
+  Baseline recorded at write time: 64 passed / 14 failed (`test_collection.py`
+  red — expected while DD-0002 is in flight); mypy green (8 files);
+  `check_specs.py` green; ruff reports 1 W292 in the untracked in-flight
+  `src/dod/trace.py` stub (parallel session's DD-0002 slice c — read-only to
+  us, recorded not fixed; re-check the baseline at execution time).
+  The DD-0003 plan tree (index + slices a–i) was committed `6a9d866` by the
+  parallel session — its docs and plans remain read-only to this plan.
+
+## Next move
+1. Human: resolve G1 (command surface), G3 (init layout), G4 (pack); confirm
+   G2 (exit mapping), G5 (gate wording), G8 (version source).
+2. Mechanical, no signoff needed: G6 (WS001 alignment), G7 (`--json` naming +
+   record-only stale citations), G9 (§2 wiring pin).
+3. Write slice plans a–i (DD-0003 precedent: index first, slices as approached);
+   commit the tree `docs: DD-0004 plan tree — index and slices a-i (REQ-0001)`;
+   post the breakdown to #21/#22.
+4. Execute: slice a (doc amendments), b–d (init/version — unblocked),
+   e/f when the DD-0003 skeleton lands, g/h when DD-0002 + DD-0003 land,
+   i closeout.
