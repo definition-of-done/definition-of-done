@@ -1,0 +1,40 @@
+---
+id: DD-0003e
+kind: dd
+title: "DD-0003e — Implement the gate framework"
+status: planned
+---
+
+# DD-0003e — Implement `src/dod/gates/__init__.py` (turns slice c green)
+
+## Objective
+Implement the framework so every test in `tests/unit/test_gates.py` passes —
+no contract weakened, no test touched (Golden Rule).
+
+## Requirements
+- Contract: `docs/DD-0003.md` §1 as amended by slice a + the DD-0003.plan
+  binding API summary. Module-local error only: `DuplicateCheckError(DodError)`
+  (G8) — `errors.py` untouched.
+- `GateContext` is the amended shape (G3): `ws`, `graph`, `specs:
+  list[SpecHeader]`, `code`, `options` — no `collateral`. Types reference
+  DD-0002/DD-0003 shapes read-only.
+- `run_all`: stage filter (`check.stage is None or check.stage ==
+  ctx.options.stage`), registry order, per-check try/except → crash-note FAIL
+  per §9.3 (what/where/next; `{exc!r}` appended as detail, never the message
+  itself); one crashing check never aborts the run (HLD-0001 §9.1).
+- Slice b's real data shapes (`SEVERITY_RANK`, `Finding`, `CheckResult`,
+  `Check`, `RunOptions`) stay as they are unless mypy forces a fix — record
+  any such fix in the commit body.
+- If a red test reveals a genuine contract gap: amend `docs/DD-0003.md` FIRST
+  (+ §10 revision row), then code. Never adjust the test.
+
+## DoD
+- [ ] `tests/unit/test_gates.py` fully green; full pytest suite green (c was
+      the only red on this module); ruff, mypy --strict, check_specs green.
+- [ ] No skips/xfails added anywhere.
+- [ ] Commit `feat: implement gate framework registry and run_all (REQ-0001)`.
+
+## Relevant files
+- `src/dod/gates/__init__.py` (the module), `tests/unit/test_gates.py` (the
+  contract, read-only here), `docs/DD-0003.md` §1/§5, `src/dod/errors.py`
+  (`DodError` import, read-only).

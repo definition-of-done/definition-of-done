@@ -1,0 +1,50 @@
+---
+id: DD-0003b
+kind: dd
+title: "DD-0003b — Skeleton: gates package, checks module, codescan stubs"
+status: planned
+---
+
+# DD-0003b — Module skeletons (prerequisite for the red test slices)
+
+## Objective
+Commit stubs for all three DD-0003-owned modules so every later test slice
+fails behaviourally, never at import (DD-0002b correction, binding here).
+Pure-data shapes are REAL (data, not logic); every function/method body raises
+`NotImplementedError`.
+
+## Requirements
+- Signatures exactly per `docs/DD-0003.md` as amended by slice a, and the
+  DD-0003.plan binding API summary.
+- Files: `src/dod/gates/__init__.py`, `src/dod/gates/checks.py`,
+  `src/dod/codescan.py`. Nothing else. `errors.py` gains no classes (G8:
+  `DuplicateCheckError(DodError)` is module-local, imported `DodError`).
+- `GateContext` types reference DD-0002's delivered shapes read-only
+  (`Workspace`, `SpecHeader` from `dod.collection`); if their stubs change,
+  mypy will say so — do not edit their files.
+- STD-0001: clean code, kept simple; trace anchor comment per public unit
+  (`// Trace: DD-0003 §N` style per repo convention).
+
+## Scope
+1. `gates/__init__.py` — REAL: `SEVERITY_RANK`, `Finding`, `CheckResult`
+   (frozen dataclasses, `.ok` property — pure logic-free shape), `Check`
+   Protocol, `RunOptions`. STUB: `GateContext` construction, `register`,
+   `registry`, `run_all`. REAL constant-free: `DuplicateCheckError(DodError)`
+   (class definition is data; its construction never happens in this slice).
+2. `codescan.py` — REAL: `TRACE_RE` (the §2 encoding is a constant). STUB:
+   `CodeIndex.scan`, `.traces`, `.files()`.
+3. `gates/checks.py` — one stub class per id (FM001/FM002, ID001,
+   COV001–COV004, TR001/TR002, ORP001, IX001/IX002/IX003, TC001, RL001) with
+   real `id`/`severity`/`stage` attributes and stubbed `run()`; plus
+   `register_all()` stub (G10 — no import-time side effects).
+
+## DoD
+- [ ] All three modules import cleanly; stubs raise `NotImplementedError`.
+- [ ] Four gates green (existing 64+ tests untouched and passing; mypy
+      --strict clean on the stubs).
+- [ ] Commit `feat: DD-0003 module skeletons for red tests (REQ-0001)`.
+
+## Relevant files
+- `docs/DD-0003.md` §1–§3 (as amended), `DD-0003.plan` API summary,
+  `src/dod/errors.py` (read-only import), `src/dod/collection.py` (read-only
+  import of `Workspace`/`SpecHeader`), `docs/STD-0001.md`.

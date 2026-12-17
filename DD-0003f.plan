@@ -1,0 +1,41 @@
+---
+id: DD-0003f
+kind: dd
+title: "DD-0003f — Implement the Trace-comment code scanner"
+status: planned
+---
+
+# DD-0003f — Implement `src/dod/codescan.py` (turns slice d green)
+
+## Objective
+Implement the scanner so every test in `tests/unit/test_codescan.py` passes —
+contract unchanged, tests untouched.
+
+## Requirements
+- Contract: `docs/DD-0003.md` §2 as amended (+ G12 channels): `TRACE_RE` is
+  already real from slice b; implement `scan` as ONE pass — walk root, apply
+  include globs, honour `.ignore` patterns, skip files > 1 MiB with the §2
+  WARN text (file, size, limit, `.dodignore` silencer), match every line,
+  collect `.traces` in (path, line) order and `.files()`.
+- `.dodignore` single reader (G7/G12): read once at scan time; unreadable →
+  WARN naming path + cause, patterns empty, scan proceeds. Patterns exposed on
+  `.ignore` for ORP001 (slice i consumes them — do not edit checks.py here).
+- `CodeIndex` must structurally satisfy DD-0002's `TraceSource` protocol
+  (DD-0002 §1/G2): verify with mypy against the landed protocol; if
+  `trace.py` has not landed, assert the shape in the commit body and re-verify
+  when it does. Never edit DD-0002 files.
+- Why regex per line, not AST (record in the module docstring): Trace comments
+  must work in any language (REQ-0001 §2.3 harness-agnosticism); each line is
+  scanned independently — that is why the `*` continuation style exists.
+- Contract-gap rule as in slice e: amend the doc first (+ §10 row), then code.
+
+## DoD
+- [ ] `tests/unit/test_codescan.py` fully green; full pytest suite green;
+      ruff, mypy --strict, check_specs green.
+- [ ] No skips/xfails; no timestamps in any output.
+- [ ] Commit `feat: implement Trace-comment code scanner (REQ-0001)`.
+
+## Relevant files
+- `src/dod/codescan.py` (the module), `tests/unit/test_codescan.py` (the
+  contract, read-only here), `docs/DD-0003.md` §2/§5, `docs/DD-0002.md` §1
+  (`TraceSource`, read-only).

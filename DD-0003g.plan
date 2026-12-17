@@ -1,0 +1,70 @@
+---
+id: DD-0003g
+kind: dd
+title: "DD-0003g — Failing tests: root-only checks TC001 and RL001"
+status: planned
+---
+
+# DD-0003g — Failing tests: `src/dod/gates/checks.py` part 1 (issue #19)
+
+## Objective
+Write the first red suite for the substrate checks — the two that need only
+the workspace root and the code index: TC001 (`check_trace_comments`, stage 6)
+and RL001 (`check_role_manifest`, stage 1). File: `tests/unit/test_checks.py`
+(new; slice h appends part 2 to the same file).
+
+## Preconditions (verify before starting; record in work state)
+- Slice a landed — severities and def-detection for these checks are pinned
+  there (G11, G1 mapping rows).
+- DD-0002 slice g landed (`collection.py` implemented — `Workspace` usable in
+  fixtures). Check DD-0002.plan's work state / `git log` first; DD-0002 was
+  mid-flight when this plan was written.
+
+## Requirements
+- Contract: DD-0003 §3 (as amended) + §6 ("asserting exact ids/severities —
+  these are the public contract") + HLD-0001 §6 (role manifest format).
+  STD-0001: independent, `tmp_path` only, no `conftest.py`.
+- Fixtures build a real `Workspace` (DD-0002g) + real `CodeIndex` (slice f) +
+  `GateContext`; checks are exercised by direct instantiation
+  (`CheckClass().run(ctx)`) — the full-registry path gets one end-to-end
+  smoke test in slice i.
+- Red = behavioural: slice b stubs raise `NotImplementedError` in `run()`.
+
+## Test inventory (minimum; refine while writing)
+TC001 — stage 6, severity from the pinned constant (WARN today; the flip to
+FAIL is one named constant, §3):
+- public py `def`/`class` with a `# Trace: ...` within the 3 lines above →
+  no finding; without → one WARN naming file:line, the def, and the next step
+  (§9.3).
+- window boundary: Trace comment exactly 3 lines above → pass; 4 lines above
+  → finding.
+- `_`-prefixed names are private → no finding (G11).
+- ts/js: `function`/`class` (+ `export` variants) detected the same way
+  (G11); a `// Trace:` above a js def counts (the check reads the same
+  3-line window regardless of comment style).
+- `__init__.py` excluded (G11, HLD `dod.code.trace` precedent).
+- empty code index (docs-only repo) → no TC001 findings, no crash (§5).
+- a file listed in `.dodignore` is never scanned → no findings from it (G12).
+
+RL001 — stage 1, WARN (HLD §6 names one severity: `dod.role.schema`):
+- pass fixture: `roles/<name>/SKILL.md` with agentskills front-matter
+  (`name`, `description`) + `dod:` block — `stage` int in 0–8, `may_touch` /
+  `forbidden` / `produces` lists, globs compile via `fnmatch.translate` →
+  no findings.
+- each violation yields a finding naming file, key, offending value, and next
+  step (§9.3): missing required key; unknown `dod:` key (HLD §6 verbatim
+  rule); `stage` out of 0–8 or non-int; `may_touch`/`forbidden` not lists;
+  glob that fails `fnmatch.translate`.
+- no `roles/` directory → no findings, no crash (mirror §5's missing-code-dir
+  row; the repo itself has no `roles/` yet — DD-0002 plan: "roles deferred").
+
+## DoD
+- [ ] Suite red for the right reason (stub `run()` bodies); no import errors,
+      nothing skipped.
+- [ ] ruff, mypy, check_specs green; no regressions.
+- [ ] Commit `test: red suite for root-only checks TC001 and RL001 (REQ-0001)`.
+
+## Relevant files
+- `docs/DD-0003.md` §3/§5/§6 (as amended), `docs/HLD-0001.md` §5/§6
+  (read-only), `DD-0003.plan` (G11/G12), `src/dod/gates/checks.py` (slice b
+  stubs), `src/dod/collection.py` + `src/dod/codescan.py` (read-only fixtures).

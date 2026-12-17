@@ -1,0 +1,84 @@
+---
+id: DD-0003h
+kind: dd
+title: "DD-0003h — Failing tests: workspace and graph checks"
+status: planned
+---
+
+# DD-0003h — Failing tests: `src/dod/gates/checks.py` part 2 (issue #19)
+
+## Objective
+Write the second red suite for the substrate checks — everything that needs
+the artifact loader, the trace graph, or the index: FM001/FM002, ID001,
+COV001–COV004, TR001/TR002, ORP001, IX001/IX002/IX003. Appends to
+`tests/unit/test_checks.py` (part 1 landed in slice g).
+
+## Preconditions (verify before starting; record in work state)
+- Slice a landed — codes/severities are pinned by the G1 mapping table (FM001/2
+  and ID001 severities are proposals there; tests follow the amended contract,
+  not this plan's guesses).
+- DD-0002 slices h AND i landed (`trace.py` + `index.py` implemented —
+  `TraceGraph`, `render_table`, sentinel state usable in fixtures). DD-0002
+  was mid-flight when this plan was written: re-check its work state.
+
+## Requirements
+- Contract: DD-0003 §3 as amended (G5 FM consumption, G6 trace/index rows,
+  G2 COV003 decision), §4 (fixable flags), §6 (exact ids/severities).
+  STD-0001 as in slice g.
+- Fixture pattern per check: one passing workspace + one minimal failing
+  workspace per finding code, built with real DD-0001 loader / DD-0002
+  `Workspace` + `TraceGraph` + index APIs (read-only) in `tmp_path`.
+- TR001/TR002 and IX001–3 tests assert the check FORMATS Findings from
+  DD-0002's exposed data (dangling flags, dropped self-edges with path+line,
+  sentinel state, `render_table`) — G6: DD-0003 never re-detects.
+- COV003: only if the G2 decision is (a). Under the recommended (b) there is
+  no runtime COV003 — assert instead that COV002 stays header-level
+  (SpecHeader tags) and note dev conformance lives in `scripts/check_specs.py`.
+- Red = behavioural (stub `run()` bodies).
+
+## Test inventory (minimum; refine while writing)
+- FM001/FM002 (G5, severities per amended contract): an artifact that fails
+  to load surfaces as a finding (not a crash) naming file + cause; a degraded
+  artifact (WA001) → one WARN each naming file + fix command; clean workspace
+  → none.
+- ID001 (G9: runs at every stage): per-kind id collision surfaced as finding;
+  filename↔id mismatch; non-zero-padded id — each per the amended severity,
+  message naming file and expected id.
+- COV001: REQ with no incoming `uc_covers_req` → FAIL whose message matches
+  the §3 exemplar shape ("REQ-0002 has no UC covering it (add a UC whose
+  front-matter lists req: REQ-0002)"); UC with no outgoing edge → FAIL;
+  covered pairs → none.
+- COV002: UC without `specs/UC-xxxx.feature` → FAIL naming the UC and the
+  path to create (§3 exemplar); with spec → none.
+- COV004: REQ with no incoming `hld_fulfills_req`; HLD with no incoming
+  `dd_details_hld` → FAIL each; the Stage-4 ARCH §5 gate satisfied → none.
+- TR001: dangling edge (target id referenced, no node) → FAIL naming the file
+  holding the edge, the missing target, and the fix (create target or correct
+  the reference — DD-0002.md §4 wording); clean graph → none.
+- TR002: self-edge dropped by DD-0002 with path+line → WARN naming file and
+  line; no re-detection (G6).
+- ORP001: node with zero edges of any type → WARN; `docs/index.md` excluded;
+  `.dodignore`-listed exclusions honoured via `ctx.code.ignore` (G12).
+- IX001: unpaired sentinel → FAIL ("index block start without end marker —
+  the index is broken"; next step re-run `--fix` or restore from git —
+  DD-0002.md §4 wording).
+- IX002: index absent → WARN only when `--fix` requested or an existing index
+  is expected; plain check passes (DD-0002.md §4).
+- IX003: table content ≠ `render_table(graph)` byte-for-byte → FAIL,
+  `fixable=True` (`--fix` rewrites the region); every id in the table exists;
+  in-sync table → no finding.
+- Fixable flags (§4): IX003 fixable; degraded front-matter and missing-index
+  findings carry the fixable flag per the amended contract; coverage/dangling
+  findings are never fixable (§4: the tool cannot invent intent).
+
+## DoD
+- [ ] Suite red for the right reason (stub `run()` bodies); no import errors,
+      nothing skipped.
+- [ ] ruff, mypy, check_specs green; no regressions.
+- [ ] Commit `test: red suite for workspace and graph checks (REQ-0001)`.
+
+## Relevant files
+- `docs/DD-0003.md` §3/§4/§6 (as amended), `docs/DD-0002.md` §4 (TR/IX rows,
+  read-only), `docs/DD-0001.md` §7/§9 (loader behaviour, read-only),
+  `DD-0003.plan` (G1–G6, G9, G12), `src/dod/gates/checks.py` (stubs),
+  `src/dod/{collection,trace,index}.py` (read-only fixtures).

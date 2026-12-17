@@ -1,0 +1,127 @@
+---
+id: DD-0003
+kind: dd
+title: "DD-0003 — Gate framework and substrate checks (index plan)"
+status: planned
+---
+
+# DD-0003 — Gate framework and substrate checks (M4): plan index
+
+**Issues:** #19 (tests) / #20 (implementation). **Contract:** `docs/DD-0003.md`
+§1–§6, with HLD-0001 §5 (check inventory), §9.2/§9.3 (determinism, message
+standard), ARCH-0001 §4.1–§4.2 and §5 (stage gates). **Depends on:** DD-0001
+(loader, `discover` — done, read-only); DD-0002 (`Workspace` collection,
+`TraceGraph`, index — in flight; the check slices are gated on it, see
+taxonomy below).
+
+## Objective
+Deliver M4: the check framework (`dod/gates/__init__.py`: `Finding`,
+`CheckResult`, `Check` protocol, registry, `run_all`), the substrate checks
+(`dod/gates/checks.py`), and the `// Trace:` code scanner (`dod/codescan.py`)
+— deterministic, zero-dependency, tests-first, in small verifiable slices.
+Collateral checks (DD-0005/6/7) register through this framework later; they
+are not built here.
+
+## Hard constraints (binding on every slice)
+- **DD-0001 is done and read-only:** never edit `docs/DD-0001.md`,
+  `DD-0001*.plan`, `src/dod/{__init__,errors,front_matter,workspace,artifact}.py`,
+  or their tests. Import from them freely; if a DD-0001 change is ever needed,
+  record it in this plan and hand it to the human — do not make it.
+- **DD-0002 is owned by a parallel session:** never edit `DD-0002*.plan`,
+  `docs/DD-0002.md`, `src/dod/{collection,trace,index}.py`, or their tests.
+  Import freely (G2 `TraceSource` Protocol, G4 `Workspace`, G5 `SpecHeader`);
+  same record-and-hand rule for any change it would need.
+- **`src/dod/cli.py` is a stub owned by DD-0004** (commit `3c0b64c`): do not
+  edit. The gates expose `registry()`/`run_all(ctx)` for the CLI to consume.
+- New code lives only in DD-0003-owned files: `src/dod/gates/__init__.py`,
+  `src/dod/gates/checks.py`, `src/dod/codescan.py`. New errors are
+  module-local (`TraceBuildError` precedent, DD-0002 G6) — `errors.py` gains
+  no classes.
+- Tests first: each test slice commits red-for-the-right-reason; implementation
+  slices turn them green. No contract weakened to pass (Golden Rule).
+- **Red = behavioural, never a collection error** (DD-0001e/DD-0002b
+  precedent): slice b commits stubs for ALL THREE new modules before any test
+  slice, so imports never interrupt pytest. During a red slice, pytest IS red
+  on the new suite by design (AGENTS §5 stage 5: tests fail for the right
+  reason — DD-0001 `1b3ad75`, DD-0002 slices b–f precedent); ruff, mypy and
+  check_specs stay green, no previously-green test regresses, and nothing is
+  skipped/xfail'd to force green. The flipping slice (e/f/i) restores pytest.
+- Zero runtime dependencies; stdlib only. Gates use `.venv/bin/python`:
+  `pytest -q`, `ruff check src tests scripts`, `mypy`, `scripts/check_specs.py`
+  — all four green at every commit outside the intentional red phase above.
+- Commits `<type>: <summary> (REQ-0001)`. Test files live in `tests/unit/`
+  (established convention; issue-body paths are guidance — deviation recorded).
+- Every finding message follows HLD-0001 §9.3: what happened, where/why
+  (path:line + rule id + offending content), what to do next. Crash notes per
+  DD-0003 §1.
+- Determinism (HLD-0001 §9.2): registry sorted by id; findings sorted by
+  (stage, check_id, path, line); no timestamps anywhere.
+
+## Slice taxonomy
+| Slice | Plan | Deliverable | Turns green | Commit shape |
+|---|---|---|---|---|
+| a | `DD-0003a.plan` | Doc amendments: resolve G1–G12 in `docs/DD-0003.md` (+ new §10 revision log; HLD-0001 untouched unless human overrides) | — (docs) | `docs:` |
+| b | `DD-0003b.plan` | Skeleton: `gates/__init__.py`, `gates/checks.py`, `codescan.py` stubs — pure-data shapes real, logic raises `NotImplementedError` | — | `feat:` |
+| c | `DD-0003c.plan` | Failing tests: framework — registry, `run_all` filtering, crash isolation (`tests/unit/test_gates.py`) | — | `test:` |
+| d | `DD-0003d.plan` | Failing tests: codescan — `TRACE_RE` matching, `.traces`, 1 MiB skip, `.dodignore` (`tests/unit/test_codescan.py`) | — | `test:` |
+| e | `DD-0003e.plan` | Implement `src/dod/gates/__init__.py` | c | `feat:` |
+| f | `DD-0003f.plan` | Implement `src/dod/codescan.py` | d | `feat:` |
+| g | `DD-0003g.plan` | Failing tests: root-only checks TC001, RL001 (`tests/unit/test_checks.py` part 1) — **gated: DD-0002 slice g (`collection.py`) landed** | — | `test:` |
+| h | `DD-0003h.plan` | Failing tests: workspace/graph checks FM001/2, ID001, COV001–4, TR001/2, ORP001, IX001–3 (`test_checks.py` part 2) — **gated: DD-0002 slices h–i (`trace.py`, `index.py`) landed** | — | `test:` |
+| i | `DD-0003i.plan` | Implement `src/dod/gates/checks.py`; close out #19/#20 | g, h | `feat:` + `docs:` |
+
+Order: a → b → c → d → e → f → g → h → i. One commit per slice; each test
+slice appends its section to the module's test file (test files grow across
+slices — DD-0001/D2 precedent). Slices g/h wait on DD-0002's implementations
+(it was mid-flight — collection stub + red tests landed, trace.py/index.py not
+yet — when this plan was written): re-check its work state before un-gating.
+
+## Contract gaps found while planning (resolve in slice a, record in DD-0003 §10)
+| # | Gap | Recommendation |
+|---|---|---|
+| G1 | Check-id scheme: DD-0003 §3 uses short codes (FM0xx, ID001, COV001–4, TR001/2, ORP001, IX001–3, TC001, RL001); HLD-0001 §5's table uses dotted `dod.*` names; §3's "id per HLD-0001 §5.1" cites a subsection that does not exist. | Short codes are canonical (DD-0002.md already speaks TR001/TR002/IX001–IX003; DD-0002 G1 left HLD-0001 untouched). Fix the §5.1 citation to §5; add a short-code ↔ `dod.*` mapping table in DD-0003 §10 that assigns an owner to EVERY HLD §5 row — including rows §3 does not name (`dod.req.structure`, `dod.req.status`, `dod.spec.tags`, `dod.design.sections`, `dod.test.trace`, `dod.test.orphan`, `dod.docs.resolve`, `dod.collateral.*`): collateral rows to DD-0005/6/7, any other unowned row flagged to the human, never silently dropped. The table must also settle two near-misses: §3 COV002 (UC has a spec file) ≠ HLD `dod.spec.coverage` (REQ tagged in ≥1 scenario), and §3 TC001 (def-level) is finer than HLD `dod.code.trace` (file-level ≥1 trace). HLD untouched unless the human overrides. **[human confirm]** |
+| G2 | Runtime Gherkin: §3 COV002 says parse specs with `gherkin_official.parser.parse`; §5 calls it a "hard dep". Both contradict zero-runtime-deps (pyproject `dependencies = []`, DD-0001 §1 vendored-parser decision, ARCH §8). No DD owns an in-house Gherkin parser; DD-0002 G5's `all_specs()` reads headers/`@REQ` tags only — enough for COV002, not for ParseError findings (COV003). | Options: (a) in-house subset parser as a new slice/module — scope grows; (b) demote COV003 to dev-only conformance (`scripts/check_specs.py` already gates every spec; runtime keeps header-level COV002); (c) runtime dep — rejected by precedent. **Recommend (b) for v0**, record (a) as a later-DD candidate. **[human decision]** |
+| G3 | `GateContext` shape vs delivered APIs: §1 says `specs: dict[str, SpecFile]` (DD-0002 delivers `all_specs() -> list[SpecHeader]`, G5) and `collateral: CollateralStore` (DD-0005/6/7 — unbuilt). | Amend §1: `specs: list[SpecHeader]`; drop the `collateral` field until DD-0005 registers (the registry is open — framework unaffected); pin `RunOptions` fields (`stage`, `fix`, `only`, `json` — data shape only; CLI flags stay DD-0004's). |
+| G4 | FM001/FM002 ownership: DD-0001 §7/§9 and `DD-0001.plan` defer FM findings to "the check layer (DD-0002)"; DD-0003 §3 names `check_frontmatter` (FM0xx); DD-0002's binding API summary has no FM codes. | DD-0003 owns them (its §3 names the check). Amend DD-0001's cross-references only with human OK (read-only window); until then record in DD-0003 §10. **[human OK]** |
+| G5 | §3 `check_frontmatter` cites "degraded artifacts (DD-0001 §4)" — the §4 bold-header fallback is specified but NOT implemented; the implemented degradation is WA001 (malformed block → `Artifact.degraded`/`warnings`). | Rewrite the check to consume `Artifact.warnings`/`degraded` (WA001) + one WARN naming file and fix command; note the §4 fallback as deferred-until-implemented. |
+| G6 | TR001/TR002 and IX001–IX003 detection vs formatting: DD-0002 G3 (resolved) — DD-0002 detects and exposes data (dangling flags, dropped self-edges with path+line, index sentinel state, `render_table`); DD-0003 formats Findings. §3's `check_trace`/`check_index` text still reads as if DD-0003 re-detects. | Align §3 with DD-0002.md §4's exact rows (IX001 FAIL unpaired sentinels; IX002 WARN only when `--fix`/expected-index; IX003 drift vs `render_table` byte-equality, `--fix` available; TR001 dangling FAIL; TR002 self-edge WARN). |
+| G7 | `.dodignore` is referenced (§2 skip hint, §3 ORP001 exclusions, §5 unreadable WARN) but no module owns reading it. | Pin in DD-0003: `codescan.scan` and the checks read `<root>/.dodignore` (glob lines, `#` comments); unreadable → WARN naming path and cause, treated as empty; honored by code scan (skip hint) and ORP001 exclusions. |
+| G8 | §1 "duplicate id = crash" names no error class. | Module-local `DuplicateCheckError(DodError)` in `gates/__init__.py` (import `DodError`; no `errors.py` edit — DD-0002 G6 precedent); message per §9.3 naming both check ids and files. |
+| G9 | §3 `check_ids` says "ID001, stage 0–4" — a range is unrepresentable (`stage: int | None`, equality filter in `run_all`). | `ID001` runs at every stage (`stage = None`); record the mapping to HLD §5's stage-0 rows. Same review for any other ranged stage in §3. |
+| G10 | Registration mechanism: §1 says "import-time" registration, but pytest collects every test file before running any — if `checks.py` registers at import, `test_gates.py`'s registry/`run_all` tests see stub checks in the global `_REGISTRY` (hermeticity broken; STD-0001 §5 forbids `conftest.py`). | `checks.py` defines its classes and exposes an explicit `register_all()`; the CLI (DD-0004) calls it at startup — same observable effect as import-time, registry stays clean for tests. Amend §1's wording; record in §10. |
+| G11 | TC001 needs def positions, but §2's `CodeIndex` exposes only `.traces`/`.files()` — the contract never says how "public functions/classes" are located. Also unsettled: `__init__.py` exclusion (HLD `dod.code.trace` excludes it) and what counts as "public" in ts/js. | Keep the scanner pure (Trace comments only); TC001 does a check-local def pass over `ctx.code.files()`. v0 detection: python `def`/`class` (public = name not `_`-prefixed), ts/js `function`/`class` (+ `export` variants); `__init__.py` excluded (HLD-row precedent); "within 3 lines above" = literal 3 preceding lines. Record in §10. |
+| G12 | §2's 1 MiB skip WARN and §5's unreadable-`.dodignore` WARN name no data channel; G7 has both `codescan.scan` AND the checks reading `.dodignore` — double reads would double WARNs. | Single reader in codescan: `CodeIndex.scan` reads `<root>/.dodignore` once and exposes `.ignore: tuple[str, ...]` (patterns) and `.warnings: tuple[str, ...]` (skip + unreadable WARNs; `Artifact.warnings`/WA001 precedent); ORP001 consumes `ctx.code.ignore` — no re-read, no duplicate WARN. Record in §10. |
+
+## Binding API summary (as amended by slice a)
+- `gates/__init__.py`: `SEVERITY_RANK`; `Finding` (frozen: check, severity,
+  path, line, message, fixable=False); `CheckResult` (frozen: check_id, stage,
+  findings; `.ok` = no FAIL); `Check` Protocol (id, severity, stage, `run(ctx)`);
+  `GateContext` (ws, graph, specs: list[SpecHeader], code, options — collateral
+  deferred); `RunOptions` (stage, fix, only, json); `register`/`registry`
+  (sorted by id); `run_all(ctx) -> list[CheckResult]` (stage filter, registry
+  order, every exception → crash-note FAIL per §9.3); `DuplicateCheckError`.
+- `codescan.py`: `TRACE_RE` (§2 encoding); `CodeIndex.scan(root,
+  include=("*.py", "*.ts", "*.js"))`; `.traces: dict[str, list[tuple[Path,
+  int]]]`; `.files()`; `.ignore` + `.warnings` (G12 — single `.dodignore`
+  reader; the >1 MiB skip and unreadable WARNs land here); structurally
+  satisfies DD-0002's `TraceSource` Protocol (G2 there).
+- `gates/checks.py`: one class per id — FM001/FM002, ID001, COV001–COV004,
+  TR001/TR002, ORP001, IX001/IX002/IX003, TC001, RL001 — plus `register_all()`;
+  every message §9.3; TC001's WARN→FAIL flip lives in one named constant (§3)
+  and its def pass is check-local (G11); ORP001 reads `ctx.code.ignore` (G12).
+
+## Work state
+- 2026-12-17: plan tree written (this file + a–i), committed as
+  `docs: DD-0003 plan tree — index and slices a-i (REQ-0001)`. Nothing
+  executed yet. DD-0002 was mid-flight when written — re-check its work state
+  before un-gating slices g/h.
+
+## Next move
+1. Human decisions: G1 (confirm short-code scheme + HLD-row ownership), G2
+   (COV003 runtime vs dev-only), G4 (FM cross-reference amendments). G3,
+   G5–G12 execute without signoff (mechanical alignments).
+2. Slice a: amend `docs/DD-0003.md`, add §10 revision log (DD-0002 §10
+   precedent).
+3. Post the breakdown to #19 (DD-0002 precedent: breakdown posted to #17);
+   #19/#20 stay open until the slices close them.
+4. Then b → f (unblocked now), g → h → i as DD-0002 lands its slices.

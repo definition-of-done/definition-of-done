@@ -1,0 +1,64 @@
+---
+id: DD-0003d
+kind: dd
+title: "DD-0003d — Failing tests: Trace-comment code scanner"
+status: planned
+---
+
+# DD-0003d — Failing tests: `src/dod/codescan.py` (issue #19, part 2)
+
+## Objective
+Write the red pytest suite for the scanner contract in `docs/DD-0003.md` §2
+(as amended by slice a) + §6's codescan hooks + §5's missing-code-dir and
+`.dodignore` rows. Tests only; green comes with slice f.
+
+## Requirements
+- Contract: DD-0003 §2 ("the prose is the contract, the regex below is its
+  encoding"), §5 rows, §6 codescan hooks. STD-0001: independent, `tmp_path`
+  only, no `conftest.py`. File: `tests/unit/test_codescan.py`.
+- `.dodignore` channel per G12: skip and unreadable WARNs are asserted on
+  `CodeIndex.warnings`; parsed patterns on `CodeIndex.ignore`.
+- Determinism (HLD-0001 §9.2): every `.traces` id list asserted in
+  (path, line) order; no timestamps anywhere.
+- Red = behavioural (slice b stubs), never a collection error.
+
+## Test inventory (minimum; refine while writing)
+- `TRACE_RE` positive, one per comment style: `//`, `#`, `<!--`, `/*` opener,
+  `*` continuation — each with the §2 doc example.
+- Position: unanchored — indented and mid-line-after-code matches.
+- Whitespace: `//Trace:UC-0001` (none) matches as well as `// Trace: UC-0001`.
+- Ids: multiple comma-separated (`UC-0001, UC-0002` and `UC-0001,UC-0002`);
+  space BEFORE a comma does not extend the id list (`UC-0001 ,UC-0002` → ids
+  stop at `UC-0001`).
+- Negatives: lowercase id, 3-digit id, `Trace:` inside a plain string with no
+  comment marker — no match.
+- `scan()`: default include globs (`*.py`, `*.ts`, `*.js`) — a `.md` file is
+  not scanned by default; custom `include=("*.md",)` scans markup (covers the
+  `<!--` style at scan level).
+- `.traces`: each cited id maps to `[(file, line), ...]` in (path, line)
+  order; a line citing two ids appears under both.
+- `.files()`: exactly the scanned files.
+- 1 MiB limit: a file over the limit is skipped and WARNed — message names
+  file, size, the 1 MiB limit, and the `.dodignore` silencer (§2 text); a file
+  at/under the limit is scanned.
+- `.dodignore`: glob lines + `#` comments parsed into `.ignore`; matching
+  files skipped by `scan` (skip hint); unreadable `.dodignore` (e.g. a
+  directory in its place) → WARN naming path + cause, treated as empty, scan
+  proceeds (G7/G12).
+- Missing/empty code tree → empty index, no crash, no warnings (the "no code
+  files" WARN is `report`-side per §5 — the scanner stays silent).
+- TraceSource compatibility (DD-0002 G2 there): assert the shape
+  (`traces`/`files`) DD-0002's protocol expects. If `trace.py` has not landed
+  when this slice runs, keep it a shape assertion — the mypy structural check
+  belongs to slice f's DoD.
+
+## DoD
+- [ ] Suite red for the right reason (stub `NotImplementedError` paths only);
+      no imports interrupted, nothing skipped.
+- [ ] ruff, mypy, check_specs green; no regressions.
+- [ ] Commit `test: red suite for the Trace-comment code scanner (REQ-0001)`.
+
+## Relevant files
+- `docs/DD-0003.md` §2/§5/§6 (as amended), `DD-0003.plan` API summary (G12),
+  `src/dod/codescan.py` (slice b stubs), `docs/DD-0002.md` §1 (`TraceSource`,
+  read-only reference).

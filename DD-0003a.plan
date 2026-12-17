@@ -1,0 +1,54 @@
+---
+id: DD-0003a
+kind: dd
+title: "DD-0003a — Doc amendments: resolve G1–G12"
+status: planned
+---
+
+# DD-0003a — Doc amendments (prerequisite for #19/#20)
+
+## Objective
+Resolve the twelve contract gaps G1–G12 (DD-0003.plan) in `docs/DD-0003.md`
+before any code is written, and record every amendment in a new §10 revision
+log (DD-0002 §10 precedent). Golden Rule: the governing artifact is corrected
+first; code is generated from it afterwards.
+
+## Requirements
+- Human signoff needed BEFORE executing: G1 (confirm short-code scheme),
+  G2 (COV003 runtime vs dev-only), G4 (FM cross-reference amendments).
+  G3, G5–G12 are mechanical alignments — no signoff needed.
+- `docs/HLD-0001.md` stays untouched unless the human overrides (DD-0002 G1
+  precedent: resolution lives in the DD only).
+- DD-0001 files stay untouched (read-only window); G4's cross-reference
+  fix, once the human OKs it, is handed to the human or done in a separate
+  explicitly-approved step.
+
+## Scope
+1. §1: `GateContext` → `specs: list[SpecHeader]`, drop `collateral` (deferred
+   to DD-0005), pin `RunOptions` fields; registration mechanism → explicit
+   `register_all()` in `checks.py`, CLI calls at startup (G3, G10); name
+   `DuplicateCheckError(DodError)` for duplicate ids (G8).
+2. §3: fix "HLD-0001 §5.1" → "§5"; add short-code ↔ `dod.*` mapping with an
+   owner for EVERY HLD §5 row, settling the COV002/`dod.spec.coverage` and
+   TC001/`dod.code.trace` near-misses (G1); `check_frontmatter` consumes WA001
+   `Artifact.warnings`/`degraded`, §4 fallback noted as deferred (G5);
+   `check_ids` → `stage = None` (G9); `check_trace`/`check_index` consume
+   DD-0002's exposed data per its §4 rows (G6); `check_trace_comments` def
+   detection pinned check-local with v0 language scope (G11); COV002/COV003
+   per the G2 decision.
+3. §2/§5: `.dodignore` single-reader pinned — `codescan.scan` reads
+   `<root>/.dodignore` once and exposes `.ignore`/`.warnings`; ORP001 consumes
+   `ctx.code.ignore`, no re-read (G7, G12); unreadable → WARN treated as empty.
+4. New §10 revision log: dated rows for every amendment, G1–G12 resolutions,
+   and the human decisions with dates.
+
+## DoD
+- [ ] `docs/DD-0003.md` amended; §10 records all twelve gaps and their outcomes.
+- [ ] Human decisions (G1, G2, G4) recorded verbatim with dates.
+- [ ] Four gates green (docs-only change — check_specs must still pass).
+- [ ] Commit `docs: amend DD-0003 §1–§5, resolve G1–G12 for Stage 5 (REQ-0001)`.
+
+## Relevant files
+- `docs/DD-0003.md` (the artifact being amended), `DD-0003.plan` (gap table),
+  `docs/DD-0002.md` §4/§10 (resolved G3/G5/G6 references), `docs/HLD-0001.md`
+  §5/§9.3 (read-only references).

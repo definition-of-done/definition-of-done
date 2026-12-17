@@ -1,0 +1,56 @@
+---
+id: DD-0003c
+kind: dd
+title: "DD-0003c — Failing tests: gate framework (registry, run_all, crash isolation)"
+status: planned
+---
+
+# DD-0003c — Failing tests: `src/dod/gates/__init__.py` (issue #19, part 1)
+
+## Objective
+Write the red pytest suite for the framework contract in `docs/DD-0003.md` §1
+(as amended by slice a) + §5's check-raises row. Tests only; green comes with
+slice e.
+
+## Requirements
+- Contract: DD-0003 §1 (`Finding`, `CheckResult.ok`, registry, `run_all`),
+  §5 (check-raises row), HLD-0001 §9.1/§9.3 (crash isolation + crash-note
+  standard). STD-0001: independent tests, `tmp_path` only, no `conftest.py`.
+  File: `tests/unit/test_gates.py`.
+- Hermeticity (G10 kept the real registry clean of checks): each test
+  registers `TST`-prefixed stub checks via `register()`; a file-local fixture
+  snapshots/restores `dod.gates._REGISTRY` around every test — no leakage
+  between tests, no conftest.
+- Red = behavioural: every failure must trace to a slice b `NotImplementedError`
+  stub body surfacing through a real assertion path — never an import or
+  collection error (index hard constraints).
+
+## Test inventory (minimum; refine while writing)
+- Registry: `register` accepts a check; `registry()` returns a tuple sorted by
+  id, stable across calls; duplicate id → `DuplicateCheckError` (subclass of
+  `DodError`), message per §9.3 naming both registrations (G8).
+- `CheckResult.ok`: True for zero findings and for WARN-only; False when any
+  FAIL is present.
+- `run_all` stage filter: a check runs iff `check.stage is None or
+  check.stage == ctx.options.stage`; stage-`None` checks run at every stage.
+- `run_all` order: results follow registry (id-sorted) order.
+- Crash isolation: a stub check raising `RuntimeError("boom")` yields exactly
+  one FAIL finding for that check — message per the crash-note standard
+  (assert marker substrings: check id, workspace path, "tool bug" framing,
+  next step, `{exc!r}` detail — not the full text); sibling checks still run;
+  order preserved.
+- `RunOptions`: constructible with no args (defaults for stage/fix/only/json).
+- `GateContext`: constructible with the amended field set — `ws`, `graph`,
+  `specs` (list), `code`, `options`; no `collateral` (G3).
+
+## DoD
+- [ ] Suite red for the right reason: every failure is a stub
+      `NotImplementedError` on an assertion path — no import errors, nothing
+      skipped/xfail'd.
+- [ ] ruff, mypy, check_specs green; no previously-green test regresses.
+- [ ] Commit `test: red suite for gate framework registry and run_all (REQ-0001)`.
+
+## Relevant files
+- `docs/DD-0003.md` §1/§5 (as amended), `DD-0003.plan` API summary,
+  `src/dod/gates/__init__.py` (slice b stubs), `docs/HLD-0001.md` §9
+  (read-only), `tests/unit/test_workspace.py` (fixture-style precedent).

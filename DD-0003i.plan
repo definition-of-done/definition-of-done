@@ -1,0 +1,53 @@
+---
+id: DD-0003i
+kind: dd
+title: "DD-0003i — Implement the substrate checks; close out #19/#20"
+status: planned
+---
+
+# DD-0003i — Implement `src/dod/gates/checks.py` (turns slices g + h green)
+
+## Objective
+Implement every substrate check so the full `test_checks.py` suite passes,
+then close out issues #19/#20 and record outcomes.
+
+## Requirements
+- Contract: `docs/DD-0003.md` as amended by slice a — one class per id:
+  FM001/FM002, ID001, COV001–COV004 (COV003 only if G2 chose (a)),
+  TR001/TR002, ORP001, IX001/IX002/IX003, TC001, RL001 — plus `register_all()`
+  (G10: explicit, no import-time side effects; DD-0004's CLI calls it).
+- TC001: def pass is check-local over `ctx.code.files()` per G11; the
+  WARN→FAIL severity lives in ONE named module constant (§3) — the flip is a
+  one-line, spec-tracked change.
+- TR/IX checks format DD-0002's exposed data only (G6); ORP001 consumes
+  `ctx.code.ignore` (G12); FM checks consume `Artifact.warnings`/`degraded`
+  (G5). No check re-detects what DD-0001/DD-0002 already expose.
+- Every message §9.3 (what/where/why/next); COV001's §3 message is the
+  exemplar; findings within each CheckResult sorted by (path, line) so output
+  is deterministic (HLD-0001 §9.2).
+- One end-to-end smoke test added here (the only place the full registry is
+  exercised): `register_all()` + `run_all(ctx)` over a rich tmp workspace →
+  expected check ids present, results ordered, `.ok` semantics hold. Test
+  docstring cites the spec anchors UC-0001 (gate pass/fail), UC-0002 (trace
+  checks), UC-0003 (CI exit-code semantics) — `a1a76ee` precedent.
+- Contract-gap rule as in slices e/f: amend the doc first (+ §10 row), then
+  code; never touch a green test.
+
+## Closeout (after green)
+1. Full gates: pytest (entire suite), ruff, mypy --strict, check_specs.
+2. `gh issue close 19` / `gh issue close 20` with a comment summarising
+   slices a–i and gate results (DD-0002i closes #17/#18 precedent).
+3. Work-state updates: DD-0003.plan (this tree), REQ-0001.plan (M4 row),
+   docs/DD-0003.md §10 if any late amendment.
+
+## DoD
+- [ ] `tests/unit/test_checks.py` + `test_gates.py` + `test_codescan.py` all
+      green; full suite green; ruff, mypy --strict, check_specs green.
+- [ ] No skips/xfails; #19/#20 closed with evidence.
+- [ ] Commits `feat: implement substrate checks (REQ-0001)` then
+      `docs: close DD-0003 — record outcomes, close #19/#20 (REQ-0001)`.
+
+## Relevant files
+- `src/dod/gates/checks.py` (the module), `tests/unit/test_checks.py` (the
+  contract, read-only here), `docs/DD-0003.md` §3/§4/§6, `docs/HLD-0001.md`
+  §5/§6/§9.3 (read-only), `DD-0003.plan` (work state + closeout list).
