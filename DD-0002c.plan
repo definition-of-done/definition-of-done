@@ -21,9 +21,15 @@ grow across slices).
 
 ## Test inventory (minimum)
 - Structured edges, one per derivable type: UC `req:` → `uc_covers_req`;
-  HLD `req:` → `hld_fulfills_req`; DD `hld:` → `dd_details_hld`; SPEC
-  `# uc:` → `spec_implements_uc`; SPEC `# req:`/`@REQ-` tags →
-  `uc_covers_req`-equivalent spec→REQ edge per amended §1.
+  HLD `req:` → `hld_fulfills_req`; DD `hld:` → `dd_details_hld`; DD `req:` →
+  `dd_fulfills_req`; SPEC `# uc:` → `spec_implements_uc`. SPEC `# req:`/
+  `@REQ-` tags yield **no graph edges** (no `(SPEC, REQ)` pair exists in
+  EDGE_TYPES — the legality filter drops them; `SpecHeader.reqs` is collected
+  data for DD-0003's checks, not graph input). Corrected 2026-12-17: the
+  earlier "spec→REQ edge" wording contradicted the §1 table.
+- Duplicate-id detection is by id string alone (global), because `Edge.frm`/
+  `to` reference bare ids: two files, same `id:`, any kinds →
+  `TraceBuildError`.
 - `EDGE_TYPES` pins the full 12-entry table, name → (from_kind, to_kind),
   child→parent direction (G1).
 - Determinism: nodes sorted by id; `edges()` sorted by (type, frm, to); two
