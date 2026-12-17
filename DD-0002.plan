@@ -112,9 +112,18 @@ public `EDGE_TYPES` table but M3 collects no role/collateral sources this slice
   (stub module), because an import error interrupts pytest for the whole
   suite — the same rule now pinned for the trace.py stub (slice c) and the
   index.py stub (slice f) in the constraints above.
-- Next: slice c (`tests/unit/test_trace.py` build section + `trace.py` stub).
+- 2026-12-17: **slice c done** — stub `03c9bd3` + 13 build-section red
+  tests `5e15f48` (65 passed + 26 failed = 14 slice-b + 12 slice-c, 0
+  errors, no interruption; ruff/mypy/check_specs green). The one green is
+  the `EDGE_TYPES` table pin against real stub data (expected). Inventory
+  correction recorded in DD-0002c.plan: SPEC `# req:`/`@REQ-` yield no
+  graph edges (no `(SPEC, REQ)` pair; legality filter drops them).
+  Parallel-session note: the DD-0001 verification session landed its
+  Trace-comment backfill (`837d437`) and began the DD-0003/DD-0004 plan
+  trees (`6a9d866`, `8e93c1a`) — none of it touches DD-0002 files.
+- Next: slice d (`tests/unit/test_trace.py` prose section).
 
 ## Next move
-1. Slice c: `trace.py` stub + build-section tests (red, behavioural).
-2. Then d–f (red tests), g–i (green + closeout), one commit per slice
-   (plus each module's stub commit alongside its first test slice).
+1. Slice d: prose-section tests appended to `tests/unit/test_trace.py`
+   (red, behavioural; reuses the slice-c stub).
+2. Then e–f (red tests), g–i (green + closeout), one commit per slice.

@@ -2,7 +2,7 @@
 id: DD-0002c
 kind: dd
 title: "DD-0002c — Failing tests: TraceGraph.build structured edges"
-status: todo
+status: done
 ---
 
 # DD-0002c — Failing tests: `TraceGraph.build` (issue #17, part 2)
@@ -45,14 +45,27 @@ grow across slices).
   `[]`, never None.
 
 ## DoD
-- [ ] Stub `src/dod/trace.py` committed first (EDGE_TYPES table, `TraceSource`
+- [x] Stub `src/dod/trace.py` committed first (EDGE_TYPES table, `TraceSource`
       Protocol, `TraceGraph`/`explain` signatures per amended §1/§3, bodies
       raise `NotImplementedError`) — red is behavioural, never a collection
       error (DD-0002.plan constraint; slices d/e reuse this stub).
-- [ ] Section fails with `NotImplementedError`; pytest collects cleanly.
-- [ ] Suite otherwise green (64 + slice b's 14); `ruff` + `mypy` +
+- [x] Section fails with `NotImplementedError`; pytest collects cleanly.
+- [x] Suite otherwise green (64 + slice b's 14); `ruff` + `mypy` +
       `check_specs.py` green.
-- [ ] Commit: `test: add failing trace-graph build tests (REQ-0001)`.
+- [x] Commit: `test: add failing trace-graph build tests (REQ-0001)`.
 
 ## Work state
-- todo
+- 2026-12-17: stub `src/dod/trace.py` committed `03c9bd3` — real data
+  (12-entry `EDGE_TYPES`, `Edge` frozen dataclass, `TraceSource` Protocol,
+  `TraceBuildError`/`TraceNotFound`) + stubbed behaviour (`build`,
+  `self_edges`, `edges`, `reachable`, `orphans`, `explain` raise
+  `NotImplementedError("DD-0002g/h: ...")`).
+- 2026-12-17: 13 build-section tests committed `5e15f48` — 12 red
+  (NotImplementedError in fixture setup, behavioural), 1 green (the
+  `EDGE_TYPES` table pin against real stub data — expected pass). Gates:
+  65 passed + 26 failed (14 slice-b + 12 slice-c), 0 errors/interruption;
+  ruff/mypy/check_specs green.
+- Inventory correction (committed with the tests): SPEC `# req:`/`@REQ-`
+  yield no graph edges — no `(SPEC, REQ)` pair in `EDGE_TYPES`; the
+  legality filter drops them and `SpecHeader.reqs` is DD-0003's collected
+  data, not graph input.
