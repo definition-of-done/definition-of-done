@@ -69,8 +69,8 @@ are not built here.
 | d | `DD-0003d.plan` | Failing tests: codescan — `TRACE_RE` matching, `.traces`, 1 MiB skip, `.dodignore` (`tests/unit/test_codescan.py`) | — | `test:` |
 | e | `DD-0003e.plan` | Implement `src/dod/gates/__init__.py` | c | `feat:` |
 | f | `DD-0003f.plan` | Implement `src/dod/codescan.py` | d | `feat:` |
-| g | `DD-0003g.plan` | Failing tests: root-only checks TC001, RL001 (`tests/unit/test_checks.py` part 1) — **gated: DD-0002 slice g (`collection.py`) landed** | — | `test:` |
-| h | `DD-0003h.plan` | Failing tests: workspace/graph checks FM001/2, ID001, COV001–4, TR001/2, ORP001, IX001–3 (`test_checks.py` part 2) — **gated: DD-0002 slices h–i (`trace.py`, `index.py`) landed** | — | `test:` |
+| g | `DD-0003g.plan` | Failing tests: root-only checks TC001 (`dod.code.trace-public`), RL001 (`dod.role.manifest`) (`tests/unit/test_checks.py` part 1) — un-gated 2026-12-18: DD-0002 `collection.py` landed (`941cb53`) | — | `test:` |
+| h | `DD-0003h.plan` | Failing tests: workspace/graph checks FM001/2, ID001, COV001–4, TR001/2, ORP001, IX001–3 (`test_checks.py` part 2) — un-gated 2026-12-18: DD-0002 `trace.py` (`03c9bd3`) + `index.py` (`44d496b`) landed | — | `test:` |
 | i | `DD-0003i.plan` | Implement `src/dod/gates/checks.py`; close out #19/#20 | g, h | `feat:` + `docs:` |
 
 Order: a → b → c → d → e → f → g → h → i. One commit per slice; each test
@@ -95,6 +95,7 @@ yet — when this plan was written): re-check its work state before un-gating.
 | G11 | TC001 needs def positions, but §2's `CodeIndex` exposes only `.traces`/`.files()` — the contract never says how "public functions/classes" are located. Also unsettled: `__init__.py` exclusion (HLD `dod.code.trace` excludes it) and what counts as "public" in ts/js. | Keep the scanner pure (Trace comments only); TC001 does a check-local def pass over `ctx.code.files()`. v0 detection: python `def`/`class` (public = name not `_`-prefixed), ts/js `function`/`class` (+ `export` variants); `__init__.py` excluded (HLD-row precedent); "within 3 lines above" = literal 3 preceding lines. Record in §10. |
 | G12 | §2's 1 MiB skip WARN and §5's unreadable-`.dodignore` WARN name no data channel; G7 has both `codescan.scan` AND the checks reading `.dodignore` — double reads would double WARNs. | Single reader in codescan: `CodeIndex.scan` reads `<root>/.dodignore` once and exposes `.ignore: tuple[str, ...]` (patterns) and `.warnings: tuple[str, ...]` (skip + unreadable WARNs; `Artifact.warnings`/WA001 precedent); ORP001 consumes `ctx.code.ignore` — no re-read, no duplicate WARN. Record in §10. |
 | G13 | `gherkin-official` is imported by `scripts/check_specs.py` (Stage-3 gate) but declared nowhere in `pyproject.toml` — not in `dependencies`, not in `dev` extras; `.venv` happens to hold 43.0.0, so a fresh clone breaks the gate. | Resolved by the G2-(c) decision: declare `gherkin-official>=43` (PyPI latest 43.1.1; requires-python ≥3.11) as a runtime dep at slice i — but only after the ARCH-0001 §8 rationale line + §11 Q2 re-resolution is drafted and human-approved (AGENTS §8.6; ARCH Stage-1 gate: every runtime dep needs a rationale line). Until then: recorded hazard, dep undeclared. |
+| G14 | §3 states no severity for `dod.id.integrity` (ID001) or `dod.role.manifest` (RL001) — every other check's severity is written. Found 2026-12-18 while preparing slice b's stub attributes. | Provisional **FAIL** for both (HLD §5 is F-dominant for structural checks; a malformed role manifest breaks role resolution). Flagged to the human with slice b; if the human disagrees, the flip is a one-line constant change before any test depends on it. **[human confirm]** |
 
 ## Human decisions — G1/G2/G4 (recorded 2026-12-18)
 
@@ -198,16 +199,21 @@ graph-wide dangling-edge check, mapping-table note).
   `index.py` not yet — slices g/h stay gated. DD-0004 plan tree landed in
   parallel (`8e93c1a`, `5e87b15`); `cli.py` remains DD-0004's, constraint
   unchanged. Slice a unblocked.
+- 2026-12-18 (slice a DONE): `docs/DD-0003.md` amended, commit `344ca64`
+  (verified: single path, front-matter byte-identical, §10 complete;
+  check_specs GATE PASS, mypy clean; ruff/pytest red attributable to the
+  parallel DD-0002 WIP only). 13 coined names flagged for human review;
+  ARCH-0001 amendment drafted, presented for signoff, NOT committed. G14
+  found (ID001/RL001 severities unstated — provisional FAIL). DD-0002
+  re-checked: `index.py` landed (`44d496b` + red tests `f5da77f`, `25419f0`) —
+  all three supplied modules committed; **slices g/h un-gated** (API shapes
+  pinned by DD-0002 stubs + their red tests). Breakdown posted to #19.
 
 ## Next move
-1. Slice a: amend `docs/DD-0003.md` §1–§5 per the decisions above, add §10
-   Revision log (DD-0002 precedent: its revision log is §10 even though the
-   doc ends at §5 — mirror exactly); commit
-   `docs: amend DD-0003 §1–§5, resolve G1–G13 for Stage 5 (REQ-0001)`.
-2. Draft ARCH-0001 §8 rationale line + §11 Q2 re-resolution as a DRAFT commit
-   for human signoff (precondition for the pyproject dep at slice i).
-3. Post the breakdown to #19 (DD-0002 precedent: breakdown posted to #17);
-   #19/#20 stay open until the slices close them.
-4. Then b → f (unblocked now), g → h → i as DD-0002 lands its slices; the
-   `gherkin-official` dep lands in pyproject at slice i only after ARCH
-   signoff.
+1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
+   drafted — awaiting human signoff (precondition for the pyproject dep at
+   slice i). G14 awaiting human confirm.
+2. Slices b → f (b in progress), then g → h → i — all unblocked as of
+   2026-12-18; re-check DD-0002's work state before slice i anyway.
+3. The `gherkin-official` dep lands in pyproject at slice i only after ARCH
+   signoff; #19/#20 stay open until slice i closes them.
