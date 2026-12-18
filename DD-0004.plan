@@ -157,10 +157,11 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
-2. ~~Write slice plans a–i~~ — done 2026-12-18; this commit lands the tree.
-   Remaining: post the breakdown to #21/#22 (needs a GitHub remote/auth check).
+2. ~~Write slice plans a–i~~ — done 2026-12-18 (`5e87b15`); ~~post the
+   breakdown to #21/#22~~ — posted 2026-12-18 (gh auth restored).
 3. Execute: slice a (doc amendments incl. G6/G7/G9 pins), then b-init → c → d
    (init/version — unblocked once a lands), b-report + e/f when the DD-0003
    skeleton lands, g/h when DD-0002 + DD-0003 land, i closeout.
 4. Human pin needed before g/h rendering work: plain `dod trace` (no
-   `--require`) output shape (see Work state gap note).
+   `--require`) output shape — proposal drafted 2026-12-18, awaiting approval
+   (`human_actions.md` row 4; human direction: document at HLD level).

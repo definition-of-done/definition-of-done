@@ -9,8 +9,7 @@ the agent records it. This file is kept current; delete rows as they land.
 | 1 | Stage-4 signoff — review HLD-0001/0002 + DD-0001..0005, comment `approved` on #10 — **nothing pending on the agent side; the ball is yours** | [issue #10](https://github.com/definition-of-done/definition-of-done/issues/10) | **Now — blocks all Stage-5 work** |
 | 2 | Run the remaining 4 market-validation conversations — **1 done** (steve, 3/5 signals; see `market-surveys/steve survey`) | [issue #7](https://github.com/definition-of-done/definition-of-done/issues/7) | Before Stage 5 investment |
 | 3 | Signoff at every later stage gate | Each stage issue | Recurring |
-| 4 | Re-authenticate `gh` — the stored token is invalid (`gh auth login -h github.com`). Needed to post the DD-0004 plan breakdown to #21/#22 and to keep issue mechanics working. | terminal | **Now — blocks issue posting** |
-| 5 | Pin the plain `dod trace` (no `--require`) output shape — HLD §4 says "Print graph", DD-0002 §3 pins per-node `explain`, HLD §3.3 pins only the `--require` path. Slices DD-0004 g/h wait on this pin before rendering tests. | reply here or in session | Before DD-0004 slice g |
+| 4 | Approve the plain `dod trace` output-shape proposal (drafted in session 2026-12-18) — then the agent amends HLD-0001 §3.3/§4 and records it in DD-0004 §8 via slice a. Slices DD-0004 g/h wait on this. | reply in session | Before DD-0004 slice g |
 
 ---
 
@@ -74,19 +73,12 @@ signoff request on each stage issue — after #10 closes: Stage-5 pairs #15–#2
 review #25, docs #26 (plus gate runner #8, templates #6). Same drill: review the
 linked artifacts, comment `approved` (or objections — they get fixed and re-requested).
 
-## 4. `gh` re-authentication (row 4)
-
-`gh auth status` reports the stored token invalid. Run `gh auth login -h github.com`
-when convenient. Until then the agent cannot post to issues — the DD-0004 plan
-breakdown for #21/#22 is queued in `DD-0004.plan` (Next move 2) and will be posted
-as soon as auth works.
-
-## 5. Plain `dod trace` output shape (row 5)
+## 4. Plain `dod trace` output shape (row 4)
 
 DD-0004 slice g/h implement the full `dod check`/`dod trace` CLI surface. The
-`--require` path is pinned (HLD §3.3, DD-0002 §3) and the `explain` sub-surface
-is pinned (DD-0002 §3), but plain `dod trace` with no flags is pinned nowhere:
-HLD §4 only says "Print graph". Decide the rendering (e.g. one line per trace
-chain `UC → spec → test → code → doc`, or a node list) and the agent will pin
-it in `docs/DD-0004.md` §8 before writing the g/h tests. Nothing is blocked
-until then except g/h.
+`--require` path is pinned (HLD §3.3, DD-0002 §3) and `explain` is pinned
+(DD-0002 §3), but plain `dod trace` was pinned nowhere (HLD §4 only said
+"Print graph"). Human direction 2026-12-18: document it at HLD level. A
+concrete proposal was drafted in session and is awaiting approval; on
+approval the agent amends HLD-0001 (§3.3 rendering + §4 trace row), records
+the amendment in DD-0004 §8 (slice a), and g/h tests pin the approved shape.
