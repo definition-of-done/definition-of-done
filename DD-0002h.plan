@@ -2,7 +2,7 @@
 id: DD-0002h
 kind: dd
 title: "DD-0002h — Implement trace.py (green c, d, e)"
-status: todo
+status: done
 ---
 
 # DD-0002h — Implement `src/dod/trace.py` (issue #18, part 2)
@@ -42,10 +42,30 @@ bodies; signatures stay as pinned.
   `difflib.get_close_matches`.
 
 ## DoD
-- [ ] `pytest tests/unit/test_trace.py` green; full suite green.
-- [ ] `ruff` + `mypy` clean; `check_specs.py` green.
-- [ ] No DD-0001 file modified.
-- [ ] Commit: `feat: trace graph builder and queries (REQ-0001)`.
+- [x] `pytest tests/unit/test_trace.py` green (40/40, EDGE_TYPES pin
+      untouched); full suite: only slice i's 16 index reds remain.
+- [x] `ruff` + `mypy` clean (12 source files, incl. parallel-session WIP);
+      `check_specs.py` green.
+- [x] No DD-0001 file modified (commit touches only `src/dod/trace.py`).
+- [x] Commit: `feat: trace graph builder and queries (REQ-0001)` (`1ffad57`).
 
 ## Work state
-- todo
+- 2026-12-19: `src/dod/trace.py` implemented `1ffad57` — all 39 reds
+  (build 12 + prose 14 + queries 13) green; suite FAILED=16 (index only),
+  0 errors, no interruption. Pipeline: admission first (degraded/empty-id
+  skipped per G8, duplicate id fatal naming both paths — extended to
+  spec-vs-artifact collisions, consistent with §1's global-id rule), nodes
+  stored sorted by id; then three edge passes (structured `_STRUCTURED_
+  FIELDS` map, prose regex with body-suffix-offset line recovery,
+  TraceSource typing by citing location × target kind); dangling flagged
+  from the node table; `build` APPENDS to the G10-seeded list; queries and
+  explain sort on every access (total order via `_edge_sort_key`, None →
+  ""/-1); JSON byte-stable via `sort_keys`.
+- Unpinned-surface resolution (recorded, not a §3 amendment): the
+  all-zero roll-up line renders `reaches nothing` — §3 fixes order and
+  words but not the empty case; no test or consumer (DD-0004) pins it.
+  Flagged for the slice-i closeout audit in case the human wants it pinned.
+- Also unpinned and resolved consistently: invalid `direction`/`fmt` raise
+  `ValueError` (fail loudly rather than silently mis-render); `TraceSource`
+  dangling targets get their kind from the id's spelling (`_id_kind`) since
+  a cited id with no node cannot come from the node table.

@@ -154,8 +154,15 @@ public `EDGE_TYPES` table but M3 collects no role/collateral sources this slice
   DD-0002g.plan). Parallel AR003 session's WIP (`artifact/errors/
   __init__`, `codescan.py`, `gates/`) untouched and unstaged at commit.
 - Next: slice h (`src/dod/trace.py` implementation).
+- 2026-12-19: **slice h done** — `src/dod/trace.py` implemented `1ffad57`:
+  all 39 trace reds green (40/40 in file); suite FAILED=16 (index only),
+  0 errors, no interruption; ruff/mypy/check_specs green. One unpinned
+  surface resolved at implementation level and recorded in DD-0002h.plan
+  (all-zero roll-up renders `reaches nothing`) — flagged for the slice-i
+  closeout audit.
+- Next: slice i (`src/dod/index.py` implementation + closeout).
 
 ## Next move
-1. Slice h: implement `src/dod/trace.py` (turns c/d/e's 39 reds green).
-2. Then slice i (`index.py` implementation, turns f's 16 reds green) +
-   closeout of #17/#18 with audit comments, one commit per slice.
+1. Slice i: implement `src/dod/index.py` (turns f's 16 reds green).
+2. Closeout: full-suite green gate, DD-0002 index status → done, close
+   issues #17/#18 with audit comments, push.
