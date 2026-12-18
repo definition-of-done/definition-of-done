@@ -220,13 +220,22 @@ graph-wide dangling-edge check, mapping-table note).
   Doc/plan citations corrected in the companion docs commit; code-side fix
   (`_REGISTRY` + two docstrings) delegated as one atomic task. DD-0005 plan
   tree appeared untracked in the parallel session — untouched.
+- 2026-12-19 (fix + slice c DONE): fix `06e19cc` landed and verified
+  (`_REGISTRY` at line 152, citations match doc, gates green). Slice c landed
+  `7c98796` — `tests/unit/test_gates.py`, 16 tests: 9 red (all stub
+  NotImplementedError on contract calls), 7 green REAL-shape pins (permitted
+  by §1 sketch), 0 skipped. pytest red distribution: test_gates 9 + test_index
+  16 (DD-0002); test_trace now GREEN (DD-0002 implemented trace — the
+  dispatch-time known-red list was stale). Deviation: duplicate-message test
+  pins only the offending id; full §9.3 wording deferred to slice e. Next:
+  slice d (codescan red tests).
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
    drafted — awaiting human signoff (precondition for the pyproject dep at
    slice i). G14 awaiting human confirm.
-2. ~~b~~ DONE `3fa56a4` (+ `_REGISTRY`/citation fix commit). Next: slice c
-   (red framework tests — dispatch only after the fix lands), then d → e → f,
-   then g → h → i; re-check DD-0002's work state before slice i anyway.
+2. ~~b~~ DONE `3fa56a4` + fix `06e19cc`. ~~c~~ DONE `7c98796`. Next: slice d
+   (red codescan tests), then e → f, then g → h → i; re-check DD-0002's work
+   state before slice i anyway (trace already green at slice-c time).
 3. The `gherkin-official` dep lands in pyproject at slice i only after ARCH
    signoff; #19/#20 stay open until slice i closes them.

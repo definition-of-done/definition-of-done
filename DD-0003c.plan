@@ -2,7 +2,7 @@
 id: DD-0003c
 kind: dd
 title: "DD-0003c — Failing tests: gate framework (registry, run_all, crash isolation)"
-status: planned
+status: done
 ---
 
 # DD-0003c — Failing tests: `src/dod/gates/__init__.py` (issue #19, part 1)
@@ -45,11 +45,35 @@ slice e.
   `specs` (list), `code`, `options`; no `collateral` (G3).
 
 ## DoD
-- [ ] Suite red for the right reason: every failure is a stub
+- [x] Suite red for the right reason: every failure is a stub
       `NotImplementedError` on an assertion path — no import errors, nothing
-      skipped/xfail'd.
-- [ ] ruff, mypy, check_specs green; no previously-green test regresses.
-- [ ] Commit `test: red suite for gate framework registry and run_all (REQ-0001)`.
+      skipped/xfail'd. (9 red / 7 green / 0 skipped — the 7 green are
+      REAL-shape pins permitted by the §1 sketch.)
+- [x] ruff, mypy, check_specs green; no previously-green test regresses.
+- [x] Commit `test: red suite for gate framework registry and run_all (REQ-0001)`
+      — landed `7c98796`.
+
+## Outcome (2026-12-19)
+Commit `7c98796` — `tests/unit/test_gates.py`, 16 tests: 9 red / 7 green /
+0 skipped. Every red is a stub `NotImplementedError: DD-0003e: ...` surfacing
+inside the test body (the first contract call each behavioural test makes —
+`register`/`registry`/`run_all`); no collection or fixture errors. The 7 green
+are REAL-shape pins permitted by the §1 sketch: `CheckResult.ok` ×3,
+`DuplicateCheckError(DodError)` hierarchy, `RunOptions` defaults, `GateContext`
+field set (exact set `{ws, graph, specs, code, options}`, no `collateral` — G3)
+and construction with minimal real values. Hermeticity: file-local autouse
+fixture snapshots/restores `dod.gates._REGISTRY` in place; no conftest.py.
+Crash-isolation test pins HLD §9.3 markers (check id, workspace path, "tool
+bug", "file a bug", `{exc!r}` detail) + sibling run counts + result order —
+not full text.
+Deviations recorded (both benign, no doc conflict): (1) the duplicate-message
+test pins only the offending id appearing in the message, not the full "both
+ids + files" wording — exact §9.3 wording is slice e's to implement;
+over-pinning now would constrain wording the doc does not fix. (2) At
+dispatch time `test_trace.py` was listed as known-red; DD-0002 had since
+implemented trace and it was already green — nothing touched, no impact.
+Prerequisite: fix `06e19cc` (`_REGISTRY` + citation conformance) landed and
+was verified before this slice ran.
 
 ## Relevant files
 - `docs/DD-0003.md` §1/§5 (as amended), `DD-0003.plan` API summary,
