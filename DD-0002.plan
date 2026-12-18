@@ -146,9 +146,16 @@ public `EDGE_TYPES` table but M3 collects no role/collateral sources this slice
   assertion expecting a nonexistent edge — fixed pre-commit.
 - All five red slices (b, c, d, e, f) are now committed; every M3 surface
   has executable contract coverage. Next: the green implementation slices.
+- 2026-12-19: **slice g done** — `src/dod/collection.py` implemented
+  `2961f4b`: slice b's 14 reds green; suite FAILED=55 (39 trace + 16
+  index), 0 errors, no interruption; ruff/mypy/check_specs green. §2-as-
+  pinned governs over the objective's stale "via discover()" note:
+  Workspace is a thin frozen view, no discovery inside (recorded in
+  DD-0002g.plan). Parallel AR003 session's WIP (`artifact/errors/
+  __init__`, `codescan.py`, `gates/`) untouched and unstaged at commit.
+- Next: slice h (`src/dod/trace.py` implementation).
 
 ## Next move
-1. Slice g: implement `src/dod/collection.py` (turns slice b's 14 reds
-   green).
-2. Then h (`trace.py` implementation, turns c/d/e reds green), i
-   (`index.py` implementation + closeout of #17/#18), one commit per slice.
+1. Slice h: implement `src/dod/trace.py` (turns c/d/e's 39 reds green).
+2. Then slice i (`index.py` implementation, turns f's 16 reds green) +
+   closeout of #17/#18 with audit comments, one commit per slice.

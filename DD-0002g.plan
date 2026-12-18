@@ -2,7 +2,7 @@
 id: DD-0002g
 kind: dd
 title: "DD-0002g — Implement collection.py (green b)"
-status: todo
+status: done
 ---
 
 # DD-0002g — Implement `src/dod/collection.py` (issue #18, part 1)
@@ -34,11 +34,35 @@ else: no graph, no index, no CLI.
   `check_spec_coverage` owns that; `gherkin-official` is not imported).
 
 ## DoD
-- [ ] `pytest tests/unit/test_collection.py` green; full suite green (64 + b).
-- [ ] `ruff check src tests scripts` + `mypy` clean; `check_specs.py` green.
-- [ ] No DD-0001 file modified (`git diff --stat` shows only
-      `src/dod/collection.py` + tests).
-- [ ] Commit: `feat: workspace artifact and spec collection (REQ-0001)`.
+- [x] `pytest tests/unit/test_collection.py` green; full suite green (64 + b)
+      — re-read: slice g turns b's 14 reds green; the remaining reds are
+      trace (39) + index (16) by design.
+- [x] `ruff check src tests scripts` + `mypy` clean; `check_specs.py` green.
+- [x] No DD-0001 file modified by this slice (`git diff --stat` at commit:
+      only `src/dod/collection.py`; the parallel AR003 session's
+      `__init__/artifact/errors` + `codescan.py`/`gates/` churn is theirs,
+      untouched and uncommitted at slice-g commit time).
+- [x] Commit: `feat: workspace artifact and spec collection (REQ-0001)`
+      (`2961f4b`; the first local commit message deviated and was amended
+      to the pinned wording before push).
 
 ## Work state
-- todo
+- 2026-12-19: `src/dod/collection.py` implemented `2961f4b` — 14 slice-b
+  reds → green. Layout resolved once in `__init__`: `.dod/docs`+`.dod/specs`
+  only when BOTH exist (mirrors discover's completeness rule inline; no
+  import of its private helper — DD-0001 read-only), else root dirs; missing
+  dirs → empty walks, never raise. `all_artifacts()` = path-sorted
+  `rglob("*.md")` + `load_artifact` per file; `InvalidArtifact` → `str(exc)`
+  appended to `problems`, walk continues (G8/HLD §9.2); degraded WA001
+  artifacts pass through collected; `problems` hands out a copy.
+  `_scan_spec_header`: `^#\s*key:` regex per key, id falls back to filename
+  stem when `# id:` absent OR empty, `reqs` = `# req:` tokens ∪ `@REQ-\d{4}`
+  tags (set-merged, sorted); `all_specs()` non-recursive, sorted by id.
+- Plan-note tension resolved by the tests: the objective's "resolved via
+  `discover()`" wording predates the pinned `Workspace(root)` constructor
+  (`78ab3b7`, thin frozen view — §2/G4). Implemented per §2 as pinned:
+  Workspace does NO discovery; callers compose `discover(start)` +
+  `Workspace(root)` themselves. Tests are the arbiter, per DD-0002.plan.
+- Gates: 14/14 collection green; suite FAILED=55 (39 trace + 16 index —
+  the remaining red slices), 0 errors, no interruption; ruff/mypy (12
+  source files incl. the parallel session's WIP) / check_specs green.
