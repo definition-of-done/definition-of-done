@@ -235,13 +235,20 @@ graph-wide dangling-edge check, mapping-table note).
   negatives + TraceSource shape). Red distribution: test_codescan 12 +
   test_gates 9 + test_index 16 = 37; no regressions; determinism verified
   (two identical runs). Next: slice e (implement framework — turns c green).
+- 2026-12-19 (slice e DONE): `src/dod/gates/__init__.py` implemented, commit
+  `0bf2ffa` (+95/−13, single file). test_gates 16/16 green; post-impl red
+  distribution exactly test_codescan 12 + test_index 16 = 28; no regressions.
+  No mypy-forced shape fixes; no contract gap — no doc amendment. Duplicate
+  message resolves both files from defining modules (`sys.modules` →
+  `__file__`); crash note pins `ctx.ws.root` per the test (both recorded in
+  code why-comments).
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
    drafted — awaiting human signoff (precondition for the pyproject dep at
    slice i). G14 awaiting human confirm.
 2. ~~b~~ DONE `3fa56a4` + fix `06e19cc`. ~~c~~ DONE `7c98796`. ~~d~~ DONE
-   `dde69a9`. Next: slice e (implement framework), then f, then g → h → i;
-   re-check DD-0002's work state before slice i anyway.
+   `dde69a9`. ~~e~~ DONE `0bf2ffa`. Next: slice f (implement scanner), then
+   g → h → i; re-check DD-0002's work state before slice i anyway.
 3. The `gherkin-official` dep lands in pyproject at slice i only after ARCH
    signoff; #19/#20 stay open until slice i closes them.

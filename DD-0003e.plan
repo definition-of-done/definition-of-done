@@ -2,7 +2,7 @@
 id: DD-0003e
 kind: dd
 title: "DD-0003e — Implement the gate framework"
-status: planned
+status: done
 ---
 
 # DD-0003e — Implement `src/dod/gates/__init__.py` (turns slice c green)
@@ -29,10 +29,27 @@ no contract weakened, no test touched (Golden Rule).
   (+ §10 revision row), then code. Never adjust the test.
 
 ## DoD
-- [ ] `tests/unit/test_gates.py` fully green; full pytest suite green (c was
-      the only red on this module); ruff, mypy --strict, check_specs green.
-- [ ] No skips/xfails added anywhere.
-- [ ] Commit `feat: implement gate framework registry and run_all (REQ-0001)`.
+- [x] `tests/unit/test_gates.py` fully green (16/16). NOTE: the plan's
+      "full pytest suite green" clause was stale — `test_index.py` is DD-0002's
+      known-red (16); post-impl red distribution is exactly test_codescan 12 +
+      test_index 16 = 28. ruff, mypy --strict, check_specs green.
+- [x] No skips/xfails added anywhere.
+- [x] Commit `feat: implement gate framework registry and run_all (REQ-0001)`
+      — landed `0bf2ffa`.
+
+## Outcome (2026-12-19)
+Commit `0bf2ffa` (+95/−13, single file `src/dod/gates/__init__.py`).
+`test_gates.py` 16/16 green; post-impl red distribution exactly test_codescan
+12 (slice f's territory) + test_index 16 (DD-0002) = 28; no regressions
+(baseline 9 red/7 green in test_gates → 16/16). No mypy-forced shape fixes;
+no contract gap — no doc amendment. Interpretations recorded in the code's
+why-comments: (1) the duplicate message resolves both registration files from
+the defining module (`sys.modules` → `__file__`), not the `register()` call
+stack — a second module-level store would leak between hermeticity fixtures,
+and in this repo definition and registration coincide (checks.py/G10; test
+stubs in their own modules); (2) the crash note pins `ctx.ws.root` as the
+workspace path per the test; (3) `except Exception` (not `BaseException`) —
+the test exercises it with `RuntimeError`.
 
 ## Relevant files
 - `src/dod/gates/__init__.py` (the module), `tests/unit/test_gates.py` (the
