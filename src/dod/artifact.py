@@ -33,7 +33,9 @@ _WA001 = (
 
 # Why: ARCH-0001 §3 derives the type by stripping the trailing serial
 # number ("REQ-0001" -> "REQ"); an id without a serial keeps its whole
-# name ("ARCH" -> "ARCH").
+# name ("ARCH" -> "ARCH"). The "-" in "-?\d+$" is there so the joiner is
+# stripped with the serial — bare "\d+$" would leave "REQ-" — and optional
+# so a joiner-less serial ("REQ0001") reduces cleanly too.
 _SERIAL_RE = re.compile(r"-?\d+$")
 
 

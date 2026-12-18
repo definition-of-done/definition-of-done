@@ -47,6 +47,10 @@ for path in specs:
     kinds_seen = set()
     for sc in scenarios:
         tags = {t["name"].lstrip("@") for t in sc["tags"]}
+        # Why: the id scheme is @UC-xxxx-Sn — the UC named in this file's
+        # front matter, then -S and the scenario number within that UC (the
+        # S1-S4 ids in docs/UC-xxxx.md). Exactly one id tag per scenario is
+        # the gate rule; the kind tags are intersected with KINDS below.
         id_tags = {t for t in tags if re.fullmatch(rf"{uc}-S\d+", t)}
         kind_tags = tags & KINDS
         if len(id_tags) != 1:

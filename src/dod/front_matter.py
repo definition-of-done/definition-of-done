@@ -42,6 +42,11 @@ class FrontMatterError(ValueError):
 # leading whitespace may not lead — that is what makes "a b: x" and
 # "  id: x" unambiguous rejections (DD-0001 §1 step 2).
 _KEY_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*\Z")
+# Why: both quoted patterns share one idiom, ((?:[^"\\]|\\.)*) — "either a
+# run of characters that are neither this quote nor a backslash, or a
+# backslash plus any character" — so an escaped quote inside a value never
+# ends the string early; \Z pins the closing quote to the final character
+# (whether the escape itself is legal is _ESCAPES's job, DD-0001 §1 step 3).
 _DOUBLE_QUOTED_RE = re.compile(r'"((?:[^"\\]|\\.)*)"\Z')
 _SINGLE_QUOTED_RE = re.compile(r"'((?:[^'\\]|\\.)*)'\Z")
 _NUMBER_RE = re.compile(r"[+-]?\d+(?:\.\d+)?\Z")
