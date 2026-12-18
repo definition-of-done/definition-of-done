@@ -348,3 +348,261 @@ def test_edges_filter_combinations_and_empty_result_is_empty_list(tmp_path: Path
     ] == [("uc_covers_req", "UC-0001", "REQ-0001")]
     assert graph.edges(to="REQ-9999") == []  # unmatched endpoint: [] not None
     assert graph.edges(type="no_such_type") == []  # unknown type: [] not None
+
+
+# ---- prose ----
+
+
+class _FakeTraceSource:
+    """Structural TraceSource stand-in: one `traces` dict, cited id → [(file, line)].
+
+    Why: DD-0002 §1 defines TraceSource as a Protocol whose only attribute is
+    `traces: dict[str, list[tuple[Path, int]]]` — the same shape DD-0003 §2's
+    CodeIndex carries — so a two-line double suffices. Cited paths need not
+    exist on disk: the dict is data, and the build must resolve typing from
+    the citing location alone (M3 never imports M4's scanner, §1).
+    """
+
+    def __init__(self, traces: dict[str, list[tuple[Path, int]]]) -> None:
+        self.traces = traces
+
+
+def test_uc_body_mentioning_req_yields_uc_covers_req_edge(tmp_path: Path) -> None:
+    # Why: DD-0002 §1 — a `\b(REQ|UC|HLD|DD)-\d{4}\b` candidate in a UC body
+    # is typed by kind-pair legality against the source node's kind: (UC, REQ)
+    # is legal, so the mention of REQ-0001 is kept as uc_covers_req (§5 hook).
+    # REQ-0001 is a real node so a kept edge cannot hide as a dangling one.
+    _write(tmp_path, "docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
+    _write(
+        tmp_path, "docs/UC-0001.md",
+        _md("UC-0001", {}, "The use case traces to REQ-0001.\n"),
+    )
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    triples = [(e.type, e.frm, e.to) for e in graph.edges()]
+    assert triples == [("uc_covers_req", "UC-0001", "REQ-0001")]
+
+
+def test_dd_body_mentioning_req_yields_dd_fulfills_req_edge(tmp_path: Path) -> None:
+    # Why: DD-0002 §1 with §5 — a DD body mentioning REQ-0001 is kept as
+    # dd_fulfills_req ((DD, REQ) is legal, child → parent), the mirror of the
+    # UC case: the same regex and the same legality filter, a different source
+    # node kind.
+    _write(tmp_path, "docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
+    _write(
+        tmp_path, "docs/DD-0001.md",
+        _md("DD-0001", {}, "This design fulfills REQ-0001.\n"),
+    )
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    triples = [(e.type, e.frm, e.to) for e in graph.edges()]
+    assert triples == [("dd_fulfills_req", "DD-0001", "REQ-0001")]
+
+
+def test_uc_body_mentioning_another_uc_is_dropped_silently(tmp_path: Path) -> None:
+    # Why: DD-0002 §1 — EDGE_TYPES has no (UC, UC) pair, so a UC body
+    # mentioning UC-0002 matches no legal edge type and is dropped silently:
+    # no exception, no edge. UC-0002 is a real node here, so the drop cannot
+    # be explained away as a dangling target (DD-0002 §5: cross-references in
+    # prose are normal — the checker resolves, it does not police grammar).
+    _write(tmp_path, "docs/UC-0001.md", _md("UC-0001", {}, "See UC-0002 for context.\n"))
+    _write(tmp_path, "docs/UC-0002.md", _md("UC-0002", {}, "body text\n"))
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))  # must not raise on the illegal pair
+    assert graph.edges() == []
+
+
+def test_uc_body_mentioning_hld_is_dropped(tmp_path: Path) -> None:
+    # Why: DD-0002 §5 pins this exact hook — a UC body mentioning HLD-0001 is
+    # dropped: no (UC, HLD) pair exists in EDGE_TYPES. HLD-0001 is a real node
+    # so the drop is about legality, not about a missing target.
+    _write(tmp_path, "docs/UC-0001.md", _md("UC-0001", {}, "See HLD-0001 for detail.\n"))
+    _write(tmp_path, "docs/HLD-0001.md", _md("HLD-0001", {}, "body text\n"))
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    assert graph.edges() == []
+
+
+def test_self_citations_are_dropped_at_build_and_recorded_with_exact_lines(
+    tmp_path: Path,
+) -> None:
+    # Why: DD-0002 §4 — a self-citation (X traces to X) is dropped at build
+    # AND recorded in graph.self_edges as (path, line, id) tuples, sorted, so
+    # DD-0003's TR002 Finding can name the file and the self-referencing line
+    # (§1: "sorted"; the ownership split of §4 gives this slice the record).
+    # Lines are computed from the fixture text, not hardcoded, and every
+    # mention sits in a body only — the front-matter `id:` line is not body
+    # text (§1: the regex runs over bodies).
+    dd_doc = _md("DD-0001", {}, "This design fulfills DD-0001.\n")
+    hld_doc = _md(
+        "HLD-0001", {},
+        "First mention of HLD-0001 here.\n\nA second HLD-0001 mention below.\n",
+    )
+    dd_path = _write(tmp_path, "docs/DD-0001.md", dd_doc)
+    hld_path = _write(tmp_path, "docs/HLD-0001.md", hld_doc)
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+
+    # The drop is visible: none of the self-citations produced an edge.
+    assert graph.edges() == []
+    assert graph.self_edges == [
+        (dd_path, dd_doc.splitlines().index("This design fulfills DD-0001.") + 1, "DD-0001"),
+        (hld_path, hld_doc.splitlines().index("First mention of HLD-0001 here.") + 1, "HLD-0001"),
+        (hld_path, hld_doc.splitlines().index("A second HLD-0001 mention below.") + 1, "HLD-0001"),
+    ]
+
+
+def test_body_citing_missing_req_keeps_edge_marked_dangling(tmp_path: Path) -> None:
+    # Why: DD-0002 §4 — a body citing REQ-9999 when no such node exists keeps
+    # the edge, marked dangling and queryable via edges(); build raises
+    # nothing. The candidate is still legality-filtered first: (UC, REQ) is
+    # legal, so only the missing target — not the kind pair — matters here.
+    _write(tmp_path, "docs/UC-0001.md", _md("UC-0001", {}, "Traces to REQ-9999.\n"))
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))  # dangling must not raise at build
+
+    got = graph.edges(to="REQ-9999")  # dangling edges are queryable (§4)
+    assert [(e.type, e.frm, e.to) for e in got] == [("uc_covers_req", "UC-0001", "REQ-9999")]
+    assert all(e.dangling is True for e in got)
+
+
+def test_field_citing_missing_req_keeps_edge_marked_dangling(tmp_path: Path) -> None:
+    # Why: DD-0002 §4 applies to structured fields too: `req: REQ-9999` with
+    # no REQ-9999 node keeps the edge, marked dangling and queryable via
+    # edges(); build raises nothing. Same keep-and-flag semantics as prose.
+    _write(tmp_path, "docs/UC-0001.md", _md("UC-0001", {"req": "REQ-9999"}, "body text\n"))
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+
+    got = graph.edges(to="REQ-9999")
+    assert [(e.type, e.frm, e.to) for e in got] == [("uc_covers_req", "UC-0001", "REQ-9999")]
+    assert all(e.dangling is True for e in got)
+
+
+def test_trace_source_under_tests_citing_dd_yields_test_covers_dd(tmp_path: Path) -> None:
+    # Why: DD-0002 §1 — cited ids coming from TraceSources are typed by the
+    # citing file's location + target kind: a file under tests/ citing DD-0001
+    # is CODE → DD, i.e. test_covers_dd. DD-0001 is a real node so the edge is
+    # a plain kept edge, not a dangling one.
+    _write(tmp_path, "docs/DD-0001.md", _md("DD-0001", {}, "body text\n"))
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path), trace_sources=[_FakeTraceSource(
+        {"DD-0001": [(Path("tests/unit/test_example.py"), 42)]},
+    )])
+    got = graph.edges()
+    assert len(got) == 1
+    assert got[0].type == "test_covers_dd"
+    assert got[0].to == "DD-0001"
+
+
+def test_trace_source_under_tests_citing_uc_yields_test_covers_uc(tmp_path: Path) -> None:
+    # Why: DD-0002 §1 — the other tests/-location type: a file under tests/
+    # citing UC-0002 is CODE → UC, i.e. test_covers_uc. UC-0002 is a real node
+    # so the edge is kept, not dangling.
+    _write(tmp_path, "docs/UC-0002.md", _md("UC-0002", {}, "body text\n"))
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path), trace_sources=[_FakeTraceSource(
+        {"UC-0002": [(Path("tests/unit/test_trace.py"), 7)]},
+    )])
+    got = graph.edges()
+    assert len(got) == 1
+    assert got[0].type == "test_covers_uc"
+    assert got[0].to == "UC-0002"
+
+
+def test_trace_source_outside_tests_citing_dd_yields_code_implements_dd(
+    tmp_path: Path,
+) -> None:
+    # Why: DD-0002 §1 — "any other file yields code_implements_dd": a citing
+    # file outside tests/ (here src/) citing DD-0001 is CODE → DD typed as
+    # code_implements_dd. The location, not the kind, picks the type: DD-0001
+    # cited from tests/ yields test_covers_dd instead (test above).
+    _write(tmp_path, "docs/DD-0001.md", _md("DD-0001", {}, "body text\n"))
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path), trace_sources=[_FakeTraceSource(
+        {"DD-0001": [(Path("src/dod/trace.py"), 3)]},
+    )])
+    got = graph.edges()
+    assert len(got) == 1
+    assert got[0].type == "code_implements_dd"
+    assert got[0].to == "DD-0001"
+
+
+def test_trace_source_citing_pair_without_legal_type_is_dropped_silently(
+    tmp_path: Path,
+) -> None:
+    # Why: DD-0002 §1 — a cited id whose (source role, target kind) pair has
+    # no legal edge type is dropped by the same kind-pair filter as prose. A
+    # tests/ file citing REQ-0001 has no (CODE, REQ) pair in EDGE_TYPES, so
+    # the citation yields nothing — silently, with no exception. REQ-0001 is a
+    # real node here: the drop is legality, not dangling.
+    _write(tmp_path, "docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path), trace_sources=[_FakeTraceSource(
+        {"REQ-0001": [(Path("tests/unit/test_example.py"), 10)]},
+    )])
+    assert graph.edges() == []
+
+
+def test_default_trace_sources_yield_no_code_edges(tmp_path: Path) -> None:
+    # Why: DD-0002 §1 — trace_sources defaults to (), so a build over a tree
+    # with no source files produces zero CODE edges yet still builds all the
+    # structured edges: `dod trace` works without touching source files and
+    # M3 never imports M4's scanner. The fixture tree carries no code files
+    # at all; a build that demanded them would fail here.
+    _full_tree(tmp_path)
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))  # no trace_sources argument at all
+
+    code_types = {name for name, (src, _dst) in EDGE_TYPES.items() if src == "CODE"}
+    got = graph.edges()
+    assert got  # non-vacuous: the tree's structured edges are all present
+    assert all(e.type not in code_types for e in got)
+
+
+def test_prose_edge_carries_citing_file_and_line(tmp_path: Path) -> None:
+    # Why: DD-0002 §1 — prose edges carry the citing file and line "so
+    # findings can name them (HLD-0001 §9.2 rule 3)": for a prose edge the
+    # citation lives in the citing artifact (Edge docstring: the source
+    # artifact's path for field/prose edges), so file is that artifact's path
+    # and line is the mention's line, computed from the fixture text.
+    _write(tmp_path, "docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
+    uc_doc = _md("UC-0001", {}, "Intro line.\n\nTraces to REQ-0001 here.\n")
+    uc_path = _write(tmp_path, "docs/UC-0001.md", uc_doc)
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    got = graph.edges()
+    assert len(got) == 1
+    assert got[0].file == uc_path
+    assert got[0].line == uc_doc.splitlines().index("Traces to REQ-0001 here.") + 1
+
+
+def test_trace_source_edges_carry_citing_file_and_line(tmp_path: Path) -> None:
+    # Why: DD-0002 §1 — source-derived edges carry the citing file and line
+    # from the TraceSource dict itself (HLD-0001 §9.2 rule 3), so a finding
+    # can point at the exact code location. The dict values are the contract
+    # data: pin them exactly, paths included — they need not exist on disk.
+    _write(tmp_path, "docs/DD-0001.md", _md("DD-0001", {}, "body text\n"))
+    cited = Path("src/dod/trace.py")
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path), trace_sources=[_FakeTraceSource(
+        {"DD-0001": [(cited, 3)]},
+    )])
+    got = graph.edges()
+    assert len(got) == 1
+    assert got[0].file == cited
+    assert got[0].line == 3
