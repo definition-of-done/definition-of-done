@@ -3,10 +3,11 @@
 
 Why: `dod check` builds one GateContext per run and executes every registered
 check against it, collecting Findings; collateral checks (DD-0005/6/7) register
-through this same framework. This file is the slice-b skeleton: the pure-data
-shapes below are REAL, while `register`/`registry`/`run_all` raise
-NotImplementedError until slice DD-0003e — the DD-0001e/DD-0002b precedent:
-red tests must fail behaviourally, never at import.
+through this same framework. Implemented by slice DD-0003e: the registry sorts
+by id (registration order never leaks into run order — HLD-0001 §9.2 rule 5),
+a duplicate id crashes loudly at registration time, and a crashing check
+becomes exactly one crash-note FAIL finding without aborting its siblings
+(HLD-0001 §9.1, DD-0003 §1/§5).
 
 Why explicit registration, not import-time (gap G10): pytest collects every
 test file before running any test, so import-time registration would pollute
@@ -23,6 +24,7 @@ G1-a); the mapping table in DD-0003 §10 is the only place the short codes
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -148,34 +150,114 @@ class DuplicateCheckError(DodError):
 
 # Module-private backing store for register()/registry() (DD-0003 §1 sketch); the
 # file-local hermeticity fixture in tests/unit/test_gates.py snapshots/restores it
-# (repo keeps no conftest.py).
+# (repo keeps no conftest.py). No second module-level store exists on purpose:
+# anything else would leak between tests, since the fixture restores _REGISTRY
+# alone.
 _REGISTRY: list[Check] = []
+
+
+def _defining_file(check: Check) -> str:
+    """The file the check's class is defined in (DD-0003 §1: a duplicate's message names files).
+
+    Why the defining module and not the register() call site: it needs no
+    side-state (the test fixture snapshots/restores only _REGISTRY — a second
+    store would leak between tests), and in this repo the two coincide: every
+    canonical check is defined AND registered from checks.py (G10's
+    register_all()), and test stubs from their own module. Falls back to the
+    bare module name when the module has no __file__ (builtins, namespace
+    packages).
+    """
+    cls = type(check)
+    module = sys.modules.get(cls.__module__)
+    if module is None:
+        return cls.__module__
+    path = getattr(module, "__file__", None)
+    return path if isinstance(path, str) else cls.__module__
 
 
 # Trace: DD-0003 §1
 def register(check: Check) -> None:
     """Add `check` to the registry; a duplicate id raises DuplicateCheckError.
 
-    Stub: the registry itself lands with slice DD-0003e (DD-0003 §1).
+    Why a linear scan: ids are unique by this rule, so the first match is the
+    only existing registration — the crash is deterministic no matter when
+    the first check was added, and the message names both files per §1/§9.3
+    (what/where/next: a silent collision would make results depend on import
+    order; rename one check).
     """
-    raise NotImplementedError("DD-0003e: register (DD-0003 §1)")
+    for existing in _REGISTRY:
+        if existing.id == check.id:
+            raise DuplicateCheckError(
+                f"duplicate check id: '{check.id}' is already registered — "
+                f"the existing check is defined in {_defining_file(existing)} "
+                f"and the new one in {_defining_file(check)}; check ids are "
+                f"public surface (HLD-0001 §5), so a silent collision would "
+                f"make results depend on import order — rename one of the "
+                f"checks so every id is unique"
+            )
+    _REGISTRY.append(check)
 
 
 # Trace: DD-0003 §1
 def registry() -> tuple[Check, ...]:
     """Every registered check, sorted by id — deterministic order (DD-0003 §1).
 
-    Stub: lands with slice DD-0003e.
+    Why sort at call time: ids are unique (register enforces it), so the
+    sorted tuple is total and stable across calls, and registration order
+    never leaks into run order (HLD-0001 §9.2 rule 5).
     """
-    raise NotImplementedError("DD-0003e: registry (DD-0003 §1)")
+    return tuple(sorted(_REGISTRY, key=lambda check: check.id))
+
+
+def _crash_note(check: Check, ctx: GateContext, exc: Exception) -> Finding:
+    """One crash-note FAIL finding for a check whose run() raised (DD-0003 §1, §5).
+
+    Why this message shape: HLD-0001 §9.3's crash-note standard — what (the
+    check crashed: a tool bug, not a problem with the user's workspace),
+    where (check id + workspace path), next step (the rest of the report was
+    still written; file a bug at the project tracker); `{exc!r}` is appended
+    as detail, never the message itself. Severity is pinned FAIL here: a
+    crashed check fails the run (§9.1) regardless of the check's own severity.
+    """
+    return Finding(
+        check=check.id,
+        severity="FAIL",
+        path=str(ctx.ws.root),
+        line=None,
+        message=(
+            f"check {check.id} crashed — this is a tool bug, not a problem "
+            f"with your workspace (workspace: {ctx.ws.root}); the rest of "
+            f"the report was still written; file a bug at the project "
+            f"tracker with this output: {exc!r}"
+        ),
+    )
 
 
 # Trace: DD-0003 §1
 def run_all(ctx: GateContext) -> list[CheckResult]:
     """Run every check matching `ctx.options.stage`, in registry order.
 
-    A check runs when `check.stage is None or check.stage == ctx.options.stage`;
-    a crashing check becomes one crash-note FAIL finding and never aborts the
-    other checks (HLD-0001 §9.1, DD-0003 §1). Stub: lands with slice DD-0003e.
+    A check runs when `check.stage is None or check.stage == ctx.options.stage`
+    (DD-0003 §1, verbatim); a crashing check becomes one crash-note FAIL
+    finding and never aborts the other checks (HLD-0001 §9.1, DD-0003 §5's
+    check-raises row). Non-crashing checks' results are used as-is.
     """
-    raise NotImplementedError("DD-0003e: run_all (DD-0003 §1)")
+    results: list[CheckResult] = []
+    for check in registry():
+        if check.stage is None or check.stage == ctx.options.stage:
+            try:
+                results.append(check.run(ctx))
+            except Exception as exc:
+                # Why Exception, not BaseException: KeyboardInterrupt and
+                # SystemExit are not exceptions from a check — they must stay
+                # real tracebacks (errors.py's own rule). "Every exception"
+                # in §1 reads as every Exception subclass, which is what the
+                # test's RuntimeError exercises.
+                results.append(
+                    CheckResult(
+                        check_id=check.id,
+                        stage=check.stage,
+                        findings=(_crash_note(check, ctx, exc),),
+                    )
+                )
+    return results
