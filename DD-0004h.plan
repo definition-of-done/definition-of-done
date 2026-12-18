@@ -1,0 +1,118 @@
+---
+id: DD-0004h
+kind: dd
+title: "DD-0004h — Implement cmd_check / cmd_trace / cmd_pack wiring (green g)"
+status: planned
+---
+
+# DD-0004h — Implement the check/trace/pack handlers in `cli.py` (issue #22, part 3)
+
+## Objective
+Implement `cmd_check`, `cmd_trace`, and the `cmd_pack` refusal handler in
+`cli.py` per the G9 wiring pins until `tests/unit/test_cli.py`'s check/trace
+section (slice g) is green. Replace the slice-d
+`NotImplementedError("DD-0004h: ...")` stubs; pinned signatures stay. Wire the
+`--fix` re-run, the `--json` emit dispatch, and the BrokenPipeError silence.
+
+## Inputs (paths + § anchors)
+- `docs/DD-0004.md` §1 (handlers `cmd_check(args, ws) -> int` etc.), §2 (as
+  amended by slice a — the G9 wiring pins), §6 (BrokenPipeError row), §7.
+- `DD-0004.plan` — G9 resolution (the concrete wiring): `register_all()` once
+  at startup (DD-0003.plan G10); construct
+  `GateContext(ws=, graph=, specs=, code=, options=RunOptions(...))` directly;
+  `emit` = report.py dispatch (`render_text`/`render_json` selected by
+  `--json`); `apply_fixes(ctx, results) -> None` is a DD-0003-owned hook whose
+  signature is pinned in amended §2 as a CLI-side expectation — the mirror pin
+  for DD-0003 §4 is handed to the human (record-and-hand; DD-0003 docs are
+  read-only). G2 exit mapping; G4 pack refusal; G6/G7 message/flag pins.
+- `docs/HLD-0001.md` §4 (exit codes per command), §8 (no writes, no network,
+  no env reads beyond argv and cwd — pure function of repo state; the sole
+  env-read exception is NO_COLOR/TTY for rendering — §3/index), §9.1–§9.3.
+- `docs/DD-0002.md` §1 (`TraceGraph.build(ws, trace_sources=...)`,
+  `reachable`), §3 (`explain`, `TraceNotFound` → exit 2) — read-only.
+- `docs/DD-0003.md` §1 (`register_all`, `run_all`, `GateContext`,
+  `RunOptions(stage, fix, only, json)`), §2 (`CodeIndex.scan(root, include=...)`),
+  §4 (`--fix` mechanics: fixable set, semantics-never-touched rule) —
+  read-only.
+- `docs/HLD-0001.md` §3.3 (`coverage(req_id)`; `dod trace --require`).
+
+## Implementation notes (ordered steps — the G9 pins, verbatim intent)
+1. **Startup:** call `register_all()` (DD-0003 `checks.py`) ONCE at CLI
+   startup — before dispatch, inside `main`'s path, not at import time (G10:
+   no import-time side effects; the registry stays clean for tests).
+2. **`cmd_check(args, ws) -> int`:**
+   - graph: `TraceGraph(); graph.build(ws, trace_sources=CodeIndex.scan(ws.root))`
+     (§2; DD-0002 §1 + DD-0003 §2 signatures);
+   - context: construct `GateContext(ws=ws, graph=graph, specs=ws.all_specs(),
+     code=<CodeIndex>, options=RunOptions(stage=args.stage, fix=args.fix,
+     json=args.json))` directly — `only` keeps its `RunOptions` default (no
+     CLI flag exists for it — HLD §4 table is exhaustive; DD-0003 G3 pins
+     `only` as data shape only);
+   - run: `run_all(ctx)` (DD-0003 §1);
+   - `--fix`: call the DD-0003-owned hook `apply_fixes(ctx, results)`, then
+     re-run the FULL suite and report the post-fix state; exit on the post-fix
+     results (§2); workspace errors inside `--fix` become findings, not
+     crashes (§2). If the hook's landed signature differs from the §2 pin,
+     STOP and hand to the human — do not adapt silently (mirror pin, G9);
+   - emit: `--json` → `render_json(results, started_ms=<measured at command
+     start>)`, else `render_text(results, color=<TTY and NO_COLOR unset>)`
+     (§3 env-read limit; monkeypatch-friendly — the detection reads
+     `sys.stdout`/`os.environ` only here);
+   - exit per G2: 0 = no FAILs; 1 = ≥1 FAIL; 2 = usage/environment.
+3. **`cmd_trace(args, ws) -> int`:** DD-0002 read-only API only —
+   `--require REQ-xxxx`: resolve via the pinned query surface (HLD §3.3
+   `coverage(req_id)` / DD-0002 §1 `reachable`), render per DD-0002 §3;
+   `TraceNotFound` → exit 2 with the DD-0002 §3 exact text; orphan/missing →
+   exit 1 (G2); `--json` → the DD-0002 §3 JSON shape (keys sorted).
+   **Gap for human (carried from slice g):** plain `dod trace` (no
+   `--require`) output shape is pinned nowhere — until the human pins it, the
+   handler implements ONLY the pinned `--require`/TraceNotFound surface; the
+   unpinned case is recorded in work state, not invented.
+4. **`cmd_pack(args, ws) -> int` (G4):** exit 2 with the §9.3 refusal message
+   ("pack audit lands with DD-0006" + next step) until DD-0006 exists —
+   honest refusal, never fake success.
+5. **BrokenPipeError (§6):** caught in the output path — exit 0 quietly, no
+   message (standard CLI courtesy; REQ-0001 decision).
+6. Discipline: `sys.exit` remains ONLY in `cli.py`'s `__main__` guard;
+   handlers return 0/1/2 only (exit 3+ reserved — HLD §4); no writes (init is
+   the only writing command), no network, env reads limited to argv/cwd +
+   NO_COLOR/TTY (HLD §8; §3); `# Trace: DD-0004 §N` on every public unit;
+   "why" comments on non-trivial functions; stdlib only.
+
+## Expected test state
+- Slice g's declared reds flip to GREEN; no test file is edited (the committed
+  tests are the contract — Golden Rule; if a test looks wrong, amend the
+  governing doc first and record it).
+- The suite is fully green ONLY if the upstreams are green too (they are, by
+  the g gate) — verify at the exit gate; any upstream red at execution time is
+  recorded and handed, never worked around.
+
+## Exit gate
+- `.venv/bin/python -m pytest -q` — full suite green (this is the last
+  implementation slice; closeout i requires it); no new failures.
+- `.venv/bin/python -m ruff check src tests scripts`,
+  `.venv/bin/python -m mypy`,
+  `.venv/bin/python scripts/check_specs.py` green.
+- `git diff --stat` shows only `src/dod/cli.py`.
+
+## DoD
+- [ ] `pytest tests/unit/test_cli.py` green (both sections).
+- [ ] `register_all()` called exactly once at startup; `sys.exit` only in the
+      `__main__` guard; handlers return 0/1/2 only.
+- [ ] No DD-0001/DD-0002/DD-0003 file modified; no test modified.
+- [ ] Commit: `feat: wire check, trace, and pack handlers into the cli (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0004.plan)
+- Read-only: DD-0001 done/frozen; DD-0002 + DD-0003 while in flight (docs,
+  plans, modules, tests). Import freely; hand anything they need to the human.
+- Never edit outside this slice's declared scope.
+- Zero runtime dependencies; stdlib only.
+- No invented APIs, flags, or messages — every pin traces to `docs/DD-0004.md`,
+  `docs/HLD-0001.md`, `DD-0004.plan` (binding API summary / gaps table), or the
+  read-only upstream DDs. Unpinned → "gap for human" note, never invention.
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Work state
+- planned (2026-12-18) — written from the DD-0004.plan index; not executed.
+  Gate status at write time: DD-0002 g–i and DD-0003 not landed — h stays
+  gated behind g.

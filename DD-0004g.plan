@@ -1,0 +1,128 @@
+---
+id: DD-0004g
+kind: dd
+title: "DD-0004g — Failing tests: full dod check / dod trace surface"
+status: planned
+---
+
+# DD-0004g — Failing tests: the full check/trace CLI surface (issue #21, part 3)
+
+## GATE (state explicitly before starting; record in work state)
+Both upstreams must have landed — verify via `git log` + the work states of
+`DD-0002.plan` and `DD-0003.plan` BEFORE writing any test; do not un-gate on
+plan text alone:
+1. **DD-0002 slices g–i landed** — `collection.py` / `trace.py` / `index.py`
+   implemented and their test suites green.
+2. **DD-0003 gates landed** — slice b skeleton AND the framework
+   implementation (slice e: `run_all` usable); the check modules exist per
+   DD-0003.plan's taxonomy.
+DD-0002 and DD-0003 are parallel sessions' read-only trees. If either gate is
+unmet: stop; hand to the human.
+
+## Objective
+Append the check/trace section to `tests/unit/test_cli.py` (the file grows
+across c and g — DD-0001 precedent) covering the full `dod check` /
+`dod trace` / `dod pack` surface: argv tables → exit codes per the G2
+mapping, `--fix` post-fix reporting, BrokenPipeError silence, `--json` stdout
+goldens on fixture workspaces. Tests only; green comes with slice h.
+
+## Inputs (paths + § anchors)
+- `docs/DD-0004.md` §1 (dispatch, discovery once per command, `--cwd`), §2
+  (check pipeline + `--fix` re-run/post-fix reporting), §6 (error table:
+  BrokenPipeError silence), §7 (test hooks: "argv tables → exit codes";
+  "stdout golden for text and json on fixture workspaces (UC-0001's pass/fail
+  scenarios map 1:1 to these fixtures)"; monkeypatched streams). Spec anchor:
+  `test_cli.py` → **UC-0001** (all scenarios).
+- `DD-0004.plan` — G2 exit-mapping table (0 = no FAILs; 1 = artifact defects
+  (FAIL findings; trace orphan/missing); 2 = usage/environment (unknown
+  subcommand, bad flag, workspace-not-found, `TraceNotFound`); internal bug →
+  §9.3 crash note + exit 1); G4 (pack refusal); G6 (WS001 verbatim +
+  `Run 'dod init' to start one.`); G7 (`--json` boolean).
+- `docs/HLD-0001.md` §4 (flags + exit codes per command), §3.3 (`coverage(req_id)`;
+  `dod trace --require`), §9.1/§9.2/§9.3.
+- `docs/DD-0002.md` §3 (`explain` text/JSON; `TraceNotFound` exact text → CLI
+  exit 2) — read-only.
+- `docs/DD-0003.md` §4 (`--fix` integration: what fix touches, what it never
+  touches) — read-only.
+- `src/dod/cli.py` (slice-d state: check/trace/pack handlers raise
+  `NotImplementedError("DD-0004h: ...")` — the red source), `src/dod/report.py`
+  (slice f — real by now), upstream modules read-only.
+
+## Test inventory (minimum; refine while writing)
+- **argv tables → exit codes (G2 mapping)**, on fixture workspaces built with
+  `tmp_path` (real artifacts so checks produce real results):
+  - clean workspace → `dod check` exit 0 (WARNs allowed, shown);
+  - workspace with a FAIL-producing defect → exit 1;
+  - unknown subcommand / bad flag → exit 2, no run;
+  - non-workspace tree → exit 2 with WS001 verbatim + `Run 'dod init' to
+    start one.` (G6);
+  - `dod trace --require <unknown id>` → exit 2, `TraceNotFound` text (DD-0002
+    §3 exact message);
+  - `dod trace --require <REQ with orphan/missing edges>` → exit 1
+    (artifact defect — G2);
+  - `dod trace --require <resolvable REQ>` → exit 0.
+- **UC-0001 pass/fail scenarios map 1:1** to the fixtures (§7): each scenario
+  gets a named test citing the scenario.
+- **`--fix` post-fix reporting (§2):** after fixes the FULL suite re-runs and
+  the post-fix state is reported; the exit code comes from the post-fix
+  results; workspace errors inside `--fix` (unwritable file) become findings,
+  not crashes (§2). Fixables per DD-0003 §4 (IX003 table rewrite, degraded
+  front-matter, missing index) — assert only what §4 pins.
+- **BrokenPipeError (§6; REQ-0001 decision):** `dod check` with a closed
+  stdout (monkeypatched stream raising BrokenPipeError) → exit 0 quietly — no
+  message, none wanted.
+- **`--json` stdout goldens (G7):** on fixture workspaces — SchemaVersion 1
+  key snapshot (matches slice e's frozen keys), keys sorted, byte-stable
+  across runs (HLD §9.2); text golden on the same fixtures where the output
+  is deterministic.
+- **`dod pack <file>` (G4):** exit 2 + the §9.3 refusal message until DD-0006
+  exists (honest refusal — never fake success); the message is pinned as the
+  slice-h §9.3 text ("pack audit lands with DD-0006" + next step), asserted by
+  marker substrings per house style.
+- **Gap for human (record, do not invent):** plain `dod trace` (no
+  `--require`) output shape is pinned nowhere — HLD §4 says "Print graph";
+  DD-0002 §3 pins `explain` for a node; HLD §3.3 pins the `--require` path via
+  `coverage(req_id)`. Tests pin ONLY the pinned surface (`--require`,
+  TraceNotFound, exit codes); the plain-trace rendering waits on a human pin —
+  noted here and in work state, not tested, not invented.
+
+## Expected test state (explicit reds)
+- Red = behavioural, never a collection error: every check/trace/pack test
+  fails on the slice-d `NotImplementedError("DD-0004h: ...")` handler stubs or
+  their assertion paths.
+- Declared expected passes (if any): usage-error rows that slice d's argparse
+  tree already honours may pass — recorded in work state, DD-0002c precedent.
+- Baseline otherwise unchanged (re-check at execution; by then DD-0002's
+  in-flight reds should be gone — verify at the gate).
+- STD-0001: `tmp_path` only, no `conftest.py`, `main()` in-process, no
+  subprocess; monkeypatched streams for the BrokenPipe test (§7).
+
+## Exit gate
+- `.venv/bin/python -m pytest -q` — pytest IS red on the new section by design
+  (AGENTS §5 stage 5); ONLY the declared reds; no import/collection errors,
+  nothing skipped/xfail'd, no previously-green test regresses.
+- `.venv/bin/python -m ruff check src tests scripts`,
+  `.venv/bin/python -m mypy`,
+  `.venv/bin/python scripts/check_specs.py` green.
+
+## DoD
+- [ ] Both gates verified and recorded in work state before tests were written.
+- [ ] Section appended after the slice-c banner; `# Trace: UC-0001` header
+      (existing) intact.
+- [ ] Four gates at the state above.
+- [ ] Commit: `test: add failing check and trace surface tests (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0004.plan)
+- Read-only: DD-0001 done/frozen; DD-0002 + DD-0003 while in flight (docs,
+  plans, modules, tests). Import freely; hand anything they need to the human.
+- Never edit outside this slice's declared scope (`test_cli.py` only).
+- Zero runtime dependencies; stdlib only.
+- No invented APIs, flags, or messages — every pin traces to `docs/DD-0004.md`,
+  `docs/HLD-0001.md`, `DD-0004.plan` (binding API summary / gaps table), or the
+  read-only upstream DDs. Unpinned → "gap for human" note, never invention.
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Work state
+- planned (2026-12-18) — written from the DD-0004.plan index; not executed.
+  Gate status at write time: DD-0002 g–i NOT landed (trace stubs still red);
+  DD-0003 not executed — g stays gated.

@@ -1,0 +1,89 @@
+---
+id: DD-0004f
+kind: dd
+title: "DD-0004f — Implement src/dod/report.py (green e)"
+status: planned
+---
+
+# DD-0004f — Implement `src/dod/report.py` (issue #22, part 2)
+
+## Objective
+Implement `render_text` and `render_json` per amended `docs/DD-0004.md` §3
+until `tests/unit/test_report.py` (slice e) is green. Replace the slice-b stub
+bodies; the pinned signatures stay. Nothing else: no CLI wiring (that is h),
+no check logic (DD-0003 owns findings).
+
+## Inputs (paths + § anchors)
+- `docs/DD-0004.md` §3 (as amended): text contract (grouped by check id;
+  `path:line: SEVERITY [id] message`; footer `n checks, m findings (k fixable)
+  -> PASS|FAIL`; empty results → footer alone; ANSI only when color; WARN
+  yellow / FAIL red / PASS green; no glyphs) and JSON contract (SchemaVersion
+  1: `{"version": 1, "ok": bool, "duration_ms": int, "checks": [{"id",
+  "stage", "ok", "findings": [...]}]}`; keys sorted; LF; no trailing
+  whitespace; additive-only public surface).
+- `DD-0004.plan` — binding API summary (signatures; frozen key set;
+  determinism: findings sorted by (stage, check_id, path, line); JSON keys
+  sorted; no timestamps beyond `duration_ms`).
+- `docs/HLD-0001.md` §9.2 (determinism — rule 5), §9.3 (finding messages
+  render verbatim; the report never rewrites them).
+- `src/dod/gates/__init__.py` — read-only import of `Finding`/`CheckResult`
+  (DD-0003 slice b shapes; `.ok`, `fixable`).
+- `src/dod/report.py` (this slice's only editable module),
+  `tests/unit/test_report.py` (the contract — read-only here).
+
+## Implementation notes (ordered steps)
+1. Sort once, render deterministically: order results by (stage, check_id)
+   and findings within by (path, line) before any output (HLD §9.2 rule 5) —
+   a single sort pass, no dict-order leakage.
+2. `render_text(results, *, color)`: group by check id; finding lines
+   `path:line: SEVERITY [id] message` verbatim; footer
+   `n checks, m findings (k fixable) -> PASS|FAIL` (PASS iff every
+   `CheckResult.ok`); empty results → the footer line alone; ANSI sequences
+   (WARN yellow / FAIL red / PASS green) ONLY when `color=True`; no glyphs.
+   The caller owns the color decision (TTY/NO_COLOR — §3); this function is
+   pure.
+3. `render_json(results, *, started_ms)`: build the SchemaVersion 1 object;
+   `duration_ms` carries the elapsed time derived from the `started_ms` input
+   (the only time-derived field — HLD §9.2 permits it and nothing else);
+   `json.dumps(..., sort_keys=True)`; LF endings; no trailing
+   whitespace; key set frozen per §3 (additive changes only; breaking →
+   version bump — a comment stating the contract).
+4. Pure functions: no I/O, no env reads, no writes; stdlib only
+   (`json`, no third-party anything). `# Trace: DD-0004 §3` on both public
+   units; "why" comments on non-trivial functions (the sort pass, the color
+   gating).
+
+## Expected test state
+- Slice e's declared reds flip to GREEN; no test file is edited (the committed
+  tests are the contract — Golden Rule; if a test looks wrong, amend the
+  governing doc first and record it).
+- Baseline unchanged otherwise (re-check at execution; recorded 2026-12-18:
+  65 passed / 40 failed — DD-0002's in-flight reds stay red, untouched).
+
+## Exit gate
+- `.venv/bin/python -m pytest -q` — `tests/unit/test_report.py` green; full
+  suite == baseline + slice e green; no new failures.
+- `.venv/bin/python -m ruff check src tests scripts`,
+  `.venv/bin/python -m mypy`,
+  `.venv/bin/python scripts/check_specs.py` green.
+- `git diff --stat` shows only `src/dod/report.py`.
+
+## DoD
+- [ ] `pytest tests/unit/test_report.py` green.
+- [ ] Signatures unchanged from the binding API summary; JSON key set matches
+      the slice-e snapshot byte-for-byte.
+- [ ] No DD-0001/DD-0002/DD-0003 file modified; no test modified.
+- [ ] Commit: `feat: text and json report rendering (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0004.plan)
+- Read-only: DD-0001 done/frozen; DD-0002 + DD-0003 while in flight (docs,
+  plans, modules, tests). Import freely; hand anything they need to the human.
+- Never edit outside this slice's declared scope.
+- Zero runtime dependencies; stdlib only.
+- No invented APIs, flags, or messages — every pin traces to `docs/DD-0004.md`,
+  `docs/HLD-0001.md`, `DD-0004.plan` (binding API summary / gaps table), or the
+  read-only upstream DDs. Unpinned → "gap for human" note, never invention.
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Work state
+- planned (2026-12-18) — written from the DD-0004.plan index; not executed.

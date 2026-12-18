@@ -1,0 +1,120 @@
+---
+id: DD-0004b
+kind: dd
+title: "DD-0004b — Skeletons: report.py + init.py stubs, templates, package-data"
+status: planned
+---
+
+# DD-0004b — Module skeletons + templates (prerequisite for the red slices)
+
+## Objective
+Commit stubs for the two new modules so every later test slice fails
+behaviourally, never at import (DD-0002b correction, binding here), plus the
+`dod/templates/*` package data and the `pyproject.toml` stanza that ships it.
+Pure signatures are REAL; every function body raises `NotImplementedError`
+marked with the implementing slice's id (DD-0002b/c precedent).
+
+## Two stages, two commits (documented exception to one-commit-per-slice)
+The index's taxonomy row b splits this slice because its two halves have
+different gates: `report.py`'s pinned signature imports `CheckResult` from
+`dod.gates` (a DD-0003 slice-b deliverable not yet in the tree), while the
+init stub, templates, and package-data are independent of it. Landing order:
+
+- **Stage b-init** (ungated, commit 1): `src/dod/init.py` stub (`cmd_init` +
+  template-manifest constant, signatures per amended §4), `src/dod/templates/*`,
+  `[tool.setuptools.package-data]` stanza in `pyproject.toml`. Unblocks c/d.
+- **Stage b-report** (gated, commit 2): `src/dod/report.py` stub (`render_text`
+  / `render_json`, signatures per amended §3). MUST land before slice e's
+  tests run (red must be behavioural, never a collection error).
+
+## Preconditions (verify before starting; record in work state)
+- Slice a landed — §2–§4 as amended are the contract for these signatures.
+- **For stage b-report only — DD-0003 slice b skeleton landed**:
+  `src/dod/gates/__init__.py` importable with REAL `Finding`/`CheckResult`
+  (DD-0003b.plan Scope 1). Verify via `git log` +
+  `.venv/bin/python -c "from dod.gates import Finding, CheckResult"`; DD-0003
+  is a parallel session's read-only tree. If not landed, ship stage b-init
+  alone and hold b-report — do not guess the shape, do not edit their files,
+  do not fake the import.
+
+## Inputs (paths + § anchors)
+- `DD-0004.plan` — binding API summary (report.py signatures, init manifest,
+  G3 scaffold layout, G7 `--json`, G8 version source); hard constraints.
+- `docs/DD-0004.md` §2–§4 (as amended by slice a), §8 (revision log).
+- `docs/HLD-0001.md` §4 (command surface), §9.3 (message standard).
+- `docs/DD-0002.md` §2 — index sentinel lines (`<!-- dod:index:begin -->` /
+  `<!-- dod:index:end -->`) and table shape (public contract).
+- `docs/DD-0003.md` §1 (`Finding`/`CheckResult` shapes) + G7/G12 (`.dodignore`:
+  glob lines, `#` comments, single reader) — read-only.
+- `docs/HLD-0002.md` §5 + `docs/DD-0005.md` — the schema `claims.md`'s comment
+  header points at (no invented fields — AGENTS §8.8).
+- `pyproject.toml` — `name = "dod"`, `[tool.setuptools.packages.find]`
+  (`where = ["src"]`); the ONLY pyproject edit permitted anywhere in DD-0004
+  is the `[tool.setuptools.package-data]` stanza (index hard constraints).
+
+## Scope (ordered steps)
+1. `src/dod/report.py` — stub, signatures exactly per the binding API summary:
+   - `render_text(results: list[CheckResult], *, color: bool) -> str`
+   - `render_json(results: list[CheckResult], *, started_ms: int) -> str`
+   Bodies raise `NotImplementedError("DD-0004f: ...")`. `CheckResult` imported
+   from `dod.gates` (read-only). `# Trace: DD-0004 §3` on the public units;
+   module docstring cites §3 and the HLD §1 input-shape supersession recorded
+   in §8.
+2. `src/dod/init.py` — stub: `cmd_init(args, ws_dir: Path) -> int` (signature
+   per §1 binding summary) + the template-manifest constant (target path →
+   template resource mapping; names are DD-0004-internal — not upstream API).
+   Body raises `NotImplementedError("DD-0004d: ...")`. `# Trace: DD-0004 §4`.
+3. `src/dod/templates/` — the four template files (package data, human-editable
+   files, not generated strings — §4):
+   - index sentinel template — carries the DD-0002 §2 sentinel lines
+     (`<!-- dod:index:begin -->` / `<!-- dod:index:end -->`) byte-exact;
+   - empty `.gitkeep` template;
+   - `claims.md` placeholder — comment header pointing at HLD-0002 §5 /
+     DD-0005 for the schema; no invented fields;
+   - `.dodignore` — glob lines + `#` comment form per the DD-0003 G7/G12
+     reader contract.
+4. `pyproject.toml` — add the `[tool.setuptools.package-data]` stanza shipping
+   `dod`'s `templates/*`. Nothing else in the file changes (the
+   `requires-python` drift is record-only — slice a §8).
+5. Import smoke: `.venv/bin/python -c "import dod.report, dod.init"` — clean,
+   no import-time side effects; stubs raise only when called.
+
+## Expected test state
+No new tests; the suite is unchanged from the baseline (re-check at execution
+time; recorded 2026-12-18: 65 passed / 40 failed — reds confined to DD-0002's
+in-flight files). This slice exists so slices c/e fail behaviourally, never at
+collection.
+
+## Exit gate
+- `.venv/bin/python -m pytest -q` — baseline unchanged, no new failures.
+- `.venv/bin/python -m ruff check src tests scripts`,
+  `.venv/bin/python -m mypy`,
+  `.venv/bin/python scripts/check_specs.py` green.
+- Import smoke clean; `git diff --stat` shows only `src/dod/report.py`,
+  `src/dod/init.py`, `src/dod/templates/*`, `pyproject.toml`.
+
+## DoD
+- [ ] Stubs import cleanly; bodies raise `NotImplementedError` marked with the
+      implementing slice id.
+- [ ] Templates match the G3 layout targets and the sentinel/claims pins above.
+- [ ] `package-data` stanza present; editable install resolves
+      `dod/templates/*` (verify via `importlib.resources`).
+- [ ] Four gates at baseline state above.
+- [ ] Commits (two, in order): `feat: init skeleton and templates (REQ-0001)`
+      (stage b-init), then `feat: report skeleton stub (REQ-0001)` (stage
+      b-report, once its gate opens).
+
+## Constraints (binding — carried from DD-0004.plan)
+- Read-only: DD-0001 done/frozen; DD-0002 + DD-0003 while in flight (docs,
+  plans, modules, tests). Import freely; hand anything they need to the human.
+- Never edit outside this slice's declared scope.
+- Zero runtime dependencies; stdlib only.
+- No invented APIs, flags, or messages — every pin traces to `docs/DD-0004.md`,
+  `docs/HLD-0001.md`, `DD-0004.plan` (binding API summary / gaps table), or the
+  read-only upstream DDs. Unpinned → "gap for human" note, never invention.
+- `# Trace: DD-0004 §N` on public units; "why" comments on non-trivial units.
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice, except b's
+  documented two-stage split (b-init, b-report).
+
+## Work state
+- planned (2026-12-18) — written from the DD-0004.plan index; not executed.

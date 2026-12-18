@@ -1,0 +1,92 @@
+---
+id: DD-0004d
+kind: dd
+title: "DD-0004d — Implement dod init + dod version + cli dispatch (green c)"
+status: planned
+---
+
+# DD-0004d — Implement `dod init` + `dod version` + dispatch (issue #22, part 1)
+
+## Objective
+Implement `cmd_init` (in `init.py`), `cmd_version`, and the CLI dispatch tree
+with the `if __name__ == "__main__": sys.exit(main(sys.argv[1:]))` guard until
+`tests/unit/test_init.py` + `test_cli.py` section 1 (slice c) are green.
+Replace the slice-b stub bodies and the `3c0b64c` cli stub; pinned signatures
+stay. Nothing else: `check`/`trace`/`pack` stay unimplemented until g/h.
+
+## Inputs (paths + § anchors)
+- `docs/DD-0004.md` §1 (dispatch, `main(argv: list[str] | None = None) -> int`,
+  `--cwd`), §4 (init contract), §5 as amended (version), §6 (error table),
+  §7 (test hooks) — as amended by slice a.
+- `DD-0004.plan` — binding API summary: `cmd_init(args, ws_dir: Path) -> int`,
+  `cmd_version() -> int`, G3 scaffold layout, G4 (pack deferred to h), G8.
+- `docs/HLD-0001.md` §4 (init exit codes 0/2; usage errors exit 2; "no other
+  commands"; exit 3+ reserved), §9.3 (message standard).
+- `docs/DD-0001.md` §2 — `discover` (read-only import; init's post-state must
+  be discoverable). WS001 is NOT rendered here (no discovery command exists
+  yet — slice g/h).
+- `src/dod/init.py`, `src/dod/templates/*`, `src/dod/cli.py` (this slice's
+  editable files), `pyproject.toml` (read-only here — package-data landed in b).
+
+## Implementation notes (ordered steps)
+1. `cli.py` — argparse tree with EXACTLY the five commands of G1/HLD §4
+   (`check`, `trace`, `init`, `pack`, `version`); flags as pinned: `--cwd`
+   (§1), and the check/trace flags `--json` (G7), `--stage`, `--fix`
+   (DD-0004 §2/§6, DD-0003 §4), `--require` (HLD §4) parsed at tree level but
+   wired in slice h. `cmd_check`/`cmd_trace`/`cmd_pack` remain
+   `NotImplementedError("DD-0004h: ...")` stubs for now (behavioural, mirrors
+   the slice-b precedent). `main()` returns 0/1/2 only; `sys.exit` lives ONLY
+   in the `__main__` guard here (DD-0004 header: cli.py is the only module
+   that calls `sys.exit`).
+2. `cmd_init(args, ws_dir: Path) -> int` — refuse if ANY target exists: list
+   EVERY collision (all existing paths), exit 2, write nothing (§4: never
+   overwrites). On success, materialise the G3 layout from the template
+   manifest via `importlib.resources` (package data, not generated strings —
+   §4): `.dod/docs/index.md` (sentinels), `.dod/specs/.gitkeep`, root
+   `marketing/claims.md` (placeholder), root `.dodignore`; exit 0. No git
+   init, no git config (§4 — the harness's job).
+3. `cmd_version() -> int` — print `importlib.metadata.version("dod")` (G8;
+   single source = pyproject), return 0.
+4. Messages follow HLD §9.3 (what happened / where + why / next step): the
+   refusal message names every colliding path and the fix (remove or rename
+   them — `dod init` never overwrites). `# Trace: DD-0004 §N` on every public
+   unit; "why" comments on non-trivial functions (STD-0001, AGENTS §7).
+5. Zero runtime dependencies; stdlib only. No writes anywhere except under the
+   init target tree; no network; env reads: none in this slice.
+
+## Expected test state
+- Slice c's declared reds flip to GREEN (init refusal/success/sentinels,
+  version, dispatch, usage errors). The declared expected passes (usage-error
+  exit-2 tests) stay green honestly.
+- Baseline unchanged otherwise (re-check at execution; recorded 2026-12-18:
+  65 passed / 40 failed — DD-0002's in-flight reds stay red, untouched).
+- No test file is edited (the committed tests are the contract — Golden Rule;
+  if a test looks wrong, amend the governing doc first and record it).
+
+## Exit gate
+- `.venv/bin/python -m pytest -q` — slice c suite green; full suite ==
+  baseline + slice c green; no new failures.
+- `.venv/bin/python -m ruff check src tests scripts`,
+  `.venv/bin/python -m mypy`,
+  `.venv/bin/python scripts/check_specs.py` green.
+- `git diff --stat` shows only `src/dod/{cli,init}.py` (+ nothing else).
+
+## DoD
+- [ ] `pytest tests/unit/test_init.py tests/unit/test_cli.py` green.
+- [ ] `sys.exit` appears only in `cli.py`'s `__main__` guard.
+- [ ] No DD-0001/DD-0002/DD-0003 file modified; no template or manifest change
+      beyond what slice b pinned.
+- [ ] Commit: `feat: implement dod init, dod version, and cli dispatch (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0004.plan)
+- Read-only: DD-0001 done/frozen; DD-0002 + DD-0003 while in flight (docs,
+  plans, modules, tests). Import freely; hand anything they need to the human.
+- Never edit outside this slice's declared scope.
+- Zero runtime dependencies; stdlib only.
+- No invented APIs, flags, or messages — every pin traces to `docs/DD-0004.md`,
+  `docs/HLD-0001.md`, `DD-0004.plan` (binding API summary / gaps table), or the
+  read-only upstream DDs. Unpinned → "gap for human" note, never invention.
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Work state
+- planned (2026-12-18) — written from the DD-0004.plan index; not executed.

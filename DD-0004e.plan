@@ -1,0 +1,115 @@
+---
+id: DD-0004e
+kind: dd
+title: "DD-0004e — Failing tests: report rendering (grouping, footer, color, JSON)"
+status: planned
+---
+
+# DD-0004e — Failing tests: `src/dod/report.py` (issue #21, part 2)
+
+## GATE (state explicitly before starting; record in work state)
+**DD-0003 slice b skeleton must have landed** — `src/dod/gates/__init__.py`
+importable with REAL `Finding` and `CheckResult` (DD-0003b.plan Scope 1:
+frozen dataclasses — `Finding(check, severity, path, line, message,
+fixable=False)`, `CheckResult(check_id, stage, findings)` with `.ok`). Verify
+via `git log` + `.venv/bin/python -c "from dod.gates import Finding,
+CheckResult"` BEFORE writing any test; DD-0003 is a parallel session's
+read-only tree — read `DD-0003.plan`/`DD-0003b.plan`/`docs/DD-0003.md` §1 for
+the exact shapes, do not guess. If not landed: stop; hand to the human.
+
+## Objective
+Write the red pytest suite for report rendering per amended §3. Tests only;
+green comes with slice f. File: `tests/unit/test_report.py` (new).
+
+## Inputs (paths + § anchors)
+- `docs/DD-0004.md` §3 (render_text/render_json contracts; §3's input shape
+  supersedes HLD §1's `findings` shape — recorded in §8), §7 (test hooks:
+  "json schema snapshot test (keys of version 1 frozen)"; NO_COLOR/non-TTY via
+  monkeypatched streams). Spec anchor (§7): `test_report.py` → **UC-0003**.
+- `DD-0004.plan` — binding API summary: `render_text(results: list[CheckResult],
+  *, color: bool) -> str`, `render_json(results: list[CheckResult], *,
+  started_ms: int) -> str`; JSON SchemaVersion 1 keys frozen (additive only;
+  breaking → version bump); determinism (HLD §9.2): findings sorted by
+  (stage, check_id, path, line); JSON keys sorted; no timestamps beyond
+  `duration_ms`.
+- `docs/HLD-0001.md` §9.2 (determinism rules), §9.3 (message standard —
+  finding messages are DD-0003's; report renders them verbatim).
+- `src/dod/report.py` (slice-b stub — read-only here), `src/dod/gates/__init__.py`
+  (DD-0003 slice b — read-only import of the REAL data shapes).
+
+## Test inventory (minimum; refine while writing)
+- Grouping: results grouped by check id in the output (§3).
+- Finding format: `path:line: SEVERITY [id] message` exactly (§3); messages
+  render verbatim (the report never rewrites DD-0003's §9.3 texts).
+- Footer: `n checks, m findings (k fixable) -> PASS|FAIL` (§3); empty results
+  render the footer ALONE — one line, not a shrug (§3); `k` counts fixable
+  findings (`Finding.fixable`).
+- Sort determinism: output order follows (stage, check_id, path, line) (HLD
+  §9.2 rule 5); reversed-input builds render identically; dict-iteration order
+  never leaks.
+- Color: `color=True` → ANSI WARN yellow / FAIL red / PASS green; `color=False`
+  → plain text, no ANSI; NO GLYPHS either way (§3: Windows terminals, CI
+  logs).
+- NO_COLOR/TTY: the color decision is CLI-side (env reads limited to
+  NO_COLOR/TTY detection — §3; index hard constraint); exercised through
+  `main()` with monkeypatched streams/env per §7 — NO new public API beyond
+  the binding summary (a testable seam that is not pinned anywhere → "gap for
+  human" note in work state, never invention).
+- JSON SchemaVersion 1 key snapshot (§7 hook): top-level keys
+  `version`/`ok`/`duration_ms`/`checks`; per-check keys `id`/`stage`/`ok`/
+  `findings`; the snapshot freezes the key SET (additive-only contract — §3).
+- JSON formatting: keys sorted (`sort_keys`); LF line endings; no trailing
+  whitespace; byte-stable across two renders of the same input (HLD §9.2).
+- `duration_ms` is the only time-derived field; `started_ms` input maps to it
+  (no other timestamps — HLD §9.2 rule 5).
+
+## Expected test state (explicit reds)
+- Red = behavioural, never a collection error: `dod.report` imports cleanly
+  (slice b) and `dod.gates` imports cleanly (DD-0003 slice b — the GATE above);
+  every failure surfaces from the stub bodies raising
+  `NotImplementedError("DD-0004f: ...")` on an assertion path.
+- ALL tests in the file are declared red (nothing here passes against stubs —
+  no data-pin exception like DD-0002c's `EDGE_TYPES` row: the stubs carry no
+  real data).
+- Baseline unchanged otherwise (re-check at execution; recorded 2026-12-18:
+  65 passed / 40 failed — DD-0002's in-flight reds stay red, untouched).
+- STD-0001: `tmp_path` only where the filesystem is needed (report is pure —
+  mostly not), no `conftest.py`, no subprocess; monkeypatched streams only for
+  the NO_COLOR/TTY tests (§7).
+
+## Exit gate
+- `.venv/bin/python -m pytest -q` — pytest IS red on the new suite by design
+  (AGENTS §5 stage 5); ONLY the declared reds; no import/collection errors,
+  nothing skipped/xfail'd, no previously-green test regresses.
+- `.venv/bin/python -m ruff check src tests scripts`,
+  `.venv/bin/python -m mypy`,
+  `.venv/bin/python scripts/check_specs.py` green.
+
+## DoD
+- [ ] GATE verified and recorded in work state before tests were written.
+- [ ] `tests/unit/test_report.py` written to house style; `# Trace: UC-0003`
+      header per the §7 anchor.
+- [ ] Four gates at the state above.
+- [ ] Commit: `test: add failing report rendering tests (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0004.plan)
+- Read-only: DD-0001 done/frozen; DD-0002 + DD-0003 while in flight (docs,
+  plans, modules, tests). Import freely; hand anything they need to the human.
+- Never edit outside this slice's declared scope (the one test file).
+- Zero runtime dependencies; stdlib only.
+- No invented APIs, flags, or messages — every pin traces to `docs/DD-0004.md`,
+  `docs/HLD-0001.md`, `DD-0004.plan` (binding API summary / gaps table), or the
+  read-only upstream DDs. Unpinned → "gap for human" note, never invention.
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Relevant files
+- `docs/DD-0004.md` §3/§7 (as amended), `DD-0004.plan` (binding API summary),
+  `docs/HLD-0001.md` §9.2/§9.3 (read-only), `docs/DD-0003.md` §1 +
+  `DD-0003b.plan` (the `Finding`/`CheckResult` shapes — read-only),
+  `src/dod/report.py` (slice-b stub), `tests/unit/test_workspace.py`
+  (fixture-style precedent).
+
+## Work state
+- planned (2026-12-18) — written from the DD-0004.plan index; not executed.
+  Gate status at write time: DD-0003 slice b NOT yet landed (no
+  `src/dod/gates/` in the tree) — e stays gated until it does.

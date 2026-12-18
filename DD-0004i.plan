@@ -1,0 +1,91 @@
+---
+id: DD-0004i
+kind: dd
+title: "DD-0004i — Closeout: statuses, issues #21/#22, REQ-0001.plan, push"
+status: planned
+---
+
+# DD-0004i — Close out DD-0004 (issues #21/#22)
+
+## Objective
+Close out the DD: flip statuses, close issues #21/#22 with audit comments
+(commits + gate results), update `REQ-0001.plan` state, push. No behavior
+changes; docs and records only.
+
+## Preconditions (verify before starting; record in work state)
+- Slice h landed and the FULL suite is green (all upstream reds resolved by
+  their own sessions — DD-0002 and DD-0003 closed or at least green). If any
+  upstream is still red at execution time: record honestly, hand to the human,
+  and do NOT close #21/#22 over a red suite (DD-0001 lesson: honest records,
+  no false "done" claims).
+
+## Inputs (paths + § anchors)
+- `DD-0004.plan` (index — status flip + work state + true commit list),
+  `DD-0004a–h.plan` (work-state outcomes to make honest).
+- `docs/DD-0004.md` — frontmatter status flip + §8 revision log (the record of
+  the 2026-12-18 decisions and the hand-to-human items).
+- `REQ-0001.plan` — Active/Completed/Next Move sections to update.
+- `docs/HLD-0001.md` §4 (read-only reference for the audit comment).
+- Closeout pattern: DD-0001 closeout (REQ-0001.plan Work State) and
+  `DD-0002i.plan` / `DD-0003i.plan` closeout checklists.
+
+## Steps (ordered)
+1. **Full gates, recorded:** `.venv/bin/python -m pytest -q` (entire suite —
+   64 DD-0001 tests + DD-0002 + DD-0003 + DD-0004),
+   `.venv/bin/python -m ruff check src tests scripts`,
+   `.venv/bin/python -m mypy`,
+   `.venv/bin/python scripts/check_specs.py` GATE PASS. Numbers recorded
+   verbatim in the audit comments and plan work states.
+2. **Flip statuses:**
+   - `docs/DD-0004.md` frontmatter — flip `status` to record Stage-5 delivery
+     (task-directed 2026-12-18) and append the delivery record to
+     `status_note`: slices a–h commit list + gate results + date. Agents
+     inform; the human signs off (REQ-0001.plan) — the note must not read as
+     agent self-approval.
+   - `DD-0004.plan` → `status: done` with the true commit list; slice plans
+     `DD-0004a–h.plan` work states updated to their executed outcomes
+     (honest records — DD-0001 lessons applied; no false "done" claims);
+     `DD-0004i.plan` itself updated at the end.
+3. **Close #21 and #22** with audit comments listing every slice commit
+   (`git log --oneline`) and the step-1 gate results (DD-0001 closeout
+   pattern; `gh` works — REQ-0001.plan Important Context). #21 = tests
+   (slices c/e/g), #22 = implementation (slices b/d/f/h + a).
+4. **Update `REQ-0001.plan`:** move DD-0004 (#21/#22) from Active to
+   Completed with the commit list + gate results; refresh Next Move (DD-0005
+   #23/#24 next per the existing entry); carry forward the record-only
+   hand-offs from slice a §8 as open human items (HLD §4 `dod init` row
+   amendment; DD-0002 §3/§10 stale `--format` citations; DD-0005 §5
+   `dod validate` citation; HLD §1 `__version__` drift; pyproject
+   `requires-python` drift; `apply_fixes` mirror pin for DD-0003 §4; plain
+   `dod trace` output-shape pin from slices g/h).
+5. **Push to main** (allowed for this project — REQ-0001.plan; user-directed
+   2026-11-07).
+
+## Expected test state
+No test changes; the suite is already green from step 1 (precondition). If it
+is not green, this slice does not proceed past recording the state.
+
+## Exit gate
+- The step-1 gates, all green (or the honest stop recorded above).
+- `git status` clean after push; `git log` shows the closeout commit on main.
+
+## DoD
+- [ ] Full suite green; ruff/mypy/check_specs green; numbers recorded.
+- [ ] `docs/DD-0004.md` frontmatter + `DD-0004.plan` + slice plans flipped to
+      honest done records.
+- [ ] #21/#22 closed with audit comments (commits + gate results).
+- [ ] `REQ-0001.plan` updated; hand-offs carried forward as open items.
+- [ ] Pushed to main.
+- [ ] Commit: `docs: close out DD-0004 — record outcomes, close #21/#22 (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0004.plan)
+- Read-only: DD-0001 done/frozen; DD-0002 + DD-0003 docs/plans/modules/tests
+  (their closeouts are their sessions'; this slice only records hand-offs).
+- Never edit outside this slice's declared scope (`docs/DD-0004.md` frontmatter,
+  `DD-0004*.plan`, `REQ-0001.plan`).
+- No agent signs off its own work: gate results are recorded as facts; the
+  signoff line stays human (REQ-0001.plan; AGENTS §6).
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Work state
+- planned (2026-12-18) — written from the DD-0004.plan index; not executed.

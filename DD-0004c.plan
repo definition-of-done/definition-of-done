@@ -1,0 +1,122 @@
+---
+id: DD-0004c
+kind: dd
+title: "DD-0004c — Failing tests: dod init + dod version + cli dispatch"
+status: planned
+---
+
+# DD-0004c — Failing tests: `init` + `version` + dispatch (issue #21, part 1)
+
+## Objective
+Write the red pytest suite for `dod init` scaffolding, `dod version`, and the
+first (dispatch/usage) section of the CLI surface as amended in slice a. Tests
+only; green comes with slice d. Appends nothing later — slice g appends the
+check/trace section to `test_cli.py` (one file per module grows across slices —
+DD-0001 precedent).
+
+## Inputs (paths + § anchors)
+- `docs/DD-0004.md` §4 (init: refuse-lists-every-collision, success tree ==
+  manifest, sentinels), §5 as amended (version via
+  `importlib.metadata.version("dod")` — G8), §6 (error table), §7 (test hooks:
+  "init refusal lists all collisions; success tree matches template manifest";
+  `main()` in-process). Spec anchors (§7): `test_init.py` → **UC-0006**,
+  `test_cli.py` → **UC-0001**.
+- `DD-0004.plan` — binding API summary (`cmd_init(args, ws_dir: Path) -> int`,
+  `cmd_version() -> int`, G3 scaffold layout, G6 rendered form, G8).
+- `docs/HLD-0001.md` §4 (init exit codes 0/2; usage errors exit 2; "no other
+  commands"), §9.3 (message standard).
+- `docs/DD-0001.md` §2 — WS001 verbatim + `discover()` (read-only import).
+- `docs/DD-0002.md` §2 — sentinel lines the scaffolded index must carry
+  byte-exact (read-only).
+- `src/dod/init.py` + `src/dod/templates/*` (slice b stubs — read-only here),
+  `src/dod/cli.py` (the `3c0b64c` stub — DD-0004-owned; slice d replaces it).
+
+## Files
+- `tests/unit/test_init.py` (new) — anchor `UC-0006`.
+- `tests/unit/test_cli.py` (new; first section) — anchor `UC-0001`.
+
+## Test inventory (minimum; refine while writing)
+`test_init.py`:
+- Refusal: with ALL four targets pre-existing, the refusal lists every
+  collision (all four paths, not just the first) and exits 2; nothing is
+  written or overwritten (§4; §7 hook).
+- Refusal: with a partial collision (e.g. only `.dodignore`), it still lists
+  exactly the existing targets and exits 2.
+- Success: on a clean `tmp_path`, the created tree matches the template
+  manifest exactly (paths + contents); exit 0 (§7 hook).
+- Sentinel content: `.dod/docs/index.md` carries the DD-0002 §2 sentinels
+  (`<!-- dod:index:begin -->` / `<!-- dod:index:end -->`) byte-exact.
+- `claims.md` placeholder carries the schema-pointing comment header
+  (HLD-0002 §5 / DD-0005); no invented fields (§8/§4 as amended).
+- `.dod/specs/.gitkeep` exists; root `.dodignore` exists (G3 layout).
+- No git operations: `dod init` never creates `.git` and never touches git
+  config (§4 — the harness's job).
+- Post-init discoverability: the scaffolded tree is discoverable via DD-0001
+  `discover()` (integration with the read-only DD-0001 module).
+
+`test_cli.py` section 1 (dispatch):
+- `main(["version"])` → 0 and stdout == `importlib.metadata.version("dod")`
+  (G8) — in-process, no subprocess (§7).
+- Dispatch: `init` routes to `cmd_init` with the `--cwd` override (§1); the
+  tree accepts exactly the five commands `check`, `trace`, `init`, `pack`,
+  `version` (G1 — pinned as the accepted set; handler bodies for
+  check/trace/pack are out of this slice's scope).
+- Usage errors (G2 mapping): unknown subcommand → exit 2; flag outside the
+  table → exit 2 (HLD §4; §6 rows); no run happens on usage error.
+
+Out of scope here (declared): the workspace-not-found rendering (G6) needs a
+discovery-performing command (`check`/`trace`), which does not exist until
+slice h — it is covered in slice g's argv tables, not here.
+
+## Expected test state (explicit reds)
+- Red = behavioural, never a collection error (index hard constraint): both
+  modules import cleanly (slice b stubs + the `3c0b64c` cli stub exist).
+- `test_init.py`: ALL tests red — `cmd_init` raises the slice-b
+  `NotImplementedError("DD-0004d: ...")` on the assertion path (or the refusal
+  message/tree assertions fail against it).
+- `test_cli.py` section 1: `version` red (the stub returns 2 + the
+  "not implemented" stderr, not 0 + the metadata version); `init` dispatch /
+  success-tree red (the stub never writes).
+- **Expected pass (declared, DD-0002c precedent):** the usage-error exit-2
+  tests may already pass against the stub (it returns 2 for everything) —
+  recorded in work state, not a flaw; slice d keeps them green honestly.
+- Baseline unchanged otherwise (re-check at execution; recorded 2026-12-18:
+  65 passed / 40 failed — DD-0002's in-flight reds stay red, untouched).
+- STD-0001: `tmp_path` only, no `conftest.py`, `main()` in-process, no
+  subprocess (§7).
+
+## Exit gate
+- `.venv/bin/python -m pytest -q` — pytest IS red on the new suite by design
+  (AGENTS §5 stage 5); ONLY the declared reds above; no import/collection
+  errors, nothing skipped/xfail'd, no previously-green test regresses.
+- `.venv/bin/python -m ruff check src tests scripts`,
+  `.venv/bin/python -m mypy`,
+  `.venv/bin/python scripts/check_specs.py` green.
+
+## DoD
+- [ ] Both files written to house style (fixture precedent:
+      `tests/unit/test_workspace.py`); `# Trace: UC-0006` / `# Trace: UC-0001`
+      headers per §7 anchors.
+- [ ] Reds declared above all red; usage-error passes declared.
+- [ ] Four gates at the state above.
+- [ ] Commit: `test: add failing init, version, and cli dispatch tests (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0004.plan)
+- Read-only: DD-0001 done/frozen; DD-0002 + DD-0003 while in flight (docs,
+  plans, modules, tests). Import freely; hand anything they need to the human.
+- Never edit outside this slice's declared scope (the two test files only).
+- Zero runtime dependencies; stdlib only.
+- No invented APIs, flags, or messages — every pin traces to `docs/DD-0004.md`,
+  `docs/HLD-0001.md`, `DD-0004.plan` (binding API summary / gaps table), or the
+  read-only upstream DDs. Unpinned → "gap for human" note, never invention.
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Relevant files
+- `docs/DD-0004.md` §4/§5/§6/§7 (as amended), `DD-0004.plan` (binding API
+  summary, G3/G6/G8), `docs/HLD-0001.md` §4/§9.3 (read-only),
+  `docs/DD-0001.md` §2 (WS001, `discover`), `docs/DD-0002.md` §2 (sentinels),
+  `src/dod/init.py` + `src/dod/templates/*` (slice b stubs), `src/dod/cli.py`
+  (`3c0b64c` stub).
+
+## Work state
+- planned (2026-12-18) — written from the DD-0004.plan index; not executed.
