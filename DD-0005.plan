@@ -160,7 +160,12 @@ Also recorded in slice a (record-only, no DD-0005 action):
   G2–G5/G7–G10 resolve in writing in slice a per the G1 ruling and
   REQ-0001.plan Next Move 2; the human reviews the amended `docs/DD-0005.md`
   before any code lands (slice a is docs-only — the natural review point).
-- 2026-12-19: slice plans `DD-0005a–i.plan` written (this tree).
+- 2026-12-19: slice plans `DD-0005a–i.plan` written (this tree), committed
+  `5667793`, pushed.
+- 2026-12-19: breakdown posted to #23
+  (https://github.com/definition-of-done/definition-of-done/issues/23#issuecomment-7846498067)
+  and #24 (…/issues/24#issuecomment-7846498562) — slice tree + G1/G6 rulings
+  + G9 issue-body correction notice (bodies themselves fixed at slice i).
 - Working tree held other sessions' uncommitted files during planning
   (`DD-0002*.plan`, `DD-0003*.plan`, `docs/DD-0001.md`, `src/dod/collection.py`,
   `tests/unit/test_artifact.py`) — this plan's commits touch only
