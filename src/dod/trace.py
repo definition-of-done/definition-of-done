@@ -101,11 +101,20 @@ class TraceNotFound(DodError):
 class TraceGraph:
     """Nodes from the DD-0001 loader, edges from fields and prose (§1).
 
-    Stub: every body raises NotImplementedError until slice DD-0002h lands
-    the §1/§3 contract. Why stubbed rather than absent: an import error
-    would interrupt pytest for the whole suite, hiding the green tests
-    behind a collection error (DD-0002.plan constraint).
+    Stub: every behavioural body raises NotImplementedError until slice
+    DD-0002h lands the §1/§3 contract. Why stubbed rather than absent: an
+    import error would interrupt pytest for the whole suite, hiding the
+    green tests behind a collection error (DD-0002.plan constraint).
+    `__init__` is real even in the stub: zero-logic edge storage (G10),
+    same category as the EDGE_TYPES table — cycle tests must be able to
+    seed edges before slice h lands.
     """
+
+    def __init__(self, edges: Iterable[Edge] = ()) -> None:
+        # Why verbatim: the seam takes edges as given — legality filtering
+        # is build()'s job (§1), and §5's cycle hook needs pairs the table
+        # would reject (G10, DD-0002 §10).
+        self._edges: list[Edge] = list(edges)
 
     def build(self, ws: Workspace, trace_sources: Iterable[TraceSource] = ()) -> None:
         raise NotImplementedError("DD-0002h: TraceGraph.build (DD-0002 §1)")
