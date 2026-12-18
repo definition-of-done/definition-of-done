@@ -75,6 +75,7 @@ slice appends its section to the module's test file (DD-0001 precedent:
 | G7 | Index path: `docs/index.md` — under `.dod/docs/` or root `docs/`? | `Workspace.docs_dir`: `.dod/docs` + `.dod/specs` when a complete `.dod/` exists, else root `docs/` + `specs/` (this repo: root). Record in DD-0002 §2. |
 | G8 | `all_artifacts()` failure semantics: `load_artifact` raises `InvalidArtifact` on id-less files; a walker must not die on one bad file. | `all_artifacts()` returns loadable artifacts sorted by path; per-file `InvalidArtifact` messages are collected on `Workspace.problems` (never silently skipped, HLD §9.2). Graph additionally skips `degraded`/empty-id artifacts (no key) — recorded in DD-0002 §1. |
 | G9 | Shapes the tests must pin but §1–§3 left undefined: `Edge` fields, self-edge record accessor, `reachable` direction/cycle/unknown semantics, `explain` JSON entry point, index row set + column derivations. Found 2026-12-16 during test-writing prep. | **Resolved before any test was written** (Golden Rule): all five pinned in DD-0002 §1–§3 + §10 G9 entry — `Edge` dataclass, `self_edges`, `direction` ∈ {out,in}, `explain(fmt=)`, rows = REQ nodes with spelled-out derivations. No human gate needed: these are DD-0002-internal shapes with no conflicting upstream text. |
+| G10 | §5 demands cycle-termination tests, but all 12 edge types run child→parent and the kind graph is acyclic — `build()` provably cannot produce a directed cycle, so no fixture can supply one. Found 2026-12-18 during slice-e prep. | **Resolved 2026-12-18:** `TraceGraph(edges=())` constructor seeds edges verbatim (no legality re-filter; `build` appends). Recorded in DD-0002 §1 + §10 G10. No human gate: internal construction seam; every pinned call site (`TraceGraph()`, DD-0004 §2) unchanged. |
 
 Also recorded in slice a: `orphans(kind)` means "nodes of *kind* with zero
 edges of any type" (matches DD-0003 ORP001); ROLE/ENTRY edge types stay in the
@@ -87,7 +88,8 @@ public `EDGE_TYPES` table but M3 collects no role/collateral sources this slice
   `problems: list[str]`).
 - `trace.py`: `EDGE_TYPES` (12 entries, child→parent), `TraceSource` Protocol,
   `Edge` frozen dataclass (`type, frm, to, file, line, dangling`),
-  `TraceGraph` (`build(ws, trace_sources=())`, `self_edges`,
+  `TraceGraph(edges=())` seed constructor (G10),
+  `build(ws, trace_sources=())`, `self_edges`,
   `edges(type=, frm=, to=)`,
   `reachable(node, direction=, types=)`, `orphans(kind)`), `explain(graph,
   node_id, *, fmt="text")`, `TraceBuildError`, `TraceNotFound`.

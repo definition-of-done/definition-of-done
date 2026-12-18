@@ -14,6 +14,11 @@ Appends a "queries" section to `tests/unit/test_trace.py`.
 ## Requirements
 - `docs/DD-0002.md` §1 (`reachable`, `orphans`) and §3 (`explain`, JSON,
   TraceNotFound exact text); DD §5 ("cycles must terminate: visited set").
+- Cycle termination is tested on a **seeded graph**: `TraceGraph(edges=[...])`
+  (G10, DD-0002 §1/§10) — `build()` provably cannot produce a directed
+  cycle (all 12 edge types run child→parent; the kind graph is acyclic), so
+  no artifact fixture can supply one. The seam takes edges as given:
+  arbitrary pairs are legal test data.
 
 ## Test inventory (minimum)
 - `reachable(node, direction=...)`: forward and backward on a small graph;
