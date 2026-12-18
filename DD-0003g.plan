@@ -23,7 +23,7 @@ and RL001 (`check_role_manifest`, stage 1). File: `tests/unit/test_checks.py`
 ## Requirements
 - Contract: DD-0003 §3 (as amended) + §6 ("asserting exact ids/severities —
   these are the public contract") + HLD-0001 §6 (role manifest format).
-  STD-0001: independent, `tmp_path` only, no `conftest.py`.
+  STD-0001 §7: independent, `tmp_path` only; repo convention: no `conftest.py`.
 - Fixtures build a real `Workspace` (DD-0002g) + real `CodeIndex` (slice f) +
   `GateContext`; checks are exercised by direct instantiation
   (`CheckClass().run(ctx)`) — the full-registry path gets one end-to-end

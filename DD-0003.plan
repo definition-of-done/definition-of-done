@@ -91,7 +91,7 @@ yet — when this plan was written): re-check its work state before un-gating.
 | G7 | `.dodignore` is referenced (§2 skip hint, §3 ORP001 exclusions, §5 unreadable WARN) but no module owns reading it. | Pin in DD-0003: `codescan.scan` and the checks read `<root>/.dodignore` (glob lines, `#` comments); unreadable → WARN naming path and cause, treated as empty; honored by code scan (skip hint) and ORP001 exclusions. |
 | G8 | §1 "duplicate id = crash" names no error class. | Module-local `DuplicateCheckError(DodError)` in `gates/__init__.py` (import `DodError`; no `errors.py` edit — DD-0002 G6 precedent); message per §9.3 naming both check ids and files. |
 | G9 | §3 `check_ids` says "ID001, stage 0–4" — a range is unrepresentable (`stage: int | None`, equality filter in `run_all`). | `ID001` runs at every stage (`stage = None`); record the mapping to HLD §5's stage-0 rows. Same review for any other ranged stage in §3. |
-| G10 | Registration mechanism: §1 says "import-time" registration, but pytest collects every test file before running any — if `checks.py` registers at import, `test_gates.py`'s registry/`run_all` tests see stub checks in the global `_REGISTRY` (hermeticity broken; STD-0001 §5 forbids `conftest.py`). | `checks.py` defines its classes and exposes an explicit `register_all()`; the CLI (DD-0004) calls it at startup — same observable effect as import-time, registry stays clean for tests. Amend §1's wording; record in §10. |
+| G10 | Registration mechanism: §1 says "import-time" registration, but pytest collects every test file before running any — if `checks.py` registers at import, `test_gates.py`'s registry/`run_all` tests see stub checks in the global `_REGISTRY` (hermeticity broken; repo keeps a conftest-free tree — file-local fixtures per STD-0001 §7). | `checks.py` defines its classes and exposes an explicit `register_all()`; the CLI (DD-0004) calls it at startup — same observable effect as import-time, registry stays clean for tests. Amend §1's wording; record in §10. |
 | G11 | TC001 needs def positions, but §2's `CodeIndex` exposes only `.traces`/`.files()` — the contract never says how "public functions/classes" are located. Also unsettled: `__init__.py` exclusion (HLD `dod.code.trace` excludes it) and what counts as "public" in ts/js. | Keep the scanner pure (Trace comments only); TC001 does a check-local def pass over `ctx.code.files()`. v0 detection: python `def`/`class` (public = name not `_`-prefixed), ts/js `function`/`class` (+ `export` variants); `__init__.py` excluded (HLD-row precedent); "within 3 lines above" = literal 3 preceding lines. Record in §10. |
 | G12 | §2's 1 MiB skip WARN and §5's unreadable-`.dodignore` WARN name no data channel; G7 has both `codescan.scan` AND the checks reading `.dodignore` — double reads would double WARNs. | Single reader in codescan: `CodeIndex.scan` reads `<root>/.dodignore` once and exposes `.ignore: tuple[str, ...]` (patterns) and `.warnings: tuple[str, ...]` (skip + unreadable WARNs; `Artifact.warnings`/WA001 precedent); ORP001 consumes `ctx.code.ignore` — no re-read, no duplicate WARN. Record in §10. |
 | G13 | `gherkin-official` is imported by `scripts/check_specs.py` (Stage-3 gate) but declared nowhere in `pyproject.toml` — not in `dependencies`, not in `dev` extras; `.venv` happens to hold 43.0.0, so a fresh clone breaks the gate. | Resolved by the G2-(c) decision: declare `gherkin-official>=43` (PyPI latest 43.1.1; requires-python ≥3.11) as a runtime dep at slice i — but only after the ARCH-0001 §8 rationale line + §11 Q2 re-resolution is drafted and human-approved (AGENTS §8.6; ARCH Stage-1 gate: every runtime dep needs a rationale line). Until then: recorded hazard, dep undeclared. |
@@ -208,12 +208,25 @@ graph-wide dangling-edge check, mapping-table note).
   re-checked: `index.py` landed (`44d496b` + red tests `f5da77f`, `25419f0`) —
   all three supplied modules committed; **slices g/h un-gated** (API shapes
   pinned by DD-0002 stubs + their red tests). Breakdown posted to #19.
+- 2026-12-19 (slice b DONE): skeletons landed `3fa56a4` (3 files, +559;
+  scoped + repo ruff clean, mypy strict clean, collect-only clean, check_specs
+  GATE PASS; pytest red only in DD-0002's suites — their collection suite went
+  green at `253ffb8`). Orchestrator verification found two defects: (1)
+  `_REGISTRY` omitted from `gates/__init__.py` although §1's sketch pins it —
+  slice c's hermeticity fixture snapshots `dod.gates._REGISTRY`, so it must
+  exist before c runs; (2) the "STD-0001 §5 forbids conftest.py" citation is
+  wrong (STD-0001 §5 = Errors and messages; no conftest clause exists —
+  conftest-free tree is repo practice; STD-0001 §7 is fixture discipline).
+  Doc/plan citations corrected in the companion docs commit; code-side fix
+  (`_REGISTRY` + two docstrings) delegated as one atomic task. DD-0005 plan
+  tree appeared untracked in the parallel session — untouched.
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
    drafted — awaiting human signoff (precondition for the pyproject dep at
    slice i). G14 awaiting human confirm.
-2. Slices b → f (b in progress), then g → h → i — all unblocked as of
-   2026-12-18; re-check DD-0002's work state before slice i anyway.
+2. ~~b~~ DONE `3fa56a4` (+ `_REGISTRY`/citation fix commit). Next: slice c
+   (red framework tests — dispatch only after the fix lands), then d → e → f,
+   then g → h → i; re-check DD-0002's work state before slice i anyway.
 3. The `gherkin-official` dep lands in pyproject at slice i only after ARCH
    signoff; #19/#20 stay open until slice i closes them.

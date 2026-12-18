@@ -2,7 +2,7 @@
 id: DD-0003b
 kind: dd
 title: "DD-0003b — Skeleton: gates package, checks module, codescan stubs"
-status: planned
+status: done
 ---
 
 # DD-0003b — Module skeletons (prerequisite for the red test slices)
@@ -39,10 +39,40 @@ Pure-data shapes are REAL (data, not logic); every function/method body raises
    `register_all()` stub (G10 — no import-time side effects).
 
 ## DoD
-- [ ] All three modules import cleanly; stubs raise `NotImplementedError`.
-- [ ] Four gates green (existing 64+ tests untouched and passing; mypy
-      --strict clean on the stubs).
-- [ ] Commit `feat: DD-0003 module skeletons for red tests (REQ-0001)`.
+- [x] All three modules import cleanly; stubs raise `NotImplementedError`.
+- [x] Gates verified: mypy --strict clean on the stubs; ruff clean scoped and
+      repo-wide; collect-only clean; check_specs GATE PASS; pytest red limited
+      to DD-0002's intentional red suites (not this slice's doing).
+- [x] Commit `feat: DD-0003 module skeletons for red tests (REQ-0001)`
+      — landed `3fa56a4`.
+
+## Outcome (2026-12-19)
+Commit `3fa56a4` (+559, three new files, single staged path). Deviations from
+this plan (governing doc wins, all recorded at dispatch):
+- Canonical `dod.*` ids per the 2026-12-18 G1-a decision, not this plan's
+  short codes (stale — superseded by the DD-0003 §10 mapping table).
+- `GateContext` is REAL (frozen dataclass, constructible) — amended §1 shows a
+  plain attribute class and the repo idiom is frozen dataclasses (`Edge`/
+  `SpecHeader` precedent); this plan called it a stub.
+- 17 check classes, not 15 short codes — COV001 splits into `dod.uc.coverage`
+  + `dod.uc.no-req`; COV004 into `dod.design.hld-per-req` +
+  `dod.design.dd-per-hld` (per §10).
+- `RunOptions` data-shape reading (§1 pins field NAMES only):
+  `stage: int | None = None`, `fix: bool = False`,
+  `only: tuple[str, ...] = ()`, `json: bool = False` — slice i verifies
+  against the red tests.
+- `_TRACE_PUBLIC_SEVERITY: str = "WARN"` named constant for the TC001 flip
+  (§3); G14-provisional `FAIL` on `dod.id.integrity`/`dod.role.manifest`,
+  each commented `# severity provisional — gap G14, pending human confirm`.
+
+Orchestrator verification found two defects, fixed in follow-up commits:
+1. `_REGISTRY: list[Check] = []` omitted from `gates/__init__.py` although
+   §1's sketch pins it — slice c's hermeticity fixture snapshots
+   `dod.gates._REGISTRY`, so it must exist before c runs (code fix delegated).
+2. "STD-0001 §5 forbids conftest.py" citation wrong — STD-0001 §5 is "Errors
+   and messages"; STD-0001 has no conftest clause. The conftest-free tree is
+   repo practice (file-local fixtures; STD-0001 §7 is the fixture-discipline
+   clause). Doc/plan citations corrected in the companion docs commit.
 
 ## Relevant files
 - `docs/DD-0003.md` §1–§3 (as amended), `DD-0003.plan` API summary,

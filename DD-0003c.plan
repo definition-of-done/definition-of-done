@@ -15,7 +15,8 @@ slice e.
 ## Requirements
 - Contract: DD-0003 §1 (`Finding`, `CheckResult.ok`, registry, `run_all`),
   §5 (check-raises row), HLD-0001 §9.1/§9.3 (crash isolation + crash-note
-  standard). STD-0001: independent tests, `tmp_path` only, no `conftest.py`.
+  standard). STD-0001 §7: independent tests, `tmp_path` only; repo convention:
+  no `conftest.py` (file-local fixtures).
   File: `tests/unit/test_gates.py`.
 - Hermeticity (G10 kept the real registry clean of checks): each test
   registers `TST`-prefixed stub checks via `register()`; a file-local fixture

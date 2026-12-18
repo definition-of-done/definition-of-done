@@ -14,8 +14,8 @@ Write the red pytest suite for the scanner contract in `docs/DD-0003.md` §2
 
 ## Requirements
 - Contract: DD-0003 §2 ("the prose is the contract, the regex below is its
-  encoding"), §5 rows, §6 codescan hooks. STD-0001: independent, `tmp_path`
-  only, no `conftest.py`. File: `tests/unit/test_codescan.py`.
+  encoding"), §5 rows, §6 codescan hooks. STD-0001 §7: independent, `tmp_path`
+  only; repo convention: no `conftest.py`. File: `tests/unit/test_codescan.py`.
 - `.dodignore` channel per G12: skip and unreadable WARNs are asserted on
   `CodeIndex.warnings`; parsed patterns on `CodeIndex.ignore`.
 - Determinism (HLD-0001 §9.2): every `.traces` id list asserted in
