@@ -2,7 +2,7 @@
 id: DD-0004
 kind: dd
 title: "DD-0004 — CLI and report rendering (index plan)"
-status: planned
+status: in-progress
 ---
 
 # DD-0004 — CLI and report rendering (M5, M6): plan index
@@ -91,7 +91,15 @@ g/h wait on both upstreams.
 |---|---|---|
 | G1 | Command-surface drift. HLD §4 closed table (`check`, `trace`, `init`, `pack`, `version` — "No other commands") vs DD-0004 §5 (`version`, `role validate`, `index`) vs DD-0002 §3 (`explain`) vs REQ-0001.plan line 6 ("dod index / check [--fix] / trace / explain / report / init") vs UC-0001 S3/S4 (`dod gate`). | **[human decision]** ship HLD §4's table exactly in this DD. `index`/`explain` land only if the human amends HLD §4 — their library surface is already pinned by DD-0002 §2–§3. `role validate`/`report` drop unless amended. **Resolved 2026-12-18 (human):** approved — ship HLD §4's table exactly: `check`, `trace`, `init`, `pack`, `version`. `index`/`explain`/`role validate`/`report`/`gate` do not ship unless HLD §4 is amended; their library surfaces (DD-0002 §2–§3) stay importable. |
 | G2 | Exit-code contradictions. Internal error: HLD §9.1 (crash note, never 0) vs DD-0004 §1 (exit 2) vs §6's "DD-0003 §1, exit 70" citation — exit 70 is defined nowhere. `TraceNotFound`: DD-0002 §3 pins exit 2; HLD §4's trace row says "1 orphan/missing". | HLD wins (design derives from architecture): pin one mapping table in §1 — 0 = no FAILs; 1 = artifact defects (FAIL findings; trace orphan/missing); 2 = usage/environment (unknown subcommand, bad flag, workspace-not-found, `TraceNotFound`); internal bug → §9.3 crash note + exit 1. Delete §6's exit-70 sentence as stale. **[human confirm]** **Resolved 2026-12-18 (human):** approved — HLD wins; mapping table as recommended; §6's exit-70 sentence deleted as stale in slice a. |
-| G3 | `dod init` scaffold layout. §4 scaffolds cwd `docs/index.md` + `specs/.gitkeep` + `marketing/claims.md` + `.dodignore`; DD-0001 §2 pins the marker as a complete `.dod/` (`docs/` + `specs/`) whose only writer is `dod init`; DD-0001 §9 defers this alignment here; DD-0002 G7 records the dual-mode rule (`.dod/docs` + `.dod/specs` when a complete `.dod/` exists, else root `docs/` + `specs/`). | **Fact-finding 2026-12-18:** DD-0001 §2 settles the artifact placement — "`.dod/` is a single authoritative directory that `dod init` scaffolds completely (`docs/` + `specs/`)" — so init scaffolds `.dod/docs/index.md` (sentinels) + `.dod/specs/.gitkeep`. A root-only scaffold would leave a non-git directory undiscoverable (`discover` accepts only `.dod/` or `.git/`; init never creates git), and DD-0001 §2/§9 record the alignment direction. **Resolved 2026-12-18 (human), parts 2–3:** (2) `marketing/claims.md` + `.dodignore` stay at root — `.dod/` holds the artifact chain only; no read-only doc is touched (HLD §1 M1 pattern + DD-0003 `<root>/.dodignore` pin both stand). (3) `claims.md` scaffolds as a placeholder — comment header pointing at HLD-0002 §5 / DD-0005 for the schema; no invented fields (AGENTS §8.8); listed in the template manifest and covered by the §7 manifest test. **Part 1 open:** the human proposed "make `.git` optional" — the intent needs clarifying (marker-set change vs init-behaviour confirmation); options + ripples presented 2026-12-18. The `.dod/` artifact placement stands per DD-0001 §2 unless the marker-set answer changes it. The HLD §4 `dod init` row amendment is mechanical once part 1 settles (deferred here by DD-0001 §9). |
+| G3 | `dod init` scaffold layout. §4 scaffolds cwd `docs/index.md` + `specs/.gitkeep` + `marketing/claims.md` + `.dodignore`; DD-0001 §2 pins the marker as a complete `.dod/` (`docs/` + `specs/`) whose only writer is `dod init`; DD-0001 §9 defers this alignment here; DD-0002 G7 records the dual-mode rule (`.dod/docs` + `.dod/specs` when a complete `.dod/` exists, else root `docs/` + `specs/`). | **Fact-finding 2026-12-18:** DD-0001 §2 settles the artifact placement — "`.dod/` is a single authoritative directory that `dod init` scaffolds completely (`docs/` + `specs/`)" — so init scaffolds `.dod/docs/index.md` (sentinels) + `.dod/specs/.gitkeep`. A root-only scaffold would leave a non-git directory undiscoverable (`discover` accepts only `.dod/` or `.git/`; init never creates git), and DD-0001 §2/§9 record the alignment direction. **Resolved 2026-12-18 (human), parts 2–3:** (2) `marketing/claims.md` + `.dodignore` stay at root — `.dod/` holds the artifact chain only; no read-only doc is touched (HLD §1 M1 pattern + DD-0003 `<root>/.dodignore` pin both stand). (3) `claims.md` scaffolds as a placeholder — comment header pointing at HLD-0002 §5 / DD-0005 for the schema; no invented fields (AGENTS §8.8); listed in the template manifest and covered by the §7 manifest test. **Part 1 resolved 2026-12-18 (human, option B):** both markers stand — a
+complete `.dod/` remains the marker `dod init` scaffolds; `.git/` stays as the
+pre-init fallback for plain clones. No DD-0001 §2 edit, no WS001 text change,
+no test edits; `.git` is already optional in practice (it is never required —
+after `dod init` the complete `.dod/` makes the workspace discoverable in any
+directory). The HLD §4 `dod init` row amendment (deferred here by DD-0001 §9)
+is mechanical: slice a rewrites the row to scaffold `.dod/docs/index.md` +
+`.dod/specs/.gitkeep` + root `marketing/claims.md` placeholder + root
+`.dodignore`. |
 | G4 | `dod pack` has no owner. §1 dispatches to "DD-0006's `audit_pack(ws, path)`"; no DD-0006 exists in `docs/`; HLD §4 lists `pack` (0 deliverable, 1 refuse, 2 bad path). | **[human decision]** include `pack` in the tree (HLD §4 binds); handler returns exit 2 with a §9.3 message ("pack audit lands with DD-0006") until that DD exists — honest refusal, never fake success. Alternative: omit the row until then (weakens "mirror §4 exactly"). **Resolved 2026-12-18 (human):** approved — `pack` stays in the tree; handler returns exit 2 with a §9.3 message until DD-0006 exists. |
 | G5 | UC-0001 S3/S4 cite `dod gate` / `dod gate --stage N`, absent from HLD §4; §7 anchors every UC-0001 scenario as a test hook. | Treat "gate" as process language in the spec; honour its semantics (missing/unapproved artifact → non-zero exit + plain-language name of the missing artifact and the producing role) through `dod check --stage`; no `gate` command; record the interpretation in §8. Locked Gherkin stays untouched. **[human confirm]** **Resolved 2026-12-18 (human):** approved — "gate" is process language honoured through `dod check --stage`; interpretation recorded in §8; locked Gherkin untouched. |
 | G6 | §6 workspace-not-found text is stale ("looked for docs/index.md"). DD-0001 §2 pins WS001 (test-pinned): `No workspace found: no .dod/ or .git/ in this or any parent directory.`; HLD §4 requires a `dod init` hint. | Mechanical: render WS001 verbatim plus the next-step line `Run 'dod init' to start one.`; pin the exact rendered form in §6 in slice a. The alignment is already recorded in DD-0001 §9 — no signoff needed. |
@@ -121,7 +129,10 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
 - `init.py`: `cmd_init` + template manifest — refuses if ANY target exists
   (exit 2, listing every collision), never overwrites; templates are package
   data (`dod/templates/*`), human-editable files, not generated strings; no
-  git init, no git config (the harness's job).
+  git init, no git config (the harness's job). Scaffold layout (G3 resolved):
+  `.dod/docs/index.md` (sentinels) + `.dod/specs/.gitkeep` + root
+  `marketing/claims.md` (schema-pointing placeholder) + root `.dodignore`;
+  both discovery markers stand (G3 part 1, option B).
 - Version: `importlib.metadata.version("dod")` (G8 resolved 2026-12-18).
 - Determinism (HLD §9.2): findings sorted by (stage, check_id, path, line);
   JSON keys sorted; no timestamps beyond `duration_ms`.
@@ -139,18 +150,15 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   (resolutions inline in the gaps table; binding API summary updated).
   G3 parts 2–3 approved: `marketing/claims.md` + `.dodignore` at root;
   `claims.md` scaffolds as a schema-pointing placeholder (no invented
-  fields; in the template manifest). G3 part 1 open: human proposed
-  "make `.git` optional" — clarification requested (marker-set change vs
-  init-behaviour confirmation); options + ripples recorded in the G3 row.
+  fields; in the template manifest). G3 part 1 resolved (option B): both
+  discovery markers stand, `.git` already optional in practice, no DD-0001
+  edit. **All nine gaps resolved — slice plans a–i may now be written.**
 
 ## Next move
-1. Human: G3 — decide `marketing/claims.md` + `.dodignore` placement and the
-   claims.md template content (G1/G2/G4/G5/G8 resolved 2026-12-18).
-2. Mechanical, no signoff needed: G6 (WS001 alignment), G7 (`--json` naming +
-   record-only stale citations), G9 (§2 wiring pin).
-3. Write slice plans a–i (DD-0003 precedent: index first, slices as approached);
-   commit the tree `docs: DD-0004 plan tree — index and slices a-i (REQ-0001)`;
+1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
+2. Write slice plans a–i (DD-0003 precedent: index first, slices as approached);
+   commit the tree `docs: DD-0004 plan tree — slices a-i (REQ-0001)`;
    post the breakdown to #21/#22.
-4. Execute: slice a (doc amendments), b–d (init/version — unblocked),
-   e/f when the DD-0003 skeleton lands, g/h when DD-0002 + DD-0003 land,
-   i closeout.
+3. Execute: slice a (doc amendments incl. G6/G7/G9 pins), b–d (init/version —
+   unblocked), e/f when the DD-0003 skeleton lands, g/h when DD-0002 + DD-0003
+   land, i closeout.
