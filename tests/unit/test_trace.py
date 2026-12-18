@@ -24,12 +24,14 @@ the foot of this file (DD-0002c.plan).
 
 from __future__ import annotations
 
+import difflib
+import json
 from pathlib import Path
 
 import pytest
 
 from dod.collection import Workspace
-from dod.trace import EDGE_TYPES, TraceBuildError, TraceGraph
+from dod.trace import EDGE_TYPES, Edge, TraceBuildError, TraceGraph, TraceNotFound, explain
 
 
 def _write(root: Path, rel: str, text: str) -> Path:
@@ -606,3 +608,338 @@ def test_trace_source_edges_carry_citing_file_and_line(tmp_path: Path) -> None:
     assert len(got) == 1
     assert got[0].file == cited
     assert got[0].line == 3
+
+
+# ---- queries ----
+
+# Why: this section pins DD-0002 §1's query API (reachable, orphans) and §3's
+# explain rendering (DD-0002e.plan's inventory). Red-state note: the
+# seeded-graph tests bypass Workspace entirely (the G10 seam) and go red
+# inside the reachable/orphans/explain stub bodies; the artifact-based tests
+# go red in Workspace(tmp_path) setup. Both are accepted behavioural red (the
+# DD-0001e precedent); the real Workspace is used throughout, never faked or
+# subclassed.
+
+
+# §3 pins the TraceNotFound sentence verbatim (the CLI renders it per
+# HLD-0001 §9.3), so the tests match the exact string — held here as one
+# constant instead of being inlined per test.
+_NOT_FOUND_SENTENCE = (
+    "no node 'UC-0099' — no matching node in the graph. Check the id, "
+    "or run 'dod trace' to see what the graph contains."
+)
+
+
+def _chain_graph() -> TraceGraph:
+    """Seeded three-node chain SPEC-UC-0001 → UC-0001 → REQ-0001 (G10 seam).
+
+    Why: the reachable tests need a graph whose shape is fully known without
+    a Workspace (still a stub): the seam seeds edges verbatim, and both edges
+    are legal table pairs, so the fixture reads like a real graph fragment
+    while staying hermetic. It contains no cycle, which is what makes the
+    start-node-exclusion rule (§1) testable on it.
+    """
+    return TraceGraph(edges=[
+        Edge("spec_implements_uc", "SPEC-UC-0001", "UC-0001", None, None),
+        Edge("uc_covers_req", "UC-0001", "REQ-0001", None, None),
+    ])
+
+
+def _orphan_tree(root: Path) -> None:
+    """Populate *root* for the orphans tests: REQ-0001, UC-0001 (covers it),
+    UC-0002 (no fields, no mentions), HLD-0001 (no fields, no mentions).
+
+    Why: orphans(kind) means "nodes of *kind* with zero edges of any type"
+    (§1, G10 index note; matches DD-0003's ORP001) — not "missing a required
+    parent" — so the fixture needs one connected UC, one deliberate orphan UC
+    of the same kind, and an orphan of another kind to prove foreign kinds
+    never appear.
+    """
+    _write(root, "docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
+    _write(root, "docs/UC-0001.md", _md("UC-0001", {"req": "REQ-0001"}, "body text\n"))
+    _write(root, "docs/UC-0002.md", _md("UC-0002", {}, "body text\n"))
+    _write(root, "docs/HLD-0001.md", _md("HLD-0001", {}, "body text\n"))
+
+
+# Why: §3 fixes the explain text golden's CONTENTS — node summary, outgoing
+# edges grouped by type (sorted), incoming likewise, the roll-up
+# "reaches N <word>, …" in fixed kind order UC, HLD, DD, SPEC, CODE, ROLE,
+# ENTRY skipping zero counts, and "(missing)" for dangling targets (§4) —
+# but NOT the line layout. Per DD-0002e.plan this golden IS the layout
+# contract for the slice-h implementer, so every line derives from §3's
+# rules; the groups below comment each derivation:
+#
+#   "UC-0001 [UC]"       node summary; the kind comes from EDGE_TYPES (UC-0001
+#                        is frm of uc_covers_req: UC → REQ), never from the
+#                        id's spelling.
+#   "out:" group         outgoing edges sorted by the edges() key (type, frm,
+#                        to, file, line): both edges are uc_covers_req, so
+#                        REQ-0001 < REQ-9999; the dangling target prints
+#                        "(missing)" (§4: kept and flagged).
+#   "in:" group          incoming edges, sorted the same way:
+#                        spec_implements_uc < test_covers_uc, and within a
+#                        type by frm (SPEC-UC-0001 < SPEC-UC-0002,
+#                        test_golden.py < test_golden_more.py).
+#   "reaches ..."        the roll-up counts the node's IN-reachability by
+#                        kind. §3 never restates a direction, but the fixed
+#                        kind list only makes sense as the in-closure set:
+#                        SPEC, ROLE and ENTRY are never edge TARGETS in §1's
+#                        table, so an out-reading could never count them
+#                        (their display words would be dead), and §3's own
+#                        example ("reaches 2 UCs, 3 specs, 12 tests") is a
+#                        REQ's descendant closure — reachable only
+#                        backwards. REQ itself is never an edge SOURCE, so
+#                        it never appears either — matching its absence from
+#                        the kind list. In-closure of UC-0001:
+#                        {SPEC-UC-0001, SPEC-UC-0002, the two test files} →
+#                        SPEC 2, CODE 2; UC/HLD/DD/ROLE/ENTRY are zero and
+#                        skipped; display words specs/tests. Every displayed
+#                        count is ≥ 2 (as in §3's example), so the golden
+#                        pins no singular/plural rule §3 leaves unstated.
+_GOLDEN_EXPLAIN = "\n".join([
+    "UC-0001 [UC]",
+    "",
+    "out:",
+    "  uc_covers_req -> REQ-0001",
+    "  uc_covers_req -> REQ-9999 (missing)",
+    "",
+    "in:",
+    "  spec_implements_uc <- SPEC-UC-0001",
+    "  spec_implements_uc <- SPEC-UC-0002",
+    "  test_covers_uc <- tests/unit/test_golden.py",
+    "  test_covers_uc <- tests/unit/test_golden_more.py",
+    "",
+    "reaches 2 specs, 2 tests",
+])
+
+
+def _golden_edges() -> list[Edge]:
+    """Seeded edges for the explain goldens, deliberately out of display
+    order: explain must sort the text groups and the JSON edge lists, and a
+    shuffled seed proves it (the seam takes edges as given — G10).
+
+    Why: every edge is a legal table pair, so kind derivation stays
+    unambiguous, and one target (REQ-9999) is dangling so the "(missing)"
+    rendering (§4) has something to print. The two test-file ids stand for
+    CODE nodes: CODE nodes are citing files, not artifacts (§1).
+    """
+    return [
+        Edge("test_covers_uc", "tests/unit/test_golden_more.py", "UC-0001", None, None),
+        Edge("uc_covers_req", "UC-0001", "REQ-9999", None, None, dangling=True),
+        Edge("spec_implements_uc", "SPEC-UC-0002", "UC-0001", None, None),
+        Edge("uc_covers_req", "UC-0001", "REQ-0001", None, None),
+        Edge("test_covers_uc", "tests/unit/test_golden.py", "UC-0001", None, None),
+        Edge("spec_implements_uc", "SPEC-UC-0001", "UC-0001", None, None),
+    ]
+
+
+def test_reachable_out_follows_frm_to_along_the_chain() -> None:
+    # Why: §1 — direction='out' follows frm→to: from the chain's tail
+    # (SPEC-UC-0001) both successors are reached via ≥1 edge. The start node
+    # is absent — no cycle returns to it (§1; G9 pins "only when a cycle
+    # returns to it"). Red inside the reachable stub body (seeded graph, no
+    # Workspace).
+    graph = _chain_graph()
+    assert graph.reachable("SPEC-UC-0001", direction="out") == {"UC-0001", "REQ-0001"}
+
+
+def test_reachable_in_follows_to_frm_along_the_chain() -> None:
+    # Why: §1 — direction='in' follows to→frm, the mirror: from the chain's
+    # head (REQ-0001 — a sink: no legal edge type runs FROM a REQ) both
+    # predecessors are reached; the start stays out (no cycle returns).
+    graph = _chain_graph()
+    assert graph.reachable("REQ-0001", direction="in") == {"UC-0001", "SPEC-UC-0001"}
+
+
+def test_reachable_types_filter_restricts_traversal_to_named_types() -> None:
+    # Why: §1 — types= restricts traversal to the named edge types. From the
+    # chain tail, allowing only spec_implements_uc reaches UC-0001 but not
+    # REQ-0001 (the UC→REQ edge is uc_covers_req, filtered out); allowing
+    # only uc_covers_req traverses nothing (SPEC has no such outgoing edge),
+    # and the start stays out because no cycle returns to it.
+    graph = _chain_graph()
+    assert graph.reachable(
+        "SPEC-UC-0001", direction="out", types={"spec_implements_uc"}
+    ) == {"UC-0001"}
+    assert graph.reachable("SPEC-UC-0001", direction="out", types={"uc_covers_req"}) == set()
+
+
+def test_reachable_terminates_on_seeded_cycle_and_includes_start() -> None:
+    # Why: §5 demands cycle termination (visited set) — and no build can
+    # supply a cycle: all 12 edge types run child→parent, so the kind graph
+    # is acyclic (G10). Only the G10 seam can seed the A→B→A pair verbatim
+    # (no legality filter), which is exactly why the seam exists. Both
+    # directions terminate and return the finite set; the start node IS
+    # included here because the cycle returns to it (§1) — the contrast with
+    # the chain tests above pins that rule.
+    graph = TraceGraph(edges=[
+        Edge("uc_covers_req", "UC-0001", "UC-0002", None, None),
+        Edge("uc_covers_req", "UC-0002", "UC-0001", None, None),
+    ])
+    assert graph.reachable("UC-0001", direction="out") == {"UC-0001", "UC-0002"}
+    assert graph.reachable("UC-0001", direction="in") == {"UC-0001", "UC-0002"}
+
+
+def test_reachable_unknown_node_returns_empty_set() -> None:
+    # Why: §1 (pinned by G9) — an unknown node yields the empty set in both
+    # directions. DD-0002e.plan left "itself only or empty" open; §1's
+    # docstring settles it: empty. "Unknown" means no node carries the id,
+    # whether or not other nodes exist.
+    graph = _chain_graph()
+    assert graph.reachable("NO-SUCH-NODE", direction="out") == set()
+    assert graph.reachable("NO-SUCH-NODE", direction="in") == set()
+
+
+def test_orphans_returns_the_deliberate_orphan_not_connected_same_kind(
+    tmp_path: Path,
+) -> None:
+    # Why: §1 — orphans(kind) returns nodes of *kind* with zero edges of any
+    # type (G10 index note; matches DD-0003's ORP001), NOT "missing a
+    # required parent". UC-0001 carries the uc_covers_req edge, so only the
+    # deliberate orphan UC-0002 comes back. Red in Workspace setup (stub).
+    _orphan_tree(tmp_path)
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    assert graph.orphans("UC") == {"UC-0002"}
+
+
+def test_orphans_never_contains_other_kinds_nodes(tmp_path: Path) -> None:
+    # Why: §1 — "nodes of *kind*": foreign kinds never appear, even when
+    # they are orphans too. HLD-0001 is an orphan HLD; the fixture's UC/REQ
+    # ids are disjoint from the result by construction, and the disjointness
+    # is asserted explicitly rather than inferred from the equality.
+    _orphan_tree(tmp_path)
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    hld_orphans = graph.orphans("HLD")
+    assert hld_orphans == {"HLD-0001"}
+    assert {"UC-0001", "UC-0002", "REQ-0001"}.isdisjoint(hld_orphans)
+
+
+def test_explain_text_golden() -> None:
+    # Why: DD-0002e.plan inventory — the explain text golden. The fixture is
+    # seeded (hermetic, exact counts): one node with a real and a dangling
+    # outgoing edge, two specs and two tests reaching it, so every line of
+    # _GOLDEN_EXPLAIN derives from §3's rules (derivation at the constant).
+    # fmt defaults to "text" (§3).
+    graph = TraceGraph(edges=_golden_edges())
+    assert explain(graph, "UC-0001") == _GOLDEN_EXPLAIN
+
+
+def test_explain_json_shape_keys_and_sorted_edge_objects() -> None:
+    # Why: §3 — fmt="json" emits {"node", "out", "in", "reaches"}; out/in
+    # list edges as {"type", "frm", "to", "file", "line", "dangling"} objects
+    # sorted the way edges() sorts; reaches maps kind → count — here the
+    # IN-closure of UC-0001 (SPEC 1, CODE 1), the same single report the
+    # text roll-up renders (G9: one report, two renderings). file
+    # serialises to str and dangling to a JSON bool; the fixture is seeded
+    # out of display order so the sort is exercised, and the dangling edge
+    # pins the flag's serialisation.
+    graph = TraceGraph(edges=[
+        Edge("uc_covers_req", "UC-0001", "REQ-9999", Path("docs/UC-0001.md"), 11,
+             dangling=True),
+        Edge("test_covers_uc", "tests/unit/test_golden.py", "UC-0001",
+             Path("tests/unit/test_golden.py"), 7),
+        Edge("uc_covers_req", "UC-0001", "REQ-0001", Path("docs/UC-0001.md"), 9),
+        Edge("spec_implements_uc", "SPEC-UC-0001", "UC-0001",
+             Path("specs/UC-0001.feature"), 4),
+    ])
+
+    data = json.loads(explain(graph, "UC-0001", fmt="json"))
+
+    assert set(data) == {"node", "out", "in", "reaches"}
+    assert data["node"] == "UC-0001"
+    assert data["reaches"] == {"SPEC": 1, "CODE": 1}
+    assert [e["to"] for e in data["out"]] == ["REQ-0001", "REQ-9999"]
+    assert data["out"][0] == {
+        "type": "uc_covers_req", "frm": "UC-0001", "to": "REQ-0001",
+        "file": "docs/UC-0001.md", "line": 9, "dangling": False,
+    }
+    assert data["out"][1]["dangling"] is True
+    assert [e["type"] for e in data["in"]] == ["spec_implements_uc", "test_covers_uc"]
+    for edge in data["out"] + data["in"]:
+        assert set(edge) == {"type", "frm", "to", "file", "line", "dangling"}
+
+
+def test_explain_json_is_byte_stable_and_edges_sorted_like_edges() -> None:
+    # Why: §3 + HLD-0001 §9.2 — the JSON string is byte-stable across calls
+    # and carries json.dumps(..., sort_keys=True) semantics, so two runs
+    # produce identical bytes; out/in are sorted the same way edges() sorts
+    # (type, frm, to, file, line). Every edge carries a file and line so the
+    # tie-break is exercised, and the seed is out of order so sorting is
+    # what the test observes.
+    graph = TraceGraph(edges=[
+        Edge("code_implements_dd", "src/dod/trace.py", "DD-0001",
+             Path("src/dod/trace.py"), 3),
+        Edge("dd_fulfills_req", "DD-0001", "REQ-0001", Path("docs/DD-0001.md"), 4),
+        Edge("hld_fulfills_req", "HLD-0001", "REQ-0001", Path("docs/HLD-0001.md"), 5),
+        Edge("dd_details_hld", "DD-0001", "HLD-0001", Path("docs/DD-0001.md"), 3),
+    ])
+
+    first = explain(graph, "DD-0001", fmt="json")
+    second = explain(graph, "DD-0001", fmt="json")
+    assert first == second  # byte-stable across two calls (§3)
+
+    data = json.loads(first)
+    assert first == json.dumps(data, sort_keys=True)  # sorted-keys canonical form
+    assert data["out"] == sorted(
+        data["out"], key=lambda e: (e["type"], e["frm"], e["to"], e["file"], e["line"])
+    )
+    assert data["in"] == sorted(
+        data["in"], key=lambda e: (e["type"], e["frm"], e["to"], e["file"], e["line"])
+    )
+    assert len(data["out"]) == 2 and len(data["in"]) == 1  # non-vacuous
+
+
+def test_explain_unknown_id_raises_trace_not_found_with_closest_ids() -> None:
+    # Why: §3 — an unknown id raises TraceNotFound whose message carries the
+    # pinned sentence VERBATIM plus the closest ids from
+    # difflib.get_close_matches. The mechanism §3 names is pinned (the test
+    # computes the expected matches the same way); its formatting is not, so
+    # only membership is asserted. The fixture ids UC-0001/UC-0002 sit at
+    # ratio 0.714 from "UC-0099" (≥ difflib's 0.6 cutoff), so the closest
+    # list is non-empty and the membership assertions are not vacuous.
+    graph = TraceGraph(edges=[
+        Edge("uc_covers_req", "UC-0001", "REQ-0001", None, None),
+        Edge("uc_covers_req", "UC-0002", "REQ-0001", None, None),
+    ])
+
+    with pytest.raises(TraceNotFound) as excinfo:
+        explain(graph, "UC-0099")
+
+    message = str(excinfo.value)
+    assert _NOT_FOUND_SENTENCE in message
+    ids = sorted({"UC-0001", "UC-0002", "REQ-0001"})
+    closest = difflib.get_close_matches("UC-0099", ids, n=3)
+    assert closest  # fixture pins closeness (see Why above)
+    for candidate in closest:
+        assert candidate in message
+
+
+def test_explain_unknown_id_on_empty_graph_raises_trace_not_found() -> None:
+    # Why: §3 — the same behaviour on an empty graph: the verbatim sentence,
+    # and the closest list may be empty (DD-0002e.plan) because there is
+    # nothing to match against. This test pins the sentence, not the list.
+    with pytest.raises(TraceNotFound) as excinfo:
+        explain(TraceGraph(), "UC-0099")
+
+    assert _NOT_FOUND_SENTENCE in str(excinfo.value)
+
+
+def test_explain_degraded_artifact_id_raises_trace_not_found(tmp_path: Path) -> None:
+    # Why: §1 admission with G8 — a degraded (WA001) artifact is skipped as a
+    # node: it "has no key" (the loader returns id="" for a malformed '---'
+    # block, src/dod/artifact.py), so the id the file would have carried —
+    # REQ-9999 here — is unknown to the graph and explain raises
+    # TraceNotFound, while the healthy node beside it explains fine. Red in
+    # Workspace setup (stub constructor).
+    _write(tmp_path, "docs/REQ-9999.md", "---\nid: REQ-9999\nno closing fence\n")
+    _write(tmp_path, "docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
+    _write(tmp_path, "docs/UC-0001.md", _md("UC-0001", {"req": "REQ-0001"}, "body text\n"))
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+
+    with pytest.raises(TraceNotFound):
+        explain(graph, "REQ-9999")
+    assert explain(graph, "UC-0001")  # healthy node: a report, no raise
