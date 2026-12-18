@@ -2,7 +2,7 @@
 id: DD-0002f
 kind: dd
 title: "DD-0002f — Failing tests: index render and sync"
-status: todo
+status: done
 ---
 
 # DD-0002f — Failing tests: `src/dod/index.py` (issue #17, part 5)
@@ -40,12 +40,30 @@ Failing tests for the index table renderer and sentinel-based sync. New file
   timestamps in output.
 
 ## DoD
-- [ ] Stub `src/dod/index.py` committed first (`render_table`, `sync_index`,
+- [x] Stub `src/dod/index.py` committed first (`render_table`, `sync_index`,
       `index_state` signatures per amended §2, bodies raise
       `NotImplementedError`) — red is behavioural, never a collection error.
-- [ ] File red with `NotImplementedError`; pytest collects cleanly.
-- [ ] Suite otherwise green; `ruff` + `mypy` + `check_specs.py` green.
-- [ ] Commit: `test: add failing index render and sync tests (REQ-0001)`.
+- [x] File red with `NotImplementedError`; pytest collects cleanly.
+- [x] Suite otherwise green; `ruff` + `mypy` + `check_specs.py` green.
+- [x] Commit: `test: add failing index render and sync tests (REQ-0001)`.
 
 ## Work state
-- todo
+- 2026-12-18: stub `src/dod/index.py` committed `44d496b` — three
+  signatures per §2, bodies `NotImplementedError("DD-0002i: ...")`, no
+  sentinel constants (§2 pins none; tests hardcode the §2-verbatim strings).
+- 2026-12-18: 16 tests in `tests/unit/test_index.py` committed `f5da77f` —
+  all red (8 in stub bodies via seeded graphs, 8 in Workspace setup), 0
+  collection errors. Golden layout pins header/separator verbatim, row and
+  cell sorting, all five column derivations, `—` Collateral; boundary tests
+  pin the >6 collapse (hidden-count `(+N)`, exactly-6 no-collapse), the
+  HLDs-column restriction of the DDs step, the UCs-column filter of Specs,
+  and the test_covers_*-only Tests column; hostile-text preservation,
+  append/create, idempotence True/False + byte-unchanged, determinism
+  (no timestamp shape); `index_state` ok/unpaired/absent detection only (G3).
+- Audit fix before commit: the Tests-column test expected a nonexistent
+  `test_two.py` edge — corrected to the fixture's true single citing file.
+- Gap **G11** resolved and recorded in DD-0002 §10 + `cf8ff4e`: §2's
+  example row is illustrative; the normative derivations govern (SPEC ids,
+  repo-root-relative paths); empty cells use `—`; `(+N)` counts hidden ids.
+- Gates: 69 failed (14 slice-b + 39 trace + 16 index) + 65 passed, 0
+  errors, no interruption; ruff/mypy (9 files)/check_specs green.

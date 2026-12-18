@@ -136,11 +136,19 @@ public `EDGE_TYPES` table but M3 collects no role/collateral sources this slice
   (53 failed = 14 slice-b + 39 trace reds, 0 errors, no interruption;
   ruff/mypy/check_specs green). Explain roll-up pinned as the IN-closure
   reading with the derivation commented at the golden (slice h must match).
-- Next: slice f (`tests/unit/test_index.py` + `index.py` stub).
+- 2026-12-18: **gap G11 found and resolved** — §2's example row disagrees
+  with its normative derivations; the derivations govern (SPEC ids in
+  Specs, repo-root-relative paths in Tests), empty cells use `—`, `(+N)`
+  counts hidden ids. Recorded in DD-0002 §10, commit `cf8ff4e`.
+- 2026-12-18: **slice f done** — stub `44d496b` + 16 red tests `f5da77f`
+  (69 failed = 14 collection + 39 trace + 16 index, 65 passed, 0 errors, no
+  interruption; ruff/mypy/check_specs green). Audit caught one fixture
+  assertion expecting a nonexistent edge — fixed pre-commit.
+- All five red slices (b, c, d, e, f) are now committed; every M3 surface
+  has executable contract coverage. Next: the green implementation slices.
 
 ## Next move
-1. Slice f: `index.py` stub first, then red tests for `render_table`,
-   `sync_index`, `index_state` (sentinel states) in
-   `tests/unit/test_index.py`.
-2. Then g–i (green implementations + closeout of #17/#18), one commit per
-   slice.
+1. Slice g: implement `src/dod/collection.py` (turns slice b's 14 reds
+   green).
+2. Then h (`trace.py` implementation, turns c/d/e reds green), i
+   (`index.py` implementation + closeout of #17/#18), one commit per slice.
