@@ -127,11 +127,19 @@ public `EDGE_TYPES` table but M3 collects no role/collateral sources this slice
   (40 failed = 14 slice-b + 26 trace reds, 0 errors, no interruption;
   ruff/mypy/check_specs green). Prose keeps/drops, self-edge record with
   exact lines, dangling keep-and-flag, TraceSource typing, file/line carry.
-- Next: slice e (`tests/unit/test_trace.py` queries section).
+- 2026-12-18: **gap G10 found and resolved** — §5 demands cycle-termination
+  tests but the child→parent table is provably acyclic, so `build()` cannot
+  supply a cycle: `TraceGraph(edges=())` seed constructor pinned (DD-0002
+  §1/§10, commits `190aa01` + `e351f47`).
+- 2026-12-18: **slice e done** — 13 queries-section tests `0c9e533`
+  (53 failed = 14 slice-b + 39 trace reds, 0 errors, no interruption;
+  ruff/mypy/check_specs green). Explain roll-up pinned as the IN-closure
+  reading with the derivation commented at the golden (slice h must match).
+- Next: slice f (`tests/unit/test_index.py` + `index.py` stub).
 
 ## Next move
-1. Slice e: queries-section tests appended to `tests/unit/test_trace.py`
-   (`reachable`/`orphans`, `explain` text+JSON golden, `TraceNotFound` —
-   red, behavioural; reuses the slice-c stub).
-2. Then f (index stub + red tests), g–i (green + closeout), one commit
-   per slice.
+1. Slice f: `index.py` stub first, then red tests for `render_table`,
+   `sync_index`, `index_state` (sentinel states) in
+   `tests/unit/test_index.py`.
+2. Then g–i (green implementations + closeout of #17/#18), one commit per
+   slice.

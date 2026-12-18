@@ -2,7 +2,7 @@
 id: DD-0002e
 kind: dd
 title: "DD-0002e — Failing tests: queries, explain, TraceNotFound"
-status: todo
+status: done
 ---
 
 # DD-0002e — Failing tests: `reachable`/`orphans`/`explain` (issue #17, part 4)
@@ -44,9 +44,24 @@ Appends a "queries" section to `tests/unit/test_trace.py`.
   artifacts are not nodes, G8).
 
 ## DoD
-- [ ] Section red — right reason.
-- [ ] Suite otherwise green; `ruff` + `mypy` + `check_specs.py` green.
-- [ ] Commit: `test: add failing trace query and explain tests (REQ-0001)`.
+- [x] Section red — right reason.
+- [x] Suite otherwise green; `ruff` + `mypy` + `check_specs.py` green.
+- [x] Commit: `test: add failing trace query and explain tests (REQ-0001)`.
 
 ## Work state
-- todo
+- 2026-12-18: G10 resolved before tests were written (Golden Rule):
+  `TraceGraph(edges=())` seed constructor pinned in DD-0002 §1/§10 +
+  DD-0002.plan; stub updated `e351f47`; docs `190aa01`. The cycle test
+  seeds the A→B→A pair verbatim (the seam takes edges as given).
+- 2026-12-18: 13 queries-section tests appended `0c9e533` (file now 40
+  tests; 39 red, the one green remains the build section's EDGE_TYPES
+  data pin). Coverage: reachable out/in/types-filter/cycle-termination/
+  unknown-empty; orphans (zero-edges-of-any-type, kind-scoped); explain
+  text golden (seeded fixture; roll-up pinned as the IN-closure reading —
+  derivation commented at the golden, since SPEC/ROLE/ENTRY are never edge
+  targets an out-reading could count); explain JSON shape + byte-stable
+  sorted-keys canonical form; TraceNotFound verbatim sentence +
+  get_close_matches mechanism (fixture ids ratio-verified ≥ 0.6 cutoff);
+  empty-graph and degraded-id cases.
+- Gates: 53 failed (14 slice-b + 39 trace) + 65 passed, 0 errors, no
+  interruption; ruff/mypy/check_specs green.
