@@ -2,7 +2,7 @@
 id: DD-0002d
 kind: dd
 title: "DD-0002d — Failing tests: prose extraction, self-edges, dangling, TraceSource"
-status: todo
+status: done
 ---
 
 # DD-0002d — Failing tests: prose + injected sources (issue #17, part 3)
@@ -43,9 +43,20 @@ Appends a "prose" section to `tests/unit/test_trace.py`.
   file+line for finding messages (HLD §9.2 rule 3).
 
 ## DoD
-- [ ] Section red on the un-amended/un-implemented contract — right reason.
-- [ ] Suite otherwise green; `ruff` + `mypy` + `check_specs.py` green.
-- [ ] Commit: `test: add failing prose-extraction and trace-source tests (REQ-0001)`.
+- [x] Section red on the un-amended/un-implemented contract — right reason.
+- [x] Suite otherwise green; `ruff` + `mypy` + `check_specs.py` green.
+- [x] Commit: `test: add failing prose-extraction and trace-source tests (REQ-0001)`.
 
 ## Work state
-- todo
+- 2026-12-18: 14 prose-section tests appended to `tests/unit/test_trace.py`
+  after the `# ---- build ----` banner (file now 27 tests; 26 red, the one
+  green remains the build section's `EDGE_TYPES` data pin). Coverage: keeps
+  (UC→REQ, DD→REQ), silent drops (UC→UC, UC→HLD), self-edge drop + sorted
+  `self_edges` with lines computed from fixture text (body-only — the
+  front-matter `id:` line is not body text), dangling via body and via field,
+  all four TraceSource typing cases, default `trace_sources=()` → zero CODE
+  edges, `Edge.file`/`line` carried for prose and source edges.
+- Gates: 40 failed (14 slice-b + 26 slice-c/d) + 65 passed, 0 errors, no
+  interruption; ruff/mypy/check_specs green.
+- Parallel-session note: the DD-0004 session committed `8e542ac` mid-run —
+  no DD-0002 files touched.

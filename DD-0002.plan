@@ -121,9 +121,15 @@ public `EDGE_TYPES` table but M3 collects no role/collateral sources this slice
   Parallel-session note: the DD-0001 verification session landed its
   Trace-comment backfill (`837d437`) and began the DD-0003/DD-0004 plan
   trees (`6a9d866`, `8e93c1a`) — none of it touches DD-0002 files.
-- Next: slice d (`tests/unit/test_trace.py` prose section).
+- 2026-12-18: **slice d done** — 14 prose-section tests appended `3997245`
+  (40 failed = 14 slice-b + 26 trace reds, 0 errors, no interruption;
+  ruff/mypy/check_specs green). Prose keeps/drops, self-edge record with
+  exact lines, dangling keep-and-flag, TraceSource typing, file/line carry.
+- Next: slice e (`tests/unit/test_trace.py` queries section).
 
 ## Next move
-1. Slice d: prose-section tests appended to `tests/unit/test_trace.py`
-   (red, behavioural; reuses the slice-c stub).
-2. Then e–f (red tests), g–i (green + closeout), one commit per slice.
+1. Slice e: queries-section tests appended to `tests/unit/test_trace.py`
+   (`reachable`/`orphans`, `explain` text+JSON golden, `TraceNotFound` —
+   red, behavioural; reuses the slice-c stub).
+2. Then f (index stub + red tests), g–i (green + closeout), one commit
+   per slice.
