@@ -1,0 +1,177 @@
+---
+id: DD-0005
+kind: dd
+title: "DD-0005 — Collateral entry parser and schema (index plan)"
+status: planned
+---
+
+# DD-0005 — Collateral entry parser and schema: plan index
+
+**Issues:** #23 (tests) / #24 (implementation). **Contract:** `docs/DD-0005.md`
+§1–§8, with HLD-0002 §2 (entry format + schema), §3 (graph edges — DD-0006),
+§8 (errors), §9 (DD split), ARCH-0001 §7 ("claims carry receipts"), HLD-0001
+§9.3 (message standard).
+**Depends on:** DD-0001 (`parse_block` fence parameter — done, **read-only**;
+amendments happen only by human ruling, precedent `975972c` AR003); DD-0002
+(`EDGE_TYPES` `entry_supports`/`entry_evidence` — in flight, **read-only**);
+DD-0003/DD-0004 (in flight/planned — **read-only**). No code gating:
+`collateral.py`/`collateral_schema.py` import only from frozen `front_matter`
+plus stdlib — this plan can execute independently of the parallel sessions.
+
+## Objective
+
+Deliver the collateral entry parser (`collateral.py` — `+++` framing over
+DD-0001's `parse_block`, `Entry`, `CollateralError`, `load_collateral`) and
+schema validation (`collateral_schema.py` — `validate`, all errors, 3-bit
+messages): zero-dependency, tests-first, in small verifiable slices. DD-0005
+is library surface only — no CLI command, no graph wiring, no `Workspace`
+edit (DD-0006 owns edges + checks, DD-0007 owns packs; HLD-0002 §9).
+
+## Hard constraints (binding on every slice)
+
+- **DD-0001 is read-only** (done; amendments only by human ruling — precedent
+  `975972c`): never edit `docs/DD-0001.md`, `DD-0001*.plan`,
+  `src/dod/{__init__,errors,front_matter,workspace,artifact}.py`, or their
+  tests. Import `parse_block` freely; if a DD-0001 change is ever needed,
+  record it in this plan and hand it to the human — do not make it.
+- **DD-0002, DD-0003, DD-0004 are read-only while in flight**: never edit
+  their docs, plans, modules, or tests. Their sessions are active (2026-12-18);
+  pins that would require such an edit are handed to the human, not made.
+  In particular: no `Workspace` accessor (DD-0002's `collection.py`), no
+  `EDGE_TYPES`/`TraceGraph` edit, no `dod` command tree change.
+- New code lives only in DD-0005-owned files: `src/dod/collateral.py`,
+  `src/dod/collateral_schema.py`, `tests/unit/test_collateral.py`,
+  `tests/unit/test_collateral_schema.py`. `errors.py` gains no classes —
+  `CollateralError` is module-local (`FrontMatterError`/`TraceNotFound`
+  precedent).
+- Tests first: each test slice commits red-for-the-right-reason;
+  implementation slices turn them green. No contract weakened to pass
+  (Golden Rule).
+- **Red = behavioural, never a collection error** (DD-0002b lesson): slice b
+  commits stub bodies (`NotImplementedError`, signatures matching the amended
+  contract) before any test slice imports them.
+- Zero runtime dependencies; stdlib only. Gates use `.venv/bin/python`:
+  `pytest -q`, `ruff check src tests scripts`, `mypy`, `scripts/check_specs.py`.
+  No NEW failures at every commit beyond the slice's declared expected reds.
+- Commits `<type>: <summary> (REQ-0001)`. One commit per slice.
+- Tests in `tests/unit/`, `tmp_path` only, no `conftest.py` (STD-0001 §5/§7);
+  trace anchor `UC-0004` (the entry format serves capture; compilation is
+  UC-0005/DD-0007). Trace markers: `# Trace: DD-0005 §N` on every public
+  unit; "why" comments on non-trivial functions (STD-0001, AGENTS §7).
+- Messages follow the HLD-0001 §9.3 three-part standard; every error carries
+  `path:line` (HLD-0002 §8, DD-0005 §6); pinned texts render verbatim.
+- No invented surface: no `dod validate` (HLD §4 tree is `check`/`trace`/
+  `init`/`pack`/`version` — DD-0004 G1 resolved 2026-12-18), no new edge
+  types, no pack audit. Collateral errors reach the human through `dod check`
+  via the checks DD-0006 registers (`dod.collateral.*`).
+- Determinism (HLD-0002 §8.5): entries processed in (file, index) order; no
+  timestamps in output.
+
+## Slice taxonomy (proposed — pending G1)
+
+| Slice | Plan | Deliverable | Turns green | Commit shape |
+|---|---|---|---|---|
+| a | `DD-0005a.plan` | Doc amendments: rewrite `docs/DD-0005.md` §1–§7 to the value-signal schema (G1), reword §5 (G2–G4), amend §2 API to the collecting shape (G6), pin G7–G10, add §9 revision log recording the 2026-12 decisions | — (docs) | `docs:` |
+| b | `DD-0005b.plan` | Skeletons: `collateral.py` (`CollateralError`, `Entry`, `parse_entries`, `load_collateral`) + `collateral_schema.py` (`validate`) stubs — signatures per amended contract, `NotImplementedError` bodies | c (via b) | `feat:` |
+| c | `DD-0005c.plan` | Failing tests: parser — `tests/unit/test_collateral.py`: happy path; unclosed block; comments/blank lines; `---` front matter + `+++` blocks coexisting; exact line numbers; differential grammar table under `fence="+++"` (G7); collecting error shape (G6); document order | — | `test:` |
+| d | `DD-0005d.plan` | Implement `parse_entries`: per-block `+++…+++` slicing, `parse_block(fence="+++")` reuse, `FrontMatterError`→`CollateralError` translation with absolute line numbers (G7) | c | `feat:` |
+| e | `DD-0005e.plan` | Failing tests: schema — `tests/unit/test_collateral_schema.py`: each required key missing; unknown key; `kind` enum; `COL-\d{4}` id + uniqueness across files; `tags` grammar (≥1 `REQ-\d{4}`); `verified: true` ⇒ `evidence` present; `supersedes` format; all-errors collection; exact 3-bit message texts | — | `test:` |
+| f | `DD-0005f.plan` | Implement `validate` (collateral_schema.py) | e | `feat:` |
+| g | `DD-0005g.plan` | Failing tests: loader + golden — `load_collateral` over `tmp_path` trees (G10): missing dir → zero entries, no error; zero-entry file; broken pack → the exact collected error list; (file, index) ordering; byte-stable output | — | `test:` |
+| h | `DD-0005h.plan` | Implement `load_collateral` | g | `feat:` |
+| i | `DD-0005i.plan` | Close out: flip statuses, close #23/#24 with audit comments (commits + gate results), update `REQ-0001.plan` state, fix stale issue bodies (G9), push | — | `docs:` |
+
+Order: a → b → c → d → e → f → g → h → i. One commit per slice. No slice
+waits on an in-flight DD (no code dependency beyond frozen `front_matter`);
+the only gate is G1's human ruling (slice a) — until then no slice plan is
+written (DD-0004 precedent: index → human gaps → slice tree).
+
+## Contract gaps found while planning (resolve in slice a, record in DD-0005 §9 revision log — added by slice a)
+
+| # | Gap | Recommendation |
+|---|---|---|
+| G1 | **Schema contradiction — blocks every slice.** `docs/DD-0005.md` §1–§3 define typed workforce entries (`+++ <type>`; type ∈ role/skill/gate/message/asset; kebab-case ids; `may_touch`/`forbidden`/`stage`/`channel`/`content`/`audience`/`rights`/`license`; `traces:` fields) — but the entire approved collateral chain defines value-signal entries: ARCH-0001 §7 ("append-only entries in `docs/collateral/`… `tags`, `claim`, `evidence`, `verified|unverified`"), REQ-0002 FR-1..4 (selling points, pros/cons, caveats, evidence, packs, coverage), UC-0004/UC-0005 (docs + locked specs: claims with evidence, compiler, marketing bot), HLD-0002 §2.1/§2.2 (bare `+++` fence; `COL-\d{4}`; `kind` enum; `claim`; `tags`; `evidence`; `verified`; `date`; optional `supersedes`), HLD-0002 §9 ("DD-0005 = entry parser + entry schema validation (§2)"), HLD-0002 §4 checks (all value-signal fields), and `EDGE_TYPES` `entry_supports`/`entry_evidence` (DD-0002 §1). DD-0005.md's own "Traces to: HLD-0002 §2" cites the schema it contradicts. Issues #23/#24 titles ("agent roles") and #23's body (`tests/test_roles.py`) are early drift inconsistent with HLD-0002 §2.2 and the repo's `tests/unit/` convention. Workforce roles exist elsewhere: `roles/*/SKILL.md` (HLD-0001 §6), linted by DD-0003 RL001 `dod.role.manifest`; `role_*` edges reserved but "roles deferred" (DD-0002 §1). | **[human decision]** amend `docs/DD-0005.md` to the HLD-0002 §2 value-signal schema; keep modules `collateral.py`/`collateral_schema.py` and the §2 API shape (`Entry`, `parse_entries`, `validate`, `CollateralError`); §8's open questions (rights/license, content cap) dissolve with the workforce schema. Rejected alternative: amend HLD-0002 to the workforce schema — it would orphan REQ-0002's FR-1..4, UC-0004/0005, ARCH §7, §3's edges, §4's checks, DD-0006/0007, and the marketing rationale (REQ-0002 §1). If typed-entry collateral is genuinely wanted, it is a new REQ→UC→HLD chain (AGENTS §3/§4: market-first), not a DD-0005 amendment. |
+| G2 | §5 cites `Workspace.load_collateral()` "(DD-0001 §3)" — DD-0001 §3 is the artifact model; `load_collateral` exists nowhere; the `Workspace` class is DD-0002's `collection.py` (stub, read-only, deferred by DD-0001 §2). | Reword: DD-0005 provides a loader function in `collateral.py` (signature pinned in slice a; proposal below); graph wiring (Workspace accessor / TraceSource) is DD-0006's job (HLD-0002 §9) and belongs to whichever session owns `collection.py`. Direction pre-authorized by REQ-0001.plan Next Move 2. **[human confirm — mechanical]** |
+| G3 | §5 cites `build(entries, collateral=...)` "(DD-0002 §4)" — DD-0002 §4 is error handling; the real API is `TraceGraph.build(ws, trace_sources=())` (DD-0002 §1); no `collateral=` parameter exists. | Reword: entries reach the graph as `entry_supports`/`entry_evidence` edges via DD-0006's TraceSource (HLD-0002 §3; EDGE_TYPES already reserves both). **[human confirm — mechanical; REQ-0001.plan Next Move 2 names this rewording]** |
+| G4 | §5 cites `dod validate` "(DD-0004 §4)" — DD-0004 §4 is `dod init`; no `validate` command exists (HLD §4 tree; DD-0004 G1 resolved 2026-12-18: `check`/`trace`/`init`/`pack`/`version` only). | Reword: collateral errors surface through `dod check` via the checks DD-0006 registers (`dod.collateral.schema`/`evidence`/`coverage`/`tag-resolve`); DD-0005's library API returns errors to its callers. **[human confirm — mechanical; REQ-0001.plan Next Move 2]** |
+| G5 | Title says "(M2b)" — HLD-0001's M2b is `artifacts.py` (DD-0001, done); HLD-0002 §9 assigns DD-0005 "M2a reuse, collateral model". | Reword the milestone reference (title + §9 revision log). **[mechanical]** |
+| G6 | Error semantics contradict: DD-0005 §2 `parse_entries` "raise CollateralError on any violation" (fail-fast) vs HLD-0002 §8.1 "parsing continues with the next `+++` block (one bad entry never hides the rest of the file)" vs DD-0005 §4 `validate` "returns ALL errors, never stops at the first". | Amend §2 to the collecting shape: `parse_entries(text, path) -> tuple[list[Entry], list[CollateralError]]` — per-block structural violations are collected, parsing continues; HLD §8.1's FAIL is the check layer (DD-0006) turning collected errors into findings. Rejected alternative: keep fail-fast + per-file try/except at the check layer — it breaks §8.1's "rest of the file" promise and §4's all-errors philosophy. **[human confirm]** |
+| G7 | `parse_block` reuse mechanics: DD-0001's `parse_block(text, fence)` requires the fence at line 0 and raises `FrontMatterError` with file-framed messages ("file must start with…"); it is frozen. DD-0005 §7's "DD-0001's suite re-run with `fence='+++'`" is impossible without editing frozen tests. | Pin the wrapper: slice each `+++…+++` block out of the file text, call `parse_block(block_text, fence="+++")`, translate `FrontMatterError` → `CollateralError` with absolute line numbers (block offset + 1). Replace §7's differential-suite line with new table-driven tests in `tests/unit/test_collateral.py` covering DD-0001 §1's grammar cases under `fence="+++"` (one algorithm, two framings — the intent survives; the file edits do not). **[human confirm — mechanical]** |
+| G8 | Field grammars under the amended schema (mechanical, given G1): id `COL-\d{4}` replaces kebab-case; `tags` required with ≥1 `REQ-\d{4}`, UC/feature ids optional extras (member grammar to pin: `^REQ-\d{4}$` / `^UC-\d{4}$` / feature slug `^[a-z][a-z0-9-]*$`); `kind` enum {selling-point, pro, con, caveat, competitive, demo}; `verified` ∈ {true, false}, default false; `date` ISO `YYYY-MM-DD`; `evidence` repo-relative path + optional `#anchor`; `supersedes` optional `COL-\d{4}`; `verified: true` ⇒ `evidence` present (presence only — resolution is DD-0006's `dod.collateral.evidence`). `claim`: required non-empty string; "one sentence, no marketing fog" is review-gated, not code-gated (nothing invented). §6's error table rewritten for COL entries (3-bit, `path:line`, entry index per HLD §8.1). | Pin all of the above in slice a. **[mechanical]** |
+| G9 | Issue #23 says tests land in `tests/test_roles.py`; repo convention is `tests/unit/test_*.py` (STD-0001 §5/§7; DD-0001..0004 precedent), and under G1 the modules are collateral, not roles. | `tests/unit/test_collateral.py` (parser + loader) + `tests/unit/test_collateral_schema.py` (validate), anchor `UC-0004`. Issue bodies/titles (#23/#24 "agent roles", `test_roles.py`) are stale — fixed at closeout slice i (precedent: REQ-0001.plan issue-body fixes for #15–#22/#26). **[human confirm — mechanical]** |
+| G10 | §7 golden references `examples/collateral/` — no `examples/` directory exists, and STD-0001 §7 pins tests to `tmp_path` only. | Golden/broken-pack fixtures built inline via `tmp_path` (DD-0001..0004 precedent); reword or drop §7's `examples/collateral/` line in slice a. **[mechanical]** |
+
+Also recorded in slice a (record-only, no DD-0005 action):
+
+- `specs/UC-0004.feature` + `UC-0005.feature` header comments (`req: REQ-0001`,
+  `status: draft`) vs `docs/UC-0004.md`/`docs/UC-0005.md` (`req: REQ-0002`,
+  approved) — locked Gherkin stays untouched (DD-0004 G5 precedent); handed
+  to the human.
+- HLD-0002 §2.1's optional file front-matter (`feature`, `uc`): the parser
+  ignores everything outside blocks (DD-0005 §1 prose rule); no check is
+  defined for it anywhere — if a future DD needs it, that DD parses it.
+- DD-0004.md §5's `dod role validate` + exit-70 citation: DD-0004's own
+  slice-a scope (its G1/G2); DD-0005 does not absorb.
+- DD-0002.md §1's "collateral is DD-0005" phrasing and `trace.py`'s "roles
+  deferred" comment: consistent once G1 lands; both files are read-only
+  while in flight.
+
+## Binding API summary (proposed — as amended by slice a, pending G1/G6)
+
+- `collateral.py`:
+  - `CollateralError(ValueError)` — `.loc` = `'path:line'`; every message
+    carries the 3 bits (HLD-0001 §9.3), DD-0001 style.
+  - `Entry` (frozen dataclass): `fields: dict[str, str | list[str]]`,
+    `path: str`, `line: int` (1-based opening-fence line); `loc() -> str`.
+    No `type` field — the value-signal fence is bare `+++` (HLD-0002 §2.1).
+  - `parse_entries(text: str, path: str = "<text>") ->
+    tuple[list[Entry], list[CollateralError]]` — document order; collects
+    per-block structural violations (G6 shape); reuses
+    `front_matter.parse_block(fence="+++")` per block (G7).
+  - `load_collateral(collateral_dir: Path) ->
+    tuple[list[Entry], list[CollateralError]]` — glob `*.md` sorted;
+    missing dir → `([], [])`, no error (HLD-0002 §8.3); per-file parse +
+    schema validate, errors collected (never raises for content); (file,
+    index) order (HLD-0002 §8.5). Signature finalized in slice a.
+- `collateral_schema.py`:
+  - `validate(entries: list[Entry]) -> list[CollateralError]` — schema +
+    cross-entry id uniqueness; returns ALL errors, never stops at the first
+    (HLD-0002 §3, DD-0005 §4).
+- `errors.py` gains no classes; no CLI, graph, or `Workspace` changes.
+
+## Work state
+
+- 2026-12-18: index written (plan-0005 session). Slice plans deliberately
+  deferred until G1 is ruled — DD-0004 precedent (index → human gaps →
+  slice tree). G1–G10 enumerated from the approved chain: ARCH-0001 §7,
+  REQ-0002, UC-0004/0005 (docs + specs), HLD-0002 §2/§3/§4/§8/§9,
+  DD-0001 §1/§2, DD-0002 §1 (`EDGE_TYPES`), DD-0003 RL001, DD-0004 G1
+  resolution, issues #23/#24 bodies, REQ-0001.plan Next Move 2.
+- Baseline at write time (moving target — three parallel sessions active:
+  DD-0001 AR003 amendment in flight `975972c` + red tests landing, DD-0002
+  slice g in flight (`collection.py` modified), DD-0003 slice a closed
+  `0acf8ae`): last full run 56 failed — 39 `test_trace.py` + 16
+  `test_index.py` (DD-0002 in-flight reds) + artifact reds from the AR003
+  slice (`InvalidId` not yet implemented); collection reds cleared during
+  the session. ruff, mypy, `check_specs.py` green at write time. **Re-check
+  at execution** (DD-0004 precedent).
+- Working tree held other sessions' uncommitted files during planning
+  (`DD-0002*.plan`, `DD-0003*.plan`, `docs/DD-0001.md`, `src/dod/collection.py`,
+  `tests/unit/test_artifact.py`) — this plan's commits touch only
+  `DD-0005*.plan` files.
+
+## Next move
+
+1. **Human: rule on G1** (schema direction). Recommendation: amend
+   `docs/DD-0005.md` to the HLD-0002 §2 value-signal schema; workforce-role
+   manifests stay `roles/*/SKILL.md` (DD-0003 RL001) with `role_*` edges
+   deferred; typed-entry collateral, if wanted, is a new REQ→UC→HLD chain
+   (market-first), not a DD-0005 amendment.
+2. Slice a: resolve G2–G10 in writing (G2–G4 direction pre-authorized by
+   REQ-0001.plan Next Move 2; G6 collecting API needs the human nod),
+   rewrite §1–§7, add §9 revision log.
+3. Write slice tree `DD-0005a–i.plan`; post the breakdown to #23/#24
+   (gh works — REQ-0001.plan Important Context).
+4. Execute a → b → c → d → e → f → g → h → i; closeout i flips #23/#24,
+   updates `REQ-0001.plan` (Active → Completed), fixes the stale issue
+   bodies (G9), and pushes.
