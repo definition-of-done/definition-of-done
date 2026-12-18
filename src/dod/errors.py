@@ -9,7 +9,13 @@ unexpected ones stay real tracebacks.
 
 from __future__ import annotations
 
-__all__ = ["ArtifactNotFound", "DodError", "InvalidArtifact", "WorkspaceNotFound"]
+__all__ = [
+    "ArtifactNotFound",
+    "DodError",
+    "InvalidArtifact",
+    "InvalidId",
+    "WorkspaceNotFound",
+]
 
 
 class DodError(RuntimeError):
@@ -26,3 +32,9 @@ class ArtifactNotFound(DodError):
 
 class InvalidArtifact(DodError):
     """AR002 — the artifact exists but is missing a required field."""
+
+
+class InvalidId(DodError):
+    """AR003 — the artifact's id is present but is not a clean token
+    (DD-0001 §3: edge spaces stripped, then letters/digits/'-'/'_',
+    letter first)."""

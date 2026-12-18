@@ -1,5 +1,5 @@
 # Trace: UC-0003
-"""Artifact loader — DD-0001 §3 (AR001, AR002, WA001 recovery).
+"""Artifact loader — DD-0001 §3 (AR001, AR002, AR003, WA001 recovery).
 
 Why: the loader is the single door through which every downstream consumer
 reads an artifact, so the degradation rule lives here and nowhere else:
@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .errors import ArtifactNotFound, InvalidArtifact
+from .errors import ArtifactNotFound, InvalidArtifact, InvalidId
 from .front_matter import FrontMatterError, parse_block
 
 __all__ = ["Artifact", "load_artifact"]
@@ -26,16 +26,31 @@ __all__ = ["Artifact", "load_artifact"]
 # consumers; they are not part of the declared public interface.
 _AR001 = "Artifact not found: {path}. Run 'dod init' to create a workspace."
 _AR002 = "Invalid artifact {path}: field 'id' is required (line 1)."
+_AR003 = (
+    "Invalid artifact {path}: field 'id' is not a clean token ({id!r}); "
+    "ids start with a letter and use only letters, digits, '-' or '_'."
+)
 _WA001 = (
     "Warning [WA001] {path}:1: malformed front matter; treating file as "
     "having no metadata. Fix the '---' block."
 )
+
+# Why: DD-0001 §3 (human ruling 2026-12-18) — an id is a clean token: a
+# letter first, then letters/digits/'-'/'_', the same alphabet as the §1
+# front-matter key grammar. Anything else (leading digit, interior
+# whitespace, escape-smuggled '\n' or '\t') is refused as AR003, never
+# normalized away: the door reports defects instead of guessing at them,
+# so `type` derived below is always a clean word.
+_ID_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
 
 # Why: ARCH-0001 §3 derives the type by stripping the trailing serial
 # number ("REQ-0001" -> "REQ"); an id without a serial keeps its whole
 # name ("ARCH" -> "ARCH"). The "-" in "-?\d+$" is there so the joiner is
 # stripped with the serial — bare "\d+$" would leave "REQ-" — and optional
 # so a joiner-less serial ("REQ0001") reduces cleanly too.
+# The "$" anchor is safe because the AR003 gate above admits only clean
+# tokens: no accepted id can contain a newline, so "$" and "\Z" agree on
+# every input that reaches this line (audit finding #4, ruled 2026-12-18).
 _SERIAL_RE = re.compile(r"-?\d+$")
 
 
@@ -60,9 +75,11 @@ class Artifact:
 def load_artifact(path: Path) -> Artifact:
     """Read one artifact file (DD-0001 §3).
 
-    Why: raises ArtifactNotFound (AR001) for a missing file and
+    Why: raises ArtifactNotFound (AR001) for a missing file,
     InvalidArtifact (AR002) when the required ``id`` is absent, empty, or
-    not a scalar; malformed blocks degrade instead of raising (WA001).
+    not a scalar, and InvalidId (AR003) when ``id`` is not a clean token
+    (edge spaces stripped, then ``[A-Za-z][A-Za-z0-9_-]*``); malformed
+    blocks degrade instead of raising (WA001).
     """
     if not path.is_file():
         raise ArtifactNotFound(_AR001.format(path=path))
@@ -94,9 +111,18 @@ def load_artifact(path: Path) -> Artifact:
     if not isinstance(raw_id, str) or not raw_id.strip():
         raise InvalidArtifact(_AR002.format(path=path))
 
+    # Why: space padding is ignored at the door (human ruling 2026-12-18);
+    # anything that is not a clean token after stripping spaces is a defect
+    # to report, never to normalize — so escape-smuggled whitespace and
+    # interior whitespace raise AR003 instead of poisoning `type`. The
+    # normalized value goes in `id`/`type`; `data` keeps the parsed form.
+    clean_id = raw_id.strip(" ")
+    if not _ID_RE.fullmatch(clean_id):
+        raise InvalidId(_AR003.format(path=path, id=raw_id))
+
     return Artifact(
-        id=raw_id,
-        type=_SERIAL_RE.sub("", raw_id),
+        id=clean_id,
+        type=_SERIAL_RE.sub("", clean_id),
         path=path,
         data=data,
         body=body,

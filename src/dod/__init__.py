@@ -12,6 +12,7 @@ from .errors import (
     ArtifactNotFound,
     DodError,
     InvalidArtifact,
+    InvalidId,
     WorkspaceNotFound,
 )
 from .front_matter import FrontMatterError, parse, parse_block, render
@@ -23,6 +24,7 @@ __all__ = [
     "DodError",
     "FrontMatterError",
     "InvalidArtifact",
+    "InvalidId",
     "WorkspaceNotFound",
     "discover",
     "load_artifact",
