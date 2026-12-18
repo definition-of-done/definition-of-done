@@ -1,0 +1,95 @@
+---
+id: DD-0005e
+kind: dd
+title: "DD-0005e — Failing tests: collateral schema validation (fields, enums, ids, all-errors)"
+status: planned
+---
+
+# DD-0005e — Red tests for `src/dod/collateral_schema.py` (issue #23, part 2)
+
+## Objective
+Failing tests pinning the amended §3 schema + §4 validation contract:
+required keys, enums, `COL-\d{4}` id format + cross-file uniqueness,
+`tags` grammar, the `verified ⇒ evidence` honesty rule, and the
+all-errors, never-stops-at-first collection. New file
+`tests/unit/test_collateral_schema.py`. Red is behavioural (slice-b stub),
+never a collection error.
+
+## Preconditions (verify before starting; record in work state)
+- Slice b skeletons committed (`validate` importable, raising
+  `NotImplementedError`); slice a's amended §3/§4 in place (human
+  reviewed).
+
+## Inputs (paths + § anchors)
+- `docs/DD-0005.md` §3 (as amended — the schema table), §4 (validation
+  API), §6 (error rows); `DD-0005.plan` G8 + binding API summary.
+- `docs/HLD-0002.md` §2.2 (field table + consistency rule), §3 (edges —
+  context only), §8 (errors).
+- `docs/HLD-0001.md` §9.3 (message standard — pinned texts verbatim).
+- Test conventions: `tests/unit/test_collateral.py` (sibling file);
+  STD-0001 §5/§7; anchor `UC-0004`; fixtures build `Entry` objects
+  directly (the real dataclass from slice b) — no parser coupling here.
+
+## Steps (ordered — test sections, in file order)
+1. **Required keys:** for each of `id`, `kind`, `claim`, `tags` — an entry
+   missing it yields exactly one error naming the key, the entry
+   (`path:line`), and the next step (3-bit; verbatim pins per amended §6).
+2. **Unknown key:** a field outside the §3 table → error naming the key
+   and the allowed set ("remove the key or fix its spelling" style).
+3. **`kind` enum:** all six valid values accepted (selling-point, pro,
+   con, caveat, competitive, demo); each invalid value → error naming the
+   allowed set.
+4. **`id` format + uniqueness:** valid `COL-0001`…`COL-9999`; invalid
+   (`COL-12`, `col-0001`, `COLX-0001`, `product-manager`, `COL-00001`) →
+   format errors; two entries sharing an id (different files) → error at
+   the second occurrence naming the first `file:line` ("rename one entry").
+5. **`tags` grammar:** required; ≥1 member matching `REQ-\d{4}` (tags of
+   only UC/feature ids → error naming the rule); member grammar per G8
+   (`REQ-\d{4}` ✓, `UC-\d{4}` ✓, feature slug `^[a-z][a-z0-9-]*$` ✓;
+   `REQ-1`, `req-0001`, `Feature`, `UC-1` → errors naming the value and
+   the expected form).
+6. **Honesty rule (FR-2):** `verified: true` without `evidence` → error;
+   `verified: true` + `evidence` → clean; `verified` absent or `false`
+   with no evidence → clean (recorded, not yet checked); `verified` with
+   a non-boolean value (`yes`, `1`, ``) → error.
+7. **Optional-field formats:** `date` ISO `YYYY-MM-DD` (garbage → error);
+   `evidence` non-empty path, `#anchor` suffix allowed; `supersedes`
+   `COL-\d{4}` or absent (garbage → error); `claim` required non-empty
+   (whitespace-only → error).
+8. **All errors, never first (HLD-0002 §3 / DD-0005 §4):** a pack with N
+   distinct violations (mixed parse-shaped and schema-shaped) →
+   `validate` returns exactly N `CollateralError`s, in entry order
+   (deterministic), not one; an empty input → `[]`.
+9. **Gates:** `pytest -q` — the new file red for the right reason
+   (`NotImplementedError`), 0 collection errors, no NEW failures beyond
+   declared expected reds; `ruff`, `mypy`, `check_specs.py` green. Numbers
+   recorded verbatim.
+
+## Expected test state
+All new tests red (stub body); slice c/d parser tests green (slice d
+landed); suite otherwise at baseline.
+
+## Exit gate
+- `tests/unit/test_collateral_schema.py` committed; pytest collects
+  cleanly; new tests fail with `NotImplementedError`.
+- ruff + mypy + check_specs green.
+
+## DoD
+- [ ] Every amended §3 table row + §6 schema-error row has a pinning test.
+- [ ] Uniqueness is cross-file (two different `path`s, same id).
+- [ ] All-errors collection pinned with an exact-count, exact-order test.
+- [ ] Pinned message texts verbatim (3-bit, HLD-0001 §9.3).
+- [ ] Trace anchor `UC-0004`; `tmp_path`/direct-`Entry` fixtures only.
+- [ ] Commit: `test: add failing collateral schema tests (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0005.plan)
+- Read-only: DD-0001 (done; human-ruling amendments only); DD-0002/0003/0004
+  docs, plans, modules, tests (parallel sessions active).
+- Never edit outside this slice's declared scope
+  (`tests/unit/test_collateral_schema.py`). No implementation changes.
+- Tests-first discipline: the contract is the amended DD — a test wanting
+  unpinned behaviour means STOP + doc amendment first, never invention.
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Work state
+- planned (2026-12-19) — written from the DD-0005.plan index; not executed.

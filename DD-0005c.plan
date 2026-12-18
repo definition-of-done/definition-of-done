@@ -1,0 +1,101 @@
+---
+id: DD-0005c
+kind: dd
+title: "DD-0005c — Failing tests: collateral parser (fence scanning, line numbers, collecting shape)"
+status: planned
+---
+
+# DD-0005c — Red tests for `src/dod/collateral.py` parser (issue #23, part 1)
+
+## Objective
+Failing tests pinning the amended §2 parser contract: bare-`+++` fence
+scanning, exact line numbers, `FrontMatterError`→`CollateralError`
+translation, the collecting tuple shape (G6), and the differential grammar
+table under `fence="+++"` (G7). New file `tests/unit/test_collateral.py`.
+Red is behavioural (stub bodies from slice b), never a collection error.
+
+## Preconditions (verify before starting; record in work state)
+- Slice a landed (human reviewed the amended DD) and slice b skeletons are
+  committed (`parse_entries` importable, raising `NotImplementedError`).
+
+## Inputs (paths + § anchors)
+- `docs/DD-0005.md` §2 (as amended), §6 (error rows), §7 (test strategy).
+- `DD-0005.plan` — gap table G6/G7 + binding API summary.
+- `docs/DD-0001.md` §1 (the subset grammar the differential table mirrors);
+  `src/dod/front_matter.py` `parse_block` (read-only reference).
+- `docs/HLD-0002.md` §2.1 (file/entry shape), §8 (errors, determinism).
+- `docs/HLD-0001.md` §9.3 (message standard — pinned texts render verbatim).
+- Test conventions: `tests/unit/test_front_matter.py` (DD-0001 precedent);
+  STD-0001 §5/§7 (`tmp_path` only, no `conftest.py`); anchor `UC-0004`.
+
+## Steps (ordered — test sections, in file order)
+1. **Happy path:** a fixture file with prose, a `---` front-matter block,
+   and three valid `+++` entries (COL ids, kind/claim/tags/evidence/verified/
+   date) → `parse_entries` returns three `Entry` objects in document order;
+   `fields` values parsed per the subset (str scalars, flow lists as
+   `list[str]`); `Entry.line` = 1-based opening-fence line for each;
+   `Entry.path` = the `path` argument; `loc()` = `"path:line"`.
+2. **Fence scanning:** a line whose content is exactly `+++` (strip
+   semantics matching `parse_block` — G7: identical behaviour under both
+   framings) opens/closes; prose lines, `---` front matter, and near-fence
+   lines (`+++ widget`, `++++`) are NOT fences; empty file and prose-only
+   file → `([], [])`; zero-entry file valid (HLD-0002 §8.3 spirit).
+3. **Unclosed block:** a block opened and never closed → one collected
+   error at EOF naming the opening fence (`path:line` of the opening
+   fence), pinned 3-bit message verbatim; entries before it still returned.
+4. **Comments and blank lines:** `#` comments and blank lines inside
+   blocks are ignored (DD-0001 §1 subset); a block list with an interior
+   comment recovers per the differential rule.
+5. **Differential grammar table (G7):** table-driven cases covering the
+   DD-0001 §1 subset behaviours under `fence="+++"` — `key: value`, flow
+   lists, quoted scalars, block-list continuation, comment recovery — each
+   asserted to behave identically to the `---` framing. These are NEW
+   tests; `tests/unit/test_front_matter.py` is never edited (frozen).
+6. **Collecting shape (G6):** a file whose block 2 contains a malformed
+   subset line → entries for blocks 1 and 3 returned, exactly one
+   collected error for block 2, parsing continued past it (the bad block
+   never hides the rest — HLD-0002 §8.1); a file with two bad blocks →
+   two errors, in document order.
+7. **Error translation (G7):** `FrontMatterError` from `parse_block`
+   surfaces as `CollateralError` with `.loc` = absolute line (opening-fence
+   line + block-internal line − 1) and a block-framed message (never
+   "file must start with…").
+8. **Defaults and determinism:** default `path="<text>"`; document order
+   preserved; no timestamps or mutable state in outputs.
+9. **Gates:** `pytest -q` — the new file is red for the right reason
+   (`NotImplementedError` from the stub bodies), 0 collection errors, no
+   NEW failures beyond the declared expected reds; `ruff`, `mypy`,
+   `check_specs.py` green. Numbers recorded verbatim.
+
+## Expected test state
+All new tests red (stub bodies); suite otherwise at baseline (upstream
+in-flight reds belong to the parallel sessions — record, do not fix).
+
+## Exit gate
+- `tests/unit/test_collateral.py` committed; pytest collects cleanly; the
+  new tests fail with `NotImplementedError`, not import/collection errors.
+- ruff + mypy + check_specs green.
+
+## DoD
+- [ ] Every amended §2 contract row has at least one pinning test (fence
+      scanning, line numbers, unclosed, comments, collecting, translation,
+      defaults, order).
+- [ ] Differential grammar table covers DD-0001 §1 subset cases under
+      `fence="+++"` (G7) without touching DD-0001's tests.
+- [ ] Pinned message texts render verbatim (3-bit, HLD-0001 §9.3).
+- [ ] Trace anchor `UC-0004` on the file; `tmp_path` fixtures only.
+- [ ] Commit: `test: add failing collateral parser tests (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0005.plan)
+- Read-only: DD-0001 (done; human-ruling amendments only — its tests are
+  never edited or re-run with a different fence); DD-0002/0003/0004 docs,
+  plans, modules, tests (parallel sessions active).
+- Never edit outside this slice's declared scope
+  (`tests/unit/test_collateral.py`). No implementation changes.
+- Tests-first discipline: the contract is the amended DD — if a test wants
+  behaviour the amended DD does not pin, STOP: amend the doc (slice-a
+  pattern) first, never relax or invent (Golden Rule).
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Work state
+- planned (2026-12-19) — written from the DD-0005.plan index; not executed.

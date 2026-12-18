@@ -1,0 +1,86 @@
+---
+id: DD-0005b
+kind: dd
+title: "DD-0005b — Skeletons: collateral.py + collateral_schema.py stubs"
+status: planned
+---
+
+# DD-0005b — Module skeletons for the red tests (issue #23, prep)
+
+## Objective
+Land the DD-0005 module skeletons BEFORE any test slice imports them, so
+every red test fails behaviourally (`NotImplementedError`), never as a
+collection error (DD-0002b lesson). Data shapes are real (tests pin them
+as data — DD-0002 trace.py precedent); behaviour is stubbed.
+
+## Preconditions (verify before starting; record in work state)
+- Slice a landed and the human reviewed the amended `docs/DD-0005.md`
+  (the signatures below must match its amended §2/§4/§5 — if the review
+  changed a signature, amend this plan first, then execute).
+
+## Inputs (paths + § anchors)
+- `docs/DD-0005.md` §2 (parser API), §4 (validation API), §5 (loader) —
+  as amended by slice a.
+- `DD-0005.plan` — binding API summary.
+- `src/dod/trace.py` — stub precedent: real dataclasses/tables, stubbed
+  behaviour, `NotImplementedError("DD-0002h: ...")` messages naming the
+  implementing slice.
+- `src/dod/front_matter.py` — `parse_block(text, fence)` signature (the
+  reuse target; read-only).
+
+## Steps (ordered)
+1. **`src/dod/collateral.py`** — module docstring (`# Trace: UC-0004`,
+   `DD-0005 §2/§5`, why-comment on the skeleton split); `__all__`:
+   - `CollateralError(ValueError)` — REAL: `__init__(self, message: str,
+     loc: str | None = None)`, attribute `.loc` (`'path:line'` when known).
+   - `Entry` — REAL frozen dataclass: `fields: dict[str, str | list[str]]`,
+     `path: str`, `line: int` (1-based opening-fence line); method
+     `loc() -> str` returning `f"{self.path}:{self.line}"`. No `type`
+     field (the value-signal fence is bare `+++` — HLD-0002 §2.1).
+   - `parse_entries(text: str, path: str = "<text>") -> tuple[list[Entry],
+     list[CollateralError]]` — STUB body
+     `raise NotImplementedError("DD-0005d: parse_entries (DD-0005 §2)")`.
+   - `load_collateral(collateral_dir: Path) -> tuple[list[Entry],
+     list[CollateralError]]` — STUB body
+     `raise NotImplementedError("DD-0005h: load_collateral (DD-0005 §5)")`.
+2. **`src/dod/collateral_schema.py`** — module docstring (`# Trace:
+   UC-0004`, `DD-0005 §3/§4`); `__all__`:
+   - `validate(entries: list[Entry]) -> list[CollateralError]` — STUB body
+     `raise NotImplementedError("DD-0005f: validate (DD-0005 §4)")`.
+   Imports `CollateralError`/`Entry` from `dod.collateral` (no circularity:
+   schema → collateral, one direction).
+3. **Boundary check:** `src/dod/errors.py` gains no classes; no other
+   module touched (`git diff --stat` lists only the two new files).
+4. **Gates:** `.venv/bin/python -m pytest -q` (suite unchanged: stubs
+   import cleanly, no tests import them yet), `ruff check src tests
+   scripts`, `mypy`, `scripts/check_specs.py` GATE PASS. Numbers recorded
+   verbatim in the work state.
+
+## Expected test state
+No test changes; the suite is exactly at the pre-slice baseline (upstream
+in-flight reds belong to the parallel sessions — record, do not fix).
+
+## Exit gate
+- `from dod.collateral import CollateralError, Entry, parse_entries,
+  load_collateral` and `from dod.collateral_schema import validate`
+  succeed (no collection hazard for the next slice).
+- ruff + mypy + check_specs green; pytest baseline unchanged.
+
+## DoD
+- [ ] Two stub modules with the pinned signatures; data shapes real,
+      behaviour stubbed; trace markers + why comments present.
+- [ ] `errors.py` and every read-only module untouched.
+- [ ] Gates green; numbers recorded.
+- [ ] Commit: `feat: collateral module skeletons for red tests (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0005.plan)
+- Read-only: DD-0001 (done; human-ruling amendments only); DD-0002/0003/0004
+  docs, plans, modules, tests (parallel sessions active).
+- Never edit outside this slice's declared scope (`src/dod/collateral.py`,
+  `src/dod/collateral_schema.py`).
+- No invented surface: the four public names are exactly the binding API
+  summary — nothing else ships.
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Work state
+- planned (2026-12-19) — written from the DD-0005.plan index; not executed.

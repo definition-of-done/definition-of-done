@@ -1,0 +1,105 @@
+---
+id: DD-0005g
+kind: dd
+title: "DD-0005g — Failing tests: load_collateral loader + golden broken-pack (tmp_path)"
+status: planned
+---
+
+# DD-0005g — Red tests for `load_collateral` (issue #23, part 3)
+
+## Objective
+Failing tests pinning the amended §5 loader contract over `tmp_path` trees
+(G10 — goldens built inline, no `examples/` directory): missing dir → zero
+entries and no error; zero-block file → zero entries and no error; `*.md`-only
+glob in sorted order; broken pack → the EXACT collected error list (parse
+errors then schema errors, verbatim pins); (file, index) ordering; byte-stable
+output. Appends a "loader" section to `tests/unit/test_collateral.py` (G9:
+parser + loader share that file). Red is behavioural (slice-b stub body of
+`load_collateral`), never a collection error.
+
+## Preconditions (verify before starting; record in work state)
+- Slices d and f landed: `parse_entries` and `validate` are real and green
+  (the loader test failures must come ONLY from the `load_collateral` stub —
+  if any red is a collection error or a d/f regression: fix that first, do
+  not touch these tests).
+- Slice a's amended §5/§6 in place (human reviewed).
+
+## Inputs (paths + § anchors)
+- `docs/DD-0005.md` §5 (as amended — loader signature + ordering), §6
+  (error rows), §7 (test strategy); `DD-0005.plan` G6/G9/G10 + binding API
+  summary.
+- `docs/HLD-0002.md` §8.1 (one bad entry never hides the rest), §8.3
+  (missing dir is not an error), §8.5 ((file, index) order, determinism),
+  §2.2 (id unique across all collateral files — the cross-file rule these
+  tests exercise end-to-end).
+- `tests/unit/test_collateral.py` (sibling sections — parser pins from slice
+  c: message texts, line numbers, collecting shape); STD-0001 §5/§7
+  (`tmp_path` only, no `conftest.py`); anchor `UC-0004`.
+
+## Steps (ordered — test sections appended to the existing file)
+1. **Happy path:** tmp_path tree `docs/collateral/` with two valid `*.md`
+   files (2–3 COL entries each, distinct ids) → all entries returned in
+   (file, index) order — sorted filename, document order within file; zero
+   errors; each `Entry.path` = the globbed file's path string; `loc()` =
+   `path:line`.
+2. **Missing directory (HLD-0002 §8.3):** a nonexistent `collateral_dir` →
+   `([], [])`; no exception, no error object (absence of evidence is a
+   finding for DD-0006's coverage check, not a crash here).
+3. **Zero-block file:** a prose-only file (and an empty file) contribute
+   zero entries and zero errors (amended §6 "file with no blocks — valid");
+   the empty-file WARN is `dod.collateral.empty` (DD-0006's check — assert
+   the loader stays silent on it).
+4. **Glob semantics:** only `*.md` files are read (a `notes.txt` and a
+   `notes.markdown` in the same dir holding entries are ignored — pin with
+   content that would error if parsed); files created OUT of alphabetical
+   order still come back sorted (determinism — HLD-0002 §8.5).
+5. **Golden broken pack (G10):** one tree with a file containing an unclosed
+   block, a malformed subset-grammar line, an unknown key, a missing
+   required key, and `verified: true` without `evidence`, PLUS a second file
+   whose entry duplicates an id from the first → assert the EXACT error
+   list: count, order (parse errors in file/document order, then schema
+   errors in union-entry order), every message verbatim per the slice-c/e
+   pins, every `.loc` = `path:line` of the offending block/entry. The
+   duplicate-id error lands at the second occurrence naming the first
+   `file:line` (cross-file, HLD-0002 §2.2 + §8.1).
+6. **Byte-stable output:** two consecutive `load_collateral` calls over the
+   same tree return equal lists (same entries, same errors, same order); no
+   timestamps, no iteration-order leakage (HLD-0002 §8.5).
+7. **Gates:** `pytest -q` — the new loader tests red for the right reason
+   (`NotImplementedError` from the `load_collateral` stub), 0 collection
+   errors, slice-c/d/e/f tests still green, no NEW failures elsewhere
+   (upstream in-flight reds belong to the parallel sessions — record, do not
+   fix); `ruff`, `mypy`, `check_specs.py` green. Numbers recorded verbatim.
+
+## Expected test state
+New loader tests red (stub body); parser + schema tests green (d/f landed);
+suite otherwise at baseline.
+
+## Exit gate
+- Loader section committed; pytest collects cleanly; new tests fail with
+  `NotImplementedError`.
+- ruff + mypy + check_specs green.
+
+## DoD
+- [ ] Every amended §5 contract row pinned: missing dir, zero-block file,
+      glob + sorted order, (file, index) entry order, exact broken-pack
+      error list, byte-stability.
+- [ ] Golden fixtures inline via `tmp_path` (G10) — no `examples/`
+      directory referenced anywhere.
+- [ ] Error list asserted EXACTLY (count + order + verbatim texts) — not
+      "at least one error".
+- [ ] Trace anchor `UC-0004` intact on the file.
+- [ ] Commit: `test: add failing collateral loader tests (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0005.plan)
+- Read-only: DD-0001 (done; human-ruling amendments only); DD-0002/0003/0004
+  docs, plans, modules, tests (parallel sessions active).
+- Never edit outside this slice's declared scope
+  (`tests/unit/test_collateral.py` — append the loader section only; do not
+  rewrite slice c's sections). No implementation changes.
+- Tests-first discipline: the contract is the amended DD — a test wanting
+  unpinned behaviour means STOP + doc amendment first, never invention.
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Work state
+- planned (2026-12-19) — written from the DD-0005.plan index; not executed.

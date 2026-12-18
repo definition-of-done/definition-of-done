@@ -1,0 +1,101 @@
+---
+id: DD-0005h
+kind: dd
+title: "DD-0005h — Implement load_collateral (glob, per-file parse, union validate)"
+status: planned
+---
+
+# DD-0005h — Green: `load_collateral` (issue #24, part 3)
+
+## Objective
+Replace the `load_collateral` stub in `src/dod/collateral.py` with the
+amended §5 contract: sorted `*.md` glob, missing dir → `([], [])`, per-file
+`parse_entries`, then `validate` over the union (cross-file id uniqueness,
+HLD-0002 §2.2); collected errors in the pinned order (parse errors in
+(file, document) order, then schema errors in union-entry order); never
+raises for content (G6 collecting shape). Turns slice g's reds green. No
+contract weakened to pass (Golden Rule).
+
+## Preconditions (verify before starting; record in work state)
+- Slice g landed; `tests/unit/test_collateral.py` loader section red-for-
+  the-right-reason (`NotImplementedError`). If any red is a collection
+  error: fix the slice-b skeleton first, do not touch the tests.
+- Slices d/f green (the loader composes them — a d/f regression here means
+  stop and fix the owning slice first, not paper over it in the loader).
+
+## Inputs (paths + § anchors)
+- `docs/DD-0005.md` §5 (as amended) + §6 (error rows); `DD-0005.plan`
+  binding API summary + G6.
+- `tests/unit/test_collateral.py` loader section (the executable contract —
+  every pinned list, order, and loc).
+- `docs/HLD-0002.md` §8.1 (collect, never hide the rest), §8.3 (missing dir
+  is not an error), §8.5 ((file, index) order, determinism), §2.2
+  (cross-file id uniqueness); `docs/HLD-0001.md` §9.3.
+
+## Steps (ordered)
+1. **Glob + sorted order:** `sorted(collateral_dir.glob("*.md"))`; a missing
+   directory makes the glob empty naturally → return `([], [])` with no
+   error and no special-casing beyond that (HLD-0002 §8.3). Only `*.md` is
+   read — no other extension (pinned by slice g).
+2. **Per-file pass:** for each file in sorted order: read text; call
+   `parse_entries(text, path=<the globbed file's path string>)`; extend the
+   entries list; collect that file's parse errors in document order. The
+   `path` recorded on entries/errors is exactly the path string produced by
+   the glob (what the caller passed, joined with the file name) — deterministic
+   and honest; the workspace-relative rendering is the check layer's job
+   (DD-0006), not invented here.
+3. **Union validate:** after all files, call `validate` once over the union
+   of entries (slice f — real), so cross-file id uniqueness is enforced
+   (HLD-0002 §2.2); extend the error list with its output in the order
+   `validate` returns it (union-entry order = (file, index) order,
+   HLD-0002 §8.5).
+4. **Pinned error order:** parse errors first (file order, document order
+   within file), then schema errors (union-entry order) — exactly what slice
+   g's golden asserts. Determinism: lists only, insertion order, no sets, no
+   timestamps.
+5. **Collecting shape (G6):** no content error propagates out of
+   `load_collateral`; the only failure modes are programming bugs (the CLI
+   crash path handles those — HLD-0001 §9.1; nothing here calls `sys.exit`).
+   I/O surprises no doc pins (e.g. an undecodable file): if one appears at
+   execution, STOP, record it in this plan's work state, and hand it to the
+   human — do NOT invent a message or a skip rule.
+6. **Why-comments:** the sorted glob (determinism), the two-pass error
+   order (parse-then-schema, and why), and the union-validate choice
+   (cross-file uniqueness) each carry a why-comment (STD-0001, AGENTS §7);
+   `# Trace: DD-0005 §5` on the public unit.
+7. **Gates:** `.venv/bin/python -m pytest -q` — slice g's reds green, 0 new
+   failures anywhere (upstream in-flight reds belong to the parallel
+   sessions — record the baseline delta honestly); `ruff check src tests
+   scripts`, `mypy`, `scripts/check_specs.py` GATE PASS. Numbers recorded
+   verbatim in the work state.
+
+## Expected test state
+Slice g's loader tests all green; slice c/d/e/f tests still green; the rest
+of the suite exactly at the pre-slice baseline (no NEW failures).
+
+## Exit gate
+- `load_collateral` implements the amended §5 contract; slice g green;
+  ruff/mypy/check_specs green.
+
+## DoD
+- [ ] Slice g green without editing any test.
+- [ ] Missing dir → `([], [])`; zero-block files silent; `*.md`-only;
+      sorted; (file, index) order; exact error order matches the golden.
+- [ ] Union validate enforces cross-file id uniqueness.
+- [ ] No invented surface: the four public names unchanged; no CLI, graph,
+      or `Workspace` touch.
+- [ ] Trace marker + why-comments present.
+- [ ] Commit: `feat: implement collateral loader (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0005.plan)
+- Read-only: DD-0001 (done; human-ruling amendments only); DD-0002/0003/0004
+  docs, plans, modules, tests (parallel sessions active).
+- Never edit outside this slice's declared scope
+  (`src/dod/collateral.py` — `load_collateral` only; tests read-only here —
+  a failing pin means the implementation is wrong, or — if the pin
+  contradicts the amended DD — stop and hand to the human).
+- No agent signs off its own work: gate results recorded as facts.
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Work state
+- planned (2026-12-19) — written from the DD-0005.plan index; not executed.

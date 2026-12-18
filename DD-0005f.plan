@@ -1,0 +1,85 @@
+---
+id: DD-0005f
+kind: dd
+title: "DD-0005f — Implement validate (schema checks + cross-entry uniqueness, all errors)"
+status: planned
+---
+
+# DD-0005f — Green: `validate` (issue #24, part 2)
+
+## Objective
+Replace the `validate` stub in `src/dod/collateral_schema.py` with the
+amended §3/§4 contract: per-entry field checks (required keys, enums, id
+format, tags grammar, honesty rule, optional-field formats) + cross-entry
+id uniqueness; collect ALL errors, never stop at the first. Turns slice e's
+reds green. No contract weakened to pass (Golden Rule).
+
+## Preconditions (verify before starting; record in work state)
+- Slice e landed; `tests/unit/test_collateral_schema.py` red-for-the-right-
+  reason (`NotImplementedError`). If any red is a collection error: fix the
+  slice-b skeleton first, do not touch the tests.
+
+## Inputs (paths + § anchors)
+- `docs/DD-0005.md` §3 (as amended — the schema table is the spec for this
+  slice), §4, §6 (error rows); `DD-0005.plan` G8 + binding API summary.
+- `tests/unit/test_collateral_schema.py` (the executable contract — every
+  pinned text, count, and order).
+- `docs/HLD-0002.md` §2.2 (consistency rule), §3 ("returns ALL errors"
+  rationale: collateral is authored in packs); `docs/HLD-0001.md` §9.3.
+
+## Steps (ordered)
+1. **Per-entry checks:** iterate entries in order; for each, check
+   required keys (id/kind/claim/tags), unknown keys against the §3 allowed
+   set, `kind` enum, `id` regex `^COL-\d{4}$`, `tags` (list; ≥1 `REQ-\d{4}`
+   member; every member matching the G8 grammar), `verified` boolean
+   coercion, honesty rule (`verified: true` ⇒ `evidence` present and
+   non-empty), `date`/`evidence`/`supersedes` formats, `claim` non-empty.
+   Each violation appends one `CollateralError` with the §6-pinned 3-bit
+   message (`path:line` loc, offending value, allowed set, next step).
+2. **Cross-entry uniqueness:** track `id → first (path, line)` across the
+   whole input; the second occurrence appends an error naming the first
+   `file:line` (error at the second occurrence, HLD-0002 §8 / amended §6).
+3. **All-errors discipline:** no early returns, no exceptions for content
+   violations; the function's only failure mode is a programming bug
+   (which the CLI crash path handles — HLD-0001 §9.1; nothing in this
+   module calls `sys.exit`).
+4. **Determinism:** errors in entry order; identical input → identical
+   output (no timestamps, no set-iteration order leaking into results —
+   use dicts/lists with insertion order only).
+5. **Why-comments:** the allowed-set table source (§3), the uniqueness
+   map, and the collect-don't-raise choice each carry a why-comment
+   (STD-0001, AGENTS §7); `# Trace: DD-0005 §3`/`§4` on public units.
+6. **Gates:** `.venv/bin/python -m pytest -q` — slice e's reds green, 0
+   new failures anywhere (upstream in-flight reds belong to the parallel
+   sessions — record the baseline delta honestly); `ruff check src tests
+   scripts`, `mypy`, `scripts/check_specs.py` GATE PASS. Numbers recorded
+   verbatim.
+
+## Expected test state
+Slice e's tests all green; slice c/d parser tests still green; the rest of
+the suite exactly at the pre-slice baseline (no NEW failures).
+
+## Exit gate
+- `validate` implements the amended §3/§4 contract; slice e green;
+  ruff/mypy/check_specs green.
+
+## DoD
+- [ ] Slice e green without editing any test.
+- [ ] Every §3 row + §6 schema-error row enforced; exact counts/orders
+      match the pins.
+- [ ] All-errors + deterministic order; no exceptions for content errors.
+- [ ] Trace markers + why-comments present; messages verbatim per pins.
+- [ ] Commit: `feat: implement collateral schema validation (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0005.plan)
+- Read-only: DD-0001 (done; human-ruling amendments only); DD-0002/0003/0004
+  docs, plans, modules, tests (parallel sessions active).
+- Never edit outside this slice's declared scope
+  (`src/dod/collateral_schema.py`; tests read-only here — a failing pin
+  means the implementation is wrong, or — if the pin contradicts the
+  amended DD — stop and hand to the human).
+- No agent signs off its own work: gate results recorded as facts.
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Work state
+- planned (2026-12-19) — written from the DD-0005.plan index; not executed.

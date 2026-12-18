@@ -1,0 +1,89 @@
+---
+id: DD-0005d
+kind: dd
+title: "DD-0005d — Implement parse_entries (fence scan + parse_block reuse + error translation)"
+status: planned
+---
+
+# DD-0005d — Green: `parse_entries` (issue #24, part 1)
+
+## Objective
+Replace the `parse_entries` stub in `src/dod/collateral.py` with the
+amended §2 contract: bare-`+++` fence scanning, per-block reuse of
+DD-0001's `parse_block(fence="+++")`, `FrontMatterError`→`CollateralError`
+translation with absolute line numbers, collecting tuple shape (G6). Turns
+slice c's reds green. No contract weakened to pass (Golden Rule).
+
+## Preconditions (verify before starting; record in work state)
+- Slice c landed; `tests/unit/test_collateral.py` red-for-the-right-reason
+  (`NotImplementedError`). If any red is a collection error: fix the slice-b
+  skeleton first, do not touch the tests.
+
+## Inputs (paths + § anchors)
+- `docs/DD-0005.md` §2 (as amended) + §6 (error rows); `DD-0005.plan`
+  binding API summary + G6/G7.
+- `tests/unit/test_collateral.py` (the executable contract — every pinned
+  text and line number).
+- `src/dod/front_matter.py` `parse_block` (READ-ONLY — import and reuse;
+  never edit; its error messages are file-framed and must be translated,
+  not re-used verbatim).
+- `docs/HLD-0002.md` §8 (errors, determinism); `docs/HLD-0001.md` §9.3.
+
+## Steps (ordered)
+1. **Fence scanner:** walk `text.splitlines()`; a fence line is one whose
+   stripped content is exactly `+++` (strip semantics matching
+   `parse_block` — G7: identical behaviour under both framings). Pair
+   open→close in document order; a line inside a block that looks like a
+   fence still closes (same rule as DD-0001 §1 — no lookahead tricks).
+2. **Block slicing + reuse:** for each pair, slice the block text
+   (fence lines inclusive) and call
+   `parse_block(block_text, fence="+++")`; `fields` = returned data. One
+   pass, no re-scans (the DD-0001 rationale applies).
+3. **Unclosed block:** an opening fence with no closing fence → one
+   collected `CollateralError` at EOF naming the opening fence's 1-based
+   line, message per amended §6 (3-bit, verbatim as pinned by slice c).
+4. **Error translation:** catch `FrontMatterError` from `parse_block`;
+   re-raise as a COLLECTED `CollateralError` (never propagates out of
+   `parse_entries`) with `.loc` = opening-fence line + (block-internal
+   line − 1) and the block-framed message pinned by slice c. Parsing
+   continues with the next block (HLD-0002 §8.1).
+5. **Entry construction:** `Entry(fields=..., path=path, line=<1-based
+   opening-fence line>)`; append in document order; return
+   `(entries, errors)` — both lists in document/file order, no timestamps.
+6. **Why-comments:** the scanner, the translation offset, and the collect-
+   don't-raise choice each carry a why-comment (why they exist, design
+   rationale — STD-0001, AGENTS §7); `# Trace: DD-0005 §2` on the public
+   unit.
+7. **Gates:** `.venv/bin/python -m pytest -q` — slice c's reds green, 0
+   new failures anywhere (upstream in-flight reds belong to the parallel
+   sessions — record the baseline delta honestly); `ruff check src tests
+   scripts`, `mypy`, `scripts/check_specs.py` GATE PASS. Numbers recorded
+   verbatim in the work state.
+
+## Expected test state
+Slice c's tests all green; the rest of the suite exactly at the pre-slice
+baseline (no NEW failures).
+
+## Exit gate
+- `parse_entries` implements the amended §2 contract; slice c green;
+  ruff/mypy/check_specs green.
+
+## DoD
+- [ ] Slice c green without editing any test (contract-first discipline).
+- [ ] `parse_block` reused unmodified; no DD-0001 file touched.
+- [ ] Collecting shape: no content error propagates out of `parse_entries`.
+- [ ] Trace marker + why-comments present; messages verbatim per pins.
+- [ ] Commit: `feat: implement collateral entry parser (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0005.plan)
+- Read-only: DD-0001 (done; human-ruling amendments only); DD-0002/0003/0004
+  docs, plans, modules, tests (parallel sessions active).
+- Never edit outside this slice's declared scope
+  (`src/dod/collateral.py` — `parse_entries` only; tests are read-only here:
+  a failing pin means the implementation is wrong, or — if the pin itself
+  contradicts the amended DD — stop and hand to the human).
+- No agent signs off its own work: gate results recorded as facts.
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Work state
+- planned (2026-12-19) — written from the DD-0005.plan index; not executed.

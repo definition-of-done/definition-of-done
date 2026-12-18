@@ -1,0 +1,149 @@
+---
+id: DD-0005a
+kind: dd
+title: "DD-0005a — Doc amendments: value-signal schema rewrite of DD-0005 §1–§9"
+status: planned
+---
+
+# DD-0005a — Amend `docs/DD-0005.md` to the value-signal schema (G1–G10)
+
+## Objective
+Record the 2026-12-19 human rulings in the governing doc: rewrite
+`docs/DD-0005.md` §1–§8 to the HLD-0002 §2 value-signal schema, reword the
+three stale §5 citations (G2–G4), amend the §2 API to the collecting shape
+(G6), pin G5/G7–G10, and add a §9 revision log. Docs only — no code, no
+tests. The human reviews the amended DD before any code slice lands (this
+slice is the natural review point).
+
+## Preconditions (verify before starting; record in work state)
+- `DD-0005.plan` index carries the G1 + G6 rulings and the G2–G10 gap
+  table. If the human revises a ruling before this slice runs: record it,
+  amend the index first, then proceed.
+
+## Inputs (paths + § anchors)
+- `DD-0005.plan` — gap table G1–G10 + binding API summary (the ruling text).
+- `docs/DD-0005.md` §1–§8 (the doc being amended).
+- `docs/HLD-0002.md` §2.1/§2.2 (entry format + schema — the governing
+  content), §3 (edges), §8 (errors), §9 (DD split).
+- `docs/ARCH-0001.md` §7; `docs/REQ-0002.md` FR-1..4; `docs/UC-0004.md`
+  (anchor context only — specs untouched).
+- `docs/DD-0001.md` §1 (subset grammar), §2 (discover); `src/dod/front_matter.py`
+  `parse_block` (read-only reference for the G7 wrapper note).
+- `docs/DD-0002.md` §1 (`EDGE_TYPES` `entry_supports`/`entry_evidence`);
+  `docs/HLD-0001.md` §4 (command tree — no `validate`), §9.3 (messages).
+- Closeout/amendment pattern: `DD-0004a.plan` (doc-amendment slice),
+  `docs/DD-0004.md` §8 revision log precedent.
+
+## Steps (ordered)
+1. **Title + frontmatter (G5):** drop "(M2b)" from the title (HLD-0001's
+   M2b is `artifacts.py`; HLD-0002 §9 assigns DD-0005 "M2a reuse, collateral
+   model"); append to `status_note`: Stage-5 schema ruling 2026-12-19
+   (G1: value-signal schema per HLD-0002 §2; G6: collecting API). Status
+   stays `approved` — agents inform; the human signs off.
+2. **§1 Entry format:** value-signal — file `docs/collateral/<feature-slug>.md`
+   (HLD-0002 §2.1); a block begins at a line whose content is exactly `+++`
+   (bare fence — no type word) and ends at the next such line; interior
+   follows the DD-0001 §1 subset; optional file front-matter (`feature`,
+   `uc`) is ignored (prose rule); zero blocks valid; everything outside
+   blocks is prose. Replace the `+++ role` example with the HLD-0002 §2.1
+   `COL-0007` example. Keep the "why `+++`" rationale (no collision with
+   `---` front matter).
+3. **§2 Parser API (G6 + G7):** `CollateralError(ValueError)` with `.loc`;
+   `Entry` frozen dataclass `(fields, path, line)` + `loc()` — no `type`
+   field; `parse_entries(text, path="<text>") -> tuple[list[Entry],
+   list[CollateralError]]` — document order, per-block structural
+   violations collected, parsing continues (HLD-0002 §8.1: one bad entry
+   never hides the rest). Reuse note: slice each `+++…+++` block, call
+   `front_matter.parse_block(block_text, fence="+++")` (DD-0001 §1 —
+   read-only), translate `FrontMatterError` → `CollateralError` with
+   absolute line = opening-fence line + (block-internal line − 1).
+4. **§3 Schema (G8):** HLD-0002 §2.2 table verbatim — required **id**
+   (`COL-\d{4}`, unique across all collateral files), **kind** (enum
+   selling-point/pro/con/caveat/competitive/demo), **claim** (required,
+   non-empty; "one sentence, no marketing fog" is review-gated, not
+   code-gated), **tags** (inline list, ≥1 `REQ-\d{4}`; UC/feature ids
+   optional); optional `evidence` (repo-relative path + optional `#anchor`),
+   `verified` (`true`/`false`, default false), `date` (ISO), `supersedes`
+   (optional `COL-\d{4}`). Tag-member grammar: `^REQ-\d{4}$`, `^UC-\d{4}$`,
+   feature slug `^[a-z][a-z0-9-]*$`. Consistency rule: `verified: true`
+   ⇒ `evidence` present (presence only; resolution is DD-0006's
+   `dod.collateral.evidence`); `evidence` without `verified: true` legal;
+   neither legal (renders unverified). Unknown keys are errors naming the
+   key + allowed set (HLD-0002 §2). Message style: 3-bit, DD-0001 style,
+   examples rewritten for COL entries.
+5. **§4 Validation API:** `validate(entries) -> list[CollateralError]` —
+   schema + cross-entry id uniqueness; returns ALL errors, never stops at
+   the first (keep; wording aligned to the amended §3).
+6. **§5 Workspace integration (G2–G4 reword — REQ-0001.plan Next Move 2):**
+   `load_collateral(collateral_dir: Path) -> tuple[list[Entry],
+   list[CollateralError]]` in `collateral.py` — glob `*.md` sorted; missing
+   dir → `([], [])`, no error (HLD-0002 §8.3); per-file `parse_entries`,
+   then `validate` over the union (cross-file id uniqueness); (file, index)
+   order (HLD-0002 §8.5). Entries reach the graph via DD-0006's TraceSource
+   as `entry_supports` (tags REQ members) / `entry_evidence` (evidence
+   path) edges (HLD-0002 §3; DD-0002 §1). Collateral errors surface
+   through `dod check` via the checks DD-0006 registers
+   (`dod.collateral.schema`/`evidence`/`coverage`/`tag-resolve`, HLD-0002
+   §4). DELETE: the `dod validate` citation (no such command — HLD-0001
+   §4), the `Workspace.load_collateral()` "(DD-0001 §3)" citation
+   (Workspace is DD-0002's `collection.py`), the `build(entries,
+   collateral=...)` "(DD-0002 §4)" citation (real API:
+   `TraceGraph.build(ws, trace_sources=())`).
+7. **§6 Error handling:** rewrite the table for COL entries — rows:
+   unclosed block (error at EOF naming the opening fence); malformed
+   subset-grammar line (translated `FrontMatterError`); unknown key;
+   missing required key; duplicate id (error at second occurrence naming
+   the first `file:line`); bad `tags` member; bad `kind`; `verified: true`
+   without `evidence`; bad `id`/`date`/`supersedes` format. Every row:
+   3-bit message with `path:line` + entry index (HLD-0002 §8.1). Keep
+   "file with no blocks → valid".
+8. **§7 Testing strategy (G7 + G9 + G10):** parser happy path; unclosed
+   block; comments/blank lines; `---` front matter + `+++` blocks
+   coexisting; exact line numbers; differential grammar table under
+   `fence="+++"` as NEW table-driven tests in `tests/unit/test_collateral.py`
+   (DD-0001's frozen suite is not re-run or edited — one algorithm, two
+   framings, pinned by the new table); schema cases per amended §3;
+   golden/broken-pack fixtures via `tmp_path` (STD-0001 §7 — the
+   `examples/collateral/` line is dropped). Test files:
+   `tests/unit/test_collateral.py` + `tests/unit/test_collateral_schema.py`,
+   anchor `UC-0004`.
+9. **§8 Open questions:** resolve — the `rights: licensed`/`license`
+   question and the `message.content` cap dissolve with the workforce
+   schema (G1 ruling); record the dissolution.
+10. **§9 Revision log (new):** 2026-12-19 — human rulings G1 (value-signal
+    schema) + G6 (collecting API); mechanical amendments G2–G5, G7–G10 per
+    `DD-0005.plan`; record-only items (specs/UC-0004+0005 feature-header
+    drift; issue #23/#24 body staleness; HLD-0002 §2.1 file front-matter
+    unused by the parser).
+11. **Verify:** `.venv/bin/python scripts/check_specs.py` GATE PASS (specs
+    untouched); `git diff --stat` shows `docs/DD-0005.md` only; hand the
+    amended doc to the human for review before slice b.
+
+## Expected test state
+No test changes; the suite is untouched by this slice (upstream in-flight
+reds belong to the parallel sessions — record, do not fix).
+
+## Exit gate
+- `docs/DD-0005.md` amended per steps 1–10; `check_specs.py` GATE PASS.
+- Human has reviewed the amended DD (recorded in work state) before any
+  code slice starts.
+
+## DoD
+- [ ] §1–§8 rewritten to the value-signal schema; §9 revision log added.
+- [ ] §5 citations reworded (G2–G4); no `dod validate` / `Workspace.load_collateral`
+      / `build(collateral=...)` surface cited anywhere in the doc.
+- [ ] §2 API = collecting tuple; §3 grammars pinned (G8); §7 fixtures
+      `tmp_path`-only (G10); title/milestone fixed (G5).
+- [ ] `git diff` limited to `docs/DD-0005.md`; check_specs green.
+- [ ] Commit: `docs: amend DD-0005 to value-signal schema — G1–G10 rulings (REQ-0001)`.
+
+## Constraints (binding — carried from DD-0005.plan)
+- Read-only: DD-0001 (done; human-ruling amendments only); DD-0002/0003/0004
+  docs, plans, modules, tests (parallel sessions active).
+- Never edit outside this slice's declared scope (`docs/DD-0005.md`).
+- No agent signs off its own work: the amendment is recorded as a fact;
+  the human review line stays human (AGENTS §6).
+- Commit: `<type>: <summary> (REQ-0001)` — one commit per slice.
+
+## Work state
+- planned (2026-12-19) — written from the DD-0005.plan index; not executed.
