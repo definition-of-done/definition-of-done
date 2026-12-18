@@ -2,7 +2,7 @@
 id: DD-0003d
 kind: dd
 title: "DD-0003d — Failing tests: Trace-comment code scanner"
-status: planned
+status: done
 ---
 
 # DD-0003d — Failing tests: `src/dod/codescan.py` (issue #19, part 2)
@@ -53,10 +53,26 @@ Write the red pytest suite for the scanner contract in `docs/DD-0003.md` §2
   belongs to slice f's DoD.
 
 ## DoD
-- [ ] Suite red for the right reason (stub `NotImplementedError` paths only);
-      no imports interrupted, nothing skipped.
-- [ ] ruff, mypy, check_specs green; no regressions.
-- [ ] Commit `test: red suite for the Trace-comment code scanner (REQ-0001)`.
+- [x] Suite red for the right reason (stub `NotImplementedError` paths only);
+      no imports interrupted, nothing skipped. (12 red / 15 green / 0 skipped.)
+- [x] ruff, mypy, check_specs green; no regressions.
+- [x] Commit `test: red suite for the Trace-comment code scanner (REQ-0001)`
+      — landed `dde69a9`.
+
+## Outcome (2026-12-19)
+Commit `dde69a9` — `tests/unit/test_codescan.py`, 27 tests: 12 red / 15 green
+/ 0 skipped. All 12 reds are the same stub `NotImplementedError: DD-0003f:
+CodeIndex.scan` surfacing on the test-body scan path (inventory items 6–11);
+the 15 greens pin the REAL `TRACE_RE` encoding (5 comment styles on the §2 doc
+examples, position, whitespace, 3 id-list cases incl. space-before-comma,
+3 negatives) and the TraceSource shape pin via `get_type_hints` — GREEN by
+design, slice-c precedent. Two consecutive runs produced identical failure
+sets (determinism). Notes: the over-limit WARN size marker asserts `MiB` (the
+unit §2's example sentence fixes) rather than a rounded figure — marker
+substrings per the brief; suite header carries `# Trace: UC-0002` (§6's
+codescan anchor). The dispatch-time known-red list was stale (test_gates' own
+9 reds + test_index 16; test_trace already green) — verified per instruction,
+no impact on the slice.
 
 ## Relevant files
 - `docs/DD-0003.md` §2/§5/§6 (as amended), `DD-0003.plan` API summary (G12),

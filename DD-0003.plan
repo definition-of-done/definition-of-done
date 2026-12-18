@@ -229,13 +229,19 @@ graph-wide dangling-edge check, mapping-table note).
   dispatch-time known-red list was stale). Deviation: duplicate-message test
   pins only the offending id; full §9.3 wording deferred to slice e. Next:
   slice d (codescan red tests).
+- 2026-12-19 (slice d DONE): `tests/unit/test_codescan.py` landed `dde69a9` —
+  27 tests: 12 red (all the same `CodeIndex.scan` stub on the test-body path),
+  15 green REAL-encoding pins (TRACE_RE styles/position/whitespace/id-lists/
+  negatives + TraceSource shape). Red distribution: test_codescan 12 +
+  test_gates 9 + test_index 16 = 37; no regressions; determinism verified
+  (two identical runs). Next: slice e (implement framework — turns c green).
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
    drafted — awaiting human signoff (precondition for the pyproject dep at
    slice i). G14 awaiting human confirm.
-2. ~~b~~ DONE `3fa56a4` + fix `06e19cc`. ~~c~~ DONE `7c98796`. Next: slice d
-   (red codescan tests), then e → f, then g → h → i; re-check DD-0002's work
-   state before slice i anyway (trace already green at slice-c time).
+2. ~~b~~ DONE `3fa56a4` + fix `06e19cc`. ~~c~~ DONE `7c98796`. ~~d~~ DONE
+   `dde69a9`. Next: slice e (implement framework), then f, then g → h → i;
+   re-check DD-0002's work state before slice i anyway.
 3. The `gherkin-official` dep lands in pyproject at slice i only after ARCH
    signoff; #19/#20 stay open until slice i closes them.
