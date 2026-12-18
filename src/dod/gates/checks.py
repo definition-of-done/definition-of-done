@@ -302,7 +302,8 @@ def register_all() -> None:
     """Register every substrate check — the CLI (DD-0004) calls this at startup.
 
     Why explicit (G10): import-time registration would pollute the global
-    registry during pytest collection; STD-0001 §5 forbids a conftest.py
-    workaround. Stub: lands with slice DD-0003i.
+    registry during pytest collection; this repo keeps a conftest-free tree
+    (file-local fixtures — STD-0001 §7), so nothing can undo the pollution
+    between tests. Stub: lands with slice DD-0003i.
     """
     raise NotImplementedError("DD-0003i: register_all (DD-0003 §3)")

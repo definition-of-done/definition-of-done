@@ -10,9 +10,11 @@ red tests must fail behaviourally, never at import.
 
 Why explicit registration, not import-time (gap G10): pytest collects every
 test file before running any test, so import-time registration would pollute
-the global registry with stub checks in tests, and STD-0001 §5 forbids the
-conftest.py workaround. The CLI (DD-0004) calls `checks.register_all()` at
-startup instead — the same observable effect, with a clean registry for tests.
+the global registry with stub checks in tests, and this repo keeps a
+conftest-free tree (file-local fixtures — STD-0001 §7), so no fixture hook
+exists to undo the pollution. The CLI (DD-0004) calls `checks.register_all()`
+at startup instead — the same observable effect, with a clean registry for
+tests.
 
 Check ids are the canonical dotted `dod.*` names (2026-12-18 human decision,
 G1-a); the mapping table in DD-0003 §10 is the only place the short codes
@@ -142,6 +144,12 @@ class DuplicateCheckError(DodError):
     silent collision would make CI results depend on import order; the registry
     crashes loudly in dev the first time someone adds a bad check.
     """
+
+
+# Module-private backing store for register()/registry() (DD-0003 §1 sketch); the
+# file-local hermeticity fixture in tests/unit/test_gates.py snapshots/restores it
+# (repo keeps no conftest.py).
+_REGISTRY: list[Check] = []
 
 
 # Trace: DD-0003 §1
