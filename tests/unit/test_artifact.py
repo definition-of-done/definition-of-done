@@ -1,10 +1,10 @@
 # Trace: UC-0003
-"""Failing tests for the artifact loader — DD-0001 §3, errors AR001/AR002/WA001.
+"""Failing tests for the artifact loader — DD-0001 §3, errors AR001/AR002/AR003/WA001.
 
 Why: the loader is the single door through which every downstream consumer
 (validator, tracer, CLI) reads an artifact. These tests pin the exact
-AR001/AR002 texts (HLD-0001 §9.2), the degraded-document fallback (WA001),
-and the id/derived-type rules so error handling can never drift.
+AR001/AR002/AR003 texts (HLD-0001 §9.2), the degraded-document fallback
+(WA001), and the id/derived-type rules so error handling can never drift.
 
 Scenario coverage: @UC-0003-S1 — this suite is its Stage 5 evidence for the
 tests-first and declared-scope clauses (written before implementation, tests/
@@ -24,6 +24,10 @@ from dod.errors import ArtifactNotFound, InvalidArtifact
 
 AR001 = "Artifact not found: {path}. Run 'dod init' to create a workspace."
 AR002 = "Invalid artifact {path}: field '{field}' is required (line 1)."
+AR003 = (
+    "Invalid artifact {path}: field 'id' is not a clean token ({id!r}); "
+    "ids start with a letter and use only letters, digits, '-' or '_'."
+)
 WA001 = (
     "Warning [WA001] {path}:1: malformed front matter; treating file as "
     "having no metadata. Fix the '---' block."
@@ -104,10 +108,11 @@ def test_load_missing_file_raises_ar001(tmp_path: Path) -> None:
 
 
 def test_artifact_not_found_is_dod_error() -> None:
-    from dod.errors import DodError
+    from dod.errors import DodError, InvalidId
 
     assert issubclass(ArtifactNotFound, DodError)
     assert issubclass(InvalidArtifact, DodError)
+    assert issubclass(InvalidId, DodError)
 
 
 # ---------------------------------------------------------------- AR002 invalid
@@ -134,6 +139,76 @@ def test_load_list_id_raises_ar002(tmp_path: Path) -> None:
     # parser can produce and it is just as invalid.
     root = _make_workspace(tmp_path)
     path = _write(root, ".dod/docs/REQ-0001.md", "---\nid: [a, b]\n---\nbody\n")
+    with pytest.raises(InvalidArtifact) as exc:
+        load_artifact(path)
+    assert str(exc.value) == AR002.format(path=path, field="id")
+
+
+# --------------------------------------------------------------- AR003 id token
+
+
+def test_load_id_with_leading_digit_raises_ar003(tmp_path: Path) -> None:
+    # Why: human ruling 2026-12-18 — no leading numbers on artifact types;
+    # "0001" would derive type "", a trace node with no type at all.
+    from dod.errors import InvalidId
+
+    root = _make_workspace(tmp_path)
+    path = _write(root, ".dod/docs/REQ-0001.md", "---\nid: 0001\n---\nbody\n")
+    with pytest.raises(InvalidId) as exc:
+        load_artifact(path)
+    assert str(exc.value) == AR003.format(path=path, id="0001")
+
+
+def test_load_id_with_trailing_newline_raises_ar003(tmp_path: Path) -> None:
+    # Why: a quoted "\n" escape is legal grammar producing an illegal id
+    # character; the door refuses the defect instead of normalizing it
+    # (DD-0001 §3, human ruling 2026-12-18).
+    from dod.errors import InvalidId
+
+    root = _make_workspace(tmp_path)
+    path = _write(root, ".dod/docs/REQ-0001.md", '---\nid: "REQ-0001\\n"\n---\nbody\n')
+    with pytest.raises(InvalidId) as exc:
+        load_artifact(path)
+    assert str(exc.value) == AR003.format(path=path, id="REQ-0001\n")
+
+
+def test_load_id_with_tab_raises_ar003(tmp_path: Path) -> None:
+    # Why: a tab is escape-smuggled whitespace exactly like \n; only space
+    # padding is ignored (DD-0001 §3).
+    from dod.errors import InvalidId
+
+    root = _make_workspace(tmp_path)
+    path = _write(root, ".dod/docs/REQ-0001.md", '---\nid: "REQ-\t0001"\n---\nbody\n')
+    with pytest.raises(InvalidId):
+        load_artifact(path)
+
+
+def test_load_id_with_interior_whitespace_raises_ar003(tmp_path: Path) -> None:
+    from dod.errors import InvalidId
+
+    root = _make_workspace(tmp_path)
+    path = _write(root, ".dod/docs/REQ-0001.md", '---\nid: "REQ 0001"\n---\nbody\n')
+    with pytest.raises(InvalidId) as exc:
+        load_artifact(path)
+    assert str(exc.value) == AR003.format(path=path, id="REQ 0001")
+
+
+def test_load_id_space_padding_is_stripped(tmp_path: Path) -> None:
+    # Why: human ruling 2026-12-18 — space padding is ignored, never stored;
+    # `data` still keeps the front matter exactly as parsed (DD-0001 §3).
+    root = _make_workspace(tmp_path)
+    path = _write(root, ".dod/docs/REQ-0001.md", '---\nid: " REQ-0001 "\n---\nbody\n')
+    art = load_artifact(path)
+    assert art.id == "REQ-0001"
+    assert art.type == "REQ"
+    assert art.data["id"] == " REQ-0001 "
+
+
+def test_load_spaces_only_id_raises_ar002_not_ar003(tmp_path: Path) -> None:
+    # Why: a whitespace-only id strips to empty — it is "missing" (AR002),
+    # not "dirty" (AR003); the AR002 check runs first (DD-0001 §3).
+    root = _make_workspace(tmp_path)
+    path = _write(root, ".dod/docs/REQ-0001.md", '---\nid: "   "\n---\nbody\n')
     with pytest.raises(InvalidArtifact) as exc:
         load_artifact(path)
     assert str(exc.value) == AR002.format(path=path, field="id")
