@@ -2,7 +2,7 @@
 id: DD-0005e
 kind: dd
 title: "DD-0005e — Failing tests: collateral schema validation (fields, enums, ids, all-errors)"
-status: planned
+status: done
 ---
 
 # DD-0005e — Red tests for `src/dod/collateral_schema.py` (issue #23, part 2)
@@ -93,3 +93,70 @@ landed); suite otherwise at baseline.
 
 ## Work state
 - planned (2026-12-19) — written from the DD-0005.plan index; not executed.
+- executed (2026-12-20, slice-e session):
+  - Preconditions verified: slice-b skeleton committed — `validate`
+    importable, raising
+    `NotImplementedError("DD-0005f: validate (DD-0005 §4)")` at
+    `src/dod/collateral_schema.py:31`; slice a's amended §3/§4 in place
+    (contract approval `0af904c` in history); baseline gates green
+    (`215 passed`, ruff/mypy/check_specs clean); working tree clean at
+    start.
+  - Implemented (plan steps 1–8, in file order):
+    `tests/unit/test_collateral_schema.py` — 58 tests, `# Trace:
+    UC-0004` anchor on line 1. Fixtures build real `Entry` objects
+    DIRECTLY (`Entry(fields={...}, path=..., line=...)` from slice b) —
+    no parser coupling, no `tmp_path`. Breakdown: 56 red-behavioural
+    (every FAILED line grep-verified to carry the stub's
+    `NotImplementedError: DD-0005f: validate (DD-0005 §4)` at
+    `collateral_schema.py:31`) + 2 green-data-shape
+    (`test_entry_fixture_is_the_real_dataclass_with_loc`,
+    `test_collateral_error_carries_message_and_loc` — real
+    `Entry`/`CollateralError` shape; recorded honestly as green).
+    0 collection errors.
+  - Verbatim §6 pins asserted where the doc pins the text (missing
+    `claim`; unknown key; duplicate id; bad tags member; bad kind;
+    `verified: true requires evidence`; bad id format) — cross-file
+    duplicate re-renders the same template at the second occurrence.
+    Parameterised invalid-value rows reuse the §6-pinned template with
+    only the offending value substituted (the rows pin "error naming
+    the value and the allowed set"; substitution is the contract).
+    Unpinned wording asserted at the level the doc pins — exact error
+    count + `path:line` loc + offending key/value named — slice-d
+    precedent; gaps listed below, never invented.
+  - All-errors test: 4 schema-shaped violations (parse-shaped ones
+    cannot reach `validate` — malformed blocks never become Entries),
+    exact count (4) + exact order at 1-based entry indexes per
+    DD-0005 §6; empty input → `[]`.
+  - Note on plan step 8: its "HLD-0002 §3" citation is a mislabel —
+    §3 is graph integration; the collect-don't-raise rule is HLD-0002
+    §8.1 + DD-0005 §4. Tests cite the correct sections; record-only.
+  - Gates (verbatim):
+    - `.venv/bin/python -m pytest`: `56 failed, 217 passed in 0.38s` —
+      baseline 215 passed + the 2 new green data-shape tests; all 56
+      failures are the declared reds above; 0 collection errors, no
+      NEW failures beyond declared expected reds.
+    - `.venv/bin/python -m ruff check src tests scripts`:
+      `All checks passed!`
+    - `.venv/bin/python -m mypy`: `Success: no issues found in 16
+      source files`
+    - `.venv/bin/python scripts/check_specs.py`: `GATE PASS: 6 specs
+      parse, all cover happy+edge+failure, all scenarios tagged and
+      structured`
+  - Gaps for human review (§6 messages not pinned; asserted
+    structurally only, wording NOT invented):
+    1. Missing required keys `id`/`kind`/`tags` — §6 pins only the
+       `'claim'` instance; asserts the phrase
+       `missing required key '<key>'`.
+    2. Tags with no `REQ-\d{4}` member (UC/feature-only + empty list) —
+       no §6 row; count + loc only.
+    3. Non-boolean `verified` (`"yes"`, `"1"`, `""`) — no §6 row;
+       count + loc only.
+    4. Whitespace-only `claim` — no §6 row; count + loc + `"claim"`
+       named.
+    5. Bad `date` / `supersedes` — §6 "same shape" note pins shape
+       only; count + loc + value named.
+    Deliberately untested (unpinned everywhere): empty/invalid
+    `evidence` error; `supersedes` pointing at a nonexistent COL
+    (resolution is not this check's business).
+  - Scope: only `tests/unit/test_collateral_schema.py` (new) and this
+    plan edited; nothing outside them staged or committed.
