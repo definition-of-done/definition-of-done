@@ -59,6 +59,9 @@ EDGE_TYPES: dict[str, tuple[str, str]] = {
     "entry_evidence": ("ENTRY", "CODE"),
 }
 
+# In plain terms: finds artifact names written in ordinary prose —
+# "REQ-0001", "UC-0002", "HLD-0003", "DD-0004" — a name standing on its
+# own, so "XREQ-0001" hidden inside a longer word does not count.
 # Why: §1 fixes the prose candidate pattern — a mention is exactly
 # REQ/UC/HLD/DD plus a four-digit serial, word-bounded so "XREQ-0001"
 # never matches. The capture group names the target kind the legality

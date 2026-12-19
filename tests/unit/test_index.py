@@ -446,7 +446,9 @@ def test_sync_index_is_deterministic_two_syncs_two_identical_trees(
     bytes_a = _synced_bytes(tmp_path / "root-a")
     bytes_b = _synced_bytes(tmp_path / "root-b")
     assert bytes_a == bytes_b  # identical trees -> identical bytes
-    assert not re.search(rb"\d{4}-\d{2}-\d{2}", bytes_a)  # no timestamp shape
+    # In plain terms: the pattern matches a date like 2026-12-19; finding
+    # none proves no timestamp shape leaked into the synced bytes.
+    assert not re.search(rb"\d{4}-\d{2}-\d{2}", bytes_a)
 
 
 def _synced_bytes(root: Path) -> bytes:

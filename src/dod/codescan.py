@@ -26,6 +26,10 @@ from pathlib import Path
 
 __all__ = ["TRACE_RE", "CodeIndex"]
 
+# In plain terms: finds a "Trace:" citation written in any of the five
+# comment styles (//, #, <!--, /*, *) and reads the list of artifact ids
+# that follows it — e.g. "// Trace: UC-0001, DD-0002". The inline comments
+# inside the pattern below walk through each piece.
 # Why verbatim: the §2 prose is the contract and this regex is its encoding —
 # the five comment styles, optional whitespace around the keyword, and the
 # comma-separated id list are all pinned in docs/DD-0003.md §2; copy it

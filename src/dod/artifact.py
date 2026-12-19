@@ -35,6 +35,11 @@ _WA001 = (
     "having no metadata. Fix the '---' block."
 )
 
+# In plain terms: an id is only accepted when it is spelled like
+# "REQ-0001" or "ARCH" — it must begin with a letter and may continue
+# with letters, numbers, hyphens, or underscores. "0001" (a digit first),
+# "REQ 0001" (a space inside), and "REQ-0001" with a stray newline at the
+# end all fail this check and are refused as AR003.
 # Why: DD-0001 §3 (human ruling 2026-12-18) — an id is a clean token: a
 # letter first, then letters/digits/'-'/'_', the same alphabet as the §1
 # front-matter key grammar. Anything else (leading digit, interior
@@ -43,6 +48,10 @@ _WA001 = (
 # so `type` derived below is always a clean word.
 _ID_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
 
+# In plain terms: find the number at the very end of an id — together
+# with the hyphen in front of it — and delete it, leaving the type word:
+# "REQ-0001" becomes "REQ", and an id with no number ("ARCH") is left
+# whole. A number glued on without a hyphen ("REQ0001") is stripped too.
 # Why: ARCH-0001 §3 derives the type by stripping the trailing serial
 # number ("REQ-0001" -> "REQ"); an id without a serial keeps its whole
 # name ("ARCH" -> "ARCH"). The "-" in "-?\d+$" is there so the joiner is

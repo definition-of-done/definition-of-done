@@ -36,19 +36,34 @@ class FrontMatterError(ValueError):
         super().__init__(message)
 
 
+# In plain terms: a key must begin with a letter and may continue with
+# letters, numbers, hyphens, or underscores — "id" and "status_note" are
+# keys; "1id: x", "a b: x", and an indented "  id: x" are not, and each
+# such line is rejected by name rather than guessed at.
 # Why: one compiled pattern per scalar shape, tried in order, so the first
 # match is the only match. A key is ASCII letters first, then
 # letters/digits/underscore/hyphen; digits, hyphens, underscores, spaces and
 # leading whitespace may not lead — that is what makes "a b: x" and
 # "  id: x" unambiguous rejections (DD-0001 §1 step 2).
 _KEY_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*\Z")
-# Why: both quoted patterns share one idiom, ((?:[^"\\]|\\.)*) — "either a
+# In plain terms: these match a value wrapped in matching quotes — "like
+# this" or 'like this' — running all the way to the end of the line.
+# Between the quotes, every character counts as value text if it is an
+# ordinary character or a character protected by a backslash, so a quote
+# typed as \" inside a value never ends the value early. A value that
+# opens with a quote but never closes it properly is not mistaken for
+# quoted.
+# Why: both quoted patterns share one shape ((?:[^"\\]|\\.)*) — "either a
 # run of characters that are neither this quote nor a backslash, or a
 # backslash plus any character" — so an escaped quote inside a value never
 # ends the string early; \Z pins the closing quote to the final character
 # (whether the escape itself is legal is _ESCAPES's job, DD-0001 §1 step 3).
 _DOUBLE_QUOTED_RE = re.compile(r'"((?:[^"\\]|\\.)*)"\Z')
 _SINGLE_QUOTED_RE = re.compile(r"'((?:[^'\\]|\\.)*)'\Z")
+# In plain terms: matches a value that looks like a number — an optional +
+# or - sign, digits, and an optional decimal part, like "42", "-3.5",
+# "+0.07". render() consults this before writing: a value that looks like
+# a number gets quoted on write so it round-trips verbatim (DD-0001 §1).
 _NUMBER_RE = re.compile(r"[+-]?\d+(?:\.\d+)?\Z")
 
 # Why: DD-0001 §1 step 3 defines exactly five escapes inside a quoted

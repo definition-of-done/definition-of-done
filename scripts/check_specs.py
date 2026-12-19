@@ -29,6 +29,9 @@ for path in specs:
         continue
 
     # 2. front-matter block names the UC it specifies
+    # In plain terms: this finds the "# uc: UC-0001" declaration in the
+    # file's comment header — one per spec file, naming the use case the
+    # file specifies — and keeps that id for the filename cross-check.
     m = re.search(r"^# uc: (UC-\d{4})$", text, re.MULTILINE)
     if not m:
         errors.append(f"{path}: missing '# uc: UC-xxxx' front-matter")
@@ -47,6 +50,9 @@ for path in specs:
     kinds_seen = set()
     for sc in scenarios:
         tags = {t["name"].lstrip("@") for t in sc["tags"]}
+        # In plain terms: in UC-0001.feature, a scenario's id tag looks
+        # like "@UC-0001-S2" — the file's UC, then S and the scenario's
+        # number; this accepts exactly that shape and nothing else.
         # Why: the id scheme is @UC-xxxx-Sn — the UC named in this file's
         # front matter, then -S and the scenario number within that UC (the
         # S1-S4 ids in docs/UC-xxxx.md). Exactly one id tag per scenario is

@@ -23,6 +23,12 @@ from .errors import InvalidArtifact
 
 __all__ = ["SpecHeader", "Workspace"]
 
+# In plain terms: the first three find one header line each in a feature
+# file — a comment like "# id: SPEC-UC-0001", "# uc: UC-0001",
+# "# req: REQ-0001" — and keep whatever follows the colon as the value;
+# one pattern per key means a missing key simply yields nothing instead of
+# breaking the scan. The fourth finds scenario tags like "@REQ-0001" and
+# keeps the id without the "@".
 # Why: feature-file headers are Gherkin comments (`# id: ...`), so
 # load_artifact would raise AR002 on every spec (DD-0002 §2, gap G5); one
 # pattern per key keeps the scan tolerant of missing keys, and the capture
