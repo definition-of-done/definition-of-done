@@ -199,6 +199,17 @@ Also recorded in slice a (record-only, no DD-0005 action):
   parse_block already gives one; generic "fix the line or delete the block"
   otherwise). No test exercises these; any wording change flows
   doc → test → code.
+- 2026-12-20: **slice e done** — `e45f82a`: `tests/unit/test_collateral_schema.py`
+  (58 tests: 56 red-behavioural + 2 green-data, 0 collection errors); suite
+  **56 failed, 217 passed**; ruff/mypy/check_specs green. **Open
+  human-review items:** (1) §6 pins only the `'claim'` missing-key message;
+  five schema-error categories are unpinned (missing `id`/`kind`/`tags`,
+  tags-without-REQ, non-boolean `verified`, whitespace-only `claim`, bad
+  `date`/`supersedes`) — tests assert structurally (count + `path:line` +
+  named key/value), slice-f chosen wording must be flagged the same way as
+  slice d; (2) plan step 8 mislabelled the all-errors rule to "HLD-0002 §3"
+  (graph integration) — correct cite is §8.1 + DD-0005 §4; tests cite
+  correctly, record-only.
 - Working tree held other sessions' uncommitted files during planning
   (`DD-0002*.plan`, `DD-0003*.plan`, `docs/DD-0001.md`, `src/dod/collection.py`,
   `tests/unit/test_artifact.py`) — this plan's commits touch only
