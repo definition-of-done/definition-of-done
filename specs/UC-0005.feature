@@ -1,49 +1,41 @@
 # ---
 # id: SPEC-UC-0005
 # uc: UC-0005
-# req: REQ-0001
-# status: draft
+# req: REQ-0002
+# status: Draft — Stage 3, awaiting human signoff
 # ---
+# Behavior contract for UC-0005 — Release collateral is compiled, not invented.
+# 1:1 with docs/UC-0005.md scenarios S1–S4 (ARCH-0001 §4).
 
-Feature: Work arrives as a vague intention and leaves as a traceable artifact
+Feature: Release collateral is compiled from captured entries, so every claim carries its receipt
 
   @UC-0005-S1 @happy
-  Scenario Outline: A request is routed to the stage that matches its shape
-    Given the request "<request>" arrives from the human
-    When the orchestrator classifies it
-    Then it is routed to "<stage>"
-    And the routed stage produces or updates the artifact for "<uc>"
+  Scenario: A release pack assembles itself from captured entries
+    Given a release with captured collateral
+    When Marcus runs the compiler
+    Then he receives a per-release pack and per-feature packs
+    And each claim carries its evidence link
+    And audience sections are separated: developer-facing and executive-facing
 
-    Examples:
-      | request                                                  | stage        | uc            |
-      | add a delete-account button to settings                  | implementation | SPEC-UC-0003  |
-      | how would we handle rate limiting                        | architecture | ARCHITECTURE  |
-      | users want a way to export their data                    | requirements | REQ-0003      |
-      | the export feature works but feels wrong                 | requirements | REQ-0003      |
+  @UC-0005-S2 @happy
+  Scenario: The marketing bot reads the pack, not the repo
+    Given Marcus's marketing bot needs launch copy
+    When it is pointed at the compiled pack
+    Then every claim it may use resolves to cited evidence inside the pack
+    And it never has to chase the team for quotes
 
-  # S2 — the ambiguous case: classification is not obvious, so the human decides
-  @UC-0005-S2 @edge
-  Scenario: An ambiguous request is clarified before routing
-    Given the request "make the export faster" arrives from the human
-    And the request could be a requirement change or an implementation task
-    When the orchestrator classifies it
-    Then the orchestrator asks one clarifying question before routing
-    And after the answer the request is routed to the chosen stage
-    And the routing decision and its reason are recorded
-
-  # S3 — the out-of-scope case: not everything belongs in the pipeline
   @UC-0005-S3 @edge
-  Scenario: A request outside the project is declined with a reason
-    Given the request "book our flights for the conference" arrives from the human
-    When the orchestrator classifies it
-    Then the request is not routed to any stage
-    And the human is told the request is outside the project scope
+  Scenario: A broken evidence link downgrades, not disappears
+    Given a pack claim whose evidence link no longer resolves because the test was renamed
+    When the Compiler role re-checks every evidence link while building the pack
+    Then the claim is demoted to "unverified" in the pack
+    And the stale source entry is named for a human to fix
+    And the claim neither passes silently nor vanishes
 
-  # S4 — the misrouted case: wrong stage, caught before work starts
   @UC-0005-S4 @failure
-  Scenario: A misrouted request is corrected when the stage finds no matching artifact
-    Given the request "fix the typo in the README" is routed to the requirements stage
-    And the requirements stage finds no requirement artifact to update
-    When the stage reports the mismatch
-    Then the orchestrator re-routes the request to the implementation stage
-    And the misrouting is recorded so routing can learn from it
+  Scenario: An unverified claim presented as fact is caught
+    Given a generated pack contains a claim that neither cites evidence nor carries the "unverified" mark
+    When the Compiler role's self-check runs over the pack
+    Then it refuses to deliver the pack
+    And it names the offending claim
+    And Marcus, who must read the pack before use, enforces the same rule as a human
