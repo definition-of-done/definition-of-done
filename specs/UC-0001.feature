@@ -5,7 +5,7 @@
 # status: Draft — Stage 3, awaiting human signoff
 # ---
 # Behavior contract for UC-0001 — Idea to software that stays changeable.
-# 1:1 with docs/UC-0001.md scenarios S1–S4 (ARCH-0001 §4).
+# 1:1 with docs/UC-0001.md scenarios S1–S7 (ARCH-0001 §4).
 
 Feature: A plain-language idea becomes software through the full artifact chain
 
@@ -43,3 +43,32 @@ Feature: A plain-language idea becomes software through the full artifact chain
     And the failure names the missing artifact and the role that produces it
     And the message is plain language, never a stack trace
     And the gate never passes silently
+
+  @UC-0001-S5 @happy
+  Scenario: Every artifact reads through one clean door
+    Given a workspace of approved artifacts
+    When the tool locates the workspace by walking up to the nearest marker, preferring a complete ".dod/" over a bare ".git/"
+    And reads one artifact
+    Then it comes back with its fields, its name, and its body byte-identical
+    And an id carrying a trailing serial keeps its type word ("REQ-0001" reads as type "REQ")
+    And a file with no front matter reads as body only, without defect
+    And space padding around an id is ignored
+    And writing an artifact and reading it back yields the same artifact
+
+  @UC-0001-S6 @failure
+  Scenario: A missing, unnamed, or dirty artifact is refused by name, never guessed at
+    Given a file that is missing, carries no id, or carries an id that is not a clean token
+    When the tool reads it
+    Then it refuses with a plain-language reason naming the file and the defect
+    And the refusal is never a stack trace and never a silent pass
+    And a line that breaks the front-matter grammar is refused by name with its line number
+    And running outside any workspace is refused the same way, in plain words
+
+  @UC-0001-S7 @edge
+  Scenario: A damaged document degrades with a warning, not an exception
+    Given a file whose front-matter block is malformed or unclosed
+    When the tool reads it
+    Then the artifact still comes back with empty fields and the whole text as its body
+    And it carries one warning and a degraded flag
+    And healthy files carry no such flag
+    And a half-built workspace marker is skipped, with the search walking on rather than failing
