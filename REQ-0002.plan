@@ -1,0 +1,198 @@
+Objective
+- Take REQ-0002 from Stage 4 to execution by decomposing the approved HLD-0002 §9
+  into its three DDs and planning each for execution:
+  - DD-0005 (entry parser + schema, HLD §2) — IN FLIGHT under its own tree
+    (`DD-0005.plan` + a–i) and issues #23/#24 (parallel session). This plan
+    coordinates; it does not re-plan or duplicate that tree.
+  - DD-0006 (collateral graph edges + checks, HLD §3/§4) — no doc, no plan, no
+    issues. Takes it from approved HLD content → `docs/DD-0006.md` → human
+    signoff → issues → slice tree → execution.
+  - DD-0007 (pack format + `dod pack` audit, HLD §5) — same, gated behind
+    DD-0006's evidence-resolver pin and DD-0004's cli.py closeout.
+- Method follows the repo precedent (DD-0004/DD-0005): index plan → human
+  rulings on the gap table → DD doc written and reviewed → slice-tree files
+  materialize → execute in small verifiable slices. Slice `.plan` files for
+  DD-0006/0007 are deliberately NOT written yet — the gaps below change doc
+  content (module names, check count, entry-input path), and writing slices
+  on guessed surfaces is what the gap-first process exists to prevent.
+
+Requirements (binding — carried from the approved chain)
+- Every message carries the 3 bits (HLD-0001 §9.3); collateral errors carry
+  `path:line` + entry index (HLD-0002 §8.1); pinned texts render verbatim.
+- Determinism: entries processed in (file, index) order; no timestamps in
+  output (HLD-0002 §8.5); findings inherit HLD-0001 §9.2 sorting.
+- Closed command surface: `check`/`trace`/`init`/`pack`/`version` only (HLD-0001
+  §4; DD-0004 G1). `dod pack <file>` is pre-authorized by HLD-0001 §4's row
+  (0 deliverable / 1 refuse / 2 bad path). No `dod validate`, no new edge
+  types, no pack check registration — the pack audit is a command, not a
+  registered check (HLD-0002 §5).
+- Append-only is a role duty; `dod` has no git access and never polices
+  history (HLD-0002 §2.2). Corrections are superseding entries, not edits.
+- STD-0001 binding; tests in `tests/unit/`, `tmp_path` only, no `conftest.py`;
+  `# Trace: DD-xxxx §N` on every public unit; "why" comments on non-trivial
+  functions.
+- Read-only boundaries: DD-0001 (done), DD-0002 (done — read as reference),
+  DD-0003/DD-0004/DD-0005 (in flight). Specifically: no `GateContext` edit, no
+  `cli.py` edit before DD-0004 slice i, no `collateral.py`/`collateral_schema.py`
+  edit before the DD-0005 session closes them.
+- Commits `<type>: <summary> (REQ-xxxx)`; one commit per slice; push-to-main
+  allowed (user direction 2026-11-07). Agents inform; never sign off gates.
+- Gates from the project venv: `.venv/bin/python -m pytest -q`,
+  `ruff check src tests scripts`, `mypy`, `scripts/check_specs.py`. Re-check
+  the baseline at every slice start (parallel sessions active — it moves).
+
+Decisions (settled — do not relitigate)
+- HLD-0002 §9's split is approved (HLD signoff 2026-11-07, issue #10):
+  DD-0005 = parser + schema (§2); DD-0006 = edges + four checks (§3/§4);
+  DD-0007 = pack format + `dod pack` + CLI registration (§5).
+- DD-0005's API is pinned and human contract-reviewed 2026-12-20:
+  `CollateralError(.loc)`, `Entry(fields, path, line)`, collecting-tuple
+  `parse_entries`, `load_collateral(dir)`, all-errors `validate`. Slices a–f
+  committed (`eaf00ed`, `68ac395`, `5701f93`, `1fd9d7b`, `e45f82a`, `4c6ef13`);
+  g–i owned by the parallel session.
+- DD-0002 is complete (`77d8ca9`): `EDGE_TYPES` reserves
+  `entry_supports (ENTRY→REQ)` / `entry_evidence (ENTRY→CODE)`;
+  `TraceGraph.build(ws, trace_sources=())`, `reachable()`, `edges()`,
+  `orphans()` are available — DD-0006's graph dependency is satisfied.
+- DD-0003's registry API is pinned (doc + slices a–f landed): `Check.run(ctx)
+  -> CheckResult`, `register()` (duplicate id crashes), `register_all()` called
+  by the CLI; `GateContext` carries `ws/graph/specs/code` — it carries NO
+  entries field (consequence: gap G8).
+- `cli.py` already reserves `dod pack` as a placeholder returning exit 2 with
+  a §9.3 message ("pack audit lands with DD-0007") — DD-0007 REPLACES the
+  placeholder; it does not add a new command or touch the tree shape.
+- Master-plan naming: this file is `REQ-0002.plan` (sibling of `REQ-0001.plan`,
+  the repo's only master-plan convention). REQ-0002 is the collateral REQ;
+  HLD-0002's decomposition is this plan's core. Per-DD trees hang underneath;
+  DD-0005's tree stays standalone (its session's property).
+
+## Decomposition status
+
+| DD | Covers (HLD-0002) | Code surface | Doc | Plan tree | Issues | State |
+|---|---|---|---|---|---|---|
+| DD-0005 | §2 entry format + schema | `collateral.py`, `collateral_schema.py` | `docs/DD-0005.md` (amended, human-reviewed 2026-12-20) | `DD-0005.plan` + a–i | #23/#24 | in flight (parallel; a–f committed, g–i pending) |
+| DD-0006 | §3 edges + §4 checks (+ §8 errors) | new module (name: G1) | none — write next | none — after rulings | none — create (G9) | blocked on G1/G3/G8/G9 rulings |
+| DD-0007 | §5 pack format + `dod pack` | new module (name: G2) + `cli.py` (only after DD-0004-i) | none | none | none — create (G9) | blocked on G2/G5/G6 + DD-0006 resolver pin |
+
+## Contract gaps (resolve by human ruling; then slice trees + docs)
+
+| # | Gap | Recommendation |
+|---|---|---|
+| G1 | **DD-0006 module name.** HLD §9 assigns "M3, M4" but no module name exists; precedent is one concern per new module (`trace.py`, `index.py`, `collection.py`, `codescan.py`). | `collateral_checks.py` (new module; `collateral.py` stays parser/schema-only; `gates/checks.py` stays DD-0003's). [human] |
+| G2 | **DD-0007 module name.** Pack parsing + audit need a home; `cli.py` is DD-0004's and read-only until their closeout. | `pack.py` (the HLD calls the artifact a pack; audit logic lives beside the parser). [human] |
+| G3 | **`dod.collateral.empty` is a fifth check, not in §4's table.** HLD §8.2 defines the id, severity (WARN), and exact message ("no collateral entries found — if entries exist, check the '+++' fences; otherwise delete the file"); §4 lists only schema/evidence/coverage/tag-resolve. | Register five checks: the four from §4 + `dod.collateral.empty` (W). [human confirm — mechanical] |
+| G4 | **HLD-0002 §6 (roles) is unassigned in §9.** Every-role collateral duty line + the new Compiler role edit `roles/*/SKILL.md` — but no `roles/` dir exists; the role catalog is issue #12 (open, ready-for-agent), linted by DD-0003 RL001. | Record-only handoff to #12: the collateral DDs ship code only (matches DD-0005's "library surface only" scope note). Compiler-role behavior is enforced by `dod pack`'s exit codes, which ship with DD-0007. [human confirm] |
+| G5 | **`dod pack` CLI lands in DD-0004's file.** Replacing the placeholder means editing `cli.py`, which the DD-0004 session owns until its slice i (G10/G11 rulings still pending there per human_actions §5). | DD-0007's CLI slice is its LAST slice (h), landing only after DD-0004 slice i closes; until then DD-0007 is library-only (audit function). No `cli.py` edit before that — no exceptions. [human confirm — protocol] |
+| G6 | **Evidence-resolution sharing.** `dod pack` refuses on "an evidence link is stale" (HLD §5) — same resolution logic as DD-0006's `dod.collateral.evidence` check. | DD-0007 imports DD-0006's resolver (single implementation); ordering consequence: DD-0006 doc is written and resolver-pinned BEFORE DD-0007 doc. [mechanical — pin in DD-0007 doc] |
+| G7 | **No CI config exists in the repo.** HLD §5 ("CI runs `dod pack` on every pack") and §7 ("CI runs `dod check collateral` on every run") have no landing spot. | Record-only: CI wiring is a human/infra decision, not a DD-0006/0007 code concern. Nothing in either DD blocks on it. [record-only] |
+| G8 | **How collateral checks obtain entries.** `GateContext` (DD-0003 §1) carries `ws/graph/specs/code` — no entries field, and it is read-only while DD-0003 is in flight. Its own comment says "collateral deferred until DD-0005 registers". | Checks self-load: each check derives the collateral dir from `ctx.ws` and calls DD-0005's `load_collateral` (collecting shape already pinned); no `GateContext` edit. [human confirm — mechanical] |
+| G9 | **Issue structure for the new work.** Stage-5 pairs exist for DD-0001..0005 only (#15–#24); DD-0006/0007 have none, and their docs need a Stage-4 signoff (the #10 batch covered DD-0001..0005 only). Next free numbers: #30+. | #30 = Stage-4 design signoff for `DD-0006.md` + `DD-0007.md` (batch pattern of #10); #31/#32 = DD-0006 tests/implementation pair; #33/#34 = DD-0007 pair. #30 created when the first doc is posted for review; pairs at doc signoff. [human confirm] |
+| G10 | **Coverage check's "integrated REQ" query.** HLD §4 defines integrated = REQ reachable from ≥1 source file via REQ→HLD→DD→code edges (HLD-0001 §3.1 edges 4/5/7). DD-0002's `reachable()`/`edges()` are landed — direction semantics must be verified against the doc at writing time, not guessed. | Mechanical: DD-0006 doc pins the exact query against the landed `trace.py` surface. [mechanical — pin in doc] |
+| G11 | **Carried handoff status.** DD-0005 slice-a's record-only items: spec-header drift → CLOSED by #29 (`e258044` + signoff `681256b`); HLD-0002 §2.1 orphan file front-matter → still owed to `human_actions.md` at the DD-0005 session's slice i. | Note for the DD-0005 closeout; this plan takes no action. [record-only] |
+
+## Slice taxonomy sketches (materialize as `DD-0006a–i.plan` / `DD-0007a–i.plan` AFTER doc signoff)
+
+DD-0006 (edges + checks; test anchor UC-0004 S4 + UC-0005 S3):
+
+| Slice | Deliverable | Commit shape |
+|---|---|---|
+| a | Write `docs/DD-0006.md` — design against HLD §3/§4/§8 + pinned dependency APIs; module per G1; five checks per G3; self-load per G8; coverage query per G10; 3-bit message table. Human reviews before any code (Stage-4 signoff, #30). | `docs:` |
+| b | Skeletons: module per G1 — TraceSource emission + check classes, `NotImplementedError` bodies, signatures per doc | `feat:` |
+| c | Failing tests — edges: `entry_supports` from `tags:` REQ members; `entry_evidence` from `evidence:` paths; forward-orphan REQ tag → FAIL | `test:` |
+| d | Implement edge extraction | `feat:` |
+| e | Failing tests — `schema`/`evidence`/`tag-resolve`/`empty` checks: exact 3-bit texts, `path:line`, (file, index) order | `test:` |
+| f | Implement the four non-coverage checks | `feat:` |
+| g | Failing tests — `coverage`: integrated-REQ reachability; zero entries → WARN naming the REQ; missing `docs/collateral/` → flag every integrated REQ, no crash | `test:` |
+| h | Implement coverage | `feat:` |
+| i | Closeout: flip statuses, close #31/#32 with audit comments, update plans, push | `docs:` |
+
+DD-0007 (pack + `dod pack`; test anchor UC-0005 S4):
+
+| Slice | Deliverable | Commit shape |
+|---|---|---|
+| a | Write `docs/DD-0007.md` — pack parsing (claim list items + `<!-- Collateral: COL-xxxx; Evidence: ... -->` or `[unverified]` suffix), mechanical audience mapping (§5), audit verdicts (pass/refuse/exit-2), CLI replaces DD-0004's placeholder; resolver reuse per G6. Human reviews (#30). | `docs:` |
+| b | Skeletons: `pack.py` per G2 — parser + audit, `NotImplementedError` bodies | `feat:` |
+| c | Failing tests — pack parsing: claim lines, missing citations, `[unverified]` marks, malformed/unparseable pack | `test:` |
+| d | Implement parsing | `feat:` |
+| e | Failing tests — audit: resolvable COL + resolving evidence → pass; claim lacking both / nonexistent entry / stale evidence → refuse 1 naming each offending line + source entry; bad path → exit 2 | `test:` |
+| f | Implement audit | `feat:` |
+| g | Failing tests — CLI: `dod pack <file>` exit codes + §9.3 messages | `test:` |
+| h | Implement CLI wiring — ONLY after DD-0004 slice i (G5); replaces the exit-2 placeholder | `feat:` |
+| i | Closeout: flip statuses, close #33/#34, update plans, push | `docs:` |
+
+Order: DD-0006 doc → human review → DD-0006 issues + slice tree → DD-0006
+execution (soft-gated: DD-0003 slice i + DD-0005 slices g–h landed; re-check
+baseline at start) → DD-0007 doc (needs DD-0006's resolver pin) → review →
+issues + tree → execution (CLI slice hard-gated on DD-0004 slice i). Doc
+WRITING for DD-0006 may start immediately after the G1/G3/G8/G9 rulings —
+all its content sources are approved and its dependency APIs are landed.
+
+Work State
+Completed
+- HLD-0002 approved 2026-11-07 (#10); its §9 DD split is the governing
+  decomposition — settled.
+- DD-0005: doc amended to the value-signal schema (`eaf00ed`), human contract
+  review complete 2026-12-20 (`0af904c`); slices a–f committed (parser +
+  schema live: `1fd9d7b`, `4c6ef13`); loader (g–h) + closeout (i) owned by the
+  parallel session.
+- DD-0002 complete (`77d8ca9`) — `entry_supports`/`entry_evidence` +
+  `reachable()` landed; DD-0006's graph dependency satisfied.
+- Spec-header drift (UC-0004/0005) closed: #29, rewrite `e258044`, Stage-3
+  signoff recorded `681256b` — this also closes DD-0005 slice-a's handoff item.
+- This master plan written (plan-0002 session, 2026-12-20).
+
+Active (parallel sessions — NOT this plan's to execute)
+- DD-0005 slices g–i (#23/#24); working tree held `tests/unit/test_collateral_schema.py`.
+- DD-0003 slices g–i (#19/#20); tree held `DD-0003.plan`, `DD-0003g.plan`,
+  `docs/DD-0003.md`.
+- DD-0004 slices b–i (#21/#22); G10/G11 human rulings pending (human_actions §5);
+  local commit `71e013f` unpushed at plan time.
+
+Blocked
+- This plan's execution: G1–G5, G8, G9 await human rulings. Until then no
+  DD-0006/0007 doc, issue, or slice file is written (gap-first precedent).
+
+Next Move
+1. Human rules on G1–G5, G8, G9 (recommendations stated above; G6/G7/G10/G11
+   are mechanical or record-only and need no ruling).
+2. Write `docs/DD-0006.md` (slice-a shape: design against HLD §3/§4/§8 +
+   landed dependency APIs; every pin cites its source §). Post for review;
+   create #30; on signoff create #31/#32 and post the breakdown comments.
+3. Materialize `DD-0006a–i.plan` after the doc review (index → gaps → slice
+   tree precedent), then execute per the sketch — re-check the baseline first.
+4. Write `docs/DD-0007.md` once DD-0006's resolver is pinned; same drill
+   (#30 review, #33/#34, `DD-0007a–i.plan`).
+5. Never stage parallel-session files; re-check `git status` +
+   `git log origin/main..HEAD` before every commit/push.
+
+Relevant Files
+- docs/HLD-0002.md — governing content: §2 (format, DD-0005), §3 (edges),
+  §4 (checks), §5 (pack + `dod pack`), §6 (roles → #12), §8 (errors),
+  §9 (the split), §10 (coverage map).
+- docs/DD-0005.plan + DD-0005a–i.plan — DD-0005's live tracker (parallel
+  session); read for API pins, do not edit.
+- docs/DD-0002.md / src/dod/trace.py — EDGE_TYPES, TraceGraph surface (done;
+  read-only reference for DD-0006's edges + coverage query).
+- docs/DD-0003.md / src/dod/gates/ — registry API (Check/CheckResult/register/
+  GateContext); in flight, read-only.
+- docs/DD-0004.md / src/dod/cli.py — closed command tree; `dod pack`
+  placeholder; in flight, read-only until their slice i.
+- docs/HLD-0001.md §4 (command table incl. the `dod pack` row), §9.3 (messages);
+  docs/ARCH-0001.md §7 ("claims carry receipts"); REQ-0002.md FR-1..4.
+- human_actions.md — parallel-session-owned human task list (NOT edited here).
+
+Important Context
+- Baseline moves constantly (three parallel sessions); every slice re-checks
+  `pytest -q` / ruff / mypy / check_specs at start and compares before/after.
+- Parallel-session files observed at plan time (never stage): `DD-0003.plan`,
+  `DD-0003g.plan`, `docs/DD-0003.md`, `tests/unit/test_collateral_schema.py`
+  (modified); `71e013f` (unpushed local commit).
+- human_actions.md is maintained by the parallel session; its item 1 is stale
+  (#10 closed per REQ-0001.plan) and its item 5 holds DD-0004's G10/G11 —
+  neither is this plan's to fix.
+- `gh` has thrown transient 401s twice (2026-12-19, 2026-12-20) despite
+  `gh auth status` showing valid; retry once before concluding auth is broken.
+- No CI config exists in the repo (G7) — HLD's "CI runs…" clauses are aspirational
+  until a human wires it; no DD blocks on it.
+- Naming (REQ-0001.plan, 2026-11-07): `dod` = the tool; `sdlc` = the generic
+  process only. Commit suffix here is (REQ-0002) — the collateral chain's REQ.
