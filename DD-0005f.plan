@@ -2,7 +2,7 @@
 id: DD-0005f
 kind: dd
 title: "DD-0005f — Implement validate (schema checks + cross-entry uniqueness, all errors)"
-status: planned
+status: in-progress
 ---
 
 # DD-0005f — Green: `validate` (issue #24, part 2)
@@ -83,3 +83,132 @@ the suite exactly at the pre-slice baseline (no NEW failures).
 
 ## Work state
 - planned (2026-12-19) — written from the DD-0005.plan index; not executed.
+- in-progress (2026-12-20) — `validate` implemented DD-literally; 49 of 56
+  reds green; 7 pins proven unsatisfiable (test-file defects, not
+  implementation defects); status NOT flipped to done — exit gate unmet,
+  human ruling required. Details below.
+
+### Preconditions (verified, verbatim)
+- Baseline at HEAD `ef5049c`, tree clean: `56 failed, 217 passed in 0.37s`.
+  All 56 FAILED lines in `tests/unit/test_collateral_schema.py`; all
+  behavioral reds `NotImplementedError: DD-0005f: validate (DD-0005 §4)`;
+  0 collection errors (slice-b skeleton intact — no fix needed).
+- Baseline ruff/mypy/check_specs all green before starting.
+
+### Implementation (src/dod/collateral_schema.py, 390 lines)
+- Constants: `_ALLOWED_KEYS` (§3 order: id, kind, claim, tags, evidence,
+  verified, date, supersedes), `_VALID_KINDS` (§6 pinned order:
+  selling-point, pro, con, caveat, competitive, demo), `_REQUIRED_KEYS`
+  (id, kind, claim, tags), `_MISSING_KEY_STEPS` (unpinned next-step text
+  per required key), fullmatch regexes `_ID_RE` `COL-\d{4}`, `_REQ_RE`
+  `REQ-\d{4}`, `_UC_RE` `UC-\d{4}`, `_SLUG_RE` `[a-z][a-z0-9-]*`,
+  `_DATE_RE` `\d{4}-\d{2}-\d{2}` (repo `\d` style; shape-only — calendar
+  validity is not pinned in §6 and was not invented).
+- Helpers: `_malformed(loc, number, reason, step)` builds the §6 3-bit
+  message in one place (`"{loc}: entry {number} is malformed ({reason}) —
+  {step}"`, em dash U+2014); `_scalar(entry, number, errors, key)` defends
+  scalar fields given list values (collected error, no raise);
+  `_check_entry(entry, number, errors, seen_ids)` runs the per-entry check
+  chain in order: missing required keys → unknown keys (insertion order) →
+  id format → id uniqueness (inline, registers format-valid ids only;
+  duplicate error attaches at the SECOND occurrence naming the first
+  `path:line`) → kind → claim → tags (member grammar in list order, then
+  ≥1-REQ rule) → evidence → verified → honesty rule → date → supersedes.
+- Honesty rule: fires when `verified == "true"` and evidence absent or
+  `== ""`; the evidence-format check is separate (two rules, two
+  violations — §4 collect-all).
+- Public `validate(entries) -> list[CollateralError]` with
+  `# Trace: DD-0005 §3, §4`; module docstring records collect-don't-raise,
+  determinism (insertion-ordered dicts/lists only), and the
+  unpinned-wording discipline. No early returns, no exceptions for
+  content, no `sys.exit`.
+- Verified: determinism 20/20 identical outputs on adversarial
+  multi-violation input; no-crash sweep of 5 adversarial entries → 26
+  errors collected, zero exceptions.
+
+### Gates (verbatim, run 2026-12-20 after implementation)
+- `.venv/bin/python -m pytest` → `7 failed, 266 passed in 0.20s`
+  (baseline was `56 failed, 217 passed in 0.37s`; 49 reds green, 2 data
+  pins still green, 0 NEW failures; exit code 1).
+- `.venv/bin/ruff check src tests scripts` → `All checks passed!`
+- `.venv/bin/mypy` → `Success: no issues found in 16 source files`
+- `.venv/bin/python scripts/check_specs.py` →
+  `GATE PASS: 6 specs parse, all cover happy+edge+failure, all scenarios
+  tagged and structured`
+- The 7 FAILED lines (verbatim):
+  - `tests/unit/test_collateral_schema.py::test_validate_invalid_kind_message_names_value_and_allowed_set[Feature]`
+  - `tests/unit/test_collateral_schema.py::test_validate_invalid_kind_message_names_value_and_allowed_set[selling_point]`
+  - `tests/unit/test_collateral_schema.py::test_validate_invalid_kind_message_names_value_and_allowed_set[pro-con]`
+  - `tests/unit/test_collateral_schema.py::test_validate_bad_tag_member_message_names_value_and_expected_form[REQ-1]`
+  - `tests/unit/test_collateral_schema.py::test_validate_bad_tag_member_message_names_value_and_expected_form[req-0001]`
+  - `tests/unit/test_collateral_schema.py::test_validate_bad_tag_member_message_names_value_and_expected_form[Feature]`
+  - `tests/unit/test_collateral_schema.py::test_validate_collects_every_error_in_entry_order_never_stops_at_first`
+
+### The 7 unsatisfiable pins — proof and ruling options (STOP-and-report)
+All 7 are in the slice-e test file (READ-ONLY here). No DD-conforming
+implementation can pass them; each is a test-file defect. Tests were NOT
+edited; no rule was invented to force them green.
+
+- **A (3 pins, kind-template):** the test builds the expected message with
+  `BAD_KIND_13.format(value=kind)`, which hardcodes `trace-graph.md:13`,
+  but the fixture uses the `_valid(...)` default `line=12`, and the same
+  test asserts `loc == f"{PATH}:12"`. Every §6 message begins with the
+  entry's own loc, so expected message and expected loc contradict each
+  other. Ruling options: (1) fixture should use `line=13` (or the template
+  should be parameterized on the fixture's line); (2) re-pin.
+- **B (3 pins, tags-template):** `BAD_TAGS_MEMBER_14` hardcodes `:14`
+  against a line-12 entry; the same test asserts `loc == ":12"`.
+  Same shape defect as A. Additionally, the `[req-0001]` case
+  contradicts the amended DD: `"req-0001"` FULLMATCHES the pinned
+  feature-slug grammar `^[a-z][a-z0-9-]*$` (regex-verified), so per §3/G8
+  it is a VALID tag member and must NOT error; the test's own comment
+  ("G8: ^[a-z][a-z0-9-]*$ starts lower-case") misstates the grammar.
+  Ruling options: (1) change the test value to something the grammar
+  rejects (e.g. `REQ-0001`-as-member is already covered by `[REQ-1]`; a
+  member like `Feature` covers case); (2) amend DD §3/G8 if lower-case
+  REQ-lookalikes are truly meant to be rejected — that is an intent
+  change for the human, not for this slice.
+- **C (1 pin, all-errors):** all four fixture entries carry `id: COL-0001`
+  (the `_valid` base includes it), so DD-conforming cross-entry uniqueness
+  correctly adds 3 duplicate-id errors → `len(errors) == 7`, but the test
+  asserts `== 4` with an exact 4-loc list. The test's own comment ("one
+  violation per entry keeps the expected order unambiguous") shows the
+  intent — distinct ids in the fixture would make this pin pass against
+  the current implementation. Ruling option: fix the fixture ids.
+
+### Chosen UNPINNED texts (flagged for human review — never silently invented)
+Per §6, unpinned wording follows the 3-bit template (loc, value, allowed
+set/form, next step). Every text below was chosen by this slice and is
+offered for human review; any change flows doc → test → code.
+- missing `id` → step: `add 'id: COL-NNNN'`
+- missing `kind` → step: `add 'kind: <one of selling-point, pro, con,
+  caveat, competitive, demo>'`
+- missing `tags` → step: `add 'tags: [REQ-NNNN, ...]'`
+- tags without a REQ member → reason: `tags [{members}] has no REQ-NNNN
+  member`; step: `add at least one REQ-NNNN tag, e.g. REQ-0001`
+- tags not a list → reason: `tags must be a list, got '{value}'`; step:
+  `write the tags as a flow list, e.g. tags: [REQ-0001]`
+- non-boolean verified → reason: `verified '{value}' is not 'true' or
+  'false'`; step: `write verified: true or verified: false — or remove
+  the field (it defaults to false)`
+- empty/whitespace claim → reason: `claim is empty or whitespace-only`;
+  step: `replace it with the one-sentence claim`
+- bad date → reason: `date '{value}' is not an ISO date YYYY-MM-DD`;
+  step: `write the date as YYYY-MM-DD, e.g. 2026-11-07`
+- bad supersedes → reason: `supersedes '{value}' does not match COL-NNNN`;
+  step: `write the full 4-digit id, e.g. COL-0007`
+- bad evidence → reason: `evidence '{value}' is not a repo-relative path`;
+  step: `write the path to the committed report or log, optionally with
+  #anchor`
+- scalar field given a list → reason: `{key} must be a single value, not
+  a list`; step: `write '{key}' as one 'key: value' line`
+§6-pinned texts implemented byte-exact and verified passing:
+missing-claim, unknown-key, duplicate-id, bad-tags-member, bad-kind,
+`verified: true requires evidence`, bad-id.
+
+### Exit gate status
+NOT met. The gate ("slice e green; 0 failed") requires a human ruling on
+the 7 defective pins above (test-file fixes are human-owned; the
+`[req-0001]` case additionally needs a DD §3/G8 ruling). This increment
+is committed DD-literally so the work exists (AGENTS §5); baseline main
+was already 56-failed, so the commit introduces 0 new failures.
