@@ -38,7 +38,7 @@ verifiable slices.
   suite, breaking the "all four gates green at every commit" constraint below;
   a stub keeps the 64 DD-0001 tests running while the new ones fail on
   behaviour. Implementation slices g–i replace the stub bodies.
-- Zero runtime dependencies; stdlib only. Gates use `.venv/bin/python`:
+- Zero runtime dependencies; stdlib only — **overridden by G2-(c) (2026-12-18; ARCH-0001 §8 v4, 2026-12-19)**. Gates use `.venv/bin/python`:
   `pytest -q`, `ruff check src tests scripts`, `mypy`, `scripts/check_specs.py`.
   All four green at every commit.
 - Commits `<type>: <summary> (REQ-0001)`. This supersedes issue #18's

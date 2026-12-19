@@ -20,7 +20,7 @@ else: no graph, no index, no CLI.
   `errors.py`. No edits to any DD-0001 file.
 - Every public unit carries `# Trace: DD-0002 §N`; non-trivial functions
   carry a "why" comment (STD-0001, AGENTS §7).
-- Zero runtime dependencies; stdlib only.
+- Zero runtime dependencies; stdlib only — **overridden by G2-(c) (2026-12-18; ARCH-0001 §8 v4, 2026-12-19)**.
 
 ## Implementation notes
 - `Workspace` resolved from a start path via `discover()`; layout preference

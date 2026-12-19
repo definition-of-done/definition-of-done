@@ -20,7 +20,8 @@ without touching project structure.
 
 ## Requirements
 - REQ-0001 (tooling foundation); `docs/DD-0001.md` §0 (runtime: Python 3.11+,
-  zero runtime dependencies) and §5 (layout).
+  zero runtime dependencies — **overridden by G2-(c) (2026-12-18;
+  ARCH-0001 §8 v4, 2026-12-19)**) and §5 (layout).
 - `pip install -e .` must succeed and `import dod` must work afterwards.
 
 ## Decisions
@@ -60,6 +61,8 @@ without touching project structure.
 - [ ] `pip install -e .` succeeds; `python -c "import dod"` succeeds.
 - [ ] All five modules import cleanly; stubs raise `NotImplementedError`.
 - [ ] `pyproject.toml`: no runtime dependencies; `gherkin-official` in dev
-      extra only; `dod = dod.cli:main` declared.
+      extra only — **overridden by G2-(c) (2026-12-18; ARCH-0001 §8 v4,
+      2026-12-19): the dep moves to runtime at DD-0003 slice i**;
+      `dod = dod.cli:main` declared.
 - [ ] `python scripts/check_specs.py` green.
 - [ ] Commit: `feat: add dod package skeleton (REQ-0001)`.

@@ -77,7 +77,8 @@ section (slice g) is green. Replace the slice-d
    handlers return 0/1/2 only (exit 3+ reserved — HLD §4); no writes (init is
    the only writing command), no network, env reads limited to argv/cwd +
    NO_COLOR/TTY (HLD §8; §3); `# Trace: DD-0004 §N` on every public unit;
-   "why" comments on non-trivial functions; stdlib only.
+   "why" comments on non-trivial functions; stdlib only — **overridden by
+   G2-(c) (2026-12-18; ARCH-0001 §8 v4, 2026-12-19)**.
 
 ## Expected test state
 - Slice g's declared reds flip to GREEN; no test file is edited (the committed
@@ -106,7 +107,7 @@ section (slice g) is green. Replace the slice-d
 - Read-only: DD-0001 done/frozen; DD-0002 + DD-0003 while in flight (docs,
   plans, modules, tests). Import freely; hand anything they need to the human.
 - Never edit outside this slice's declared scope.
-- Zero runtime dependencies; stdlib only.
+- Zero runtime dependencies; stdlib only — **overridden by G2-(c) (2026-12-18; ARCH-0001 §8 v4, 2026-12-19)**.
 - No invented APIs, flags, or messages — every pin traces to `docs/DD-0004.md`,
   `docs/HLD-0001.md`, `DD-0004.plan` (binding API summary / gaps table), or the
   read-only upstream DDs. Unpinned → "gap for human" note, never invention.

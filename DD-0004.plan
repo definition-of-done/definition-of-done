@@ -42,7 +42,7 @@ small verifiable slices. `cli.py` is the only module that calls `sys.exit`
 - **Red = behavioural, never a collection error** (DD-0002b lesson): slice b
   commits stub bodies (`NotImplementedError`, signatures matching the amended
   contract) for `report.py` and `init.py` before any test slice imports them.
-- Zero runtime dependencies; stdlib only. Gates use `.venv/bin/python`:
+- Zero runtime dependencies; stdlib only — **overridden by G2-(c) (2026-12-18; ARCH-0001 §8 v4, 2026-12-19)**. Gates use `.venv/bin/python`:
   `pytest -q`, `ruff check src tests scripts`, `mypy`, `scripts/check_specs.py`.
   No NEW failures at every commit beyond the slice's declared expected reds
   (baseline while DD-0002 is in flight: 64 passed, 14 failed —

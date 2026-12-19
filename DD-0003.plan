@@ -46,10 +46,11 @@ are not built here.
   reason — DD-0001 `1b3ad75`, DD-0002 slices b–f precedent); ruff, mypy and
   check_specs stay green, no previously-green test regresses, and nothing is
   skipped/xfail'd to force green. The flipping slice (e/f/i) restores pytest.
-- Zero runtime dependencies; stdlib only — **overridden by G2-(c) (2026-12-18)**
-  for `gherkin-official`, which lands in pyproject at slice i only after the
-  ARCH-0001 §8 rationale line is human-approved (see Human decisions below;
-  the four gates are unchanged). Gates use `.venv/bin/python`:
+- Zero runtime dependencies; stdlib only — **overridden by G2-(c) (2026-12-18;
+  approved 2026-12-19, ARCH-0001 §8 v4, §13)** for `gherkin-official`, which
+  lands in pyproject at slice i now that the ARCH-0001 §8 rationale line is
+  human-approved (see Human decisions below; the four gates are unchanged).
+  Gates use `.venv/bin/python`:
   `pytest -q`, `ruff check src tests scripts`, `mypy`, `scripts/check_specs.py`
   — all four green at every commit outside the intentional red phase above.
 - Commits `<type>: <summary> (REQ-0001)`. Test files live in `tests/unit/`
@@ -242,13 +243,19 @@ graph-wide dangling-edge check, mapping-table note).
   message resolves both files from defining modules (`sys.modules` →
   `__file__`); crash note pins `ctx.ws.root` per the test (both recorded in
   code why-comments).
+- 2026-12-19 (ARCH v4 + doc sweep): human approved the ARCH-0001 amendment —
+  committed as v4 (§8 runtime `gherkin-official`, §11 Q2 resolved, new §13);
+  DD-0001 §1 rewritten as first-class design (§9 revision row); zero-deps
+  constraint lines swept across the plan trees with supersession markers.
+  check_specs GATE PASS. The pyproject dep declaration remains slice i's job.
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
-   drafted — awaiting human signoff (precondition for the pyproject dep at
-   slice i). G14 awaiting human confirm.
+   DONE — committed as v4 2026-12-19 (human signoff: §8 rationale line, §11 Q2
+   resolved, new §13; DD-0001 §1 rewritten same day; plan trees swept). G14
+   awaiting human confirm.
 2. ~~b~~ DONE `3fa56a4` + fix `06e19cc`. ~~c~~ DONE `7c98796`. ~~d~~ DONE
    `dde69a9`. ~~e~~ DONE `0bf2ffa`. Next: slice f (implement scanner), then
    g → h → i; re-check DD-0002's work state before slice i anyway.
-3. The `gherkin-official` dep lands in pyproject at slice i only after ARCH
-   signoff; #19/#20 stay open until slice i closes them.
+3. The `gherkin-official` dep lands in pyproject at slice i — ARCH signoff DONE
+   2026-12-19 (v4, §13); #19/#20 stay open until slice i closes them.

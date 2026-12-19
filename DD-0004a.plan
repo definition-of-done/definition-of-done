@@ -121,7 +121,7 @@ DD-0002's in-flight `test_collection.py`/`test_trace.py`).
   DD-0002 + DD-0003 while in flight (docs, plans, modules, tests). Import
   freely; any change they need is recorded and handed to the human.
 - Never edit outside this slice's declared scope (`docs/DD-0004.md` only).
-- Zero runtime dependencies; stdlib only.
+- Zero runtime dependencies; stdlib only — **overridden by G2-(c) (2026-12-18; ARCH-0001 §8 v4, 2026-12-19)**.
 - No invented APIs, flags, or messages — every pin traces to `docs/DD-0004.md`,
   `docs/HLD-0001.md`, `DD-0004.plan` (binding API summary / gaps table), or the
   read-only upstream DDs. Unpinned → "gap for human" note, never invention.

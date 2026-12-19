@@ -20,7 +20,8 @@ bodies; signatures stay as pinned.
 - Determinism is contractual: nodes sorted by id; edges by (type, frm, to);
   JSON keys sorted; no timestamps, no dict-order leakage (HLD §9.2).
 - `# Trace: DD-0002 §N` on every public unit; "why" comments on non-trivial
-  functions. Zero runtime dependencies.
+  functions. Zero runtime dependencies — **overridden by G2-(c) (2026-12-18;
+  ARCH-0001 §8 v4, 2026-12-19)**.
 
 ## Implementation notes
 - Errors module-local: `TraceBuildError(DodError)` (duplicate id),
