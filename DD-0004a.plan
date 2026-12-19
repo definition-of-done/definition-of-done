@@ -2,7 +2,7 @@
 id: DD-0004a
 kind: dd
 title: "DD-0004a — Doc amendments: resolve G1–G9 in docs/DD-0004.md"
-status: planned
+status: done
 ---
 
 # DD-0004a — Doc amendments (docs-only slice)
@@ -129,3 +129,18 @@ DD-0002's in-flight `test_collection.py`/`test_trace.py`).
 
 ## Work state
 - planned (2026-12-18) — written from the DD-0004.plan index; not executed.
+- 2026-12-19: executed — `docs/DD-0004.md` amended in `4b674dd` (single-file
+  scope held): G1–G9 resolved inline with a new §8 revision log (decision +
+  reason + rejected alternative each); §6's exit-70 sentence deleted; §1–§6
+  aligned with the resolutions; HLD §4 `dod init` row amendment recorded as
+  landed (`9489dc8`); DD-0005's `dod validate` hand-off recorded closed by
+  `eaf00ed`; swapped Traces-to parentheticals fixed. Two NEW gaps found while
+  amending and carried for the human in §8: **G10** (stage argument shape —
+  HLD §4 positional group names vs `RunOptions.stage: int` vs old `--stage`
+  flag vs UC-0001 S4's `--stage N`; mapping pinned nowhere — blocks g/h stage
+  argv) and **G11** (`render_json`'s `started_ms` parameter vs its
+  `duration_ms` output field; derivation unpinned — blocks e/f JSON golden).
+  Gates at commit: pytest exit 0 — suite fully green (baseline moved from
+  65R/40F as the parallel session's reds landed), ruff clean, mypy 14 files,
+  check_specs GATE PASS. DoD checklist satisfied; status flipped by the
+  bookkeeping commit.

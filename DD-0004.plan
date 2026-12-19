@@ -154,14 +154,27 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   output shape is pinned nowhere (HLD §4 "Print graph" vs DD-0002 §3's
   per-node `explain`); slices g/h pin only the pinned surface and wait for a
   human pin before rendering plain-trace output.
+- 2026-12-19: the trace-shape gap above is RESOLVED — human approved the shape
+  as-is, pinned in HLD-0001 §3.3/§4 (`190c938`), recorded in DD-0004 §8.
+- 2026-12-19: slice a executed — `docs/DD-0004.md` amended (`4b674dd`): G1–G9
+  resolved inline + §8 revision log; exit-70 deleted; HLD §4 init row recorded
+  landed (`9489dc8`); DD-0005 hand-off closed by `eaf00ed`. New human gaps in
+  DD-0004 §8: **G10** (stage argument shape — blocks g/h stage argv) and
+  **G11** (`render_json` `started_ms` vs `duration_ms` — blocks e/f JSON
+  golden). Baseline fully green at slice-a commit (pytest exit 0; the
+  parallel session's reds landed). b-report gate verified OPEN 2026-12-19:
+  `from dod.gates import Finding, CheckResult` succeeds (`0bf2ffa`); both b
+  stages executable, b-init first.
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
 2. ~~Write slice plans a–i~~ — done 2026-12-18 (`5e87b15`); ~~post the
    breakdown to #21/#22~~ — posted 2026-12-18 (gh auth restored).
-3. Execute: slice a (doc amendments incl. G6/G7/G9 pins), then b-init → c → d
-   (init/version — unblocked once a lands), b-report + e/f when the DD-0003
-   skeleton lands, g/h when DD-0002 + DD-0003 land, i closeout.
+3. ~~Execute: slice a~~ — done 2026-12-19 (`4b674dd`). Next: b-init →
+   b-report (gate verified OPEN 2026-12-19) → c → d (init/version path), then
+   e/f (gate open; G11 human ruling needed before the JSON golden), then g/h
+   (verify DD-0002 g–i + DD-0003 gates landed at execution; G10 human ruling
+   needed before stage argv), then i closeout.
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
    plain `dod trace` output shape approved as-is and pinned in HLD-0001
    §3.3/§4 (amendment note in the doc). Slice a records it in DD-0004 §8;

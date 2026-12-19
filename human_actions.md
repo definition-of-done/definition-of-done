@@ -76,5 +76,26 @@ linked artifacts, comment `approved` (or objections — they get fixed and re-re
 
 Human approved the proposal as-is in session. HLD-0001 amended: §3.3 pins the
 forward trace forest + `unattached:` section + `--json` payload; the §4 trace
-row cites it. Slice a records the amendment in the DD-0004 §8 revision log;
-slices g/h pin the approved shape in their red tests.
+row cites it. Slice a recorded the amendment in the DD-0004 §8 revision log
+(`4b674dd`); slices g/h pin the approved shape in their red tests.
+
+## 5. Two new contract gaps — DD-0004 G10/G11 (need your ruling)
+
+Found while executing slice a; recorded in `docs/DD-0004.md` §8 (`4b674dd`).
+Both block slices; neither may be guessed (AGENTS §8.8 — no invented APIs).
+
+- **G10 — stage argument shape.** Sources contradict: HLD §4 pins a
+  positional `[stage]` with group-name values (`req`, `uc`, `spec`, `design`,
+  `code`, `collateral`, `all`); `RunOptions.stage` is `int | None` (DD-0003
+  §1 — AGENTS stage numbers); the old DD-0004 §6 carried a `--stage` flag
+  row; G5's resolution wording says `dod check --stage`; UC-0001 S4 (locked
+  Gherkin) says `dod gate --stage N`. The group-name → stage-number mapping
+  is pinned nowhere. **Ask:** rule on the value shape (group name vs stage
+  number; positional vs flag) and the mapping table, or which source wins.
+  **Blocks:** slices g/h stage argv.
+- **G11 — `render_json` timing parameter.** DD-0004 §3's signature takes
+  `started_ms` (slice h plan: "measured at command start"); the SchemaVersion
+  1 payload emits `duration_ms`. Deriving a duration from a passed-in start
+  time requires a second clock read somewhere — unpinned. **Ask:** rule on
+  the derivation (who reads the end clock), or change the signature.
+  **Blocks:** slices e/f JSON golden.
