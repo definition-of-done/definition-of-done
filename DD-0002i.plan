@@ -2,7 +2,7 @@
 id: DD-0002i
 kind: dd
 title: "DD-0002i — Implement index.py (green f) and close out DD-0002"
-status: todo
+status: done
 ---
 
 # DD-0002i — Implement `src/dod/index.py` + closeout (issue #18, part 3)
@@ -32,17 +32,41 @@ audit comments, everything pushed.
   Collateral column all `—` until DD-0005.
 
 ## Closeout checklist
-- [ ] Full suite green: `.venv/bin/python -m pytest -q` (64 + all DD-0002
-      tests); `ruff check src tests scripts`; `mypy`;
-      `scripts/check_specs.py` GATE PASS.
-- [ ] `DD-0002.plan` status → done with true commit list; slices b–i work
-      states updated (honest records, DD-0001 lessons applied — no false
-      "done" claims).
-- [ ] `docs/DD-0002.md` §10 revision log complete (slice a entries verified).
-- [ ] Push to main; close #17 and #18 with audit comments listing commits and
-      gate results (DD-0001 closeout pattern).
-- [ ] Commit(s): `feat: index renderer and sync (REQ-0001)`, then
-      `docs: close out DD-0002 plans and revision log (REQ-0001)`.
+- [x] Full suite green at closeout: `.venv/bin/python -m pytest -q` →
+      FAILED=0, ERROR=0 (measured 2026-12-19 after `77d8ca9`). DD-0002's own
+      70 tests (14 collection + 40 trace + 16 index) all green; `ruff`,
+      `mypy` (12 files), `check_specs.py` GATE PASS. Honest note: at slice-i
+      implementation time the only reds were the parallel session's DD-0005
+      codescan suite (intentional mid-slice red); it went green in their own
+      commits before this closeout was measured.
+- [x] `DD-0002.plan` status → done with the true commit list below; slices
+      b–i work states updated as each landed (honest records, no false
+      "done" claims — the one pre-commit audit fix is recorded in
+      DD-0002f.plan).
+- [x] `docs/DD-0002.md` §10 revision log complete: four dated entries —
+      G1–G8 (2026-12-16), G9 (2026-12-16), G10 (2026-12-18), G11
+      (2026-12-18); slice-a entries verified present.
+- [x] Push to main; close #17 and #18 with audit comments listing commits
+      and gate results (DD-0001 closeout pattern).
+- [x] Commits: `feat: index renderer and sync (REQ-0001)` (`77d8ca9`),
+      then `docs: close out DD-0002 plans and revision log (REQ-0001)`.
 
 ## Work state
-- todo
+- 2026-12-19: `src/dod/index.py` implemented `77d8ca9` — all 16 slice-f
+  reds green; sentinel/table-frame private constants (no API §2 does not
+  pin); `_cell` owns sort/dedupe/collapse for every column (hidden-count
+  `(+N)`, exactly-6 no-collapse, `—` empty); row set = `orphans("REQ")` ∪
+  non-dangling REQ-targeting legal edges (built graphs via the node table,
+  seeded G10 graphs via edge flags — dangling targets get no row); the five
+  column derivations follow §2's normative text under G11 (DDs extended by
+  `dd_details_hld` from the row's OWN HLDs; Specs filtered by membership in
+  the row's OWN UCs; Tests = citing files of `test_covers_*` into UCs∪DDs,
+  passed through as the contract data's root-relative paths — render_table's
+  pinned signature receives no Workspace, choice commented at the site);
+  `sync_index` replaces only between sentinels (write iff changed → §5
+  idempotence hook), appends when unpaired-absent, creates when the file is
+  absent, leaves UNPAIRED blocks byte-untouched (repair is DD-0003 §4
+  `--fix`); `index_state` detects ok/unpaired/absent, no Finding text (G3).
+- Closeout measured 2026-12-19: full suite FAILED=0/ERROR=0, ruff/mypy/
+  check_specs green; #17/#18 closed with audit comments (commit list in
+  DD-0002.plan).

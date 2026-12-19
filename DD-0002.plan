@@ -2,7 +2,7 @@
 id: DD-0002
 kind: dd
 title: "DD-0002 — Trace graph and index (index plan)"
-status: in-progress
+status: done
 ---
 
 # DD-0002 — Trace graph and index (M3): plan index
@@ -161,8 +161,31 @@ public `EDGE_TYPES` table but M3 collects no role/collateral sources this slice
   (all-zero roll-up renders `reaches nothing`) — flagged for the slice-i
   closeout audit.
 - Next: slice i (`src/dod/index.py` implementation + closeout).
+- 2026-12-19: **slice i done** — `src/dod/index.py` implemented `77d8ca9`:
+  all 16 index reds green; at implementation time the only remaining reds
+  were the parallel session's DD-0005 codescan suite (intentional
+  mid-slice), which went green in their commits before closeout.
+- 2026-12-19: **DD-0002 closed.** Closeout audit: full suite FAILED=0 /
+  ERROR=0 (DD-0002's own 70 tests green), ruff/mypy/check_specs green;
+  §10 revision log verified complete (G1–G11, four dated entries); the
+  slice-h flag (all-zero `reaches nothing` roll-up line) reviewed and
+  accepted as an implementation-level resolution — no test, consumer, or
+  §3 text pins the all-zero case, and pinning it would legislate beyond
+  the contract; it stays documented in DD-0002h.plan. Issues #17/#18
+  closed with audit comments.
+
+## True commit list (DD-0002, verified against git log 2026-12-19)
+- Plan tree: `8bc96d6`; slice a: `674efb8` (G1–G8 amendments), `78ab3b7`
+  (Workspace(root) pin); slice b: `941cb53` (collection stub), `aee367f`
+  (14 reds), records `95bfb21`/`03934da`/`f6150df`; slice c: `03c9bd3`
+  (trace stub), `5e15f48` (13 build reds); G10: `190aa01` + `e351f47`;
+  slice d: `3997245` (14 prose reds), record `48f4714`; slice e: `0c9e533`
+  (13 queries reds), record `966a694`; G11: `cf8ff4e`; slice f: `44d496b`
+  (index stub), `f5da77f` (16 reds), record `25419f0`; slice g: `2961f4b`
+  (collection impl), record `253ffb8`; slice h: `1ffad57` (trace impl),
+  record `9c65aba`; slice i: `77d8ca9` (index impl).
 
 ## Next move
-1. Slice i: implement `src/dod/index.py` (turns f's 16 reds green).
-2. Closeout: full-suite green gate, DD-0002 index status → done, close
-   issues #17/#18 with audit comments, push.
+None — DD-0002 complete. Consumers unblock in order: DD-0003 (checks read
+`self_edges`/graph), DD-0004 (CLI calls `graph.build(ws, trace_sources=...)`
+and `sync_index`).
