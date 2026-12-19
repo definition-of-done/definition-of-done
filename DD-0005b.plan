@@ -2,7 +2,7 @@
 id: DD-0005b
 kind: dd
 title: "DD-0005b — Skeletons: collateral.py + collateral_schema.py stubs"
-status: planned
+status: done
 ---
 
 # DD-0005b — Module skeletons for the red tests (issue #23, prep)

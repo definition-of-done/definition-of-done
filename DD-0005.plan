@@ -2,7 +2,7 @@
 id: DD-0005
 kind: dd
 title: "DD-0005 — Collateral entry parser and schema (index plan)"
-status: planned
+status: in-progress
 ---
 
 # DD-0005 — Collateral entry parser and schema: plan index
@@ -166,6 +166,17 @@ Also recorded in slice a (record-only, no DD-0005 action):
   (https://github.com/definition-of-done/definition-of-done/issues/23#issuecomment-7846498067)
   and #24 (…/issues/24#issuecomment-7846498562) — slice tree + G1/G6 rulings
   + G9 issue-body correction notice (bodies themselves fixed at slice i).
+- 2026-12-19: **slice a done** — `eaf00ed`: `docs/DD-0005.md` §1–§9 amended
+  to the value-signal schema (G1–G10 recorded; §9 revision log added).
+  check_specs GATE PASS; ruff/mypy green at run time. Human review of the
+  amended DD: user directed the build forward 2026-12-19 ("start building
+  DD-0005 / start building tests"); review material is presented with the
+  test results — any change flows doc → test, never test → doc.
+- 2026-12-19: **slice b done** — `68ac395`: skeletons `collateral.py`
+  (`CollateralError`, `Entry`, `parse_entries`, `load_collateral`) +
+  `collateral_schema.py` (`validate`); signatures match amended §2/§4/§5;
+  imports clean, `Entry.loc()` verified; pytest baseline 183 passed
+  (parallel sessions green), ruff/mypy/check_specs green.
 - Working tree held other sessions' uncommitted files during planning
   (`DD-0002*.plan`, `DD-0003*.plan`, `docs/DD-0001.md`, `src/dod/collection.py`,
   `tests/unit/test_artifact.py`) — this plan's commits touch only
