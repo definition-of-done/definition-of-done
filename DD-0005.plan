@@ -181,6 +181,13 @@ Also recorded in slice a (record-only, no DD-0005 action):
   indexes are easier for humans to read"). `docs/DD-0005.md` §6 pinned
   ("the first block in a file is entry 1") + §9 revision log; slice c tests
   (`5701f93`) already asserted the 1-based base — no test changes needed.
+- 2026-12-20: **contract review complete** — human approved the amended
+  DD-0005 (item 1) and the 1-based ruling (item 2); fixed the header's
+  mislabeled `§3 (validation)` trace (item 3 — HLD-0002 §3 is graph
+  integration); accepted the record-only hand-offs as recommended (item 4:
+  spec-header drift + HLD-0002 §2.1 orphan front-matter → `human_actions.md`
+  at closeout; DD-0004 stale citation → DD-0004 session; issue bodies →
+  slice i). Recorded in `docs/DD-0005.md` §9.
 - Working tree held other sessions' uncommitted files during planning
   (`DD-0002*.plan`, `DD-0003*.plan`, `docs/DD-0001.md`, `src/dod/collection.py`,
   `tests/unit/test_artifact.py`) — this plan's commits touch only
