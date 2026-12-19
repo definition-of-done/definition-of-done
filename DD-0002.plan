@@ -171,8 +171,11 @@ public `EDGE_TYPES` table but M3 collects no role/collateral sources this slice
   slice-h flag (all-zero `reaches nothing` roll-up line) reviewed and
   accepted as an implementation-level resolution — no test, consumer, or
   §3 text pins the all-zero case, and pinning it would legislate beyond
-  the contract; it stays documented in DD-0002h.plan. Issues #17/#18
-  closed with audit comments.
+  the contract; it stays documented in DD-0002h.plan. Issue closure of
+  #17/#18 BLOCKED on gh re-auth (token invalid, HTTP 401, account
+  `pappes` — human action); audit comments drafted in
+  /tmp/opencode/dd0002_close/, posting pending re-auth. All DD-0002 work
+  itself is complete and pushed (`bc079cd`).
 
 ## True commit list (DD-0002, verified against git log 2026-12-19)
 - Plan tree: `8bc96d6`; slice a: `674efb8` (G1–G8 amendments), `78ab3b7`

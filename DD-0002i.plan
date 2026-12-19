@@ -46,8 +46,10 @@ audit comments, everything pushed.
 - [x] `docs/DD-0002.md` §10 revision log complete: four dated entries —
       G1–G8 (2026-12-16), G9 (2026-12-16), G10 (2026-12-18), G11
       (2026-12-18); slice-a entries verified present.
-- [x] Push to main; close #17 and #18 with audit comments listing commits
-      and gate results (DD-0001 closeout pattern).
+- [ ] Push to main (done, `bc079cd`); close #17 and #18 with audit comments
+      — **BLOCKED**: gh token for account `pappes` invalid (HTTP 401);
+      interactive `gh auth login` is a human action. Audit comments drafted
+      (see work state); posting + closing pending re-auth.
 - [x] Commits: `feat: index renderer and sync (REQ-0001)` (`77d8ca9`),
       then `docs: close out DD-0002 plans and revision log (REQ-0001)`.
 
@@ -68,5 +70,12 @@ audit comments, everything pushed.
   absent, leaves UNPAIRED blocks byte-untouched (repair is DD-0003 §4
   `--fix`); `index_state` detects ok/unpaired/absent, no Finding text (G3).
 - Closeout measured 2026-12-19: full suite FAILED=0/ERROR=0, ruff/mypy/
-  check_specs green; #17/#18 closed with audit comments (commit list in
-  DD-0002.plan).
+  check_specs green; push done (`bc079cd`). Issue closure BLOCKED on gh
+  re-auth (token invalid, account `pappes`): audit comments for #17 (red
+  test slices b–f: `aee367f` 14 collection, `5e15f48` 13 build, `3997245`
+  14 prose, `0c9e533` 13 queries, `f5da77f` 16 index — 70 executable
+  contract tests, red-for-the-right-reason throughout, zero collection
+  errors) and #18 (stubs `941cb53`/`03c9bd3`/`44d496b` → implementations
+  `2961f4b`/`1ffad57`/`77d8ca9`; gaps G1–G11 resolved in §10 before tests)
+  drafted to /tmp/opencode/dd0002_close/; post with
+  `gh issue close 17 --comment-file ...` / `... 18 ...` after re-auth.
