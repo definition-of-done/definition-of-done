@@ -84,3 +84,50 @@ in-flight reds belong to the parallel sessions — record, do not fix).
 
 ## Work state
 - planned (2026-12-19) — written from the DD-0005.plan index; not executed.
+- executed (2026-12-19, slice-b session):
+  - Preconditions verified: slice a landed (`eaf00ed`, human-reviewed
+    amended `docs/DD-0005.md`); its §2/§4/§5 signatures match this plan's
+    pinned API exactly — no amendment needed, no DD-vs-plan disagreement.
+  - Landed `src/dod/collateral.py` (`CollateralError` real with `.loc`;
+    `Entry` real frozen dataclass `fields/path/line` + `loc()`, no `type`
+    field; `parse_entries` + `load_collateral` stub bodies) and
+    `src/dod/collateral_schema.py` (`validate` stub; imports
+    `CollateralError`/`Entry` from `dod.collateral`, one direction).
+    `errors.py` gains no classes; no other module touched. `front_matter`
+    is NOT imported (slice d adds the reuse).
+  - Stub behaviour sanity-checked: the three stubs raise exactly
+    `DD-0005d: parse_entries (DD-0005 §2)`,
+    `DD-0005h: load_collateral (DD-0005 §5)`,
+    `DD-0005f: validate (DD-0005 §4)`.
+  - Gates (verbatim):
+    - import check: `imports ok`; data-shape check:
+      `Entry(fields={'id': 'COL-0001'}, path='docs/collateral/x.md',
+      line=3).loc()` prints `docs/collateral/x.md:3`.
+    - pytest baseline BEFORE slice: `183 passed in 0.14s` (plain
+      `pytest`; `pytest -q` — the pyproject `addopts = "-q"` — prints only
+      the three dot lines, exit 0). AFTER slice: identical, exit 0 — suite
+      exactly at baseline, no tests import the stubs yet.
+    - ruff: first run found 3 errors, all in the two new files (RUF022
+      `__all__` unsorted ×1, W292 no trailing newline ×2); fixed with
+      scope-limited `ruff check --fix src/dod/collateral.py
+      src/dod/collateral_schema.py`; final run over `src tests scripts`:
+      `All checks passed!` exit 0. No parallel-session failures.
+    - mypy: `Success: no issues found in 14 source files` exit 0.
+    - check_specs: `GATE PASS: 6 specs parse, all cover happy+edge+failure,
+      all scenarios tagged and structured` exit 0.
+  - Deviations:
+    1. `__all__` in `collateral.py` landed sorted —
+       `["CollateralError", "Entry", "load_collateral", "parse_entries"]`
+       (ruff RUF022, repo convention — `trace.py`/`front_matter.py` sort
+       theirs). Same four pinned names; the prompt's enumeration order is
+       a listing, not a contract. `collateral_schema.py`'s `["validate"]`
+       is unchanged.
+    2. The prompt named `artifact.py`/`front_matter.py`/`trace.py` as the
+       parallel in-flight files; the observed dirty tree at execution time
+       differed (`DD-0005.plan`, `REQ-0001.plan`, `src/dod/index.py`,
+       `src/dod/codescan.py` early; `docs/DD-0004.md`, `src/dod/codescan.py`
+       at commit time — sessions committing/advancing live). None were
+       touched or staged; the commit adds exactly the three in-scope files.
+    3. Plan front-matter `status` left `planned` — status flips are slice
+       i (closeout) per the DD-0005.plan taxonomy; this edit is the Work
+       state section only.
