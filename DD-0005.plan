@@ -188,6 +188,17 @@ Also recorded in slice a (record-only, no DD-0005 action):
   spec-header drift + HLD-0002 §2.1 orphan front-matter → `human_actions.md`
   at closeout; DD-0004 stale citation → DD-0004 session; issue bodies →
   slice i). Recorded in `docs/DD-0005.md` §9.
+- 2026-12-20: **slice d done** — `1fd9d7b`: `parse_entries` implemented
+  (fence scanner + `parse_block(fence="+++")` reuse + `FrontMatterError`
+  translation, collecting shape). Slice c fully green; suite **215 passed,
+  0 failed**; ruff/mypy/check_specs green. **Open human-review item:** DD §6
+  pins only the duplicate-key translation text; four other reachable
+  `FrontMatterError` shapes (`invalid key`, `malformed flow list`,
+  `unterminated quoted value`, `invalid escape sequence`) carry the
+  implementer's chosen next-steps (frozen guidance kept verbatim where
+  parse_block already gives one; generic "fix the line or delete the block"
+  otherwise). No test exercises these; any wording change flows
+  doc → test → code.
 - Working tree held other sessions' uncommitted files during planning
   (`DD-0002*.plan`, `DD-0003*.plan`, `docs/DD-0001.md`, `src/dod/collection.py`,
   `tests/unit/test_artifact.py`) — this plan's commits touch only
