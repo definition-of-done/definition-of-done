@@ -147,3 +147,27 @@ reds belong to the parallel sessions — record, do not fix).
 
 ## Work state
 - planned (2026-12-19) — written from the DD-0005.plan index; not executed.
+- executed 2026-12-19 (slice-a session): `docs/DD-0005.md` amended per steps
+  1–10 — title "(M2b)" dropped + ruling note appended to `status_note`
+  (status stays `approved`); §1 value-signal entry format with the HLD-0002
+  §2.1 COL-0007 example; §2 collecting API (`parse_entries` returns
+  `(entries, errors)`, `Entry` without `type`, `parse_block(fence="+++")`
+  wrapper mechanics pinned); §3 HLD-0002 §2.2 schema table + tag-member
+  grammars + honesty rule; §4 `validate` wording aligned; §5 reworded
+  (`load_collateral` in `collateral.py`, TraceSource/`dod check` citations,
+  stale `dod validate` / `Workspace.load_collateral` / `build(collateral=...)`
+  surfaces deleted); §6 error table rewritten for COL entries (3-bit,
+  `path:line` + entry index); §7 pinned to `tests/unit/test_collateral.py` +
+  `test_collateral_schema.py`, `tmp_path` goldens, new differential table;
+  §8 open questions dissolved; §9 revision log added. One editorial note:
+  §5 retitled "Workspace integration" → "Loading and integration" because
+  the G2–G4 rewording removes every Workspace surface from the section.
+  Preconditions verified: `DD-0005.plan` carries the G1 + G6 rulings and the
+  G1–G10 gap table. Gates: `scripts/check_specs.py` → "GATE PASS: 6 specs
+  parse, all cover happy+edge+failure, all scenarios tagged and structured";
+  `ruff check src tests scripts` → "All checks passed!"; `mypy` → "Success:
+  no issues found in 12 source files" (record-only — parallel sessions were
+  mid-edit in src/, both happened to be green at run time). Commit limited to
+  `docs/DD-0005.md` + this plan file (parallel sessions' uncommitted files
+  held unstaged throughout). Human review of the amended DD is pending — it
+  gates slice b (AGENTS §6: no agent signs off its own work).
