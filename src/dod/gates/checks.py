@@ -78,7 +78,7 @@ class DodFmDegraded:
 class DodIdIntegrity:
     """`dod.id.integrity` (alias ID001): per-kind uniqueness, filename↔id match, zero-padding."""
 
-    # severity provisional — gap G14, pending human confirm
+    # Severity FAIL — human ruling 2026-12-19 (G14; DD-0003 §3/§10).
     id: str = "dod.id.integrity"
     severity: str = "FAIL"
     # Why stage None: G9 — the run_all equality filter cannot represent a
@@ -287,7 +287,7 @@ class DodRoleManifest:
     0-8, may_touch/forbidden are lists, glob syntax compiles (§3).
     """
 
-    # severity provisional — gap G14, pending human confirm
+    # Severity FAIL — human ruling 2026-12-19 (G14; DD-0003 §3/§10).
     id: str = "dod.role.manifest"
     severity: str = "FAIL"
     stage: int | None = 1
