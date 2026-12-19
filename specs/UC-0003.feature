@@ -29,7 +29,8 @@ Feature: Agent work arrives specified, scoped, and reviewable so approval is a c
     Given a failing test
     When an agent marks it skipped or xfail
     Then the Stage 6 gate fails its no-skipped/xfail check
-    And when the agent instead edits the spec or test to match its code, that write lands outside the Implementer's declared scope
+    When the agent instead edits the spec or test to match its code
+    Then that write lands outside the Implementer's declared scope
     And the write is flagged as a containment violation, because roles may not touch tests or specs (AGENTS.md §6)
 
   @UC-0003-S4 @failure
