@@ -1,0 +1,456 @@
+---
+id: OUTSTANDING-WORK
+kind: plan
+title: "Outstanding-work roadmap — issue backlog, human decisions, and stage closeout"
+status: active
+traces_to: [REQ-0001, REQ-0002]
+date: 2026-12-20
+---
+
+# OUTSTANDING-WORK — progressive plan for all open items
+
+Snapshot 2026-12-20. Sources: GitHub open issues (#6, #7, #8, #11, #12, #19–#26, #29),
+plan trees (`DD-0003.plan`, `DD-0004.plan`, `DD-0005.plan`, `REQ-0001.plan`),
+`human_actions.md`, `docs/HLD-0002.md` §9. Re-verify state at execution — parallel
+sessions are active and commit mid-flight.
+
+## How to use this plan
+
+- One step per spawned agent (or per human sitting down). Pass the agent the step
+  section below **plus the artifacts it names** — not this conversation (AGENTS §6:
+  pass artifacts, not transcripts).
+- Steps marked **[human]** need the product owner's ruling; the agent's job is to
+  prepare the decision brief and record the ruling afterward (precedent: G14,
+  commits `d6629be`/`b958fc6`/`711c52d`).
+- Steps marked **[agent]** are executable now, within the stated scope only.
+
+### Global rules for every step (binding)
+
+| Rule | Detail |
+| --- | --- |
+| Golden Rule | Artifacts first, code regenerated from them. Commit every verified increment: `<type>: <summary> (REQ-xxxx)`. |
+| Shared git index | **Never** bare `git add -A` or bare `git commit`. Use pathspec form: `git commit -m "..." -- <paths>`. A bare commit once swept a parallel session's staged WIP into `d6629be` (recorded in `DD-0003.plan` work state). |
+| Parallel WIP | Check `git status --short` first; never stage or revert files outside your step's scope. |
+| Work-state re-check | Read the owning plan tree's `## Work state` before acting — sessions land commits between planning and execution (DD-0004/DD-0005 precedent). |
+| Interpreter | `.venv/bin/python` (bare `python` is 2.7). Docs gate: `scripts/check_specs.py`. |
+| Test runs | Don't run full pytest/mypy to "verify" unless you own the red state — parallel WIP pollutes it. Docs-only changes: check_specs + honest note. |
+| No invention | No invented APIs, packages, flags, or IDs (AGENTS §8.8). Unsure → stop and ask the human. |
+| Ruling recording | Human rulings get recorded in the governing artifact the same day, with date + source ("human ruling YYYY-MM-DD"), and the plan's gap/work-state updated. |
+
+## Sequencing at a glance
+
+```
+Phase 0 (now):        OW-01 close #29 · OW-02 human_actions refresh
+Phase 1 (leverage):   OW-03 G10 · OW-04 G11 · OW-05 coined names · OW-06 deferred rows
+Phase 2 (scope):      OW-07 #12 · OW-08 #11 · OW-09 CI+#6+#8
+Phase 3 (build):      OW-10 DD-0003 g→h→i · OW-11 DD-0004 b→i · OW-12 DD-0005 b→i · OW-13 DD-0006/7
+Phase 4 (closeout):   OW-14 market validation · OW-15 #25 review · OW-16 #26 closeout
+```
+
+Hard dependencies: OW-05 → OW-10 (slices g/h red tests pin the coined ids);
+OW-04 → OW-11 (slices e/f); OW-03 → OW-11 (slices g/h); OW-10+OW-11+OW-12 →
+OW-15 → OW-16; OW-14 → OW-16; OW-07/08/09 → OW-16 (closeout needs an honest
+backlog). Everything else is parallelizable.
+
+---
+
+## Phase 0 — hygiene (immediate, minutes each)
+
+### OW-01 — Close issue #29 (spec-drift rewrite)  [agent]
+
+**Owner:** any agent. **Depends on:** nothing. **Touches:** GitHub only.
+
+Context: #29 asked for 1:1 rewrites of `specs/UC-0004.feature` + `specs/UC-0005.feature`.
+The rewrite landed (`e258044`, 2026-12-19) and both files now carry
+`# status: Approved — Stage 3 gate passed, human signoff 2026-12-19` (verified in the
+files). All four acceptance boxes are satisfied; the issue is stale-open only.
+
+Action:
+1. Re-verify: `grep status specs/UC-0004.feature specs/UC-0005.feature` shows Approved;
+   `gh issue view 29` acceptance boxes match.
+2. Comment on #29 summarizing the closure (rewrite commit + signoff evidence), then
+   `gh issue close 29 --comment "..."`.
+
+Done: #29 closed with a closure comment. No repo file changes.
+
+### OW-02 — Refresh `human_actions.md` (stale rows + missing flags)  [agent]
+
+**Owner:** any agent. **Depends on:** nothing (do after OW-01 so the file is coherent).
+**Touches:** `human_actions.md` only.
+
+Context: the file's own rule is "delete rows as they land." Row 1 (Stage-4 signoff,
+issue #10) landed 2026-11-07 — #10 is closed, Stage-5 work is deep underway, yet row 1
+and section 1 still read "the ball is yours / blocks all Stage-5 work." Meanwhile two
+flagged-to-human items that exist only in plan trees are missing from the file: the 13
+coined check names (OW-05) and the 11 deferred HLD §5 rows (OW-06). G10/G11 are already
+correctly tracked in §5; §6 (G14 DONE) is current.
+
+Action:
+1. Delete/retire row 1 + section 1 (Stage-4 signoff); renumber or keep section numbers
+   stable (prefer keeping §4/§5/§6 numbers — other artifacts cite them).
+2. Keep row 2 (market validation — still true, 1/5 done) and row 3 (recurring signoffs).
+3. Add rows: "Approve/rename the 13 coined check ids — before DD-0003 slices g/h land"
+   (points at OW-05) and "Disposition the 11 deferred HLD §5 check rows" (OW-06).
+4. Commit: `docs: refresh human_actions — retire stale stage-4 row, add coined-names + deferred-rows flags (REQ-0001)`.
+
+Done: file's top table matches reality; both plan-tree flags have rows.
+
+---
+
+## Phase 1 — human rulings that unblock in-flight work
+
+### OW-03 — Rule G10: stage-argument shape (DD-0004)  [human + agent brief]
+
+**Owner:** human decides; agent prepares brief + records. **Depends on:** nothing.
+**Blocks:** OW-11 slices g/h (stage argv). **Touches on ruling:** `docs/DD-0004.md` §8,
+`DD-0004.plan`; possibly `specs/UC-0001.feature` + its Stage-3 signoff.
+
+Context: four sources contradict (recorded in `human_actions.md` §5 and `docs/DD-0004.md` §8):
+
+| Source | Says |
+| --- | --- |
+| UC-0001 S4 (locked Gherkin, line 41) | `dod gate --stage N` — command `gate`, flag, numeric N |
+| HLD-0001 §4 (approved) | `dod check [stage]` positional, group names `req/uc/spec/design/code/collateral/all`; **"No other commands"** — `dod gate` does not exist in the pinned surface |
+| DD-0003 §1 | `RunOptions.stage` is `int \| None` (AGENTS stage numbers) — runner internals are numeric |
+| Old DD-0004 §6 / G5 wording | `--stage` flag / `dod check --stage` |
+
+The locked behavioral contract quotes a command the architecture forbids; one must move.
+Note the Gherkin scenario's *behavioral* assertion is "the gate fails with a plain-language
+reason" — the quoted command name is surface detail.
+
+Agent brief must present: the four sources verbatim; the mapping question (group name →
+stage number is pinned nowhere); the signoff cost of amending a locked spec line.
+
+Recommendation: **HLD §4's surface wins** (`dod check <group>`, positional): slices b–i
+are being built against it and #25's review checks compliance against HLD/DD. Amend
+UC-0001 S4's quoted command to `dod check <group>` (one line, needs Stage-3 re-signoff —
+bundle with the next spec signoff), and pin the group→stage-number mapping table in
+DD-0003 §10 (next to the id mapping) or HLD §5. Rejected: adding a `dod gate` alias
+(violates "no other commands"; two surfaces for one behavior).
+
+Done: ruling recorded in DD-0004 §8 + plan work state; spec amended + signed off if
+chosen; DD-0004 g/h unblocked.
+
+### OW-04 — Rule G11: `render_json` timing parameter (DD-0004)  [human + agent brief]
+
+**Owner:** human decides; agent prepares brief + records. **Depends on:** nothing.
+**Blocks:** OW-11 slices e/f (JSON golden). **Touches on ruling:** `docs/DD-0004.md` §3/§8, plan.
+
+Context (`human_actions.md` §5): DD-0004 §3's signature takes `started_ms` ("measured at
+command start"); the SchemaVersion 1 payload emits `duration_ms`. Deriving a duration from
+a passed-in start time requires a second clock read somewhere — unpinned. The repo's
+purity culture matters here: codescan and the gates are pure; a clock read inside the
+renderer makes `render_json` impure and untestable without injection.
+
+Agent brief must present: current signature + payload fields; the purity constraint; test
+impact (golden tests can't pin a live clock).
+
+Recommendation: **change the signature to take `duration_ms`** — the CLI (caller) owns both
+clock reads and computes the duration; `render_json` stays a pure function of its inputs,
+goldens stay deterministic. Rejected: keeping `started_ms` and reading the end clock inside
+the renderer (impurity; hidden state). Verify against DD-0004 §3 + slice e/f plans before
+recommending finally — the agent must read, not assume.
+
+Done: ruling recorded; DD-0004 §3 signature amended in the artifact; e/f unblocked.
+
+### OW-05 — Review the 13 coined check names (DD-0003)  [human + agent brief]
+
+**Owner:** human decides; agent prepares the list. **Depends on:** nothing.
+**Blocks:** OW-10 slices g/h (their red tests pin the canonical ids — renaming after
+tests land forces test churn). **Hard deadline: before first release** — G1-(a) rule:
+"ids are stable public surface, coined names bind from first release."
+
+Context: slice a (2026-12-18) coined `dod.*` names for checks with no HLD-0001 §5 row
+(e.g. `dod.id.integrity`, `dod.role.manifest`, `dod.uc.no-req`, `dod.spec.file-per-uc`,
+`dod.fm.degraded`, `dod.code.trace-public`, …). The work state says "13 coined names
+flagged for human review" — **no resolution record exists anywhere**, and the item is not
+in `human_actions.md` (OW-02 adds it). The names are already coded as constants in
+`src/dod/gates/checks.py` and tabulated in `docs/DD-0003.md` §10 ("coined — proposed,
+human review").
+
+Agent brief: enumerate all 13 from the DD-0003.md §10 mapping table (canonical id, alias,
+what it checks, which HLD row it extends or whether it's wholly new); mark which are
+already pinned by landed code/tests.
+
+Recommendation: approve as listed unless a name is ambiguous — the constants, stubs, and
+DD-0003 §3 text all already use them; renaming post-release breaks the stability rule the
+coining was designed around. Spot-check for collisions with HLD §5 names.
+
+Done: each name approved/renamed in DD-0003 §10 (drop "proposed, human review"); plan
+work state records the ruling; OW-10 unblocked.
+
+### OW-06 — Disposition the 11 deferred HLD §5 check rows (DD-0003)  [human + agent brief]
+
+**Owner:** human decides; agent prepares the table. **Depends on:** nothing.
+**Soft deadline:** before OW-13 (future DD scoping) and before OW-16 (closeout must know
+the backlog is honest).
+
+Context: `DD-0003.plan` "Deferred steps" table lists 11 HLD-0001 §5 check rows that
+DD-0003 §3 does not implement — each marked "Unowned — flagged to human" or "Near-miss —
+flagged", with no owner and no disposition recorded:
+
+| Row | Stage | Sev | Note |
+| --- | --- | --- | --- |
+| `dod.req.structure` | 0 | F | no DD names it |
+| `dod.req.status` | 0 | W | no DD names it |
+| `dod.spec.tags` | 3 | F | needs scenario-level tag reading; DD-0002 `all_specs()` is header-level only |
+| `dod.spec.coverage` | 3 | F | near-miss of COV002 (scenario-tag coverage ≠ UC-has-spec-file) |
+| `dod.design.sections` | 4 | F | no DD names it |
+| `dod.code.trace` | 6 | F | near-miss of TC001 (file-level ≥1 trace ≠ def-level per public def) |
+| `dod.code.orphans` | 6 | W | reverse detection needs DD↔code edge data |
+| `dod.test.trace` | 5 | F | no DD names it |
+| `dod.test.orphan` | 5 | W | no DD names it |
+| `dod.docs.resolve` | 8 | W | no DD names it |
+| `dod.schema.legacy` | — | W | near-miss of FM0xx (legacy bold-header detection) |
+
+(`dod.collateral.*` is owned — DD-0005/6/7 — not in this list.)
+
+Agent brief: for each row, propose (a) an owning future DD (which one, why it fits), or
+(b) explicit deferral past v0 with a one-line reason. Group the near-misses with their
+implemented cousins so the human sees the delta.
+
+Recommendation: two buckets — rows whose stage already has a shipped/near-shipped DD get
+folded into that DD's future extension list (`dod.spec.tags`/`dod.spec.coverage` →
+DD-0002 extension or check_specs generalization; `dod.test.*` → the gates framework's
+next check set); stage-0/4/8 rows (`dod.req.*`, `dod.design.sections`, `dod.docs.resolve`)
+defer past v0 explicitly — they gate stages that no tool run yet exercises. Whatever the
+human picks, record it in the plan's Deferred table (owner column) — never leave a row
+silently unowned (G1-b rule).
+
+Done: every row has an owner or an explicit deferral; recorded in `DD-0003.plan`.
+
+---
+
+## Phase 2 — Stage 0 scope decisions (backlog honesty before closeout)
+
+### OW-07 — #12 role catalog: extend REQ-0001 or open REQ-0003?  [human + agent brief]
+
+**Owner:** human decides; agent prepares brief. **Depends on:** nothing.
+**Soft deadline:** before OW-16 (closeout declares REQ-0001 done; the catalog question
+must not dangle).
+
+Context: #12 (`ready-for-agent`) wants `roles/` to cover the owner's full workforce
+taxonomy (9+ skills: requirements, architect, spec, planner, executing, test, review,
+docs, collateral-compiler, optional coordinator) with a mapping table and a roles index.
+No REQ acceptance line demands the catalog: REQ-0001's title says "Gated agent workforce"
+and ARCH-0001 §6 defines the manifest format (RL001 validates it), but *building* the
+catalog is unspecified — no DD owns it. #12's "Related" section cites a nonexistent
+`ARCHITECTURE.md` (stale — it is `ARCH-0001.md`); fix that reference in the issue.
+Numbering note: REQ-0003 is unclaimed — #29's ruling left a *future* orchestration chain
+as "a new Stage 0–2 chain" without reserving the number.
+
+Agent brief: map #12's five acceptance criteria onto REQ structure (problem, JTBD, value
+story per AGENTS Stage 0); present both options:
+- (a) **New REQ-0003 "Role catalog"** — clean Stage 0 chain; keeps REQ-0001's scope
+  (substrate) intact for closeout.
+- (b) **Extend REQ-0001** — the workforce framing is already in its title; but REQ-0001
+  is at Stage 7's doorstep, and reopening an approved REQ near closeout is expensive.
+
+Recommendation: (a) new REQ-0003, then a normal Stage 0→2 chain; #12 becomes its
+implementation umbrella. If the human prefers (b), the extension needs an explicit
+Stage-0-gate re-run for the added scope.
+
+Done: decision recorded; issue #12 relabeled/linked; if (a), REQ-0003 drafted through the
+pipeline (Product Analyst role, `docs/REQ-0003.md`).
+
+### OW-08 — #11 legacy retrofit: defer or scope now?  [human]
+
+**Owner:** human. **Depends on:** nothing. **Soft deadline:** before OW-16.
+
+Context: #11 (low priority) proposes reverse-engineering the artifact chain from legacy
+code (reconstruction roles, `dod trace` legacy mode with burn-down, characterization
+tests first). UC-0006 (approved, REQ-0001) covers "gates don't care who wrote the code" —
+the retrofit machinery is new scope beyond that contract; it would need its own Stage 0.
+
+Recommendation: **defer explicitly** — annotate #11 "needs Stage 0; deferred pending v0
+greenfield proof" (market validation #7 isn't even complete; proving the pipeline on
+greenfield first is the honest order). Do not draft anything now. Revisit after #26.
+
+Done: #11 annotated; decision recorded in this plan's work state (append below).
+
+### OW-09 — CI wiring, #6 templates, and closing #8  [human + agent brief]
+
+**Owner:** human decides; agent prepares brief. **Depends on:** nothing.
+**Soft deadline:** before OW-16.
+
+Context:
+- **#8 (gate runner)** is mostly subsumed: its DoD scope (trace-graph checks, gate
+  framework, spec lint) is designed by DD-0002 §5/§6 + DD-0003 and tracked in #19–#22;
+  the interim gate `scripts/check_specs.py` exists and passes (status note on #8,
+  2026-12-17). Its one un-designed residual: **"wired into GitHub Actions"** — no
+  `.github/workflows/` exists and no REQ/DD owns the CI entrypoint.
+- **#6 (artifact templates)** cites REQ-0001 §3 ("the artifact chain is the product"),
+  but no REQ acceptance line and no DD owns contributor-facing skeletons
+  (`docs/templates/REQ|UC|HLD|DD.md`, trace-convention note, CONTRIBUTING — all absent).
+  Distinct from DD-0004's `src/dod/templates/` (that is `dod init` workspace scaffolding,
+  already landed).
+- Neither item blocks any in-flight slice.
+
+Agent brief: one-page options table.
+
+Recommendation: (1) **CI wiring folds into #26** — Stage-8 closeout is the natural home
+for "the repo gates itself" (a minimal workflow running check_specs + pytest + ruff on PR);
+(2) **#6 defers past v0** or shrinks to a README pointer at existing docs (the shipped
+docs/ tree is itself the template); (3) then **close #8 as superseded** by #19–#22 + #26,
+with a closure comment mapping each DoD bullet to its tracker.
+
+Done: decisions recorded; #8 closed or relabeled; #6 annotated; CI scope added to #26's
+body if chosen.
+
+---
+
+## Phase 3 — in-flight implementation (sessions own these; agents assist on request)
+
+### OW-10 — DD-0003: slices g → h → i  [agent session]
+
+**Owner:** the DD-0003 session (assist if spawned). **Depends on:** OW-05 (coined names
+before g/h tests pin them). **Closes:** #19 + #20.
+
+Context: slices a–f done (framework `0bf2ffa`, codescan `9763e1a`; G14 closed this
+week). Remaining per `DD-0003.plan` slice taxonomy:
+
+| Slice | Deliverable | Turns green |
+| --- | --- | --- |
+| g | red tests: TC001 (`dod.code.trace-public`), RL001 (`dod.role.manifest`) — `tests/unit/test_checks.py` part 1 | — |
+| h | red tests: FM001/2, ID001, COV001–4, TR001/2, ORP001, IX001–3 — part 2 | — |
+| i | implement `src/dod/gates/checks.py`; **declare `gherkin-official>=43` in `pyproject.toml`** (the G2-(c) runtime dep finally lands); close out #19/#20 | g, h |
+
+Slice i is the only place the dependency declaration happens (ARCH-0001 §13; DD-0003
+§10 G13). The four gates stay green at every commit outside the intentional red phase;
+during red slices pytest is red by design (AGENTS §5 stage 5) — ruff/mypy/check_specs
+stay green, nothing regresses, nothing skipped/xfail'd.
+
+Action for an assisting agent: read `DD-0003g/h/i.plan` + `docs/DD-0003.md` §3 + the
+work state first; one slice per commit; `# Trace: DD-0003 §N` on every public unit;
+"why" comments on non-trivial functions.
+
+Done: #19/#20 closed; pyproject carries the dep; full suite green post-slice-i.
+
+### OW-11 — DD-0004: slices b-report → c → d → e/f → g/h → i  [agent session]
+
+**Owner:** the DD-0004 session. **Depends on:** OW-04 (G11) for e/f; OW-03 (G10) for g/h.
+**Closes:** #21 + #22.
+
+Context: slice a done (`4b674dd`, G1–G9 resolved inline); b-init landed inside `d6629be`
+(commit-race disposition recorded in `DD-0004.plan` work state — that session owns the
+narrative). Next per plan: b-report → c → d (init/version path) → e/f (JSON golden —
+needs G11) → g/h (stage argv — needs G10; verify DD-0002 g–i + DD-0003 gates landed at
+execution) → i closeout. Modules: `dod/cli.py`, `dod/report.py`, `dod/init.py`.
+HLD-0001 §4 pins the surface — including the G10-dependent stage argument; do not
+invent flags outside that table (exit 2 is the contract for anything else).
+
+Done: #21/#22 closed; `dod check/trace/init/pack/version` behave per HLD §4; gates green.
+
+### OW-12 — DD-0005: slices b → i  [agent session — ACTIVE NOW]
+
+**Owner:** the DD-0005 session (currently mid-flight — re-check its work state first).
+**Closes:** #23 + #24.
+
+Context: contract amended to the value-signal schema (`eaf00ed`; G1–G10 rulings; human
+directed the build forward 2026-12-19). Red parser tests landed (`5701f93`, 29 tests).
+Slice plans `DD-0005a–i.plan` written (`5667793`). Remaining per `DD-0005.plan` Next
+move: b → c → d (parser), e → f (schema), g → h (loader), i closeout. Slice i also:
+fixes the stale #23/#24 issue bodies (old "agent roles" scope, `tests/test_roles.py`
+path — correction notice already posted in issue comments), flips #23/#24, and updates
+`REQ-0001.plan` (Blocked → Completed). `dod init` templates (`src/dod/templates/`) are
+DD-0004's, already committed — not this DD's.
+
+Done: #23/#24 closed; collateral parser + schema + loader green; issue bodies corrected.
+
+### OW-13 — Draft DD-0006 + DD-0007 and file REQ-0002's stage issues  [agent session]
+
+**Owner:** architect/peer-review chain. **Depends on:** nothing hard (DD-0005's schema is
+frozen — `eaf00ed` + human direction — so the collateral model is stable input);
+recommended after OW-12's schema slices settle so edges/pack design cite a final schema.
+
+Context: HLD-0002 §9 decomposes the remaining REQ-0002 work:
+
+| DD | Covers | Modules |
+| --- | --- | --- |
+| DD-0006 | Collateral graph edges + the four checks (HLD-0002 §3, §4) | M3, M4 |
+| DD-0007 | Pack format parsing + `dod pack` audit + CLI registration (§5) | M4, M5 |
+
+Neither exists (`docs/` holds DD-0001–0005). REQ-0002 has **no stage issues past #9**
+(Stage 0, closed): no Stage-4 closeout/signoff issue, no Stage-5 test/impl pairs (the
+#23/#24 pattern), no Stage-7 review, no Stage-8 closeout. `dod pack` is already pinned
+in HLD-0001 §4's command table — DD-0007 must design to it. DD-0003's purpose line
+already anticipates registration: "Collateral checks (DD-0005/6/7) register through this
+framework later."
+
+Action: draft `docs/DD-0006.md` + `docs/DD-0007.md` (Stage 4, peer review, human
+signoff); file the REQ-0002 issue chain mirroring REQ-0001's structure (#23/#24 pattern
++ review + closeout). Do NOT start implementation — Stage 5 issues only after signoff.
+
+Done: both DDs approved; REQ-0002 issue chain exists; this plan's snapshot updated.
+
+---
+
+## Phase 4 — validation and closeout
+
+### OW-14 — Market validation: 4 remaining conversations (#7)  [human]
+
+**Owner:** human product owner. **Depends on:** nothing (start anytime; can run in
+parallel with Phase 3). **Blocks:** OW-16.
+
+Context: REQ-0001 §8 checklist; 1 of 5 done (steve survey, 3/5 signals — see
+`market-surveys/`). Remaining signals: problem confirmation across users; one-sentence
+differentiation vs agent frameworks; waitlist/stars or pilot volunteers; a skeptical
+engineer calling the artifact-gate approach credible; a vibe coder describing an app they
+couldn't fix.
+
+Action per conversation: run it, summarize findings as a note in #7. **If a finding
+contradicts REQ-0001, open a new issue — do not edit the approved REQ** (#7's rule).
+
+Done: 5/5 signals summarized in #7; #7 closable when OW-16 starts (or close it then).
+
+### OW-15 — Stage 7: review REQ-0001 implementation (#25)  [agent + human reviewer]
+
+**Owner:** review agent + human signoff. **Depends on:** OW-10 + OW-11 + OW-12 closed
+(#20/#22/#24); nothing else.
+
+Context: review the implementation against `docs/REQ-0001.md` + DD-0001..0005: every
+requirement and UC scenario implemented or tracked-deferred; tests green, gates green, no
+interface drift from the DDs. Findings as issue/PR comments; fixes as commits referencing
+the finding; re-run both gates after fixes. Done = all findings resolved, `pytest` +
+`scripts/check_specs.py` green, reviewer signs off. The reviewer is a human — the agent
+prepiles evidence, never signs off its own reading (AGENTS §6).
+
+Action for an assisting agent: build the traceability matrix first (REQ line → UC → spec
+scenario → test → code), flag gaps as findings; do not fix code outside your declared
+scope.
+
+Done: #25 findings resolved + signed off.
+
+### OW-16 — Stage 8: close out REQ-0001 (#26)  [agent + human]
+
+**Owner:** docs agent + human. **Depends on:** OW-15 + OW-14 (+ OW-09's CI decision +
+OW-07/08/09 recorded so the backlog is honest at closeout).
+
+Context (from #26, amended for current reality):
+1. README quickstart: `pip install -e .`, `dod check`, `dod trace --require REQ-0001`,
+   expected output. (Requires OW-10 slice i — the runtime dep must be declared for
+   `pip install` to be truthful.)
+2. `docs/index.md` consistency; REQ-0001 front matter `status: done`.
+3. Closeout amendment to ARCH — **the issue says "ARCH v3 pointer amendment"; ARCH is v4
+   now** (runtime-dep amendment, §13). Record the closeout against the current version.
+4. If OW-09 chose it: the minimal GitHub Actions workflow (check_specs + pytest + ruff on
+   PR) lands here — #26's body gains this scope.
+5. Living-docs pass (AGENTS stage 8): changelog/README/ADR-style notes reflect reality;
+   traceability links resolve.
+
+Done: #26 closed; REQ-0001 `status: done`; the pipeline's first REQ fully closed — and
+OW-13's REQ-0002 chain becomes the next campaign.
+
+---
+
+## Work state
+
+- 2026-12-20 (plan written): snapshot assembled from GitHub + plan trees after G14
+  closure (`d6629be`/`b958fc6`/`711c52d`) and #29's signoff landed in-tree. OW-01..OW-16
+  defined. No step executed yet.
+
+## Next move
+
+1. OW-01 + OW-02 now (minutes, no dependencies).
+2. OW-03/OW-04 briefs next — they gate the largest in-flight module (DD-0004).
+3. OW-05 before the DD-0003 session lands slice g's tests.
