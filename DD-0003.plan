@@ -264,18 +264,31 @@ graph-wide dangling-edge check, mapping-table note).
   check — while §3 RL001 coined `dod.role.manifest` with no severity
   ("no §5 row exists", still true of the §5 table). Human ruling requested
   before slices g/h bake severities into red tests.
+- 2026-12-20 (G14 ruling recorded; index-collision note): human confirmed
+  **FAIL for both** ID001/RL001 on 2026-12-19 (counter-evidence considered:
+  HLD §6's WARN `dod.role.schema` covers the unknown-key soft case only; it
+  does not downgrade structural malformation). §3 severity lines + §10 G14
+  entry landed in `d6629be`; checks.py provisional comments settled `b958fc6`
+  (ruff + py_compile clean). Incident: a bare `git commit` swept the parallel
+  session's staged WIP (pyproject package-data, `src/dod/init.py`,
+  `src/dod/templates/`) into `d6629be` under this session's message. Human
+  instruction: no rollback — that work is intact in history; that session
+  should treat those paths as committed. All later commits this session use
+  pathspec form (`git commit -- <paths>`) so no other session's staged
+  content is ever swept.
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
    DONE — committed as v4 2026-12-19 (human signoff: §8 rationale line, §11 Q2
    resolved, new §13; DD-0001 §1 rewritten same day; plan trees swept). G14
-   awaiting human confirm.
+   ruled 2026-12-19 — FAIL for both (see work state).
 2. ~~b~~ DONE `3fa56a4` + fix `06e19cc`. ~~c~~ DONE `7c98796`. ~~d~~ DONE
-   `dde69a9`. ~~e~~ DONE `0bf2ffa`. ~~f~~ DONE `9763e1a`. Next: the G14
-   human ruling (RL001 — HLD §6 WARN `dod.role.schema` counter-evidence vs
-   the provisional FAIL; ID001 — FAIL confirmation), then record the ruling
-   in §3/§10 (amend-first path) + settle the checks.py provisional
-   constants, then slice g → h → i. DD-0002's index landed (`77d8ca9`) —
-   slice h's precondition met; nothing else re-check needed before i.
+   `dde69a9`. ~~e~~ DONE `0bf2ffa`. ~~f~~ DONE `9763e1a`. G14 ruled
+   2026-12-19 — FAIL for both (HLD §6 WARN `dod.role.schema` counter-evidence
+   considered: the unknown-key soft case keeps its graduated WARN; structural
+   malformation blocks). Recorded in DD-0003.md §3/§10 (`d6629be`);
+   checks.py constants settled `b958fc6`. Next: slice g → h → i.
+   DD-0002's index landed (`77d8ca9`) — slice h's precondition met; nothing
+   else re-check needed before i.
 3. The `gherkin-official` dep lands in pyproject at slice i — ARCH signoff DONE
    2026-12-19 (v4, §13); #19/#20 stay open until slice i closes them.

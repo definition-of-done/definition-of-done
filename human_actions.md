@@ -99,3 +99,11 @@ Both block slices; neither may be guessed (AGENTS §8.8 — no invented APIs).
   time requires a second clock read somewhere — unpinned. **Ask:** rule on
   the derivation (who reads the end clock), or change the signature.
   **Blocks:** slices e/f JSON golden.
+
+## 6. G14 severity ruling — DONE (2026-12-19)
+
+You confirmed **FAIL** for both `dod.id.integrity` (ID001) and
+`dod.role.manifest` (RL001) — the provisional values stand (no flip). Recorded
+in `docs/DD-0003.md` §3 (severity lines) and §10 (G14 entry); gap table closed
+in `DD-0003.plan`; the "pending human confirm" comments dropped from
+`src/dod/gates/checks.py`. Nothing pending on this item.
