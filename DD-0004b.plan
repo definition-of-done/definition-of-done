@@ -2,7 +2,7 @@
 id: DD-0004b
 kind: dd
 title: "DD-0004b — Skeletons: report.py + init.py stubs, templates, package-data"
-status: in-progress
+status: done
 ---
 
 # DD-0004b — Module skeletons + templates (prerequisite for the red slices)
@@ -148,3 +148,19 @@ collection.
   objects); `.dodignore` carries no starter patterns (none pinned anywhere —
   none invented; a human may want defaults, e.g. `.venv/`); `TEMPLATE_MANIFEST`
   name is DD-0004-internal per the plan's delegation.
+- 2026-12-20: stage **b-report executed** — `src/dod/report.py` stub landed in
+  `d8c7859` (clean single-file commit, no race): `render_text(results:
+  list[CheckResult], *, color: bool) -> str` + `render_json(results:
+  list[CheckResult], *, started_ms: int) -> str`, bodies
+  `NotImplementedError("DD-0004f: ...")`, `CheckResult` imported from
+  `dod.gates` (read-only), `# Trace: DD-0004 §3` on public units, docstring
+  records the §8 input-shape supersession. G11 untouched (human gap; signature
+  stays pinned, no extra clock reads). Gates: pytest **273 passed / 0 failed**
+  (baseline re-measured — fully green since the parallel session landed
+  DD-0005's implementation `4c6ef13`; the 29R figure was stale), ruff clean,
+  mypy 17 files, check_specs PASS; import smoke behavioural (both stubs raise
+  on call). **Slice b DONE** — c unblocked; e unblocked except its JSON
+  golden waits on the G11 ruling.
+  Measurement note for future slices: `pyproject.toml` sets
+  `addopts = "-q"`, so plain `pytest -q` double-quietens and prints no summary
+  line — run `.venv/bin/python -m pytest -o addopts= -q` for exact counts.
