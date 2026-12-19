@@ -177,6 +177,10 @@ Also recorded in slice a (record-only, no DD-0005 action):
   `collateral_schema.py` (`validate`); signatures match amended §2/§4/§5;
   imports clean, `Entry.loc()` verified; pytest baseline 183 passed
   (parallel sessions green), ruff/mypy/check_specs green.
+- 2026-12-19: **human ruling — entry indexes are 1-based** ("1-based
+  indexes are easier for humans to read"). `docs/DD-0005.md` §6 pinned
+  ("the first block in a file is entry 1") + §9 revision log; slice c tests
+  (`5701f93`) already asserted the 1-based base — no test changes needed.
 - Working tree held other sessions' uncommitted files during planning
   (`DD-0002*.plan`, `DD-0003*.plan`, `docs/DD-0001.md`, `src/dod/collection.py`,
   `tests/unit/test_artifact.py`) — this plan's commits touch only
