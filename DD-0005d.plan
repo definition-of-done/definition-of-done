@@ -2,7 +2,7 @@
 id: DD-0005d
 kind: dd
 title: "DD-0005d — Implement parse_entries (fence scan + parse_block reuse + error translation)"
-status: planned
+status: done
 ---
 
 # DD-0005d — Green: `parse_entries` (issue #24, part 1)
@@ -87,3 +87,61 @@ baseline (no NEW failures).
 
 ## Work state
 - planned (2026-12-19) — written from the DD-0005.plan index; not executed.
+- executed (2026-12-20, slice-d session):
+  - Preconditions verified: `.venv/bin/python -m pytest` baseline
+    `29 failed, 186 passed in 0.15s` — all 29 failures are
+    `tests/unit/test_collateral.py` behavioural reds from
+    `NotImplementedError("DD-0005d: parse_entries (DD-0005 §2)")`; zero
+    collection errors (every FAILED line grep-verified to carry the
+    DD-0005d NotImplementedError). Slice-b skeleton untouched apart
+    from the `parse_entries` stub body + module docstring.
+  - Implemented (plan steps 1–6): fence scanner over
+    `text.splitlines(keepends=True)` — a fence line is one whose
+    `.strip()` is exactly `+++` (the same recognition `parse_block`
+    applies to its own fences, G7); open→close paired in document order,
+    first fence-looking line closes (no lookahead). Each block sliced
+    fence-lines-inclusive and handed to the frozen
+    `parse_block(block_text, fence="+++")` — one pass, no re-scans, no
+    rebuild of the text. Unclosed block → one collected error at EOF
+    naming the opening fence's 1-based line, §6 row-1 text verbatim.
+    `FrontMatterError` caught and collected (never propagates): `.loc` =
+    opening-fence line + (block-internal line − 1); message = the §6
+    3-bit template with the block-framed reason. `Entry(fields, path,
+    line=<opening-fence line>)` appended in document order; returns
+    `(entries, errors)`; no timestamps (HLD-0002 §8.5). Why-comments on
+    the scanner, the translation offset, and the collect-don't-raise
+    choice; `# Trace: DD-0005 §2` on `parse_entries`.
+  - Translation of the NON-duplicate grammar errors: DD §6 pins only the
+    duplicate-key rendering; no pinned next-step text exists for the
+    other `FrontMatterError` shapes. Decision: the two frozen message
+    shapes that carry parse_block's own guidance after an em dash
+    (`expected 'key: value', got …` / `block list item … before any key`)
+    keep that guidance as the next step (matched on the exact frozen
+    suffix — a dash split would be unsafe because the dynamic part may
+    itself contain an em dash); the remaining shapes
+    (`invalid key`, `malformed flow list`, `unterminated quoted value`,
+    `invalid escape sequence`) fall back to the generic step
+    `fix the line or delete the block`. Reported to the orchestrator
+    rather than improvised silently; no test pins these texts.
+  - No pin contradicted the amended DD; no test edited; no §6 message
+    needed by this slice was unpinned. The schema-level §6 rows
+    (unknown/missing key, duplicate id, bad tags/kind/id/date/
+    supersedes, verified-without-evidence) belong to `validate`
+    (slices e/f) — not this slice. `load_collateral` left stubbed
+    (`NotImplementedError("DD-0005h: …")`) for slice h.
+  - Gates (verbatim):
+    - `.venv/bin/python -m pytest`: `215 passed in 0.14s` — all 29
+      slice-c reds green (32/32 in `tests/unit/test_collateral.py`),
+      0 failed, no new failures anywhere.
+    - `.venv/bin/python -m ruff check src tests scripts`:
+      `All checks passed!` (one self-inflicted RUF002 — U+2212 minus in
+      a docstring — fixed to an ASCII hyphen before the gate run).
+    - `.venv/bin/python -m mypy`: `Success: no issues found in 16 source
+      files` (exit 0).
+    - `.venv/bin/python scripts/check_specs.py`: `GATE PASS: 6 specs
+      parse, all cover happy+edge+failure, all scenarios tagged and
+      structured` (exit 0).
+  - Scope: only `src/dod/collateral.py` (the `parse_entries` stub body +
+    private helpers + module docstring) and this plan edited; nothing
+    outside them staged or committed. `src/dod/front_matter.py`,
+    DD-0001's files, and all tests untouched (read-only reuse targets).
