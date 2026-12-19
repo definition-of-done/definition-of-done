@@ -210,6 +210,18 @@ Also recorded in slice a (record-only, no DD-0005 action):
   slice d; (2) plan step 8 mislabelled the all-errors rule to "HLD-0002 §3"
   (graph integration) — correct cite is §8.1 + DD-0005 §4; tests cite
   correctly, record-only.
+- 2026-12-20: **slice f done** — `4c6ef13` (`validate` implemented; 49/56
+  reds green; 7 pins STOP-and-reported as self-contradictory test-file
+  defects) + `7297822` (repairs per human rulings). Suite **273 passed,
+  0 failed**; ruff/mypy/check_specs green. **Human rulings 2026-12-20:**
+  (1) mechanical test repairs approved (defects A/B-line/C: fixture
+  geometry aligned to pinned templates; distinct ids in the all-errors
+  fixture); (2) `req-0001` is CONTRACT LITERAL — it fullmatches the
+  feature-slug grammar per §3/G8, removed from error cases, new
+  clean-extra-member test added. **Open human-review items (for closeout
+  presentation):** slice f's chosen next-step wordings for the unpinned
+  §6 categories (recorded verbatim in `DD-0005f.plan` work state), on top
+  of the slice-d translation texts above.
 - Working tree held other sessions' uncommitted files during planning
   (`DD-0002*.plan`, `DD-0003*.plan`, `docs/DD-0001.md`, `src/dod/collection.py`,
   `tests/unit/test_artifact.py`) — this plan's commits touch only
