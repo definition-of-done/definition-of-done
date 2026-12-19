@@ -46,15 +46,26 @@ FAIL is one named constant, §3):
 - empty code index (docs-only repo) → no TC001 findings, no crash (§5).
 - a file listed in `.dodignore` is never scanned → no findings from it (G12).
 
-RL001 — stage 1, WARN (HLD §6 names one severity: `dod.role.schema`):
+RL001 — stage 1, GRADUATED (2026-12-20 ruling, §3/§10 — stale "WARN, one
+severity" line corrected): two classes per the FM001/FM002 precedent, one
+class per canonical id, both parse `roles/<name>/SKILL.md`:
 - pass fixture: `roles/<name>/SKILL.md` with agentskills front-matter
   (`name`, `description`) + `dod:` block — `stage` int in 0–8, `may_touch` /
   `forbidden` / `produces` lists, globs compile via `fnmatch.translate` →
-  no findings.
-- each violation yields a finding naming file, key, offending value, and next
-  step (§9.3): missing required key; unknown `dod:` key (HLD §6 verbatim
-  rule); `stage` out of 0–8 or non-int; `may_touch`/`forbidden` not lists;
-  glob that fails `fnmatch.translate`.
+  no findings from either class.
+- `DodRoleSchema` (`dod.role.schema`, WARN): unknown `dod:` key → one WARN
+  (HLD §6 verbatim rule), naming file, key, offending value, next step (§9.3).
+- `DodRoleManifest` (`dod.role.manifest`, FAIL): missing required key;
+  `stage` out of 0–8 or non-int; `may_touch`/`forbidden` not lists; glob that
+  fails `fnmatch.translate` — one FAIL per violation naming file, key,
+  offending value, next step (§9.3).
+- `DodRoleSchema` skeleton stub: does not exist yet — this slice adds it to
+  `src/dod/gates/checks.py` (id/severity/stage/docstring + `run()` raising
+  `NotImplementedError("DD-0003i: DodRoleSchema.run (DD-0003 §3)")`, mirroring
+  the existing stubs exactly, joining `__all__` per file convention). Scope
+  exception, recorded 2026-12-20: skeleton-only, no logic — the red suite must
+  be able to instantiate both classes without import/collection errors. Slice
+  i registers the class and reconciles `DodRoleManifest`'s docstring.
 - no `roles/` directory → no findings, no crash (mirror §5's missing-code-dir
   row; the repo itself has no `roles/` yet — DD-0002 plan: "roles deferred").
 

@@ -96,7 +96,7 @@ yet — when this plan was written): re-check its work state before un-gating.
 | G11 | TC001 needs def positions, but §2's `CodeIndex` exposes only `.traces`/`.files()` — the contract never says how "public functions/classes" are located. Also unsettled: `__init__.py` exclusion (HLD `dod.code.trace` excludes it) and what counts as "public" in ts/js. | Keep the scanner pure (Trace comments only); TC001 does a check-local def pass over `ctx.code.files()`. v0 detection: python `def`/`class` (public = name not `_`-prefixed), ts/js `function`/`class` (+ `export` variants); `__init__.py` excluded (HLD-row precedent); "within 3 lines above" = literal 3 preceding lines. Record in §10. |
 | G12 | §2's 1 MiB skip WARN and §5's unreadable-`.dodignore` WARN name no data channel; G7 has both `codescan.scan` AND the checks reading `.dodignore` — double reads would double WARNs. | Single reader in codescan: `CodeIndex.scan` reads `<root>/.dodignore` once and exposes `.ignore: tuple[str, ...]` (patterns) and `.warnings: tuple[str, ...]` (skip + unreadable WARNs; `Artifact.warnings`/WA001 precedent); ORP001 consumes `ctx.code.ignore` — no re-read, no duplicate WARN. Record in §10. |
 | G13 | `gherkin-official` is imported by `scripts/check_specs.py` (Stage-3 gate) but declared nowhere in `pyproject.toml` — not in `dependencies`, not in `dev` extras; `.venv` happens to hold 43.0.0, so a fresh clone breaks the gate. | Resolved by the G2-(c) decision: declare `gherkin-official>=43` (PyPI latest 43.1.1; requires-python ≥3.11) as a runtime dep at slice i — but only after the ARCH-0001 §8 rationale line + §11 Q2 re-resolution is drafted and human-approved (AGENTS §8.6; ARCH Stage-1 gate: every runtime dep needs a rationale line). Until then: recorded hazard, dep undeclared. |
-| G14 | §3 states no severity for `dod.id.integrity` (ID001) or `dod.role.manifest` (RL001) — every other check's severity is written. Found 2026-12-18 while preparing slice b's stub attributes. | **RESOLVED 2026-12-19 — human confirmed FAIL for both**; provisional values stand, no flip. Rationale: a filename↔id copy slip silently corrupts the trace graph and is not auto-fixable; a malformed `may_touch`/glob corrupts the generated containment whitelist. §3 severity lines + §10 G14 entry recorded in DD-0003.md; provisional comments dropped in `checks.py`. ~~[human confirm]~~ |
+| G14 | §3 states no severity for `dod.id.integrity` (ID001) or `dod.role.manifest` (RL001) — every other check's severity is written. Found 2026-12-18 while preparing slice b's stub attributes. | **RESOLVED 2026-12-19 — human confirmed FAIL for both**; provisional values stand, no flip. Rationale: a filename↔id copy slip silently corrupts the trace graph and is not auto-fixable; a malformed `may_touch`/glob corrupts the generated containment whitelist. §3 severity lines + §10 G14 entry recorded in DD-0003.md; provisional comments dropped in `checks.py`. Refined 2026-12-20: the unknown `dod:` key class graduated to WARN `dod.role.schema` (HLD §6) by human ruling — structural classes stay FAIL `dod.role.manifest` (§3 two-class split, §10 bullet). ~~[human confirm]~~ |
 
 ## Human decisions — G1/G2/G4 (recorded 2026-12-18)
 
@@ -276,6 +276,16 @@ graph-wide dangling-edge check, mapping-table note).
   should treat those paths as committed. All later commits this session use
   pathspec form (`git commit -- <paths>`) so no other session's staged
   content is ever swept.
+- 2026-12-20 (RL001 graduated ruling recorded): human ruling — unknown `dod:`
+  key class → WARN `dod.role.schema` (HLD §6 id, soft case); structural
+  malformation → FAIL `dod.role.manifest` (G14's 2026-12-19 FAIL stands for
+  all structural classes). Mechanism per the FM001/FM002 precedent (one class
+  per canonical id): two classes, both stage 1. `DodRoleSchema` does not exist
+  yet — its skeleton stub (id/severity/stage + `run()` NotImplementedError,
+  mirroring slice b's pattern) is added by slice g so its red tests can
+  instantiate it without a collection error; slice i registers it and
+  reconciles `DodRoleManifest`'s docstring. §3 RL001 block + §10 bullet +
+  mapping row amended (amend-first, committed before dispatch).
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
@@ -287,7 +297,9 @@ graph-wide dangling-edge check, mapping-table note).
    2026-12-19 — FAIL for both (HLD §6 WARN `dod.role.schema` counter-evidence
    considered: the unknown-key soft case keeps its graduated WARN; structural
    malformation blocks). Recorded in DD-0003.md §3/§10 (`d6629be`);
-   checks.py constants settled `b958fc6`. Next: slice g → h → i.
+   checks.py constants settled `b958fc6`. Graduated ruling 2026-12-20
+   recorded (§3 two-class split + §10 bullet + mapping row). Next:
+   slice g → h → i.
    DD-0002's index landed (`77d8ca9`) — slice h's precondition met; nothing
    else re-check needed before i.
 3. The `gherkin-official` dep lands in pyproject at slice i — ARCH signoff DONE
