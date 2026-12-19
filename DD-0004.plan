@@ -165,6 +165,13 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   parallel session's reds landed). b-report gate verified OPEN 2026-12-19:
   `from dod.gates import Finding, CheckResult` succeeds (`0bf2ffa`); both b
   stages executable, b-init first.
+- 2026-12-20: stage b-init landed — deliverables inside `d6629be` (commit race
+  with the parallel DD-0005 session; split prepared but abandoned once the
+  commit was pushed; deviation + full record in DD-0004b.plan's work state).
+  b-report gate verified OPEN; b-report is next. The parallel session pushed
+  origin/main through `4c6ef13` (incl. all DD-0004 commits so far) — slice
+  i's push step re-measures at execution instead of assuming "nothing
+  pushed".
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).

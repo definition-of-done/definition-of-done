@@ -2,7 +2,7 @@
 id: DD-0004b
 kind: dd
 title: "DD-0004b — Skeletons: report.py + init.py stubs, templates, package-data"
-status: planned
+status: in-progress
 ---
 
 # DD-0004b — Module skeletons + templates (prerequisite for the red slices)
@@ -118,3 +118,33 @@ collection.
 
 ## Work state
 - planned (2026-12-18) — written from the DD-0004.plan index; not executed.
+- 2026-12-20: stage **b-init executed** (implementer). Deliverables committed
+  inside `d6629be` — **commit race**: the parallel DD-0005 session's `git
+  commit` swept the staged index before the planned standalone
+  `feat: init skeleton and templates (REQ-0001)` commit ran; deliverables are
+  byte-identical to what was staged (worktree-vs-HEAD diff empty; insertion
+  arithmetic confirms). A split was prepared but **abandoned**: `d6629be` was
+  pushed by the parallel session before the split executed — published history
+  is immutable without a human force-push decision. Commit-shape deviation is
+  recorded here for audit; b-init content is discoverable via
+  `git log -- src/dod/init.py`.
+  Landed: `src/dod/init.py` stub (`cmd_init` raising
+  `NotImplementedError("DD-0004d: ...")` + `TEMPLATE_MANIFEST`:
+  `.dod/docs/index.md`→`index.md`, `.dod/specs/.gitkeep`→`gitkeep`,
+  `marketing/claims.md`→`claims.md`, `.dodignore`→`dodignore`); four templates
+  (sentinel pair byte-exact vs DD-0002 §2 and `src/dod/index.py`'s constants,
+  `od -c` verified; `claims.md` header points at HLD-0002 §5 / DD-0005's
+  amended value-signal schema, no fields restated; `.dodignore` comments-only);
+  `[tool.setuptools.package-data]` stanza (`dod = ["templates/*"]`, nothing
+  else in pyproject touched).
+  Gates at commit: pytest 29R/186G (reds = DD-0005's declared
+  `test_collateral.py`, unchanged by this slice), ruff clean, mypy 16 files,
+  check_specs PASS; import smoke clean, `importlib.resources` resolves all
+  four templates under the editable install, wheel-build sanity (templates
+  ship). DoD items for b-init satisfied; b-report stage pending.
+  Notes: `args: argparse.Namespace` annotation chosen because mypy strict
+  forces a complete signature (§1's "no argparse types past this layer" read
+  as behavior, not annotation — flagged; one-line change if the human
+  objects); `.dodignore` carries no starter patterns (none pinned anywhere —
+  none invented; a human may want defaults, e.g. `.venv/`); `TEMPLATE_MANIFEST`
+  name is DD-0004-internal per the plan's delegation.
