@@ -1,4 +1,4 @@
-# Trace: UC-0003
+# Trace: UC-0001, UC-0003
 """Failing tests for the front-matter parser — DD-0001 §1, §6 (FM001, FM002).
 
 Why: these tests are the executable form of the DD-0001 §1 grammar and the
@@ -7,11 +7,14 @@ HLD-0001 §2.1 recovery rules. They pin the exact return shape
 degraded-document shape so the implementation can never drift from the
 contract. Written before the implementation (tests-first, AGENTS.md §5).
 
-Scenario coverage: @UC-0003-S1 — this suite is its Stage 5 evidence for the
-tests-first and declared-scope clauses (written before implementation, tests/
-only, AGENTS.md §6). No approved scenario covers parser behavior at unit
-level; @UC-0003-S2-S4 are enforced by the Stage 6/7 gates and trace tooling
-(DD-0002, DD-0003, DD-0004), which will cite these suites when they land.
+Scenario coverage: @UC-0001-S5, @UC-0001-S6 — Stage 5 evidence for the parser
+half of the door contract: clean parse and render round-trip (S5), and named
+rejection of grammar-breaking lines with their exact line numbers (S6). Also
+@UC-0003-S1's Stage 5 evidence for the tests-first and declared-scope clauses
+(written before implementation, tests/ only, AGENTS.md §6); UC-0003 S2-S4 remain
+enforced by the Stage 6/7 gates and trace tooling (DD-0002-0004), which cite
+these suites as they land. The S5-S6 scenarios await Stage 3 signoff with the
+rest of specs/UC-0001.feature.
 """
 
 from __future__ import annotations

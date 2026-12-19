@@ -1,4 +1,4 @@
-# Trace: UC-0003
+# Trace: UC-0001, UC-0003
 """Failing tests for workspace discovery — DD-0001 §2, error WS001.
 
 Why: every CLI command starts by locating the workspace, and WS001 is the
@@ -6,11 +6,15 @@ single error users see when they run outside one. The tests pin the walk-up
 rule, the precedence when several markers exist, and the exact WS001 text
 (DD-0001 §2) including the "no .git fallback" clause.
 
-Scenario coverage: @UC-0003-S1 — this suite is its Stage 5 evidence for the
-tests-first and declared-scope clauses (written before implementation, tests/
-only, AGENTS.md §6). No approved scenario covers discovery behavior at unit
-level; @UC-0003-S2-S4 are enforced by the Stage 6/7 gates and trace tooling
-(DD-0002, DD-0003, DD-0004), which will cite these suites when they land.
+Scenario coverage: @UC-0001-S5, @UC-0001-S6, @UC-0001-S7 — Stage 5 evidence for
+discovery in the door contract: walk-up to the nearest marker (complete `.dod/`
+preferred over bare `.git/`) (S5), WS001 plain-language refusal outside any
+workspace (S6), and skipping a half-built marker instead of failing (S7). Also
+@UC-0003-S1's Stage 5 evidence for the tests-first and declared-scope clauses
+(written before implementation, tests/ only, AGENTS.md §6); UC-0003 S2-S4 remain
+enforced by the Stage 6/7 gates and trace tooling (DD-0002-0004), which cite
+these suites as they land. The S5-S7 scenarios await Stage 3 signoff with the
+rest of specs/UC-0001.feature.
 """
 
 from __future__ import annotations

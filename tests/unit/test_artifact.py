@@ -1,4 +1,4 @@
-# Trace: UC-0003
+# Trace: UC-0001, UC-0003
 """Failing tests for the artifact loader — DD-0001 §3, errors AR001/AR002/AR003/WA001.
 
 Why: the loader is the single door through which every downstream consumer
@@ -6,11 +6,14 @@ Why: the loader is the single door through which every downstream consumer
 AR001/AR002/AR003 texts (HLD-0001 §9.2), the degraded-document fallback
 (WA001), and the id/derived-type rules so error handling can never drift.
 
-Scenario coverage: @UC-0003-S1 — this suite is its Stage 5 evidence for the
+Scenario coverage: @UC-0001-S5, @UC-0001-S6, @UC-0001-S7 — Stage 5 evidence for
+the artifact-door behavior contract: clean read with derived type (S5), refusal of
+missing/unnamed/dirty artifacts by name — AR001/AR002/AR003 (S6), and WA001
+degradation without exception (S7). Also @UC-0003-S1's Stage 5 evidence for the
 tests-first and declared-scope clauses (written before implementation, tests/
-only, AGENTS.md §6). No approved scenario covers loader behavior at unit
-level; @UC-0003-S2-S4 are enforced by the Stage 6/7 gates and trace tooling
-(DD-0002, DD-0003, DD-0004), which will cite these suites when they land.
+only, AGENTS.md §6); UC-0003 S2-S4 remain enforced by the Stage 6/7 gates and
+trace tooling (DD-0002-0004), which cite these suites as they land. The S5-S7
+scenarios await Stage 3 signoff with the rest of specs/UC-0001.feature.
 """
 
 from __future__ import annotations
