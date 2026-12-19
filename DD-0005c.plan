@@ -2,7 +2,7 @@
 id: DD-0005c
 kind: dd
 title: "DD-0005c — Failing tests: collateral parser (fence scanning, line numbers, collecting shape)"
-status: planned
+status: done
 ---
 
 # DD-0005c — Red tests for `src/dod/collateral.py` parser (issue #23, part 1)
@@ -99,3 +99,69 @@ in-flight reds belong to the parallel sessions — record, do not fix).
 
 ## Work state
 - planned (2026-12-19) — written from the DD-0005.plan index; not executed.
+- executed (2026-12-19, slice-c session):
+  - Preconditions verified: slice a landed (`eaf00ed`; the human directed
+    the build forward, amended DD reviewed with the results) and slice b
+    skeletons committed (`68ac395`) — `parse_entries` importable, raising
+    `NotImplementedError("DD-0005d: parse_entries (DD-0005 §2)")`;
+    `Entry`/`CollateralError` are the real data shapes.
+  - Landed `tests/unit/test_collateral.py` (new; 32 tests) in the plan's
+    step order: happy path (document order, subset fields — str scalars,
+    flow lists as `list[str]`, `verified` stays the string `"true"` —
+    `Entry.line` = 1-based opening-fence line, `path`, `loc()`); fence
+    scanning (bare `+++` only; `+++ widget`, `++++`, `---` are not
+    fences; empty + prose-only + near-fence-only → `([], [])`; strip
+    semantics per G7); unclosed block (§6 row-1 text verbatim at the
+    pinned geometry — fence line 12, entry 1; entries before it still
+    returned); comments and blank lines (interior block-list comment
+    recovers, list keeps its key); differential grammar table (G7: 16
+    parametrized DD-0001 §1 cases — key: value, flow lists incl. empty
+    items and `[]`, quoted scalars incl. escapes, block-list continuation
+    and scalar replacement, comment recovery, `#`-not-a-comment rules —
+    each asserted identical to the frozen `---` framing via
+    `parse_block`; DD-0001's suite never touched); collecting shape (G6:
+    bad block between good blocks → its two neighbours returned, exactly
+    one error, parsing continued; two bad blocks → two errors in document
+    order; §6 row-2 duplicate-key text verbatim); error translation (G7:
+    `.loc` = opening-fence line + block-internal line − 1, message
+    block-framed — never "file must start with…"); defaults (`path=
+    "<text>"` in `loc()` and messages) and determinism (same input twice
+    → identical entries and (message, loc) pairs; no timestamps, no run
+    state). Three green-data tests pin the real `Entry` (`loc()`, frozen)
+    and `CollateralError` (message/loc/`str`) shapes — DD-0002 precedent.
+  - Pinned §6 texts: `UNCLOSED_12`/`DUPLICATE_14` copied verbatim and
+    byte-verified against `docs/DD-0005.md`; fixtures reproduce the §6
+    example geometry so the full rendered strings match exactly. No §6
+    message needed for this slice was unpinned. The schema-level rows
+    (unknown key, missing key, duplicate id, bad tags/kind/id/date/
+    supersedes, verified-without-evidence) belong to `validate` (slices
+    e/f), not to this parser slice — none asserted here.
+  - Red discipline: 29 red-behavioural tests fail with
+    `NotImplementedError: DD-0005d: parse_entries (DD-0005 §2)` from the
+    stub bodies — 0 collection errors, 0 import errors; 3 green-data
+    tests (above) pass.
+  - Gates (verbatim):
+    - `.venv/bin/python -m pytest -q` (pyproject `addopts = "-q"` →
+      double quiet: no summary line printed): exit 1; 29 FAILED lines,
+      all in `tests/unit/test_collateral.py`, all ending
+      `NotImplementedError: DD-0005d: parse_entries (DD-0005 §2)`.
+      Plain `.venv/bin/python -m pytest` for the numbers:
+      `29 failed, 186 passed in 0.27s`. Baseline at slice b was 183
+      passed; 186 = 183 + the 3 green-data tests, and the 29 failures
+      are exactly this slice's declared expected reds. No other
+      failures (parallel sessions green at run time; their in-flight
+      files untouched).
+    - `.venv/bin/python -m ruff check src tests scripts`: 1 error, in a
+      file this slice did not touch (a parallel DD-0004 session's
+      uncommitted `src/dod/init.py`) — recorded verbatim, not fixed:
+      `W292 [*] No newline at end of file --> src/dod/init.py:68:65`.
+      This slice's file checked alone: `All checks passed!`.
+    - `.venv/bin/python -m mypy`: `Success: no issues found in 16 source
+      files` (exit 0).
+    - `.venv/bin/python scripts/check_specs.py`: `GATE PASS: 6 specs
+      parse, all cover happy+edge+failure, all scenarios tagged and
+      structured` (exit 0).
+  - Scope: only `tests/unit/test_collateral.py` (new) and this plan
+    edited; nothing outside them staged or committed. Parallel sessions'
+    working-tree files (`src/dod/codescan.py`, untracked `src/dod/init.py`,
+    `src/dod/templates/`) observed, never touched.
