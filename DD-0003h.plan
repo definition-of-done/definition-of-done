@@ -31,9 +31,13 @@ COV001–COV004, TR001/TR002, ORP001, IX001/IX002/IX003. Appends to
 - TR001/TR002 and IX001–3 tests assert the check FORMATS Findings from
   DD-0002's exposed data (dangling flags, dropped self-edges with path+line,
   sentinel state, `render_table`) — G6: DD-0003 never re-detects.
-- COV003: only if the G2 decision is (a). Under the recommended (b) there is
-  no runtime COV003 — assert instead that COV002 stays header-level
-  (SpecHeader tags) and note dev conformance lives in `scripts/check_specs.py`.
+- COV003: stale line corrected 2026-12-19 — this plan predates the human's
+  G2 decision, which is **(c): runtime `gherkin-official`** (recorded in
+  DD-0003 §10, ARCH-0001 v4 §13). COV003 (`dod.spec.parse`) IS a runtime
+  check on the official parser: assert per §3's COV003 block
+  (`from gherkin.parser import Parser` → `Parser().parse(text)`) and §5
+  (import failure impossible post-install; one unit test pins the API call
+  shape). The pre-(c) "no runtime COV003" reading is void.
 - Red = behavioural (stub `run()` bodies).
 
 ## Test inventory (minimum; refine while writing)

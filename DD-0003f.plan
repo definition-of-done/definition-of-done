@@ -2,7 +2,7 @@
 id: DD-0003f
 kind: dd
 title: "DD-0003f — Implement the Trace-comment code scanner"
-status: planned
+status: done
 ---
 
 # DD-0003f — Implement `src/dod/codescan.py` (turns slice d green)
@@ -30,10 +30,46 @@ contract unchanged, tests untouched.
 - Contract-gap rule as in slice e: amend the doc first (+ §10 row), then code.
 
 ## DoD
-- [ ] `tests/unit/test_codescan.py` fully green; full pytest suite green;
-      ruff, mypy --strict, check_specs green.
-- [ ] No skips/xfails; no timestamps in any output.
-- [ ] Commit `feat: implement Trace-comment code scanner (REQ-0001)`.
+- [x] `tests/unit/test_codescan.py` fully green (27/27, zero skips).
+      Stale-wording correction: "full pytest suite green" is no longer the
+      bar — the parallel session's intentional DD-0005d red suite
+      (`test_collateral.py`, 29 reds, `5701f93`) is the expected red
+      baseline; every DD-0003 suite is green (test_gates 16/16; test_index
+      16/16 since DD-0002's index landed `77d8ca9`). ruff scoped clean,
+      mypy --strict clean (16 files), check_specs GATE PASS (repo-wide
+      ruff: one fixable W292 in the parallel's untracked `src/dod/init.py`
+      — attributed, not fixed).
+- [x] No skips/xfails; no timestamps in any output (double-scan
+      determinism check passed at dispatch).
+- [x] Commit `feat: implement Trace-comment code scanner (REQ-0001)` —
+      landed `9763e1a`, on origin/main.
+
+## Outcome (2026-12-19)
+Commit `9763e1a` (+152/−11, single file `src/dod/codescan.py`), on
+origin/main. Dual-dispatch incident, zero damage: a server restart
+orphaned the first slice-f dispatch, which survived and completed the
+implementation; the orchestrator's re-dispatch found the target file
+occupied by that live work and HARD STOPPED per its contamination brief
+(nothing staged or committed; its one import-line trace removed). Net:
+exactly one clean commit. Orchestrator independent verification:
+test_codescan 27/27; red distribution exactly test_collateral 29
+(parallel's DD-0005d); mypy 16 files clean; ruff scoped clean; check_specs
+GATE PASS. Judgment calls (recorded in the commit body): one `TRACE_RE`
+match per line (`search`, not `finditer` — the comma id list is the
+citation unit); `.dodignore` patterns match the root-relative POSIX path
+via fnmatch while include globs match the file name per §2; unreadable /
+undecodable code files propagate (§5 pins no WARN; STD-0001 §5 forbids
+broad catches); zero-arg `CodeIndex()` construction is pinned by landed
+test_gates (None sentinel for the mutable dict, ruff B006).
+TraceSource structural conformance proven out-of-tree (`mypy --strict`;
+no in-repo consumption site yet) and by the runtime `get_type_hints` pin
+in-suite. No doc amendment triggered — every test pin maps to §2/§5; the
+judgment calls are under-specifications, not contract gaps. Review notes
+for the record: `fnmatch` case folding is platform-dependent
+(Linux-irrelevant; `fnmatchcase` stricter); `__init__` takes 4 params vs
+STD-0001 §4's 3-param cap (None-sentinel defensible — a reviewer should
+rule); the over-size WARN names the full path while §2's example names a
+bare file (the test pins the substring; both pass).
 
 ## Relevant files
 - `src/dod/codescan.py` (the module), `tests/unit/test_codescan.py` (the
