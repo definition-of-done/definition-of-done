@@ -214,11 +214,15 @@ def test_validate_invalid_kind_message_names_value_and_allowed_set(
     # Why: the row pins "Error naming the value and the allowed set" —
     # the pinned template with the offending value substituted (case
     # matters: 'Feature' ≠ 'feature'; spelling matters: 'selling_point'
-    # is not 'selling-point'; neither is a hyphenless mashup).
-    errors = validate([_valid({"kind": kind})])
+    # is not 'selling-point'; neither is a hyphenless mashup). The
+    # fixture reproduces the template's pinned geometry — entry 1 at
+    # line 13, the same as the verbatim sibling test above (mechanical
+    # repair per the 2026-12-20 human ruling; the message stays
+    # verbatim).
+    errors = validate([_valid({"kind": kind}, line=13)])
     assert len(errors) == 1
     assert errors[0].message == BAD_KIND_13.format(value=kind)
-    assert errors[0].loc == f"{PATH}:12"
+    assert errors[0].loc == f"{PATH}:13"
 
 
 # ------------------------------------------------- 4. id format + uniqueness
@@ -330,19 +334,34 @@ def test_validate_bad_tag_member_yields_one_error_with_the_pinned_text() -> None
 
 @pytest.mark.parametrize(
     "member",
-    # Why each: 'REQ-1' one digit short; 'req-0001' lower-case prefix;
-    # 'Feature' a capital slug — none of REQ-NNNN, UC-NNNN, or
-    # feature-slug (G8: ^[a-z][a-z0-9-]*$ starts lower-case). Each
-    # renders the pinned template with only the value substituted.
-    ["REQ-1", "req-0001", "Feature"],
+    # Why each: 'REQ-1' fails ^REQ-\d{4}$ (one digit short) and the slug
+    # grammar (capital); 'Feature' fails all three grammars (capital
+    # start). 'req-0001' was REMOVED from this error-case list: it
+    # fullmatches the feature-slug grammar ^[a-z][a-z0-9-]*$ per DD §3/G8
+    # and the 2026-12-20 human ruling — see the clean-extra-member test
+    # below. Each member here renders the pinned template with only the
+    # value substituted, at the template's pinned geometry (line 14).
+    ["REQ-1", "Feature"],
 )
 def test_validate_bad_tag_member_message_names_value_and_expected_form(
     member: str,
 ) -> None:
-    errors = validate([_valid({"tags": ["REQ-0001", member]})])
+    errors = validate([_valid({"tags": ["REQ-0001", member]}, line=14)])
     assert len(errors) == 1
     assert errors[0].message == BAD_TAGS_MEMBER_14.format(value=member)
-    assert errors[0].loc == f"{PATH}:12"
+    assert errors[0].loc == f"{PATH}:14"
+
+
+def test_validate_lower_case_req_lookalike_is_a_clean_extra_member() -> None:
+    # Trace: UC-0004 (file-level anchor; restated on this new pin).
+    # Why: human ruling 2026-12-20 — amended DD-0005 §3 + ruling G8 make
+    # the tag-member grammar ^REQ-\d{4}$ / ^UC-\d{4}$ / ^[a-z][a-z0-9-]*$
+    # the contract LITERAL: 'req-0001' fullmatches the feature-slug
+    # grammar, so it is a valid EXTRA member. The ≥1-REQ-\d{4} rule (§3)
+    # is satisfied by the first member, so this validates CLEAN. The old
+    # error-case expectation came from a planning error, not the contract.
+    errors = validate([_valid({"tags": ["REQ-0001", "req-0001"]})])
+    assert errors == []
 
 
 @pytest.mark.parametrize(
@@ -512,12 +531,16 @@ def test_validate_collects_every_error_in_entry_order_never_stops_at_first() -> 
             },
             line=12,
         ),
+        # entries 2-4 each carry a DISTINCT id so the cross-entry
+        # uniqueness rule (§3) stays silent and each entry's ONE
+        # violation is the one under test — the fixture's intent ("one
+        # violation per entry keeps the expected order unambiguous").
         # entry 2 (line 24): bad kind — §6 template at this geometry.
-        _valid({"kind": "feature"}, line=24),
+        _valid({"id": "COL-0002", "kind": "feature"}, line=24),
         # entry 3 (line 36): verified true without evidence — template.
-        _valid({"verified": "true"}, line=36),
+        _valid({"id": "COL-0003", "verified": "true"}, line=36),
         # entry 4 (line 48): bad tags member — template.
-        _valid({"tags": ["REQ-0001", "UC-1"]}, line=48),
+        _valid({"id": "COL-0004", "tags": ["REQ-0001", "UC-1"]}, line=48),
     ]
     errors = validate(entries)
     assert len(errors) == 4

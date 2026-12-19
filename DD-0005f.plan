@@ -2,7 +2,7 @@
 id: DD-0005f
 kind: dd
 title: "DD-0005f — Implement validate (schema checks + cross-entry uniqueness, all errors)"
-status: in-progress
+status: done
 ---
 
 # DD-0005f — Green: `validate` (issue #24, part 2)
@@ -87,6 +87,9 @@ the suite exactly at the pre-slice baseline (no NEW failures).
   reds green; 7 pins proven unsatisfiable (test-file defects, not
   implementation defects); status NOT flipped to done — exit gate unmet,
   human ruling required. Details below.
+- done (2026-12-20) — human rulings received and executed (details below):
+  the 7 defective pins repaired in the test file only; implementation
+  untouched; full suite 0 failed; status flipped to done.
 
 ### Preconditions (verified, verbatim)
 - Baseline at HEAD `ef5049c`, tree clean: `56 failed, 217 passed in 0.37s`.
@@ -212,3 +215,76 @@ the 7 defective pins above (test-file fixes are human-owned; the
 `[req-0001]` case additionally needs a DD §3/G8 ruling). This increment
 is committed DD-literally so the work exists (AGENTS §5); baseline main
 was already 56-failed, so the commit introduces 0 new failures.
+
+### Human rulings (2026-12-20)
+- Ruling 1: MECHANICAL REPAIRS APPROVED for the 6 self-contradictory pins
+  (defects A, B-line, C): align the fixtures to the pinned templates'
+  geometry — no weakened assertions, verbatim-template strength preserved.
+- Ruling 2: `req-0001` is CONTRACT LITERAL: per amended `docs/DD-0005.md`
+  §3 + ruling G8, the tag-member grammar `^REQ-\d{4}$` / `^UC-\d{4}$` /
+  feature slug `^[a-z][a-z0-9-]*$` ACCEPTS `req-0001` as a valid extra
+  slug member. The test expectation came from a planning error, not the
+  contract: it moves from an error case to a clean-extra-member case.
+
+### Repair (2026-12-20 — test file only; `src/dod/collateral_schema.py`
+### untouched, read-only per the stop-and-report above)
+- Defect A (3 pins, `test_validate_invalid_kind_message_names_value_and_allowed_set`
+  `[Feature|selling_point|pro-con]`): fixture now passes `line=13`, the
+  pinned `BAD_KIND_13` template's geometry; loc assertion becomes
+  `f"{PATH}:13"`. The message assertion stays verbatim
+  (`BAD_KIND_13.format(value=kind)`). Mirrors the verbatim sibling
+  `test_validate_bad_kind_yields_one_error_with_the_pinned_text`
+  (which correctly uses `line=13`).
+- Defect B-line (2 pins, `test_validate_bad_tag_member_message_names_value_and_expected_form`
+  `[REQ-1|Feature]` — the members that REMAIN error cases): fixture now
+  passes `line=14`, the pinned `BAD_TAGS_MEMBER_14` geometry; loc
+  assertion becomes `f"{PATH}:14"`. Message assertion stays verbatim.
+  Mirrors the verbatim sibling
+  `test_validate_bad_tag_member_yields_one_error_with_the_pinned_text`
+  (which correctly uses `line=14`).
+- Defect B-grammar (`req-0001`): removed from the error-case parametrize
+  list; the parametrize comment corrected (it had misstated the G8
+  grammar — the slug grammar starts lower-case, so `req-0001` is a valid
+  member). New test
+  `test_validate_lower_case_req_lookalike_is_a_clean_extra_member` pins
+  the contract-literal behavior: `tags=["REQ-0001", "req-0001"]`
+  validates CLEAN (`validate` returns `[]`) — `req-0001` is a valid
+  extra feature-slug member per DD §3/G8; the ≥1-`REQ-\d{4}` rule is
+  satisfied by the first member. Why-comment cites the 2026-12-20 human
+  ruling and the grammar; `# Trace: UC-0004` anchor discipline (file-level
+  anchor line 1, restated on the new pin).
+- Defect C (1 pin,
+  `test_validate_collects_every_error_in_entry_order_never_stops_at_first`):
+  entries 2, 3, 4 now carry distinct ids (`COL-0002`, `COL-0003`,
+  `COL-0004`; entry 1 keeps `COL-0001` at line 12) via `_valid`'s field
+  override (`base.update(fields)` merges correctly — verified by reading
+  the helper). Cross-entry uniqueness stays silent, so each entry carries
+  exactly one violation as the test's own comment intended. Expected
+  count stays 4; order stays by entry loc; the rendered expected messages
+  (entries 2/3/4) contain no id text, so they are unchanged — verified by
+  reading them. Fixture comment added explaining the distinct ids.
+- No assertion weakened; no §6-pinned text altered; the implementation
+  was not touched (every repaired pin passes against it unchanged).
+
+### Gates (verbatim, run 2026-12-20 after the repair)
+- Precondition (baseline verified before repair):
+  `.venv/bin/python -m pytest -q` → `7 failed, 266 passed in 0.19s` —
+  the 7 FAILED lines are exactly the 7 pins recorded above.
+- Post-repair: `.venv/bin/python -m pytest -q` → `273 passed in 0.16s`
+  (0 failed, 0 collection errors). True count: the baseline suite was 273
+  tests (7 failed + 266 passed); removing `[req-0001]` from the
+  error-case parametrize drops one case and the new clean-extra-member
+  test adds one back, so the schema file stays at 58 tests and the suite
+  total stays at 273 (215 parser/data + 58 schema).
+- `.venv/bin/python -m ruff check src tests scripts` → `All checks passed!`
+  (one RUF003 en-dash in a new comment caught and fixed to a hyphen
+  before the recorded run).
+- `.venv/bin/python -m mypy` → `Success: no issues found in 16 source files`
+- `.venv/bin/python scripts/check_specs.py` →
+  `GATE PASS: 6 specs parse, all cover happy+edge+failure, all scenarios
+  tagged and structured`
+
+### Exit gate status (updated 2026-12-20 — supersedes the NOT-met entry above)
+MET. All 58 schema tests green; the full suite is 0 failed. The 7 pins
+were repaired per the human rulings recorded above — test file only, no
+contract weakened, no implementation change. Status flipped to done.
