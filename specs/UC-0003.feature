@@ -2,7 +2,7 @@
 # id: SPEC-UC-0003
 # uc: UC-0003
 # req: REQ-0001
-# status: Draft — Stage 3, awaiting human signoff
+# status: Approved — Stage 3 gate passed, human signoff 2026-12-19
 # ---
 # Behavior contract for UC-0003 — Approve the work, don't redo it.
 # 1:1 with docs/UC-0003.md scenarios S1–S4 (ARCH-0001 §4).

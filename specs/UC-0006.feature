@@ -2,7 +2,7 @@
 # id: SPEC-UC-0006
 # uc: UC-0006
 # req: REQ-0001
-# status: draft
+# status: Approved — Stage 3 gate passed, human signoff 2026-12-19
 # ---
 
 Feature: The same work runs on different harnesses with the same outcomes

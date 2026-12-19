@@ -2,7 +2,7 @@
 # id: SPEC-UC-0001
 # uc: UC-0001
 # req: REQ-0001
-# status: Draft — Stage 3, awaiting human signoff
+# status: Approved — Stage 3 gate passed, human signoff 2026-12-19
 # ---
 # Behavior contract for UC-0001 — Idea to software that stays changeable.
 # 1:1 with docs/UC-0001.md scenarios S1–S7 (ARCH-0001 §4).

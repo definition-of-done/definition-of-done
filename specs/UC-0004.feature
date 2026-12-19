@@ -2,7 +2,7 @@
 # id: SPEC-UC-0004
 # uc: UC-0004
 # req: REQ-0002
-# status: Draft — Stage 3, awaiting human signoff
+# status: Approved — Stage 3 gate passed, human signoff 2026-12-19
 # ---
 # Behavior contract for UC-0004 — Selling points are captured while the work happens.
 # 1:1 with docs/UC-0004.md scenarios S1–S4 (ARCH-0001 §4).
