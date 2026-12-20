@@ -517,17 +517,21 @@ def test_id_integrity_stem_mismatch_is_one_fail(tmp_path: Path) -> None:
 
 def test_id_integrity_duplicate_id_is_one_fail(tmp_path: Path) -> None:
     # Why: §3's per-kind uniqueness — two artifacts claiming id REQ-0001.
-    # build=False: TraceGraph.build raises TraceBuildError on duplicate ids
-    # before any check runs, so the finding must come from the check, not
-    # the fixture. One FAIL naming the colliding id.
+    # The fixture isolates the collision rule: both stems match their id and
+    # both are zero-padded, so uniqueness is the ONLY broken rule (§3: FAIL
+    # per broken id rule — an incidental second violation would make this
+    # one-finding pin contract-inconsistent). Subdirectory placement because
+    # two files cannot share a stem in one directory. build=False:
+    # TraceGraph.build raises TraceBuildError on duplicate ids, so the
+    # finding must come from the check, not the fixture.
     _write(tmp_path / "docs" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
-    _write(tmp_path / "docs" / "REQ-0002.md", "---\nid: REQ-0001\n---\nbody text\n")
+    _write(tmp_path / "docs" / "sub" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
     result = DodIdIntegrity().run(_h1_ctx(tmp_path, build=False))
     assert len(result.findings) == 1
     finding = result.findings[0]
     assert finding.check == "dod.id.integrity"
     assert finding.severity == "FAIL"
-    assert finding.path.endswith(("REQ-0001.md", "REQ-0002.md"))
+    assert finding.path.endswith("REQ-0001.md")
     assert "REQ-0001" in finding.message
 
 
