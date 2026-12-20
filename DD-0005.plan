@@ -243,6 +243,19 @@ Also recorded in slice a (record-only, no DD-0005 action):
   the loader is the documented meeting point of the two halves);
   **stale module docstring** in `collateral.py` ("stays stubbed until
   DD-0005h") — record-only hand-off, fix at closeout slice i.
+- 2026-12-20: **human approval — unpinned wordings stand as-is** ("all
+  recommended working approved"): slice d's generic parser-translation
+  next step (`fix the line or delete the block` for the four unpinned
+  `FrontMatterError` shapes; embedded guidance kept where parse_block
+  already gives one) AND all eleven slice-f schema next-step wordings
+  (recorded verbatim in `DD-0005f.plan` work state; implemented
+  byte-exact in `collateral_schema.py`). Slice i records the approval:
+  §6 error table extended with the approved rows + §9 revision-log
+  entry; future changes flow doc → test → code.
+- 2026-12-20: **slice i gated** — closeout precondition (full suite
+  green) unmet: 55 parallel-session DD-0004 reds in flight (their
+  implementation slices not landed). Per plan: no #23/#24 closure over a
+  red suite; human approved "wait for green, then close".
 - Working tree held other sessions' uncommitted files during planning
   (`DD-0002*.plan`, `DD-0003*.plan`, `docs/DD-0001.md`, `src/dod/collection.py`,
   `tests/unit/test_artifact.py`) — this plan's commits touch only
