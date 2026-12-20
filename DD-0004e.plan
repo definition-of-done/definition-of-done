@@ -113,3 +113,11 @@ green comes with slice f. File: `tests/unit/test_report.py` (new).
 - planned (2026-12-18) — written from the DD-0004.plan index; not executed.
   Gate status at write time: DD-0003 slice b NOT yet landed (no
   `src/dod/gates/` in the tree) — e stays gated until it does.
+- 2026-12-20: GATE verified OPEN — `from dod.gates import Finding, CheckResult`
+  succeeds (`0bf2ffa` landed DD-0003 slice b). **G11 ruled 2026-12-20 (human):**
+  `duration_ms` is derived inside `render_json` from the end clock, so two
+  renders of identical input differ in `duration_ms` — the JSON byte-stability
+  test asserts structure/keys/sorted-keys/LF/no-trailing-whitespace
+  byte-exactly and NORMALIZES `duration_ms` (assert int ≥ 0; replace before
+  any byte compare) per DD-0004 §8's resolution entry. Everything else in the
+  plan stands. Baseline at execution: re-measure (parallel session moves it).

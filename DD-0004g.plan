@@ -126,3 +126,9 @@ goldens on fixture workspaces. Tests only; green comes with slice h.
 - planned (2026-12-18) — written from the DD-0004.plan index; not executed.
   Gate status at write time: DD-0002 g–i NOT landed (trace stubs still red);
   DD-0003 not executed — g stays gated.
+- 2026-12-20: **G10 ruled 2026-12-20 (human)** — stage argv is a positional
+  group name from HLD §4's exact set (`req`, `uc`, `spec`, `design`, `code`,
+  `collateral`, `all`; default `all`); g's check-argv tests pin the seven
+  accepted values + unknown-value rejection (argparse `choices`, exit 2).
+  Mapping table: DD-0004 §8. Gate status re-measures at execution (DD-0002
+  g–i + DD-0003 gates may have landed since write time).

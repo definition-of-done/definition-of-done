@@ -87,3 +87,10 @@ no check logic (DD-0003 owns findings).
 
 ## Work state
 - planned (2026-12-18) — written from the DD-0004.plan index; not executed.
+- 2026-12-20: **G11 ruled 2026-12-20 (human)** — step 3's derivation is now
+  pinned: `duration_ms = int(time.monotonic() * 1000) - started_ms`, read
+  inside `render_json` (both ends integer ms of the same monotonic clock; no
+  wall-clock read — HLD §9.2). Step 4's "pure functions: no I/O" is
+  OVERRIDDEN for the clock read only (recorded consequence in DD-0004 §8:
+  render_json is the one impure report function); everything else (no env
+  reads, no writes, stdlib only) stands. Golden normalization is e's side.

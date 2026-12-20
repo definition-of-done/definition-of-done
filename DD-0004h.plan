@@ -117,3 +117,13 @@ section (slice g) is green. Replace the slice-d
 - planned (2026-12-18) — written from the DD-0004.plan index; not executed.
   Gate status at write time: DD-0002 g–i and DD-0003 not landed — h stays
   gated behind g.
+- 2026-12-20: **G10 ruled + G12 hand-off (human, 2026-12-20)** — step 2's
+  `stage=args.stage` pass-through becomes the MAPPED value: `cmd_check` maps
+  the group name → AGENTS stage number via DD-0004 §8's table (req=0, uc=2,
+  spec=3, design=4, code=6, collateral=7; `all` → `None`) before constructing
+  `RunOptions`. **G12 (h's all-path parked):** DD-0003's landed filter runs
+  only stage-less checks when `options.stage=None`, contradicting HLD §5's
+  "`all` runs everything"; ruling 2026-12-20 = hand off to DD-0003
+  (`run_all` special-cases `None` as "no filter") — recorded in DD-0004 §8,
+  mirror-pin precedent; h's all-path lands only after DD-0003 does. Named-
+  group paths are unaffected. Baseline re-measures at execution.

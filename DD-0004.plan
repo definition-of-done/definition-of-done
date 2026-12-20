@@ -111,6 +111,9 @@ is mechanical: slice a rewrites the row to scaffold `.dod/docs/index.md` +
 | G7 | `--json` vs `--format`. HLD §4 pins `--json` on check/trace and makes out-of-table flags usage errors (exit 2); DD-0004 §2/§3 use `args.format`/`--format`; DD-0002 §3/§10 cite "the CLI's --format flag passes through (DD-0004 §5)" — stale (§5 does not cover format). | `--json` boolean flag everywhere per HLD §4; `explain`'s `fmt='json'` (DD-0002 §3) maps from `--json` if that command lands (G1). The stale DD-0002.md citations: record-only, handed to the human / DD-0002 closeout (DD-0002 docs are read-only to us). |
 | G8 | Version source. §5 says `importlib.metadata.version("definition-of-done")` — the distribution is `dod` (pyproject `name = "dod"`), so that raises `PackageNotFoundError`; `__version__` does not exist in `src/`; HLD §1's layout wants `__init__.py` `__version__` as single source (a DD-0001-owned file). | Print `importlib.metadata.version("dod")` (single source = pyproject, no source edit); record HLD §1's `__version__` expectation as a known drift for the human. **[human confirm]** **Resolved 2026-12-18 (human):** approved — `importlib.metadata.version("dod")`; HLD §1's `__version__` expectation recorded as known drift. |
 | G9 | §2 pseudocode names undefined. `GateContext.build`, `options_from`, `apply_fixes`, `emit` exist nowhere; DD-0003 §1 defines `GateContext` as a fields dataclass; DD-0003.plan G3 pins `RunOptions(stage, fix, only, json)`; DD-0003.plan G10 pins `register_all()` called by the CLI at startup; fix mechanics belong to DD-0003 §4 / DD-0001 §5; DD-0003 docs are read-only to us. | Slice a pins the concrete wiring in §2: `register_all()` once at startup; construct `GateContext(ws=, graph=, specs=, code=, options=RunOptions(...))` directly; `emit` = report.py dispatch (`render_text`/`render_json` selected by `--json`); `apply_fixes(ctx, results) -> None` is a DD-0003-owned hook whose signature is pinned here as a CLI-side expectation, mirror pin handed to the human for DD-0003 §4. Also: `CodeIndex.scan` (DD-0003 §2) and the gates are unbuilt → g/h gating. |
+| G10 | Stage argument shape (found while amending, slice a): HLD §4 positional `[stage]` with group names vs `RunOptions.stage: int \| None` vs old `--stage` flag row vs UC-0001 S4's `--stage N`; group-name → stage-number mapping pinned nowhere. | **[human ruling 2026-12-20]** positional group names — `req`, `uc`, `spec`, `design`, `code`, `collateral`, `all` (HLD §4's exact set, default `all`); `cmd_check` maps name → AGENTS stage number via DD-0004 §8's table (source: HLD §5 registry); `all` → `None`; `RunOptions.stage` stays `int \| None` internally; unknown → argparse `choices` exit 2 (§6 row added). No doc amendment — HLD §4 stands. Recorded consequence: stages 1/5/8 carry no group name (G1 forbids extra surface) — `all`-only. Unblocks g/h stage argv. |
+| G11 | `render_json(results, *, started_ms: int)` emits `duration_ms` (found while amending, slice a); end-clock read unpinned — two renders of the same input then differ in `duration_ms`, breaking a fixed-duration golden. | **[human ruling 2026-12-20]** render_json reads the end clock: `duration_ms = int(time.monotonic() * 1000) - started_ms`, both ends integer ms of the same monotonic clock (the only unit-consistent reading of the ruling given `started_ms: int`; the option text's formula was unit-inconsistent — reconciliation recorded in DD-0004 §8); no wall-clock read (HLD §9.2); e/f goldens normalize `duration_ms`; render_json recorded as the one impure report function. Unblocks e/f JSON goldens. |
+| G12 | `all` vs DD-0003's stage filter (found recording G10): HLD §5 "`all` runs everything" but the landed+test-pinned filter (`check.stage is None or == options.stage`) runs ONLY stage-less checks when `RunOptions.stage=None` — no value makes one `run_all` call run everything. | **[human ruling 2026-12-20]** hand off to DD-0003: `run_all` special-cases `options.stage=None` as "no filter — run everything"; DD-0004 maps `all`→`None`. Mirror-pin precedent (§2 `apply_fixes`): recorded in DD-0004 §8, handed off, never adapted silently. h's all-path parked until DD-0003 lands it; named-group paths unaffected. |
 
 Also recorded in slice a (record-only, no DD-0004 action): DD-0005 §5's
 `dod validate` (DD-0004 §4) citation is a stale/invented surface — its fix is
@@ -188,6 +191,16 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   session's in-flight collateral reds, untouched). Stage parsed as positional
   string (G10 open); `register_all()` + crash-note wiring carried to h (G9/G2).
   Next: e → f (report rendering; e's gate open).
+- 2026-12-20: **G10 + G11 ruled (human); G12 found + ruled (hand-off).**
+  G10: positional group names; mapping table in DD-0004 §8 (source: HLD §5
+  registry + DD-0003 §3 stages); `all`→`None`; unknown → `choices` exit 2.
+  G11: render_json reads the end clock (integer-ms end-minus-start; goldens
+  normalize `duration_ms`). Recording G10 surfaced **G12**: `all`→`None`
+  contradicts DD-0003's landed filter (stage=None runs only stage-less
+  checks) vs HLD §5 "`all` runs everything" — ruled: hand off to DD-0003
+  (None-as-no-filter); h's all-path parked. All rulings recorded in
+  `docs/DD-0004.md` §2/§3/§6/§7/§8 + slice-plan work states (this commit).
+  e/f unblocked; g/h: G10 settled, h's all-path gated on G12 landing.
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
@@ -197,10 +210,12 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    done 2026-12-20 (`d6629be` race disposition + `d8c7859`; DD-0004b.plan).
    ~~c → d~~ — done 2026-12-20 (`3d7c2bc` + `023ed84`; c's suite green, suite
    290 passed / 6 failed — 6 = parallel session's in-flight collateral reds).
-   Next: e → f (report rendering; e's gate open; G11 rides f's work state),
-   then g/h (verify DD-0002 g–i + DD-0003 gates landed at execution; G10
-   human ruling needed before stage argv), then i closeout (push step
-   re-measures — origin/main already carries this tree's commits).
+   Next: e → f (report rendering — G11 settled 2026-12-20: render_json reads
+   the end clock, goldens normalize `duration_ms`), then g/h (verify DD-0002
+   g–i + DD-0003 gates landed at execution; G10 settled — positional group
+   names, mapping in DD-0004 §8; h's all-path gated on the G12 hand-off
+   landing in DD-0003), then i closeout (push step re-measures — origin/main
+   already carries this tree's commits).
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
    plain `dod trace` output shape approved as-is and pinned in HLD-0001
    §3.3/§4 (amendment note in the doc). Slice a records it in DD-0004 §8;
