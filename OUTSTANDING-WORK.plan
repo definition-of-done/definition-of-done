@@ -40,17 +40,23 @@ sessions are active and commit mid-flight.
 ## Sequencing at a glance
 
 ```
-Phase 0 (now):        OW-01 close #29 · OW-02 human_actions refresh
-Phase 1 (leverage):   OW-03 G10 · OW-04 G11 · OW-05 coined names · OW-06 deferred rows
-Phase 2 (scope):      OW-07 #12 · OW-08 #11 · OW-09 CI+#6+#8
-Phase 3 (build):      OW-10 DD-0003 g→h→i · OW-11 DD-0004 b→i · OW-12 DD-0005 b→i · OW-13 DD-0006/7
-Phase 4 (closeout):   OW-14 market validation · OW-15 #25 review · OW-16 #26 closeout
+Phase 0  (now):        OW-01 close #29 · OW-02 human_actions refresh
+Phase 0b (flow-down):  OW-17 PR-1 flow rule · OW-18 PR-2 question shape · OW-19 PR-3 persona gate
+                       OW-20 PR-4 plan-tree rule · OW-21 PR-5 prune duty
+Phase 1  (leverage):   OW-03 G10 · OW-04 G11 · OW-05 coined names · OW-06 deferred rows
+Phase 2  (scope):      OW-07 #12 · OW-08 #11 · OW-09 CI+#6+#8
+Phase 3  (build):      OW-10 DD-0003 g→h→i · OW-11 DD-0004 b→i · OW-12 DD-0005 b→i · OW-13 DD-0006/7
+                       OW-22 collateral capture of PR-1..PR-5
+Phase 4  (closeout):   OW-14 market validation · OW-15 #25 review · OW-16 #26 closeout
 ```
 
 Hard dependencies: OW-05 → OW-10 (slices g/h red tests pin the coined ids);
 OW-04 → OW-11 (slices e/f); OW-03 → OW-11 (slices g/h); OW-10+OW-11+OW-12 →
 OW-15 → OW-16; OW-14 → OW-16; OW-07/08/09 → OW-16 (closeout needs an honest
-backlog). Everything else is parallelizable.
+backlog). OW-22 waits on the collateral machinery — DD-0005 parser/schema/loader
+landed (`29db44e`), schema frozen (`eaf00ed`); validate entries against the landed
+loader before committing. OW-17..21 are quick docs/convention work with no hard
+dependencies — parallelizable with everything.
 
 ---
 
@@ -94,6 +100,120 @@ Action:
 4. Commit: `docs: refresh human_actions — retire stale stage-4 row, add coined-names + deferred-rows flags (REQ-0001)`.
 
 Done: file's top table matches reality; both plan-tree flags have rows.
+
+---
+
+## Phase 0b — process-requirement flow-down (REQ-0001 §4 PR-1..PR-5; quick docs work)
+
+### OW-17 — Flow down PR-1: make the flow-down obligation operational  [human + agent brief]
+
+**Owner:** agent records the rule; human signs off if a check-registry extension needs
+an HLD §5 amendment. **Depends on:** nothing. **Touches:** this plan's global-rules
+table; on approval, `docs/DD-0003.md` (or `docs/DD-0002.md`) + `docs/HLD-0001.md` §5.
+
+Context: the trace machinery already exists — DD-0002 TraceGraph (UC→REQ `req:`
+front-matter edges; TR001/TR002 + COV checks in DD-0003); HLD-0001 §5 check registry;
+HLD-0001's UC/REQ front-matter table. Gap: no check enforces that a new REQ's
+requirements have ≥1 downstream UC/spec, and the flow-down obligation is not written
+into this plan's binding "Global rules for every step" table.
+
+Action: record PR-1's flow-down rule in the global-rules table (a new REQ names its
+downstream UC/HLD/DD/plan touchpoints before work starts; flow-down is tracked, not
+assumed). Identify which DD could host a REQ→downstream coverage check (DD-0003
+extension vs DD-0002 trace checks); if the check-registry extension needs an
+HLD-0001 §5 amendment, flag to human for signoff.
+
+Recommendation: record the rule in the global-rules table now (minutes, no gate);
+host any check as a DD-0003 extension — the checks framework already owns the COV/TR
+family — and propose the HLD §5 row only if the human wants a gate check rather than
+a convention.
+
+Done: rule in the global-rules table; check-hosting decision recorded (DD-0003
+extension, or explicit human ruling on the HLD row).
+
+### OW-18 — Flow down PR-2: binding question shape (context + example + recommendation)  [human + agent brief]
+
+**Owner:** agent records the convention; human decides on any HLD amendment.
+**Depends on:** nothing. **Touches:** this plan's global-rules table and/or
+`human_actions.md`; on approval, `docs/HLD-0001.md` §9.3.
+
+Context: the practice already exists — OW-03..OW-06 briefs carry Context +
+Recommendation; `human_actions.md` holds the human-facing flags. Gap: no written
+standard binding every question to the user; HLD-0001 §9.3 is the CLI message
+standard (normative), not human-facing questions.
+
+Action: record PR-2's shape — every question posed to the user carries context,
+details with human-readable examples, and a recommendation — as a binding convention
+for all human-facing questions, in this plan's global rules and/or
+`human_actions.md` "How to use". Note whether extending §9.3-style normativity to
+question briefs is worth an HLD amendment (human decision).
+
+Recommendation: convention in the global-rules table only — §9.3 governs CLI output;
+question shape is process, not product surface. Keep the HLD untouched unless the
+human wants briefs gate-enforced.
+
+Done: convention recorded in a binding location; the HLD question posed and the
+decision (amend or decline) recorded.
+
+### OW-19 — Flow down PR-3: gate that UC personas resolve  [human + agent brief]
+
+**Owner:** agent prepares the validation step; human rules on the canonical persona
+home. **Depends on:** nothing. **Touches:** `docs/HLD-0001.md` §5 (new registry row)
++ DD-0003 extension; possibly a personas-definition artifact.
+
+Context: verified current state — all six `docs/UC-0001..0006.md` carry `personas:`
+front-matter and named personas (Vera — vibe coder, Priya — engineer, Marcus —
+marketer, Sam — homegrown-stack engineer); HLD-0001's front-matter table already
+lists `personas` as required on UC-xxxx.md. Gap: no gate check validates that
+personas resolve to defined personas, and canonical persona definitions are
+scattered across UC docs / REQ-0001 §2 JTBD.
+
+Action: add a validation step — new HLD-0001 §5 registry row → DD-0003 extension —
+checking every UC's `personas:` resolve to defined personas. Put "where personas are
+canonically defined" (REQ-0001 §2 JTBD table vs a dedicated artifact) to the human.
+
+Recommendation: host the check as a DD-0003 extension beside the existing
+front-matter/id checks; the canonical home is the human's call — do not invent a new
+artifact before the ruling.
+
+Done: §5 row + DD extension recorded; canonical persona home ruled by human; the
+validation step tracked to implementation.
+
+### OW-20 — Flow down PR-4: saved plans + decomposition as a binding rule  [agent]
+
+**Owner:** any agent. **Depends on:** nothing. **Touches:** this plan's global-rules
+table only.
+
+Context: the repo already practices this — index plan → lettered slice sub-plans
+(`DD-0003.plan`/`DD-0004.plan`/`DD-0005.plan` trees with a–i slices). Gap: it is
+convention, not a binding rule.
+
+Action: record the plan-tree convention in the global-rules table — all work executes
+from a saved plan decomposed into granular sub-plans, one verifiable slice per
+commit; no work starts without a saved plan.
+
+Recommendation: one table row citing the DD plan-tree precedent; no gate check needed
+(AGENTS §5 already mandates per-increment commits).
+
+Done: rule in the global-rules table.
+
+### OW-21 — Flow down PR-5: prune on plan update  [agent]
+
+**Owner:** any agent. **Depends on:** nothing. **Touches:** this plan's
+"How to use"/global rules (and every future plan-update commit).
+
+Context: OW-02 is the precedent — `human_actions.md` refreshed, stale Stage-4 row
+retired (`fb18a98`); this plan is itself snapshot-based ("Re-verify state at
+execution"). Gap: no prune duty written into plan-update practice.
+
+Action: add the prune duty to this plan's "How to use"/global rules: when a plan is
+updated, out-of-date or superfluous rows/content are retired in the same commit —
+plans stay honest without growing archaeology.
+
+Recommendation: fold into the same global-rules-table edit as OW-20 if convenient
+(one commit, two rows).
+
+Done: prune duty recorded in a binding location.
 
 ---
 
@@ -383,6 +503,37 @@ signoff); file the REQ-0002 issue chain mirroring REQ-0001's structure (#23/#24 
 
 Done: both DDs approved; REQ-0002 issue chain exists; this plan's snapshot updated.
 
+### OW-22 — Capture PR-1..PR-5 in marketing collateral (REQ-0002)  [agent]
+
+**Owner:** any agent. **Depends on:** the collateral machinery — DD-0005
+parser/schema/loader landed (`29db44e`), schema frozen (`eaf00ed`); validate entries
+against the landed loader before committing. **Touches:** `docs/collateral/` (new
+file(s) per HLD-0002 §2).
+
+Context: REQ-0002 FR-1 requires collateral entries tagged to the REQ/UC/feature ids
+they concern; FR-2 requires evidence citations. HLD-0002 §2 pins the storage:
+`docs/collateral/<feature-slug>.md`, one file per feature, entries separated by
+`+++` with per-entry front-matter (`tags:` carries ≥1 `REQ-\d{4}`; `kind` from the
+frozen enum; `evidence:` path) — READ `docs/HLD-0002.md` + `docs/DD-0005.md` before
+drafting; invent no path or field. DD-0005 slices b–h landed (slice i gated on the
+suite going green); `docs/collateral/` does not exist yet. The five process
+requirements are product value signals — artifact-chain discipline is the
+differentiator in REQ-0001 §3.
+
+Action: draft collateral entries for PR-1..PR-5 in the storage location HLD-0002
+pins, each tagged `REQ-0001` + the PR id, evidence = human owner direction
+2026-12-20 + commit `10727a6`. Validate against the landed loader/gates
+(`src/dod/collateral.py`, `collateral_schema.py`) before committing; if the machinery
+is not ready at execution, record the dependency on the DD-0005 slices in work state
+instead of committing unvalidated entries.
+
+Recommendation: one collateral file covering the process-requirements value signal;
+if the frozen `kind` enum or the feature framing does not fit a process requirement,
+stop and ask the human (PR-2's shape applies) rather than forcing an entry.
+
+Done: entries committed and validated against the landed loader — or the dependency
+on DD-0005 slices recorded honestly in work state.
+
 ---
 
 ## Phase 4 — validation and closeout
@@ -472,6 +623,12 @@ OW-13's REQ-0002 chain becomes the next campaign.
   `dod.code.trace-public` + `dod.role.manifest`/`dod.role.schema`); slice h will
   pin the remaining coined ids. All 13 already coded as constants in
   `src/dod/gates/checks.py`; the human ruling on the names is still owed.
+- 2026-12-20 (PR flow-down entries defined): human direction added PR-1..PR-5 to
+  `docs/REQ-0001.md` §4 ("Process requirements (set by the human owner,
+  2026-12-20)", commit `10727a6`). OW-17..OW-21 defined to flow each PR down into
+  binding plan rules / gate checks (PR-1's flow-down obligation), and OW-22 defined
+  to capture PR-1..PR-5 in marketing collateral (REQ-0002's domain). No step
+  executed yet — plan entries only.
 
 ## Next move
 
