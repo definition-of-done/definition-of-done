@@ -33,6 +33,7 @@ __all__ = [
     "DodIndexExpected",
     "DodIndexSentinel",
     "DodRoleManifest",
+    "DodRoleSchema",
     "DodSpecFilePerUc",
     "DodSpecParse",
     "DodTraceDangling",
@@ -295,6 +296,27 @@ class DodRoleManifest:
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per malformed role manifest, naming the rule broken (§3)."""
         raise NotImplementedError("DD-0003i: DodRoleManifest.run (DD-0003 §3)")
+
+
+# Trace: DD-0003 §3
+class DodRoleSchema:
+    """`dod.role.schema` (alias RL001, soft class): one WARN per unknown `dod:` key.
+
+    Parses roles/*/SKILL.md (HLD-0001 §6). Why a second class: §3 graduated
+    ruling 2026-12-20 — one class per canonical id (FM001/FM002 precedent); the
+    soft unknown-key case keeps HLD §6's id, structural malformation is
+    dod.role.manifest FAIL.
+    """
+
+    # Severity WARN — 2026-12-20 graduated ruling (DD-0003 §3/§10): the soft
+    # unknown-key counterpart to DodRoleManifest's structural FAIL.
+    id: str = "dod.role.schema"
+    severity: str = "WARN"
+    stage: int | None = 1
+
+    def run(self, ctx: GateContext) -> CheckResult:
+        """One WARN per unknown `dod:` key, naming file, key, value, next step (§3)."""
+        raise NotImplementedError("DD-0003i: DodRoleSchema.run (DD-0003 §3)")
 
 
 # Trace: DD-0003 §3
