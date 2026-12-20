@@ -222,6 +222,17 @@ Also recorded in slice a (record-only, no DD-0005 action):
   presentation):** slice f's chosen next-step wordings for the unpinned
   §6 categories (recorded verbatim in `DD-0005f.plan` work state), on top
   of the slice-d translation texts above.
+- 2026-12-20: **slice g done** — `0e03ad7`: 6 loader red tests appended to
+  `tests/unit/test_collateral.py` (G9 shared file; tmp_path goldens, G10).
+  Suite **6 failed, 290 passed** — all 6 reds `NotImplementedError` from the
+  `load_collateral` stub, 0 collection errors; ruff/mypy/check_specs green.
+  Golden broken pack: 6 errors, all §6-verbatim (parse-then-schema order
+  confirmed against DD §5 — no contradiction). Verification caught a loc
+  defect during the slice (duplicate-id error must point at the opening
+  fence, `{p2}:3`, not the id line) — fixed in the pins and proven against
+  a throwaway reference loader, so slice h cannot produce false reds. Note:
+  the push also published 13 complete-but-unpushed parallel-session commits
+  (inherent to shared main; flagged, not ours).
 - Working tree held other sessions' uncommitted files during planning
   (`DD-0002*.plan`, `DD-0003*.plan`, `docs/DD-0001.md`, `src/dod/collection.py`,
   `tests/unit/test_artifact.py`) — this plan's commits touch only
