@@ -207,7 +207,58 @@ def parse_entries(
 def load_collateral(collateral_dir: Path) -> tuple[list[Entry], list[CollateralError]]:
     """Entries from ``collateral_dir/*.md`` plus collected errors (DD-0005 §5).
 
-    STUB: slice DD-0005h implements the sorted glob, the missing-directory
-    rule (``([], [])``), and per-file parse + validate over the union.
+    Sorted glob over ``*.md``; a missing directory makes the glob empty, so
+    the caller gets ``([], [])`` with no error — absence of collateral is a
+    finding for DD-0006's coverage check, not a crash (HLD-0002 §8.3). Each
+    file is parsed per file (``parse_entries``, collecting shape), then
+    ``validate`` runs once over the union of entries, so id uniqueness is
+    enforced across files (HLD-0002 §2.2). Errors are collected, never
+    raised for content (G6): parse errors first in (file, document) order,
+    then schema errors in union-entry order (HLD-0002 §8.5). The only
+    failure modes left are I/O or programming surprises, which propagate to
+    the caller (the CLI crash path handles those — HLD-0001 §9.1); nothing
+    here calls ``sys.exit``.
     """
-    raise NotImplementedError("DD-0005h: load_collateral (DD-0005 §5)")
+    # Why a deferred import: ``collateral_schema`` imports ``Entry`` and
+    # ``CollateralError`` from this module, so a top-level import of
+    # ``validate`` here would be circular — whichever module was imported
+    # first would find the other half uninitialised. The loader is the only
+    # place the two halves meet (``collateral_schema``'s module docstring),
+    # so the composition happens inside the function that owns it.
+    from dod.collateral_schema import validate
+
+    entries: list[Entry] = []
+    errors: list[CollateralError] = []
+    # Why sorted: glob yields filesystem order; sorting pins the (file,
+    # index) order the contract requires, so the same tree always yields
+    # the same entries and the same error list (HLD-0002 §8.5). A missing
+    # directory makes the glob empty — the loop body never runs and the
+    # return below is ``([], [])`` with no special-casing beyond that
+    # (HLD-0002 §8.3: absence is not an error). Only ``*.md`` is read (§5).
+    for path in sorted(collateral_dir.glob("*.md")):
+        # Why explicit utf-8: collateral is UTF-8 (the §6-pinned messages
+        # carry em dashes); decoding with the locale default would let the
+        # same file parse differently on different machines — determinism
+        # forbids that (HLD-0002 §8.5). An undecodable file raises here and
+        # propagates: no doc pins a skip rule or a message for it, and
+        # inventing one is forbidden (DD-0005h step 5).
+        # Why str(path): the path recorded on entries and errors is exactly
+        # the path string the glob produced (DD-0005h step 2);
+        # workspace-relative rendering is the check layer's job (DD-0006),
+        # not invented here.
+        file_entries, file_errors = parse_entries(
+            path.read_text(encoding="utf-8"), path=str(path)
+        )
+        entries.extend(file_entries)
+        errors.extend(file_errors)
+    # Why one validate over the union: id uniqueness is cross-file (HLD-0002
+    # §2.2 — "unique across all collateral files"), so the schema pass must
+    # see every entry before it runs; per-file validation could never catch
+    # a duplicate spanning two files. One call also numbers entries in
+    # union order = (file, index) order (HLD-0002 §8.5), which is the order
+    # the golden pack pins. Why parse errors come first: §5's pipeline runs
+    # the per-file parse pass completely before validation — a malformed
+    # block yields no entry, so the schema pass can only report on what
+    # parsed; the two error kinds never interleave.
+    errors.extend(validate(entries))
+    return entries, errors

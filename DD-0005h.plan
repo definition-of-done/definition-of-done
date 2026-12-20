@@ -2,7 +2,7 @@
 id: DD-0005h
 kind: dd
 title: "DD-0005h — Implement load_collateral (glob, per-file parse, union validate)"
-status: planned
+status: done
 ---
 
 # DD-0005h — Green: `load_collateral` (issue #24, part 3)
@@ -99,3 +99,67 @@ of the suite exactly at the pre-slice baseline (no NEW failures).
 
 ## Work state
 - planned (2026-12-19) — written from the DD-0005.plan index; not executed.
+- done (2026-12-20) — `load_collateral` implemented in `src/dod/collateral.py`
+  (one diff hunk, the function itself: `@@ -207,7 +207,58 @@`; no private
+  helpers added, `CollateralError`/`Entry`/`parse_entries` untouched, no test
+  touched). Shape: `sorted(collateral_dir.glob("*.md"))` — missing dir makes
+  the glob empty naturally (verified on the venv's Python 3.12.3:
+  `sorted(missing.glob('*.md'))` → `[]`, no exception), so `([], [])` needs no
+  special-casing (HLD-0002 §8.3); per file in sorted order,
+  `parse_entries(text, path=<globbed path string>)` collects that file's parse
+  errors in document order; after all files, ONE `validate` over the union
+  (cross-file id uniqueness, HLD-0002 §2.2), its output appended in union-entry
+  order = (file, index) (HLD-0002 §8.5). Pinned error order holds: parse
+  errors first (file order, document order within file), then schema errors —
+  exactly the golden's asserted list. Lists only, insertion order, no sets, no
+  timestamps; G6 collecting shape — nothing raises for content, nothing calls
+  `sys.exit`. Why-comments on the sorted glob, the two-pass order, and the
+  union-validate; `# Trace: DD-0005 §5` on the public unit.
+- Preconditions verified before starting: baseline full suite = **61 failed,
+  312 passed** of **373 collected** (derived — see the count-line note below;
+  0 collection errors). The 6 loader reds were all behavioural
+  `NotImplementedError: DD-0005h: load_collateral (DD-0005 §5)`. Parallel-
+  session in-flight reds (NOT this slice's): 27 `test_report.py` + 20
+  `test_checks.py` (untracked, in flight) + 8 `test_cli.py` (`DD-0004h:
+  cmd_check`/`cmd_trace` stubs). Slices d/f green at baseline: collateral +
+  schema files ran `6 failed, 90 passed` — the 6 being the loader reds, the
+  90 parser+schema green; no d/f regression, no STOP.
+- Gates verbatim (post-implementation):
+  - loader selection: `6 passed, 367 deselected in 0.05s`.
+  - collateral + schema files: `96 passed in 0.05s` (parser + schema still
+    green — no d/f regression).
+  - full suite: `55 failed, 318 passed in 0.45s` (373 collected; 55 = 20
+    `test_checks.py` + 27 `test_report.py` + 8 `test_cli.py`, the parallel
+    in-flight reds, unchanged). FAILED-list diff vs baseline = exactly the 6
+    loader reds removed; **no new failures anywhere**, honest delta recorded.
+  - `ruff check src tests scripts`: `All checks passed!`.
+  - `mypy`: `Success: no issues found in 17 source files`.
+  - `scripts/check_specs.py`: `GATE PASS: 6 specs parse, all cover
+    happy+edge+failure, all scenarios tagged and structured`.
+- Implementation decisions flagged for audit (mechanical, none invents a
+  message or a skip rule): (1) `path.read_text(encoding="utf-8")` — collateral
+  fixtures are written UTF-8 and the §6-pinned messages carry em dashes;
+  locale-default decoding would let the same file parse differently on
+  different machines (determinism, HLD-0002 §8.5). An undecodable file still
+  raises and propagates — the step-5 I/O-surprise path, no invented handling.
+  (2) `validate` is imported INSIDE `load_collateral` (deferred import):
+  `collateral_schema` imports `Entry`/`CollateralError` from `dod.collateral`
+  at top level, so a top-level reverse import would be circular whichever
+  module imported first; the loader is the documented meeting point of the two
+  halves (`collateral_schema` module docstring).
+- No STOP condition fired: no I/O surprise encountered, no pin contradicted
+  the amended DD (the golden's exact 6-error list passes exactly as asserted;
+  per-file parse numbering and union-entry numbering both match the pins).
+- Record-only hand-offs for closeout (slice i / human): (1) the module
+  docstring of `collateral.py` still says "`load_collateral` stays stubbed
+  until DD-0005h" — now stale; it sits outside this slice's declared edit
+  scope (the `load_collateral` function + private helpers), so it was left
+  untouched rather than widened silently. (2) Environment note: `pyproject.toml`
+  sets `addopts = "-q"`; passing `-q` again double-quiets pytest 9.2, which
+  suppresses the final count line — baseline counts were derived from
+  `--collect-only` (373) + FAILED lines (61); post counts are verbatim summary
+  lines. Not a code issue; no gate affected.
+- DoD checkboxes left unchecked per slice-g precedent; frontmatter flipped
+  `status: done`; gate results recorded as facts — no agent signs off its own
+  work. Commit: `feat: implement collateral loader (REQ-0001)` (self hash not
+  recorded here, per instruction).
