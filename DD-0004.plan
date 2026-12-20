@@ -219,6 +219,14 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   predate the rulings): a test-first extension of `test_report.py`
   (e-extension, declared reds) lands before f implements (Golden Rule).
   Next: g (running) → e-extension → f.
+- 2026-12-20: slice g done — `f4571ce`: `tests/unit/test_cli.py`
+  +630 lines (section 2; section 1 byte-identical). Suite 309/32 =
+  6 collateral (parallel) + 18 report (slice e) + 8 g declared reds
+  (DD-0004h/DD-0006 stubs) + 19 declared passes. Six gap notes in
+  DD-0004g.plan's work state; notes 1 (`--require` exit-1 trigger
+  contradiction) + 2 (WS001 render stream) go to the human at h
+  dispatch (h's surface). Gate-suite-dependent items deferred to
+  DD-0003i. Next: e-extension → f.
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
@@ -228,12 +236,15 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    done 2026-12-20 (`d6629be` race disposition + `d8c7859`; DD-0004b.plan).
    ~~c → d~~ — done 2026-12-20 (`3d7c2bc` + `023ed84`; c's suite green, suite
    290 passed / 6 failed — 6 = parallel session's in-flight collateral reds).
-   ~~e~~ — done 2026-12-20 (`fd5af6d`; 18 declared reds). Next: g (gate
-   verified OPEN 2026-12-20 — DD-0002 a–i done, DD-0003 b+e landed, G10
-   settled), f (unblocked 2026-12-20 — G13/G14 ruled; e-extension test-first
-   increment lands first, then f implements to the committed tests), h (gated on g + G12 hand-off landing in DD-0003;
-   register_all lands with DD-0003i), then i closeout (push step re-measures
-   — origin/main already carries this tree's commits).
+   ~~e~~ — done 2026-12-20 (`fd5af6d`; 18 declared reds). ~~g~~ — done
+   2026-12-20 (`f4571ce`; 8 declared reds + 19 declared passes; suite
+   309/32). Next: e-extension (test-first increment for the G13/G14 ruled
+   behaviors), then f (implement render_text/render_json to the committed
+   tests), h (gated on the G12 hand-off landing in DD-0003 + register_all
+   with DD-0003i; at dispatch ask the human g's gap notes 1+2 — `--require`
+   exit-1 trigger contradiction, WS001 render stream), then i closeout
+   (push step re-measures — origin/main already carries this tree's
+   commits).
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
    plain `dod trace` output shape approved as-is and pinned in HLD-0001
    §3.3/§4 (amendment note in the doc). Slice a records it in DD-0004 §8;

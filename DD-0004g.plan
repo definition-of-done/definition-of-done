@@ -2,7 +2,7 @@
 id: DD-0004g
 kind: dd
 title: "DD-0004g — Failing tests: full dod check / dod trace surface"
-status: planned
+status: done
 ---
 
 # DD-0004g — Failing tests: the full check/trace CLI surface (issue #21, part 3)
@@ -139,3 +139,24 @@ goldens on fixture workspaces. Tests only; green comes with slice h.
   usable) landed, checks.py exists per the taxonomy (register_all stub =
   DD-0003i — gate item 2 does not require it). G10 settled 2026-12-20
   (positional group names; mapping DD-0004 §8). Execute.
+- 2026-12-20: executed — `f4571ce`: section 2 appended (+630 lines;
+  section 1 byte-identical, 630/0 numstat). Suite 309 passed / 32
+  failed = 6 collateral (parallel) + 18 report (slice e) + 8 g's
+  declared reds (all via the DD-0004h check/trace + DD-0006 pack
+  stubs) + 19 declared passes (8 frozen section-1, 11 argv-wiring
+  recorder tests covering G10 default/7 stage names/--fix/--json/
+  --cwd/--stage-flag-form/bare trace/--require/--json/--cwd/
+  missing-value, 3 init/pack/version regression defenses). ruff/mypy/
+  check_specs green; no collection errors, no skips/xfails.
+  Gap-for-human notes (recorded, not invented): (1) `--require`
+  orphan/missing → exit-1 trigger contradicts across HLD §3.3 ("chain
+  resolves") vs §4 ("no forward orphans") vs DD-0002 §1 — NOT tested;
+  to the human at h dispatch. (2) WS001 render stream (stdout vs
+  stderr) unpinned — test asserts out+err combined; to the human at h
+  dispatch. (3) pack refusal next-step wording beyond the
+  "pack audit lands with DD-0006" marker — marker-only assertion.
+  (4) TraceNotFound closest-ids tail (library formatting) — not
+  asserted. (5) plain `dod trace` rendering: dispatch-only test via
+  recorder (full-rendering tests ride h). (6) gate-suite-dependent
+  items (clean check→0, defect→1, `--fix` reporting, `--json` goldens,
+  UC-0001 fixtures) deferred until DD-0003i lands live `register_all`.
