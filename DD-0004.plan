@@ -227,6 +227,13 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   contradiction) + 2 (WS001 render stream) go to the human at h
   dispatch (h's surface). Gate-suite-dependent items deferred to
   DD-0003i. Next: e-extension → f.
+- 2026-12-21: e-extension done — `636a85b`: +9 declared reds in
+  `test_report.py` (G13 element keys; G14 JSON nulls + text None-line
+  + None-first sorts; 257/0; no helper widening; gap notes none).
+  Report suite now 27 committed reds awaiting f. Parallel session
+  landed `e9708a4` (+20 test_checks reds) + `29db44e` (collateral
+  loader — their 6 reds greened) + `c04109c`; suite 318/55 at commit
+  time — f re-measures at dispatch. Next: f.
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
@@ -238,9 +245,9 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    290 passed / 6 failed — 6 = parallel session's in-flight collateral reds).
    ~~e~~ — done 2026-12-20 (`fd5af6d`; 18 declared reds). ~~g~~ — done
    2026-12-20 (`f4571ce`; 8 declared reds + 19 declared passes; suite
-   309/32). Next: e-extension (test-first increment for the G13/G14 ruled
-   behaviors), then f (implement render_text/render_json to the committed
-   tests), h (gated on the G12 hand-off landing in DD-0003 + register_all
+   309/32). ~~e-extension~~ — done 2026-12-21 (`636a85b`; +9 reds, G13/G14
+   pinned). Next: f (implement render_text/render_json to the committed
+   tests — 27 report reds), h (gated on the G12 hand-off landing in DD-0003 + register_all
    with DD-0003i; at dispatch ask the human g's gap notes 1+2 — `--require`
    exit-1 trigger contradiction, WS001 render stream), then i closeout
    (push step re-measures — origin/main already carries this tree's

@@ -148,3 +148,16 @@ green comes with slice f. File: `tests/unit/test_report.py` (new).
   ranks first in both sorts. Recorded in DD-0004 §8 + §3. The ruled
   behaviors lack tests (this slice predates the rulings) → an
   e-extension test-first increment lands before slice f (Golden Rule).
+- 2026-12-21: e-extension executed — `636a85b`: +9 declared reds
+  (257/0; existing logic byte-identical; no helper widening — None
+  cases construct the real dataclasses directly): G13 element-key
+  snapshot (exactly `check`/`severity`/`path`/`line`/`message`/
+  `fixable`, values = dataclass fields, keys sorted); G14 JSON nulls
+  (`line: null`, `stage: null`); G14 text None-line rendering (asserts
+  no "None" and no ":0:" — pins the rejected coerce-to-0 alternative);
+  G14 None-first sort text + JSON (reversed-input identity via slice
+  e's duration normalization). All 9 red via the DD-0004f stubs; gap
+  notes: none. Mid-run observation: parallel session landed `e9708a4`
+  (their test_checks red suite, +20), `29db44e` (collateral loader —
+  their 6 reds greened), `c04109c`; suite at commit time 318/55.
+  f's baseline re-measures at dispatch.
