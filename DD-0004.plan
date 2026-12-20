@@ -179,6 +179,10 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   ruling needed before e's JSON golden), g/h (G10 + landing verification), i.
   Measurement note: `pyproject.toml` `addopts = "-q"` — slices must run
   `pytest -o addopts= -q` for exact counts.
+- 2026-12-20: slice c done — `3d7c2bc` (11 declared reds + 6 declared passes,
+  no regressions; parallel session's in-flight `test_collateral.py` reds
+  accounted separately). Test-side pins slice d must conform to: per-command
+  `--cwd` form (Golden Rule — d conforms or escalates). Next: d.
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
@@ -186,11 +190,12 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    breakdown to #21/#22~~ — posted 2026-12-18 (gh auth restored).
 3. ~~Execute: slice a~~ — done 2026-12-19 (`4b674dd`). ~~b-init → b-report~~ —
    done 2026-12-20 (`d6629be` race disposition + `d8c7859`; DD-0004b.plan).
-   Next: c → d (init/version path), then e/f (gate open; G11 human ruling
-   needed before e's JSON golden), then g/h (verify DD-0002 g–i + DD-0003
-   gates landed at execution; G10 human ruling needed before stage argv), then
-   i closeout (push step re-measures — origin/main already carries this
-   tree's commits).
+   ~~c~~ — done 2026-12-20 (`3d7c2bc`; 11 declared reds; per-command `--cwd`
+   pinned test-side). Next: d (init/version implementation — conforms to c's
+   pins), then e/f (gate open; G11 human ruling needed before e's JSON
+   golden), then g/h (verify DD-0002 g–i + DD-0003 gates landed at execution;
+   G10 human ruling needed before stage argv), then i closeout (push step
+   re-measures — origin/main already carries this tree's commits).
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
    plain `dod trace` output shape approved as-is and pinned in HLD-0001
    §3.3/§4 (amendment note in the doc). Slice a records it in DD-0004 §8;

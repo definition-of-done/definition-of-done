@@ -2,7 +2,7 @@
 id: DD-0004c
 kind: dd
 title: "DD-0004c — Failing tests: dod init + dod version + cli dispatch"
-status: planned
+status: done
 ---
 
 # DD-0004c — Failing tests: `init` + `version` + dispatch (issue #21, part 1)
@@ -120,3 +120,20 @@ slice h — it is covered in slice g's argv tables, not here.
 
 ## Work state
 - planned (2026-12-18) — written from the DD-0004.plan index; not executed.
+- 2026-12-20: executed — `3d7c2bc`: `tests/unit/test_init.py` (9 tests, all
+  red on the slice-b `NotImplementedError("DD-0004d: ...")`) +
+  `tests/unit/test_cli.py` section 1 (2 red: version, init dispatch;
+  6 pass-as-declared: the G1 out-of-set rejections + the G2 usage-error
+  mapping, green against the return-2 stub — slice d keeps them honestly).
+  Baseline 273 passed/0 failed → 279 passed / 17 failed at commit: 11
+  declared reds + 6 parallel-session in-flight `test_collateral.py` additions
+  (their reds, never previously green, outside scope); no previously-green
+  regression, no collection errors, no skips/xfails. ruff/mypy/check_specs
+  green. DoD satisfied.
+  Pins recorded by the tests (agent-side, test = contract per Golden Rule):
+  `--cwd` takes the per-command form `main(["init", "--cwd", <dir>])` (HLD §4
+  table convention — slice d conforms; a global pre-command form would break
+  the committed test); the git-config half of "no git operations" is not
+  independently testable under `tmp_path` (observable half pinned: no `.git`
+  anywhere in the tree); positive acceptance of check/trace/pack belongs to
+  g/h's argv tables.
