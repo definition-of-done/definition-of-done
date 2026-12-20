@@ -448,9 +448,19 @@ OW-13's REQ-0002 chain becomes the next campaign.
 - 2026-12-20 (plan written): snapshot assembled from GitHub + plan trees after G14
   closure (`d6629be`/`b958fc6`/`711c52d`) and #29's signoff landed in-tree. OW-01..OW-16
   defined. No step executed yet.
+- 2026-12-20 (OW-01 executed — verified no-op): #29 was already CLOSED
+  2026-12-19T20:06Z with a closure comment (the snapshot's open-issues list was
+  stale on #29). Re-verified in place: `specs/UC-0004.feature` + `UC-0005.feature`
+  both carry `Approved — Stage 3 gate passed, human signoff 2026-12-19`; all four
+  acceptance boxes checked. No GitHub action taken; OW-01 touches no repo files.
+- 2026-12-20 (OW-02 executed): `human_actions.md` refreshed (`fb18a98`) — stale
+  Stage-4 row 1 + §1 retired (#10 closed 2026-11-07; row/section numbers kept
+  stable, artifacts cite §5), rows 2–3 kept, rows 4–5 added (13 coined check ids
+  → §7/OW-05; 11 deferred HLD §5 rows → §8/OW-06) with matching detail sections.
+  `check_specs.py` PASS (docs-only change).
 
 ## Next move
 
-1. OW-01 + OW-02 now (minutes, no dependencies).
-2. OW-03/OW-04 briefs next — they gate the largest in-flight module (DD-0004).
-3. OW-05 before the DD-0003 session lands slice g's tests.
+1. OW-03/OW-04 briefs next — they gate the largest in-flight module (DD-0004).
+2. OW-05 before the DD-0003 session lands slice g's tests (slice g re-dispatched
+   per `06ac605` — the deadline is live).
