@@ -286,6 +286,13 @@ graph-wide dangling-edge check, mapping-table note).
   instantiate it without a collection error; slice i registers it and
   reconciles `DodRoleManifest`'s docstring. §3 RL001 block + §10 bullet +
   mapping row amended (amend-first, committed before dispatch).
+- 2026-12-20 (slice g first dispatch died): implementer session errored on
+  compaction (output token limit) BEFORE writing anything — verified: no
+  `test_checks.py`, no `checks.py` diff, no commit. Re-dispatched with a
+  context-economy brief (selective reads, ≤40-line report). Tree at
+  re-dispatch: parallel WIP `REQ-0002.plan` + `test_collateral.py` modified;
+  parallel commits `d8c7859` (report stub), `93e6851` (REQ-0002 master plan),
+  `d33cbbe` (DD-0004 note) — none in slice g scope.
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
