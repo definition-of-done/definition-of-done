@@ -458,9 +458,26 @@ OW-13's REQ-0002 chain becomes the next campaign.
   stable, artifacts cite §5), rows 2–3 kept, rows 4–5 added (13 coined check ids
   → §7/OW-05; 11 deferred HLD §5 rows → §8/OW-06) with matching detail sections.
   `check_specs.py` PASS (docs-only change).
+- 2026-12-20 (OW-03 + OW-04 — ruled and recorded before any brief was drafted):
+  the DD-0004 session recorded human rulings **G10** (positional group names +
+  mapping table; HLD §4 stands as written, locked Gherkin untouched per G5) and
+  **G11** (render_json reads the end clock — the impure-renderer option; this
+  plan's purity recommendation was rejected with reason: §3's pinned signature
+  stays, goldens normalize `duration_ms`) in `docs/DD-0004.md` §8 (`53254d1`);
+  **G12–G14** ruled the same day (`ffdbe03`). `human_actions.md` §5 marked DONE
+  in the same commit. DD-0004 slices c/d/e/g landed (`023ed84`…`7803cd8`);
+  DD-0006 design drafted (`9935f7d`) — informs OW-13's context.
+- 2026-12-20 (OW-05 status check): still live and imminent — DD-0003 slice g is
+  in flight now (untracked `tests/unit/test_checks.py` pins
+  `dod.code.trace-public` + `dod.role.manifest`/`dod.role.schema`); slice h will
+  pin the remaining coined ids. All 13 already coded as constants in
+  `src/dod/gates/checks.py`; the human ruling on the names is still owed.
 
 ## Next move
 
-1. OW-03/OW-04 briefs next — they gate the largest in-flight module (DD-0004).
-2. OW-05 before the DD-0003 session lands slice g's tests (slice g re-dispatched
-   per `06ac605` — the deadline is live).
+1. OW-05 ruling — owed NOW: slice g's in-flight red tests already pin 2 of the
+   13 coined ids; slice h pins the rest. Approve-as-listed or rename with a
+   one-line reason; record in DD-0003 §10 (drop "proposed, human review") +
+   this plan's work state.
+2. OW-06 disposition table next (soft deadline: OW-13/OW-16).
+3. OW-07/OW-08/OW-09 briefs before closeout (OW-16).
