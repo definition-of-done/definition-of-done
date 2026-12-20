@@ -381,3 +381,260 @@ def test_render_json_orders_check_entries_by_stage_and_id() -> None:
     data = json.loads(render_json(_scrambled_results(), started_ms=_now_ms()))
     order = [(entry["stage"], entry["id"]) for entry in data["checks"]]
     assert order == sorted(order)
+
+
+# e-extension (2026-12-20): the G13 + G14 public-surface pins, ruled in
+# DD-0004 §8 AFTER slice e committed — this test-first increment lands before
+# slice f implements them (Golden Rule: tests precede implementation). G13:
+# JSON finding elements mirror the `Finding` dataclass fields verbatim
+# (`check`, `severity`, `path`, `line`, `message`, `fixable`). G14: a
+# `line=None` finding omits the line component in text and renders
+# `"line": null` in JSON; a `stage=None` check renders `"stage": null`; None
+# ranks FIRST in both sorts (a None `line` before any int, a None `stage`
+# before 0). Red state: every test here fails through the stub bodies'
+# NotImplementedError("DD-0004f: ..."), exactly like slice e's 18.
+
+
+# ----------------------------------------------- G13/G14: helpers + fixtures
+
+
+def _lineless_finding_line(finding: Finding) -> str:
+    """The G14-pinned rendering of a lineless finding (DD-0004 §8).
+
+    Why this shape: `Finding.line=None` omits the line component —
+    `path: SEVERITY [id] message` — never the string "None" (Python's None
+    repr leaking into output) and never a coerced 0 (the ruling's rejected
+    alternative: "no line" must never conflate with line 0).
+    """
+    return f"{finding.path}: {finding.severity} [{finding.check}] {finding.message}"
+
+
+def _lineless_results() -> list[CheckResult]:
+    """Two checks carrying G14's None cases, input order against sort order.
+
+    Why this shape: TST.zulu (stage 5) leads the input against the sorted
+    order, mirroring _scrambled_results — input order must never leak into
+    output. TST.alpha's three findings share one path with lines [2, None, 1]:
+    the path tie isolates the line sort, so the rendered order (None, 1, 2 —
+    G14: None ranks first) can only come from the sort. TST.zulu carries a
+    second None case (a file-level finding beside a numbered one), so both
+    checks exercise None placement.
+    """
+    return [
+        _result(
+            "TST.zulu",
+            5,
+            (
+                Finding(
+                    check="TST.zulu",
+                    severity="WARN",
+                    path="docs/TST-zfile.md",
+                    line=None,
+                    message="zulu file-level defect",
+                ),
+                _finding("TST.zulu", "WARN", "docs/TST-zfile.md", 3, "zulu numbered defect"),
+            ),
+        ),
+        _result(
+            "TST.alpha",
+            2,
+            (
+                _finding("TST.alpha", "WARN", "docs/TST-same.md", 2, "second numbered defect"),
+                Finding(
+                    check="TST.alpha",
+                    severity="WARN",
+                    path="docs/TST-same.md",
+                    line=None,
+                    message="no line at all",
+                ),
+                _finding("TST.alpha", "WARN", "docs/TST-same.md", 1, "first numbered defect"),
+            ),
+        ),
+    ]
+
+
+def _stageless_results() -> list[CheckResult]:
+    """Three checks, one stage-less (stage=None), input order against sort order.
+
+    Why this shape: stage-less checks are real (HLD-0001 §9.2 rule 3;
+    DD-0003 §1 — ID001, ORP001, TR001/TR002 run at every stage), and G14 pins
+    their sort placement: a None stage ranks before any stage number. The
+    input puts TST.zulu (stage 5) first and TST.mike (stage None) second —
+    against the sorted order (None, 2, 5) — so the JSON checks-array order
+    under test can only come from the sort, never from input order.
+    """
+    return [
+        _result(
+            "TST.zulu",
+            5,
+            (_finding("TST.zulu", "WARN", "docs/TST-z.md", 9, "zulu warning"),),
+        ),
+        # Why constructed directly: _result types stage as int; the stage-less
+        # case is the real CheckResult shape (stage: int | None, DD-0003 §1).
+        CheckResult(
+            check_id="TST.mike",
+            stage=None,
+            findings=(_finding("TST.mike", "WARN", "docs/TST-m.md", 4, "mike warning"),),
+        ),
+        _result(
+            "TST.alpha",
+            2,
+            (_finding("TST.alpha", "WARN", "docs/TST-a.md", 1, "alpha warning"),),
+        ),
+    ]
+
+
+# ---------------------------------------------------- G13: JSON element keys
+
+
+def test_render_json_finding_elements_mirror_the_finding_dataclass_fields() -> None:
+    # Why: G13 ruled 2026-12-20 (DD-0004 §8) — the element shape inside
+    # `findings: [...]` mirrors the `Finding` dataclass fields verbatim:
+    # `check`, `severity`, `path`, `line`, `message`, `fixable`; no translation
+    # layer, no second public vocabulary. The container key sets are frozen by
+    # slice e; this pins the ELEMENT shape — the dataclass is the canonical
+    # shape. The element's values must equal the dataclass fields; §3's "keys
+    # sorted" applies to every object, elements included.
+    results = [
+        _result(
+            "TST.alpha",
+            2,
+            (
+                _finding(
+                    "TST.alpha", "WARN", "docs/TST-one.md", 4, "every field populated", fixable=True
+                ),
+            ),
+        ),
+    ]
+    data = json.loads(render_json(results, started_ms=_now_ms()))
+    elements = data["checks"][0]["findings"]
+    assert len(elements) == 1
+    element = elements[0]
+    assert set(element) == {"check", "severity", "path", "line", "message", "fixable"}
+    assert list(element) == sorted(element)
+    assert element == {
+        "check": "TST.alpha",
+        "severity": "WARN",
+        "path": "docs/TST-one.md",
+        "line": 4,
+        "message": "every field populated",
+        "fixable": True,
+    }
+
+
+# ------------------------------------------------ G14: None rendering + sort
+
+
+def test_render_text_renders_a_lineless_finding_without_a_line_component() -> None:
+    # Why: G14 ruled 2026-12-20 (DD-0004 §8) — a `line=None` finding renders
+    # `path: SEVERITY [id] message`: the line component is OMITTED. Neither
+    # the string "None" (Python's None repr leaking into output) nor a coerced
+    # `:0:` may appear anywhere in the text (the ruling's rejected alternative:
+    # coercion to 0 is lossy — "no line" must never conflate with line 0).
+    finding = Finding(
+        check="TST.alpha",
+        severity="WARN",
+        path="docs/TST-one.md",
+        line=None,
+        message="file-level defect: whole file",
+    )
+    text = render_text([_result("TST.alpha", 2, (finding,))], color=False)
+    assert _lineless_finding_line(finding) in text
+    assert "None" not in text
+    assert ":0:" not in text
+
+
+def test_render_text_sorts_a_lineless_finding_before_numbered_lines() -> None:
+    # Why: G14 ruled 2026-12-20 (DD-0004 §8) — None ranks FIRST: a None `line`
+    # sorts before any int (before 1). HLD-0001 §9.2 rule 5's within-check key
+    # is (path, line); the fixture's three TST.alpha findings share one path,
+    # so the rendered order isolates the line sort: None, then 1, then 2 —
+    # regardless of the input order [2, None, 1].
+    text = render_text(_lineless_results(), color=False)
+    none_pos = text.index("no line at all")
+    first_pos = text.index("first numbered defect")
+    second_pos = text.index("second numbered defect")
+    assert none_pos < first_pos < second_pos
+
+
+def test_render_text_of_reversed_input_builds_renders_identically_with_none_cases() -> None:
+    # Why: determinism (HLD-0001 §9.2) — the same results in a different input
+    # order must render byte-identically; input order never leaks into output.
+    # Mirrors slice e's reversed-identity test on a fixture carrying G14's None
+    # cases (a None line in every check, checks in scrambled order): reversing
+    # the results list must not move a single line.
+    results = _lineless_results()
+    forward = render_text(results, color=False)
+    backward = render_text(list(reversed(results)), color=False)
+    assert forward == backward
+
+
+def test_render_json_renders_a_lineless_finding_with_a_null_line() -> None:
+    # Why: G14 ruled 2026-12-20 (DD-0004 §8) — `Finding.line=None` is real
+    # (file-level findings exist, HLD-0001 §9.2 rule 3) and renders as JSON
+    # `"line": null` — never the string "None", never a coerced 0 (the ruling's
+    # rejected alternative: coercion is lossy; "no line" must never conflate
+    # with line 0).
+    results = [
+        _result(
+            "TST.alpha",
+            2,
+            (
+                Finding(
+                    check="TST.alpha",
+                    severity="WARN",
+                    path="docs/TST-one.md",
+                    line=None,
+                    message="file-level defect: whole file",
+                ),
+            ),
+        ),
+    ]
+    data = json.loads(render_json(results, started_ms=_now_ms()))
+    element = data["checks"][0]["findings"][0]
+    assert element["line"] is None
+
+
+def test_render_json_renders_a_stageless_check_with_a_null_stage() -> None:
+    # Why: G14 ruled 2026-12-20 (DD-0004 §8) — `CheckResult.stage=None`
+    # renders as `"stage": null`. The per-check key set {id, stage, ok,
+    # findings} is frozen (slice e), so the key stays and carries null — the
+    # ruling's rejected alternative: omitting `stage` would break the frozen
+    # key set.
+    data = json.loads(render_json(_stageless_results(), started_ms=_now_ms()))
+    by_id = {entry["id"]: entry for entry in data["checks"]}
+    assert by_id["TST.mike"]["stage"] is None
+
+
+def test_render_json_sorts_stageless_check_entries_first() -> None:
+    # Why: G14 ruled 2026-12-20 (DD-0004 §8) — a None `stage` ranks before any
+    # stage number (before 0): stage-less checks lead their group. The input
+    # runs against the sorted order (zulu 5, mike None, alpha 2), so the order
+    # asserted below can only come from the sort itself, never input order.
+    data = json.loads(render_json(_stageless_results(), started_ms=_now_ms()))
+    order = [(entry["stage"], entry["id"]) for entry in data["checks"]]
+    assert order == [(None, "TST.mike"), (2, "TST.alpha"), (5, "TST.zulu")]
+
+
+def test_render_json_sorts_lineless_findings_first_within_a_check() -> None:
+    # Why: G14 ruled 2026-12-20 (DD-0004 §8) — within one check, a None `line`
+    # leads the findings array (None ranks first; file-level findings lead
+    # their group). Both fixture checks carry a None case: TST.alpha's input
+    # lines are [2, None, 1], TST.zulu's are [None, 3]; both must render
+    # None-first.
+    data = json.loads(render_json(_lineless_results(), started_ms=_now_ms()))
+    by_id = {entry["id"]: entry for entry in data["checks"]}
+    assert [element["line"] for element in by_id["TST.alpha"]["findings"]] == [None, 1, 2]
+    assert [element["line"] for element in by_id["TST.zulu"]["findings"]] == [None, 3]
+
+
+def test_render_json_of_reversed_input_builds_renders_identically_with_none_cases() -> None:
+    # Why: HLD-0001 §9.2 rule 5 — the same results in a different input order
+    # must produce identical output; `duration_ms` is normalized per G11 (the
+    # one field allowed to vary between calls — never assert a fixed value).
+    # Mirrors slice e's reversed-identity test on the G14 None-case fixtures:
+    # the None-first sorts must not depend on input order.
+    for results in (_lineless_results(), _stageless_results()):
+        forward = render_json(results, started_ms=_now_ms())
+        backward = render_json(list(reversed(results)), started_ms=_now_ms())
+        assert _normalize_duration(forward) == _normalize_duration(backward)
