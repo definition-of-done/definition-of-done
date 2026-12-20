@@ -160,3 +160,10 @@ goldens on fixture workspaces. Tests only; green comes with slice h.
   recorder (full-rendering tests ride h). (6) gate-suite-dependent
   items (clean check→0, defect→1, `--fix` reporting, `--json` goldens,
   UC-0001 fixtures) deferred until DD-0003i lands live `register_all`.
+- 2026-12-21: gap notes 1+2 RULED (human) — (1) G15: `--require`
+  exit-1 trigger → HLD §4 wins (exit 0 iff no forward orphans AND no
+  dangling/missing targets; §3.3's "chain resolves" = process language
+  → "subtree resolves"); (2) G16: WS001 + init hint → stderr (stdout
+  clean for data; this slice's combined-stream WS001 tests stay green
+  under the ruling). Recorded in DD-0004 §8 + gaps table; pins ride
+  DD-0004h.plan.

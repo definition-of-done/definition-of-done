@@ -116,6 +116,8 @@ is mechanical: slice a rewrites the row to scaffold `.dod/docs/index.md` +
 | G12 | `all` vs DD-0003's stage filter (found recording G10): HLD §5 "`all` runs everything" but the landed+test-pinned filter (`check.stage is None or == options.stage`) runs ONLY stage-less checks when `RunOptions.stage=None` — no value makes one `run_all` call run everything. | **[human ruling 2026-12-20]** hand off to DD-0003: `run_all` special-cases `options.stage=None` as "no filter — run everything"; DD-0004 maps `all`→`None`. Mirror-pin precedent (§2 `apply_fixes`): recorded in DD-0004 §8, handed off, never adapted silently. h's all-path parked until DD-0003 lands it; named-group paths unaffected. |
 | G13 | JSON `findings: [...]` element shape (found writing slice e): container key set frozen (top-level + per-check), element shape pinned nowhere — public surface, additive-only contract. | **[human ruling 2026-12-20]** mirror the `Finding` dataclass fields verbatim: `check`/`severity`/`path`/`line`/`message`/`fixable`; `line` may be null. No translation layer. Recorded in DD-0004 §8 + §3 docstring; f conforms. |
 | G14 | None rendering of `Finding.line` / `CheckResult.stage` + sort placement (found writing slice e): both `int | None`; text/JSON/sort behavior unpinned. | **[human ruling 2026-12-20]** `line=None` → text omits the line component, JSON `line: null`; `stage=None` → JSON `stage: null`; sort: None ranks FIRST (before `1` / before `0`). Recorded in DD-0004 §8 + §3; test-first extension lands before f implements. |
+| G15 | `--require` exit-1 trigger (g's gap note 1): HLD §3.3 ("exit 0 only if the chain REQ→…→code resolves") vs §4 trace row ("0 no forward orphans (subtree resolves); 1 orphan/missing") — a subtree short of code but orphan-free exits 0 under §4, non-zero under §3.3. | **[human ruling 2026-12-21]** HLD §4 wins: exit 0 iff no forward orphans AND no dangling/missing targets; §3.3's "chain resolves" = process language → "subtree resolves". Recorded in DD-0004 §8; h conforms. |
+| G16 | WS001 render stream (g's gap note 2): WS001 + init hint (G6 verbatim, exit 2) unpinned as to stream. | **[human ruling 2026-12-21]** stderr carries WS001 + hint; stdout stays clean for data. Recorded in DD-0004 §8; h conforms; g's combined-stream tests stay green. |
 
 Also recorded in slice a (record-only, no DD-0004 action): DD-0005 §5's
 `dod validate` (DD-0004 §4) citation is a stale/invented surface — its fix is
@@ -242,6 +244,16 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   decomposed THEIR h into h1/h2 after compaction failures, `b39fc07`);
   G12 hand-off NOT landed in DD-0003; g's gap notes 1+2 need human
   ruling before h dispatch. Next: h rulings → h dispatch.
+- 2026-12-21: **G15 + G16 ruled (human)** — h's two surface pins:
+  `--require` exit-1 trigger → HLD §4 wins (exit 0 iff no forward
+  orphans AND no dangling/missing targets; §3.3's "chain resolves" =
+  process language); WS001 + init hint → stderr (stdout stays clean
+  for data). Recorded in DD-0004 §8 + gaps table; g's notes 1+2 closed
+  in DD-0004g.plan; pins recorded in DD-0004h.plan. h gate status
+  unchanged: still gated on the G12 hand-off + register_all (parallel
+  DD-0003 h1a red suite landed `5c4d76f`, further decomposition
+  `ad12dc9`; DD-0003i ahead). Next: h dispatch when their landings
+  allow.
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
@@ -254,11 +266,11 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    ~~e~~ — done 2026-12-20 (`fd5af6d`; 18 declared reds). ~~g~~ — done
    2026-12-20 (`f4571ce`; 8 declared reds + 19 declared passes; suite
    309/32). ~~e-extension~~ — done 2026-12-21 (`636a85b`; +9 reds, G13/G14
-   pinned). ~~f~~ — done 2026-12-21 (`65fc205`; 27/27 report green). Next:
-   h — gated on the G12 hand-off landing in DD-0003 + register_all (their
-   DD-0003i; h1/h2 decomposition in flight, `b39fc07`); at dispatch ask the
-   human g's gap notes 1+2 (`--require` exit-1 trigger contradiction, WS001
-   render stream), then i closeout
+   pinned). ~~f~~ — done 2026-12-21 (`65fc205`; 27/27 report green).
+   ~~g's gap notes 1+2~~ — ruled 2026-12-21 (G15: `--require` trigger →
+   HLD §4 wins; G16: WS001 → stderr). Next: h — still gated on the G12
+   hand-off + register_all (their DD-0003i — h1a red suite landed
+   `5c4d76f`, further decomposition `ad12dc9`), then i closeout
    (push step re-measures — origin/main already carries this tree's
    commits).
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:

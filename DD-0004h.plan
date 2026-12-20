@@ -127,3 +127,13 @@ section (slice g) is green. Replace the slice-d
   (`run_all` special-cases `None` as "no filter") — recorded in DD-0004 §8,
   mirror-pin precedent; h's all-path lands only after DD-0003 does. Named-
   group paths are unaffected. Baseline re-measures at execution.
+- 2026-12-21: **G15 + G16 ruled (human)** — pins for this slice:
+  `--require` exit trigger per HLD §4 (exit 0 iff subtree has no
+  forward orphans AND no dangling/missing edge targets; exit 1 =
+  orphan/missing; exit 2 = env, incl. unknown id); WS001 +
+  `Run 'dod init' to start one.` render to stderr (stdout stays clean
+  for data). Recorded in DD-0004 §8; g's combined-stream tests stay
+  green. Gate status re-measured 2026-12-21: register_all still a stub
+  (DD-0003i ahead of the parallel session's h1a `5c4d76f` /
+  decomposition `ad12dc9`); G12 hand-off not landed. h dispatch waits
+  for those landings.
