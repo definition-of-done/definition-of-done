@@ -234,6 +234,14 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   landed `e9708a4` (+20 test_checks reds) + `29db44e` (collateral
   loader — their 6 reds greened) + `c04109c`; suite 318/55 at commit
   time — f re-measures at dispatch. Next: f.
+- 2026-12-21: slice f done — `65fc205`: report.py implemented; 27/27
+  report tests green; suite 345/28 (20 = parallel test_checks
+  in-flight, 8 = slice g awaiting h). Minimal-layout deviation
+  recorded in DD-0004f.plan. h gate status re-measured 2026-12-21:
+  register_all still a stub (DD-0003i planned; parallel session
+  decomposed THEIR h into h1/h2 after compaction failures, `b39fc07`);
+  G12 hand-off NOT landed in DD-0003; g's gap notes 1+2 need human
+  ruling before h dispatch. Next: h rulings → h dispatch.
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
@@ -246,10 +254,11 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    ~~e~~ — done 2026-12-20 (`fd5af6d`; 18 declared reds). ~~g~~ — done
    2026-12-20 (`f4571ce`; 8 declared reds + 19 declared passes; suite
    309/32). ~~e-extension~~ — done 2026-12-21 (`636a85b`; +9 reds, G13/G14
-   pinned). Next: f (implement render_text/render_json to the committed
-   tests — 27 report reds), h (gated on the G12 hand-off landing in DD-0003 + register_all
-   with DD-0003i; at dispatch ask the human g's gap notes 1+2 — `--require`
-   exit-1 trigger contradiction, WS001 render stream), then i closeout
+   pinned). ~~f~~ — done 2026-12-21 (`65fc205`; 27/27 report green). Next:
+   h — gated on the G12 hand-off landing in DD-0003 + register_all (their
+   DD-0003i; h1/h2 decomposition in flight, `b39fc07`); at dispatch ask the
+   human g's gap notes 1+2 (`--require` exit-1 trigger contradiction, WS001
+   render stream), then i closeout
    (push step re-measures — origin/main already carries this tree's
    commits).
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:

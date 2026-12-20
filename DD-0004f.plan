@@ -2,7 +2,7 @@
 id: DD-0004f
 kind: dd
 title: "DD-0004f — Implement src/dod/report.py (green e)"
-status: planned
+status: done
 ---
 
 # DD-0004f — Implement `src/dod/report.py` (issue #22, part 2)
@@ -102,3 +102,17 @@ no check logic (DD-0003 owns findings).
   `severity`, `path`, `line` (nullable), `message`, `fixable`; `stage=None`
   renders `null` in JSON. e-extension tests (landing before this slice)
   cover exactly these; conform to the committed tests — never edit them.
+- 2026-12-21: executed — `65fc205`: `src/dod/report.py` implemented
+  (156/22); ALL 27 report tests green (e's 18 + e-extension's 9);
+  suite 318/55 → 345/28 (remaining: 20 = parallel DD-0003i in-flight
+  test_checks reds, 8 = slice g's declared reds awaiting h). JSON `ok`
+  semantics confirmed: per-check mirrors `CheckResult.ok`; top-level =
+  all ok (↔ HLD exit-0 "no FAILs"); empty results → true. G11/G13/G14
+  pins implemented as recorded (None-first sort via flag encoding, no
+  conflation with 0; Finding-field-mirror elements; end-clock
+  duration). ruff/mypy/check_specs green; no skips/xfails. One
+  deviation recorded: §3 pins "grouped by check id" but not the block
+  LAYOUT (headers/separators unpinned — e's tests pin grouping only
+  positionally); f chose the minimal layout (sorted finding lines +
+  footer, nothing else). Amend §3 first if per-check headers are ever
+  wanted.
