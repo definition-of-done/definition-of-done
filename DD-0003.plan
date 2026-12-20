@@ -303,6 +303,12 @@ graph-wide dangling-edge check, mapping-table note).
   3.12.3). §3 glob-class annotation + §10 evidence bullet + g-plan closeout
   in the closeout commit. h preconditions re-checked: trace.py/index.py/
   collection.py all implemented (0 NotImplementedError) — h un-gated.
+- 2026-12-20 (slice h monolithic dispatch died twice): both subagent
+  sessions ended on context compaction with zero output (tree verified
+  clean both times — `test_checks.py` untouched, no partial commits).
+  Decomposed h into sequential h1 (FM/ID/COV) + h2 (TR/ORP/IX + fixable
+  flags) per DD-0003h.plan's Decomposition note (`4388bf2`); h1 dispatched
+  with the context-economy brief that recovered slice g.
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
