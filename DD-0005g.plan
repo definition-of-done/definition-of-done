@@ -2,7 +2,7 @@
 id: DD-0005g
 kind: dd
 title: "DD-0005g — Failing tests: load_collateral loader + golden broken-pack (tmp_path)"
-status: planned
+status: done
 ---
 
 # DD-0005g — Red tests for `load_collateral` (issue #23, part 3)
@@ -103,3 +103,27 @@ suite otherwise at baseline.
 
 ## Work state
 - planned (2026-12-19) — written from the DD-0005.plan index; not executed.
+- done (2026-12-20) — loader section appended to `tests/unit/test_collateral.py`
+  (helper `_broken_pack` + 6 tests: happy path, missing dir, zero-block silence,
+  `*.md`-only sorted glob, golden broken pack, byte-stability). Red discipline
+  held: all 6 fail via the `load_collateral` stub's
+  `NotImplementedError("DD-0005h: load_collateral (DD-0005 §5)")`, 0 collection
+  errors, and the 32 slice-c parser/schema tests stay green (no d/f regression).
+  Gates verbatim — my file `6 failed, 32 passed`; full suite `6 failed, 290
+  passed` (the parallel session's 11 in-flight reds — 9 `test_init` + 2
+  `test_cli` — cleared when their init/cli implementation landed mid-run; only
+  this slice's 6 reds remain); ruff (my file + full) `All checks passed!`; mypy
+  `Success: no issues found in 17 source files`; check_specs `GATE PASS: 6 specs
+  parse, all cover happy+edge+failure, all scenarios tagged and structured`.
+  Step-5 ordering checked against DD §5 before asserting: §5 runs
+  `parse_entries` per file THEN `validate` over the union, so parse errors
+  precede schema errors; "(file, index) order" holds within each phase — no
+  contradiction. Pre-commit verification caught and fixed one wrong pin: the
+  golden-pack duplicate-id error was first written at the id line (`{p2}:4`),
+  but DD §2 pins `Entry.line` to the OPENING fence and `validate` points schema
+  errors at `entry.loc()`, so the correct loc/message prefix is `{p2}:3`. Fixed,
+  then proven two ways: (a) ran the real `parse_entries`+`validate` over the
+  pack — output matches the corrected list exactly; (b) ran all 6 loader tests
+  against a contract-faithful reference `load_collateral` — all pass, so slice h
+  will go green without a false red. All six error categories are §6-pinned
+  verbatim; the pack contains no unpinned category; nothing required STOP.

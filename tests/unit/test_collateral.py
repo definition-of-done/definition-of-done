@@ -1,5 +1,6 @@
 # Trace: UC-0004
-"""Red tests for the collateral parser — DD-0005 §2 (API), §6 (errors), §7 (strategy).
+"""Red tests for the collateral parser and loader — DD-0005 §2 (parser API),
+§5 (loader), §6 (errors), §7 (strategy).
 
 Why: these tests are the executable form of the amended DD-0005 contract:
 bare-``+++`` fence scanning reusing DD-0001's frozen ``parse_block`` (one
@@ -13,18 +14,20 @@ classes are green by design (DD-0002 precedent: data pinned as real,
 behaviour stubbed).
 
 Anchor: UC-0004 (the entry format serves capture; compilation is
-UC-0005/DD-0007 — DD-0005.plan). The filesystem is never touched:
-``parse_entries`` takes text, so no ``tmp_path`` is needed here
-(STD-0001 §7; the loader's ``tmp_path`` goldens land with DD-0005g).
+UC-0005/DD-0007 — DD-0005.plan). The parser section never touches the
+filesystem (``parse_entries`` takes text); the loader section
+(DD-0005g) builds its goldens inline via ``tmp_path`` (STD-0001 §5/§7 —
+no ``conftest.py``, no ``examples/``; G10).
 """
 
 from __future__ import annotations
 
 from dataclasses import FrozenInstanceError
+from pathlib import Path
 
 import pytest
 
-from dod.collateral import CollateralError, Entry, parse_entries
+from dod.collateral import CollateralError, Entry, load_collateral, parse_entries
 from dod.front_matter import parse_block
 
 # Why this path: every DD-0005 §6 message example is rendered against
@@ -620,3 +623,405 @@ def test_collateral_error_carries_message_and_loc() -> None:
     assert error.message == "boom"
     assert error.loc == f"{PATH}:12"
     assert str(error) == "boom"
+
+
+# ---------------------------------------------------------------- loader (DD-0005g)
+# Trace: UC-0004 (file-level anchor; restated on the golden-pack pin below).
+#
+# Why this section lives here: G9 — parser and loader share
+# ``tests/unit/test_collateral.py``. The contract is DD-0005 §5 as amended:
+# glob ``*.md`` sorted; missing directory → ``([], [])``, no error
+# (HLD-0002 §8.3); per-file ``parse_entries``, THEN ``validate`` over the
+# union (cross-file id uniqueness); errors collected in (file, index) order
+# (HLD-0002 §8.5); never raises for content. Fixtures are tmp_path-only
+# (G10; STD-0001 §5/§7 — no ``conftest.py``, no ``examples/``).
+#
+# Ordering verification (DD-0005g step 5): the plan claims parse-then-schema
+# error order. §5's own pipeline sequences it that way — ``parse_entries``
+# runs per file, THEN ``validate`` runs over the union — so schema errors
+# can only be collected after the parse pass; "(file, index) order" is the
+# §8.5 determinism property (sorted files, document order within file),
+# which holds within each phase. No contradiction with §5 — the exact list
+# is asserted in that order (see the golden-pack test).
+#
+# Red discipline: every test below is red via the ``load_collateral`` stub's
+# ``NotImplementedError("DD-0005h: load_collateral (DD-0005 §5)")`` — never
+# a collection error (DD-0002b lesson). The data shapes (``Entry``,
+# ``CollateralError``) are already pinned green by the section above.
+
+
+def _broken_pack(tmp_path: Path) -> Path:
+    """Build the golden broken pack (DD-0005g step 5 / G10); return the dir.
+
+    Why a helper: two tests share one exact tree — the exact-error-list pin
+    and the byte-stability pin — so the geometry cannot drift between them.
+
+    Geometry — file 1 ``trace-graph.md`` (sorts before ``ux-feedback.md``),
+    blocks in document order:
+
+    - entry 1 (fence line 3): schema violation — unknown key ``owner``.
+    - entry 2 (fence line 11): schema violation — missing required 'claim'.
+    - entry 3 (fence line 17): schema violation — ``verified: true`` with
+      no ``evidence`` (the FR-2 honesty rule, §3).
+    - entry 4 (fence line 25): parse violation — malformed subset grammar
+      (duplicate ``id``; §6 row 2's pinned translation).
+    - entry 5 (fence line 33): parse violation — unclosed block; it MUST be
+      last because an unclosed block consumes EOF (§6 row 1), so no block
+      can follow it.
+
+    File 2 ``ux-feedback.md``: one entry duplicating file 1's COL-0001 —
+    the cross-file uniqueness rule (HLD-0002 §2.2; DD-0005 §3 id row).
+    Every schema-violating block is otherwise fully §3-valid, so each
+    yields exactly one error and the expected list stays unambiguous.
+    """
+    collateral_dir = tmp_path / "docs" / "collateral"
+    collateral_dir.mkdir(parents=True)
+    (collateral_dir / "trace-graph.md").write_text(
+        _doc(
+            "# Trace Graph collateral",  # 1
+            "",  # 2
+            "+++",  # 3  <- entry 1: unknown key 'owner'
+            "id: COL-0001",  # 4
+            "kind: selling-point",  # 5
+            "claim: Gate checks run fully offline.",  # 6
+            "tags: [REQ-0001]",  # 7
+            "owner: someone",  # 8  <- the unknown key (§3's rule)
+            "+++",  # 9
+            "",  # 10
+            "+++",  # 11  <- entry 2: missing required key 'claim'
+            "id: COL-0002",  # 12
+            "kind: con",  # 13
+            "tags: [REQ-0002]",  # 14
+            "+++",  # 15
+            "",  # 16
+            "+++",  # 17  <- entry 3: verified: true without evidence
+            "id: COL-0003",  # 18
+            "kind: caveat",  # 19
+            "claim: Packs are append-only.",  # 20
+            "tags: [REQ-0002]",  # 21
+            "verified: true",  # 22  <- no 'evidence' key (FR-2 honesty rule)
+            "+++",  # 23
+            "",  # 24
+            "+++",  # 25  <- entry 4: duplicate key (malformed grammar)
+            "id: COL-0004",  # 26  (block-internal line 2)
+            "id: COL-0004",  # 27  <- duplicate, block-internal line 3:
+            #                       25 + 3 - 1 = 27 (§2 wrapper mechanics)
+            "kind: pro",  # 28
+            "claim: Fine as is.",  # 29
+            "tags: [REQ-0001]",  # 30
+            "+++",  # 31
+            "",  # 32
+            "+++",  # 33  <- entry 5: unclosed block (opening fence line 33)
+            "id: COL-0005",  # 34
+            "kind: demo",  # 35
+            "claim: Never closed.",  # 36
+            "tags: [REQ-0001]",  # 37
+            # EOF — no closing fence (§6 row 1: the error names the opening).
+        ),
+        encoding="utf-8",
+    )
+    (collateral_dir / "ux-feedback.md").write_text(
+        _doc(
+            "# UX Feedback collateral",  # 1
+            "",  # 2
+            "+++",  # 3
+            "id: COL-0001",  # 4  <- duplicates file 1's COL-0001 (line 3)
+            "kind: selling-point",  # 5
+            "claim: Onboarding drop-offs halve with guided setup.",  # 6
+            "tags: [REQ-0002]",  # 7
+            "+++",  # 8
+        ),
+        encoding="utf-8",
+    )
+    return collateral_dir
+
+
+# ------------------------------------------------------- 1. happy path (§5)
+
+
+def test_load_collateral_happy_path_returns_entries_in_file_index_order(
+    tmp_path: Path,
+) -> None:
+    # Trace: DD-0005 §5 (file anchor UC-0004).
+    # Why: DD-0005 §5 / HLD-0002 §8.5 — the happy path: two valid ``*.md``
+    # files (2-3 entries each, distinct ids) under one collateral dir. All
+    # entries come back in (file, index) order — sorted filename, document
+    # order within file; zero errors; ``Entry.path`` is the globbed file's
+    # path string and ``loc()`` is ``path:line`` (DD-0005 §2).
+    collateral_dir = tmp_path / "docs" / "collateral"
+    collateral_dir.mkdir(parents=True)
+    gates = collateral_dir / "gates.md"
+    packs = collateral_dir / "packs.md"
+    gates.write_text(
+        _doc(
+            "# Gates collateral",  # 1
+            "",  # 2
+            "+++",  # 3  <- entry 1
+            "id: COL-0001",  # 4
+            "kind: selling-point",  # 5
+            "claim: Gate checks run fully offline — no data leaves the machine.",  # 6
+            "tags: [REQ-0001, UC-0003]",  # 7
+            "evidence: docs/ARCH-0001.md#5-gates",  # 8
+            "verified: true",  # 9
+            "date: 2026-11-07",  # 10
+            "+++",  # 11
+            "",  # 12
+            "Prose between blocks is ignored.",  # 13
+            "",  # 14
+            "+++",  # 15  <- entry 2
+            "id: COL-0002",  # 16
+            "kind: con",  # 17
+            "claim: Coverage misses a REQ when tags drift.",  # 18
+            "tags: [REQ-0002]",  # 19
+            "verified: false",  # 20
+            "+++",  # 21
+        ),
+        encoding="utf-8",
+    )
+    packs.write_text(
+        _doc(
+            "# Packs collateral",  # 1
+            "",  # 2
+            "+++",  # 3  <- entry 1
+            "id: COL-0003",  # 4
+            "kind: caveat",  # 5
+            "claim: Packs are append-only; corrections supersede.",  # 6
+            "tags: [REQ-0002, packs]",  # 7
+            "date: 2026-12-01",  # 8
+            "+++",  # 9
+            "",  # 10
+            "+++",  # 11  <- entry 2
+            "id: COL-0004",  # 12
+            "kind: demo",  # 13
+            "claim: A demo pack renders from entries alone.",  # 14
+            "tags: [REQ-0002]",  # 15
+            "+++",  # 16
+            "",  # 17
+            "+++",  # 18  <- entry 3
+            "id: COL-0005",  # 19
+            "kind: pro",  # 20
+            "claim: One command audits every claim.",  # 21
+            "tags: [REQ-0002, ux]",  # 22
+            "supersedes: COL-0001",  # 23  (§3: COL-NNNN or absent)
+            "+++",  # 24
+        ),
+        encoding="utf-8",
+    )
+    entries, errors = load_collateral(collateral_dir)
+    assert errors == []
+    # Why this tuple list: (file, index) order — sorted filename first
+    # ("gates.md" < "packs.md"), document order within file; ``path`` is the
+    # globbed path string, ``line`` the 1-based opening fence (DD-0005 §2).
+    assert [(e.path, e.line, e.fields["id"]) for e in entries] == [
+        (str(gates), 3, "COL-0001"),
+        (str(gates), 15, "COL-0002"),
+        (str(packs), 3, "COL-0003"),
+        (str(packs), 11, "COL-0004"),
+        (str(packs), 18, "COL-0005"),
+    ]
+    assert [e.loc() for e in entries] == [
+        f"{gates}:3",
+        f"{gates}:15",
+        f"{packs}:3",
+        f"{packs}:11",
+        f"{packs}:18",
+    ]
+
+
+# --------------------------------------------- 2. missing dir (HLD-0002 §8.3)
+
+
+def test_load_collateral_missing_directory_returns_no_entries_and_no_errors(
+    tmp_path: Path,
+) -> None:
+    # Why: HLD-0002 §8.3 / DD-0005 §5 — a missing collateral directory is
+    # not an error: ``([], [])``, no exception, no error object. Absence of
+    # evidence is a finding for DD-0006's coverage check, not a crash here.
+    collateral_dir = tmp_path / "docs" / "collateral"  # never created
+    entries, errors = load_collateral(collateral_dir)
+    assert entries == []
+    assert errors == []
+
+
+# ------------------------------------------ 3. zero-block files (DD-0005 §6)
+
+
+def test_load_collateral_zero_block_files_contribute_nothing_and_stay_silent(
+    tmp_path: Path,
+) -> None:
+    # Why: DD-0005 §6's last row ("File with no blocks — valid") composed
+    # through the loader: a prose-only file and an empty file contribute
+    # zero entries and zero errors. The loader stays SILENT on empty files —
+    # the zero-entry WARN is DD-0006's ``dod.collateral.empty`` check
+    # (HLD-0002 §8.2), never this slice's contract.
+    collateral_dir = tmp_path / "docs" / "collateral"
+    collateral_dir.mkdir(parents=True)
+    (collateral_dir / "prose-only.md").write_text(
+        _doc("# Notes", "", "No collateral blocks in this file.", ""),
+        encoding="utf-8",
+    )
+    (collateral_dir / "empty.md").write_text("", encoding="utf-8")
+    entries, errors = load_collateral(collateral_dir)
+    assert entries == []
+    assert errors == []
+
+
+# -------------------------------------------- 4. glob semantics (DD-0005 §5)
+
+
+def test_load_collateral_reads_only_md_files_in_sorted_order(tmp_path: Path) -> None:
+    # Why: DD-0005 §5 — the loader globs ``*.md`` only: ``notes.txt`` and
+    # ``notes.markdown`` in the same dir are ignored. The decoys hold
+    # content that WOULD error if parsed (a closed block carrying a
+    # duplicate ``id``), so ``errors == []`` proves the ignoring — a loader
+    # reading any non-``.md`` file would collect an error here. Files
+    # created OUT of alphabetical order still come back sorted
+    # (HLD-0002 §8.5 determinism): ``zeta.md`` is written first,
+    # ``alpha.md`` second; the return order is alpha-first.
+    collateral_dir = tmp_path / "docs" / "collateral"
+    collateral_dir.mkdir(parents=True)
+    (collateral_dir / "zeta.md").write_text(
+        _doc(
+            "# Zeta",  # 1
+            "",  # 2
+            "+++",  # 3  <- the only entry, from zeta.md
+            "id: COL-0009",  # 4
+            "kind: pro",  # 5
+            "claim: Zeta entries load too.",  # 6
+            "tags: [REQ-0009]",  # 7
+            "+++",  # 8
+        ),
+        encoding="utf-8",
+    )
+    (collateral_dir / "alpha.md").write_text(
+        _doc(
+            "# Alpha",  # 1
+            "",  # 2
+            "+++",  # 3  <- the only entry, from alpha.md
+            "id: COL-0001",  # 4
+            "kind: selling-point",  # 5
+            "claim: Alpha sorts first.",  # 6
+            "tags: [REQ-0001]",  # 7
+            "+++",  # 8
+        ),
+        encoding="utf-8",
+    )
+    # Why this decoy: a well-formed closed block whose ONLY defect is the
+    # duplicate 'id' — if parsed, §6 row 2's error appears and this test
+    # fails; if ignored (the contract), nothing surfaces.
+    decoy = _doc("+++", "id: COL-0006", "id: COL-0006", "+++")
+    (collateral_dir / "notes.txt").write_text(decoy, encoding="utf-8")
+    (collateral_dir / "notes.markdown").write_text(decoy, encoding="utf-8")
+    entries, errors = load_collateral(collateral_dir)
+    assert errors == []  # the decoys were never parsed
+    assert [(e.path, e.line, e.fields["id"]) for e in entries] == [
+        (str(collateral_dir / "alpha.md"), 3, "COL-0001"),
+        (str(collateral_dir / "zeta.md"), 3, "COL-0009"),
+    ]
+
+
+# --------------------------------- 5. golden broken pack (G10, the centerpiece)
+
+
+def test_load_collateral_broken_pack_collects_the_exact_error_list(
+    tmp_path: Path,
+) -> None:
+    # Trace: UC-0004 (file-level anchor; restated on this new pin).
+    # Why: DD-0005g step 5 / G10 — the centerpiece: one tree, the EXACT
+    # error list. File 1 (``trace-graph.md``) holds five violations — an
+    # unclosed block, a malformed subset-grammar line (duplicate key), an
+    # unknown key, a missing required key ('claim'), and ``verified: true``
+    # without ``evidence``; file 2 (``ux-feedback.md``) holds one entry
+    # duplicating file 1's COL-0001 (HLD-0002 §2.2 — ids unique across all
+    # collateral files; §8.1 — one bad entry never hides the rest).
+    #
+    # Ordering (plan step 5, verified against amended §5 — see the section
+    # banner): parse errors in file/document order FIRST (§5 runs
+    # ``parse_entries`` per file before ``validate``), THEN schema errors in
+    # union-entry order (the union is (file, index) order: sorted files,
+    # document order within file; schema-error entry numbers are union
+    # positions — the slice-e cross-file pin). Every ``.loc`` is the
+    # ``path:line`` of the offending block/entry.
+    #
+    # Message discipline (slice-c/e precedent): all six categories are
+    # §6-pinned, so every message asserts VERBATIM — the §6 template at
+    # this fixture's geometry (f-strings vary only loc/entry-number/values,
+    # the slice-e pattern for non-pinned geometry). This pack deliberately
+    # contains NO unpinned category, so no structural-only assertion is
+    # needed and no implementation wording is pinned beyond the doc's.
+    collateral_dir = _broken_pack(tmp_path)
+    p1 = str(collateral_dir / "trace-graph.md")
+    p2 = str(collateral_dir / "ux-feedback.md")
+    entries, errors = load_collateral(collateral_dir)
+    # Why these entries: the three schema-violating blocks of file 1 parse
+    # structurally clean (schema violations are validate's, not the parser's)
+    # plus file 2's duplicate-id entry; the duplicate-key and unclosed
+    # blocks yield NO entries (HLD-0002 §8.1: the bad entries never hide
+    # the rest).
+    assert [(e.path, e.line, e.fields["id"]) for e in entries] == [
+        (p1, 3, "COL-0001"),
+        (p1, 11, "COL-0002"),
+        (p1, 17, "COL-0003"),
+        (p2, 3, "COL-0001"),
+    ]
+    # Why this exact list: count (6) + order + verbatim texts. Parse errors
+    # first (file 1, document order: entry 4 duplicate key at line 27,
+    # entry 5 unclosed at line 33 — the unclosed block is last because it
+    # consumes EOF), then schema errors in union-entry order (file 1's
+    # entries 1-3, then entry 4 = file 2's duplicate id at the SECOND
+    # occurrence — its loc is that entry's OPENING FENCE (line 3), not the
+    # id line — naming the first file:line).
+    assert [(error.message, error.loc) for error in errors] == [
+        (
+            f"{p1}:27: entry 4 is malformed (duplicate key 'id') "
+            "— remove the second 'id' line",
+            f"{p1}:27",
+        ),
+        (
+            f"{p1}:33: entry 5 is malformed (block opened here is never "
+            "closed) — add the closing '+++' line or delete the block",
+            f"{p1}:33",
+        ),
+        (
+            f"{p1}:3: entry 1 is malformed (unknown key 'owner' "
+            "(allowed: id, kind, claim, tags, evidence, verified, date, "
+            "supersedes)) — remove the key or fix its spelling",
+            f"{p1}:3",
+        ),
+        (
+            f"{p1}:11: entry 2 is malformed (missing required key 'claim') "
+            "— add 'claim: <one sentence>'",
+            f"{p1}:11",
+        ),
+        (
+            f"{p1}:17: entry 3 is malformed (verified: true requires "
+            "evidence) — add an evidence path or set verified: false",
+            f"{p1}:17",
+        ),
+        (
+            f"{p2}:3: entry 4 is malformed (id 'COL-0001' already defined "
+            f"at {p1}:3) — give the second entry an unused COL-NNNN id",
+            f"{p2}:3",
+        ),
+    ]
+
+
+# ------------------------------------------- 6. byte-stable output (§8.5)
+
+
+def test_load_collateral_same_tree_twice_yields_identical_output(
+    tmp_path: Path,
+) -> None:
+    # Why: HLD-0002 §8.5 determinism — two consecutive ``load_collateral``
+    # calls over the same tree return equal lists: same entries, same
+    # errors, same order. No timestamps, no iteration-order leakage (set
+    # iteration, filesystem order, wall clock) can survive the comparison.
+    # The broken pack gives the comparison both lists: entries AND the
+    # collected errors.
+    collateral_dir = _broken_pack(tmp_path)
+    first_entries, first_errors = load_collateral(collateral_dir)
+    second_entries, second_errors = load_collateral(collateral_dir)
+    assert first_entries == second_entries
+    assert [(error.message, error.loc) for error in first_errors] == [
+        (error.message, error.loc) for error in second_errors
+    ]
