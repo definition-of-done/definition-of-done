@@ -94,3 +94,11 @@ no check logic (DD-0003 owns findings).
   OVERRIDDEN for the clock read only (recorded consequence in DD-0004 §8:
   render_json is the one impure report function); everything else (no env
   reads, no writes, stdlib only) stands. Golden normalization is e's side.
+- 2026-12-20: **G13 + G14 ruled (human)** — step 1's sort gains a
+  None-first rule: a None `line` sorts before any int, a None `stage` before
+  0 (DD-0004 §8). Step 2's finding line gains the None variant: `line=None`
+  renders `path: SEVERITY [id] message` (line component omitted). Step 3's
+  finding elements mirror the `Finding` dataclass fields verbatim: `check`,
+  `severity`, `path`, `line` (nullable), `message`, `fixable`; `stage=None`
+  renders `null` in JSON. e-extension tests (landing before this slice)
+  cover exactly these; conform to the committed tests — never edit them.

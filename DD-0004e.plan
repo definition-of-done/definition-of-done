@@ -141,3 +141,10 @@ green comes with slice f. File: `tests/unit/test_report.py` (new).
   line=None / stage=None rendering + sort rule (Finding.line and
   CheckResult.stage are both int|None — real cases, unpinned text/JSON/sort
   behavior).
+- 2026-12-20: BOTH PINS RULED (human) — (a) G13: finding elements mirror
+  the `Finding` fields verbatim (`check`/`severity`/`path`/`line`/
+  `message`/`fixable`; `line` nullable); (b) G14: `line=None` omits the
+  line component in text / `null` in JSON, `stage=None` → `null`, None
+  ranks first in both sorts. Recorded in DD-0004 §8 + §3. The ruled
+  behaviors lack tests (this slice predates the rulings) → an
+  e-extension test-first increment lands before slice f (Golden Rule).
