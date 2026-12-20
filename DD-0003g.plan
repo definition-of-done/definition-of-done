@@ -2,7 +2,7 @@
 id: DD-0003g
 kind: dd
 title: "DD-0003g — Failing tests: root-only checks TC001 and RL001"
-status: planned
+status: done
 ---
 
 # DD-0003g — Failing tests: `src/dod/gates/checks.py` part 1 (issue #19)
@@ -70,10 +70,37 @@ class per canonical id, both parse `roles/<name>/SKILL.md`:
   row; the repo itself has no `roles/` yet — DD-0002 plan: "roles deferred").
 
 ## DoD
-- [ ] Suite red for the right reason (stub `run()` bodies); no import errors,
-      nothing skipped.
-- [ ] ruff, mypy, check_specs green; no regressions.
-- [ ] Commit `test: red suite for root-only checks TC001 and RL001 (REQ-0001)`.
+- [x] Suite red for the right reason (stub `run()` bodies); no import errors,
+      nothing skipped — 20 failed / 3 passed, 0 skipped; every red an
+      `NotImplementedError` at a `CheckClass().run(ctx)` call site; the 3
+      greens are the id/severity/stage pins (severity asserted via
+      `_TRACE_PUBLIC_SEVERITY`, not the literal).
+- [x] ruff, mypy, check_specs green; no regressions — ruff `src tests scripts`
+      all pass, mypy Success (17 files), check_specs GATE PASS, collect-only
+      exit 0. Parallel reds at the time (test_cli 8, test_collateral 6,
+      test_report 27 — DD-0004/DD-0005 WIP) attributed, never touched;
+      `test_checks.py` is the only importer of `checks.py` (grep-verified).
+- [x] Commit `test: red suite for root-only checks TC001 and RL001 (REQ-0001)`
+      — landed `e9708a4` (2 files, +387), on origin/main.
+
+## Outcome (2026-12-20)
+Commit `e9708a4` (checks.py +22: `DodRoleSchema` skeleton stub + `__all__`
+entry, per the graduated-ruling scope exception; test_checks.py new, 365
+lines). First dispatch died on context compaction before writing anything
+(recorded in DD-0003.plan work state); re-dispatched with a context-economy
+brief completed clean. Orchestrator independent verification: 20R/3G/0
+skipped, all reds NotImplementedError-traced, gates green, commit exactly
+two files. Judgment calls (implementer): (1) `dod:` block fixture shape per
+HLD-0001 §6 verbatim, placed after front-matter (§2.1 subset has no nesting)
+— pinned in a fixture comment for slice i; (2) "missing required key" tested
+by dropping `stage` (the one key every reading requires); (3) message
+assertions at marker level per §9.3, `path` via `endswith`, `line` via the
+fixture's def line — relative-vs-absolute paths unpinned in docs.
+**Deviation (human-ruled):** the "glob failing `fnmatch.translate`" FAIL
+class is omitted — no such input exists on supported Pythons (probe evidence
+in DD-0003.md §10; human answer verbatim "Finish slice minus glob test
+(Recommended)"). §3 annotated + §10 bullet recorded (amend-first, same
+closeout commit): slice i implements the guard unpinned as defense-in-depth.
 
 ## Relevant files
 - `docs/DD-0003.md` §3/§5/§6 (as amended), `docs/HLD-0001.md` §5/§6

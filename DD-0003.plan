@@ -293,6 +293,16 @@ graph-wide dangling-edge check, mapping-table note).
   re-dispatch: parallel WIP `REQ-0002.plan` + `test_collateral.py` modified;
   parallel commits `d8c7859` (report stub), `93e6851` (REQ-0002 master plan),
   `d33cbbe` (DD-0004 note) — none in slice g scope.
+- 2026-12-20 (slice g DONE): `e9708a4` — test_checks.py new (20R/3G/0
+  skipped, all reds NotImplementedError-traced) + DodRoleSchema skeleton
+  stub (+22, `__all__`). Gates green (ruff / mypy 17 files / collect /
+  specs); parallel reds attributed (test_cli 8, test_collateral 6,
+  test_report 27). Human ruling via question tool: "Finish slice minus
+  glob test (Recommended)" — `fnmatch.translate` has no failing input on
+  supported Pythons (11,110+ pattern probes + orchestrator re-probe on
+  3.12.3). §3 glob-class annotation + §10 evidence bullet + g-plan closeout
+  in the closeout commit. h preconditions re-checked: trace.py/index.py/
+  collection.py all implemented (0 NotImplementedError) — h un-gated.
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
@@ -305,8 +315,10 @@ graph-wide dangling-edge check, mapping-table note).
    considered: the unknown-key soft case keeps its graduated WARN; structural
    malformation blocks). Recorded in DD-0003.md §3/§10 (`d6629be`);
    checks.py constants settled `b958fc6`. Graduated ruling 2026-12-20
-   recorded (§3 two-class split + §10 bullet + mapping row). Next:
-   slice g → h → i.
+   recorded (§3 two-class split + §10 bullet + mapping row). ~~g~~ DONE
+   `e9708a4` (glob-class omitted per human ruling; §3/§10 amended).
+   Next:
+   slice h → i.
    DD-0002's index landed (`77d8ca9`) — slice h's precondition met; nothing
    else re-check needed before i.
 3. The `gherkin-official` dep lands in pyproject at slice i — ARCH signoff DONE
