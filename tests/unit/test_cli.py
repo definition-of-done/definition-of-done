@@ -139,3 +139,633 @@ def test_flag_outside_table_is_usage_error_and_runs_nothing(
 
     assert code == 2
     assert calls == []
+
+# ---- section 2 — check/trace argv, usage, dispatch (slice DD-0004g) ----
+#
+# Why this section: DD-0004g (issue #21, part 2) appends the check/trace
+# surface beneath section 1 (the file grows across slices — DD-0001
+# precedent, DD-0004.plan taxonomy). Pinned here: G10's stage argv
+# (positional group names from HLD-0001 §4's exact seven, default `all`,
+# unknown values rejected — DD-0004 §8), §6's usage rows (flag-form
+# `--stage`, `--json` on commands that do not take it, `--require`
+# missing its value), G6's WS001 rendering, DD-0002 §3's TraceNotFound
+# text, G2's trace exit mapping, §6's BrokenPipeError courtesy, and G4's
+# pack refusal. Spec anchor: UC-0001 (all scenarios — the file header
+# carries the anchor; @UC-0001-S6's refusal-by-name scenario is the one
+# the WS001 test below cites, test_workspace.py's mapping precedent).
+#
+# Red state (declared, tests-first): `cmd_check`/`cmd_trace`/`cmd_pack`
+# are slice-d stubs raising `NotImplementedError("DD-0004h: ...")` — every
+# behavioural test (WS001 rendering, TraceNotFound, trace exit codes,
+# BrokenPipe, pack refusal, unknown-stage rejection) goes red through
+# those stubs or their assertion paths; green arrives with slice h. The
+# argparse-level tests pass today because slice d's parser already
+# rejects what §6 pins (declared expected passes, DD-0002c precedent; h
+# keeps them honest). Recorder tests (monkeypatched `cmd_check`/
+# `cmd_trace`) pin argv → dispatch wiring only: no gate suite runs, and
+# nothing here imports or requires `register_all` (a stub until
+# DD-0003i).
+#
+# Deferred to the gate suite (declared, orchestrator constraint): the
+# plan's fixture-workspace exit-code tables that need RUNNING gates
+# (clean check → 0, FAIL-producing defect → 1, `--fix` post-fix
+# reporting, check `--json`/text goldens, the UC-0001 pass/fail scenario
+# fixtures) wait until `register_all` is live (DD-0003i); this slice
+# pins the argv/usage/dispatch surface plus the stub-red rendering rows.
+# The `--require` orphan/missing → exit-1 row is a gap for human: no doc
+# pins which subtree defect triggers it (see the report), so it is not
+# tested, not invented.
+
+
+# Why constants, inline per file: STD-0001 forbids conftest.py, and both
+# strings are pinned verbatim — WS001 by DD-0001 §2 ("pinned by tests,
+# rendered directly by the CLI"), the hint by DD-0004 §8 G6.
+WS001 = "No workspace found: no .dod/ or .git/ in this or any parent directory."
+INIT_HINT = "Run 'dod init' to start one."
+
+
+# Trace: DD-0001 §2
+def _make_workspace(root: Path) -> Path:
+    """Create the complete `.dod/` marker at *root* (docs/ + specs/) and
+    return *root*.
+
+    Why complete: discovery (DD-0001 §2) accepts only a `.dod/` holding
+    BOTH subdirectories — a half-built marker makes the walk keep going
+    up, which would defeat the `--cwd` isolation these fixtures rely on.
+    """
+    (root / ".dod" / "docs").mkdir(parents=True)
+    (root / ".dod" / "specs").mkdir(parents=True)
+    return root
+
+
+# Trace: DD-0002 §1
+def _write(root: Path, rel: str, text: str) -> Path:
+    """Write *rel* under *root*, creating parent dirs, and return its path.
+
+    Why: tests build real trees under tmp_path (no filesystem mocking,
+    STD-0001), and fixtures need nested paths (.dod/docs/) that do not
+    exist yet, so the helper must create the whole chain.
+    """
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+# Trace: DD-0001 §3
+def _md(id_: str, fields: dict[str, str], body: str) -> str:
+    """Return a valid artifact document: `id:` plus *fields* in front matter.
+
+    Why: TraceGraph.build (DD-0002 §1) admits nodes from the DD-0001
+    loader's `id:` field and reads structured edges (a UC's `req:`) from
+    the same front matter, so fixture artifacts must be real loadable
+    documents, never stubs.
+    """
+    lines = [f"id: {id_}", *(f"{k}: {v}" for k, v in fields.items())]
+    return "---\n" + "\n".join(lines) + "\n---\n" + body
+
+
+# Trace: DD-0004 §1 (G2), HLD-0001 §3.3
+def _resolved_trace_tree(root: Path) -> Path:
+    """Populate a workspace whose REQ-0001 trace subtree fully resolves.
+
+    Why this shape: REQ-0001 plus UC-0001 carrying `req: REQ-0001` give
+    the one child its required parent edge (HLD-0001 §3.1 edge 1) and
+    leave no edge dangling (DD-0002 §4) — the minimal tree with nothing
+    for the exit-1 row (orphan/missing) to bite on, i.e. G2's "trace
+    subtree resolves" fixture.
+    """
+    _make_workspace(root)
+    _write(root, ".dod/docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
+    _write(
+        root, ".dod/docs/UC-0001.md",
+        _md("UC-0001", {"req": "REQ-0001"}, "body text\n"),
+    )
+    return root
+
+
+# Trace: DD-0004 §6
+class _BrokenPipeStdout:
+    """A stdout stand-in whose every write raises BrokenPipeError.
+
+    Why a raising stand-in (§7's monkeypatched-stream hook): a closed
+    pipe (``dod check | head``) makes the FIRST write raise, so any
+    emission attempt — report or message — trips the contract: the
+    output path must catch BrokenPipeError and exit 0 quietly (§6). The
+    stand-in IS the assertion: writing without catching fails the test.
+    """
+
+    def write(self, text: str) -> int:
+        raise BrokenPipeError
+
+    def flush(self) -> None:
+        # Why a no-op: on a real closed pipe the failure surfaces at the
+        # first write; flush is never the trip point, so nothing here.
+        pass
+
+
+# ---- check argv (G10 + HLD-0001 §4's flags) ----
+
+
+# Trace: DD-0004 §8 (G10), HLD-0001 §4
+def test_check_defaults_to_stage_all(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`dod check` with no stage argument runs the `all` group (G10:
+    "default `all`"; HLD-0001 §4's `dod check [stage]` row).
+
+    Why a recorder: the pin is the argv → dispatch wiring (the stage
+    value reaches cmd_check as `all`), not the run itself — the check
+    pipeline (and register_all, still a stub until DD-0003i) stays out
+    of this tests-first slice. The recorder returns 0, so the returned
+    code proves dispatch happened and main returned the handler's code
+    (§1's "subcommand handlers are plain functions").
+    """
+    calls: list[tuple[argparse.Namespace, Path]] = []
+
+    def recorder(args: argparse.Namespace, ws: Path) -> int:
+        calls.append((args, ws))
+        return 0
+
+    monkeypatch.setattr(dod.cli, "cmd_check", recorder)
+
+    assert main(["check"]) == 0
+    assert len(calls) == 1
+    assert calls[0][0].stage == "all"
+
+
+# Trace: DD-0004 §8 (G10), HLD-0001 §4
+@pytest.mark.parametrize(
+    "stage", ["req", "uc", "spec", "design", "code", "collateral", "all"]
+)
+def test_check_accepts_the_seven_group_names(
+    stage: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Each of HLD-0001 §4's seven group names parses and dispatches to
+    cmd_check carrying that stage value (G10 — positional group names;
+    the name → AGENTS-stage-number mapping is cmd_check's job in slice
+    h, never the parser's).
+
+    Why exactly these seven: G10 pins the accepted set to HLD §4's exact
+    list; anything else is a usage error (tested below). Why the
+    recorder: same wiring-only pin as the default test — §8's mapping
+    table is context for h, not argv surface.
+    """
+    calls: list[tuple[argparse.Namespace, Path]] = []
+
+    def recorder(args: argparse.Namespace, ws: Path) -> int:
+        calls.append((args, ws))
+        return 0
+
+    monkeypatch.setattr(dod.cli, "cmd_check", recorder)
+
+    assert main(["check", stage]) == 0
+    assert len(calls) == 1
+    assert calls[0][0].stage == stage
+
+
+# Trace: HLD-0001 §4, DD-0004 §2
+def test_check_fix_and_json_flags_dispatch(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`--fix` and `--json` are check's repair/output flags (HLD-0001
+    §4's table; §2's pipeline reads both off args) and dispatch through
+    the parser to cmd_check.
+
+    Why assert parsed values and not behaviour: the behaviours (`--fix`
+    re-run + post-fix reporting §2; `--json` render_json §3) belong to
+    slice h's pipeline; this slice pins only that the flags exist on
+    check and reach the handler. HLD §4's table is exhaustive, so any
+    other output-flag spelling (e.g. `--format`, retired by G7) is a
+    usage error — section 1's out-of-table test.
+    """
+    calls: list[tuple[argparse.Namespace, Path]] = []
+
+    def recorder(args: argparse.Namespace, ws: Path) -> int:
+        calls.append((args, ws))
+        return 0
+
+    monkeypatch.setattr(dod.cli, "cmd_check", recorder)
+
+    assert main(["check", "--fix", "--json"]) == 0
+    assert len(calls) == 1
+    assert calls[0][0].fix is True
+    assert calls[0][0].json is True
+
+
+# Trace: DD-0004 §1
+def test_check_cwd_overrides_start_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`--cwd` overrides the start directory check discovers from (§1:
+    "workspace discovery happens once per command; --cwd overrides the
+    start directory (tests and CI runners use it)"), mirroring section
+    1's init routing pin.
+
+    Why the recorder carries ws_dir: discovery itself is slice h's (its
+    WS001 rendering is tested below); what this slice pins is the argv
+    contract — the --cwd target arrives at cmd_check as the start
+    directory, already a Path (§1: "no argparse types past this layer" —
+    the dispatch layer owns the argv → Path conversion).
+    """
+    calls: list[tuple[argparse.Namespace, Path]] = []
+
+    def recorder(args: argparse.Namespace, ws: Path) -> int:
+        calls.append((args, ws))
+        return 0
+
+    monkeypatch.setattr(dod.cli, "cmd_check", recorder)
+    ws_dir = tmp_path / "ws"
+    ws_dir.mkdir()
+
+    assert main(["check", "--cwd", str(ws_dir)]) == 0
+    assert len(calls) == 1
+    assert calls[0][1] == ws_dir
+
+
+# ---- check usage (§6) ----
+
+
+# Trace: DD-0004 §6 (G10), HLD-0001 §4
+def test_check_stage_flag_form_is_usage_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Flag-form stage (`--stage req`) is a usage error → exit 2 with no
+    run (DD-0004 §6: "argparse error, exit 2 — HLD §4 pins stage as a
+    positional to check; G10 resolved 2026-12-20 (§8): positional group
+    names, so flag-form is rejected by construction").
+
+    Why the recorder: "no run happens" must hold mechanism-free — the
+    flag has to be rejected at parse time, before any handler dispatch
+    (section 1's out-of-table-flag test, same shape).
+    """
+    calls: list[argparse.Namespace] = []
+
+    def recorder(args: argparse.Namespace) -> int:
+        calls.append(args)
+        return 0
+
+    monkeypatch.setattr(dod.cli, "cmd_check", recorder)
+    code = main(["check", "--stage", "req"])
+
+    assert code == 2
+    assert calls == []
+
+
+# Trace: DD-0004 §6/§8 (G10)
+@pytest.mark.parametrize("value", ["banana", "0"])
+def test_check_unknown_stage_value_is_usage_error(value: str) -> None:
+    """A stage value outside the seven group names is rejected → exit 2
+    (G10: "Unknown values: argparse `choices` rejection → exit 2 (§6)";
+    §6's row: "Stage value outside the seven group names → argparse
+    `choices` rejection, exit 2 — same path as flag-form").
+
+    Why written to the contract, not to today's parser: slice d parses
+    the positional as a plain string (G10 was open when d landed), so
+    today this dispatches to the cmd_check stub and raises
+    NotImplementedError — a declared red. When h lands the `choices`
+    mapping, argparse rejects the value at parse time and the same
+    assertion turns green.
+
+    Why no recorder: the test must run the REAL parser + handler — a
+    stand-in would swallow the rejection it exists to pin.
+    Why "0" besides "banana": G10 rejected positional stage NUMBERS — a
+    numeric value must fail as an unknown group name, never parse.
+    """
+    assert main(["check", value]) == 2
+
+
+# ---- discovery rendering (§6, G6) — both discovery commands ----
+
+
+# Trace: DD-0004 §6 (G6), DD-0001 §2 — @UC-0001-S6
+@pytest.mark.parametrize("command", ["check", "trace"])
+def test_non_workspace_exits_2_with_ws001_and_init_hint(
+    command: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Outside any workspace the command exits 2 rendering WS001 verbatim
+    (DD-0001 §2, test-pinned) plus the next-step line
+    `Run 'dod init' to start one.` (G6; HLD-0001 §4: "exit 2 with a hint
+    to run `dod init`"; §9.1's environment-error row: message + fix
+    hint, no partial report).
+
+    Why both commands: §1 makes workspace discovery global behavior —
+    "workspace discovery happens once per command" — and §6's
+    workspace-not-found row is command-agnostic, so check and trace
+    render the same refusal (HLD §4's sentence names check; the generic
+    §1/§6 pins extend it to trace).
+
+    Why tmp_path bare: no `.dod/` or `.git/` exists anywhere up the
+    chain (pytest's tmp root lives under the system temp tree), so
+    discovery (DD-0001 §2) must fail; `--cwd` routes the walk at this
+    leaf instead of the test session's own cwd (§1's tests-and-CI use).
+
+    Why the assertion reads out + err together: §6 pins the TEXT, not
+    the stream — accepting either avoids pinning an unpinned detail.
+
+    Red state: today cmd_check/cmd_trace are stubs that raise before
+    discovery, so the rendering fails behaviourally (declared; slice h
+    lands discovery + the WS001/G6 rendering).
+    """
+    code = main([command, "--cwd", str(tmp_path)])
+    captured = capsys.readouterr()
+
+    assert code == 2
+    rendered = captured.out + captured.err
+    assert WS001 in rendered
+    assert INIT_HINT in rendered
+
+
+# ---- trace argv (HLD-0001 §4) ----
+
+
+# Trace: DD-0004 §1, HLD-0001 §4
+def test_trace_bare_dispatches_to_cmd_trace(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`dod trace` with no flags is valid argv and dispatches to
+    cmd_trace (§1's handler table: `cmd_trace(args, ws) -> int`).
+
+    Why pin dispatch only: the plain-forest rendering is HLD §3.3's
+    territory, not argv surface — and the rendering shape is a recorded
+    gap (DD-0004g.plan's inventory: "not tested, not invented"; h.plan
+    carries it until the human pins it). The recorder keeps this test
+    honest about what IS pinned: bare trace reaches its handler.
+    """
+    calls: list[tuple[argparse.Namespace, Path]] = []
+
+    def recorder(args: argparse.Namespace, ws: Path) -> int:
+        calls.append((args, ws))
+        return 0
+
+    monkeypatch.setattr(dod.cli, "cmd_trace", recorder)
+
+    assert main(["trace"]) == 0
+    assert len(calls) == 1
+
+
+# Trace: DD-0004 §1, HLD-0001 §4
+def test_trace_require_carries_the_id(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`--require REQ-xxxx` parses and reaches cmd_trace with the id
+    (HLD-0001 §4's trace row; DD-0004 §1: "`--require REQ-xxxx` — that
+    REQ's subtree only").
+
+    Why the id string only: what the handler DOES with the id (resolve
+    via HLD §3.3's coverage / DD-0002 §1's reachable, render, exit) is
+    slice h's behaviour, pinned by the TraceNotFound and exit-code tests
+    below — never re-pinned here as parser facts.
+    """
+    calls: list[tuple[argparse.Namespace, Path]] = []
+
+    def recorder(args: argparse.Namespace, ws: Path) -> int:
+        calls.append((args, ws))
+        return 0
+
+    monkeypatch.setattr(dod.cli, "cmd_trace", recorder)
+
+    assert main(["trace", "--require", "REQ-0001"]) == 0
+    assert len(calls) == 1
+    assert calls[0][0].require == "REQ-0001"
+
+
+# Trace: DD-0004 §1, HLD-0001 §4
+def test_trace_json_flag_is_parsed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`--json` is a trace flag (HLD-0001 §4's row; G7: `--json` exists
+    on check/trace only) and parses to a boolean on args.
+
+    Why a boolean pin: G7 resolved `--json` as a store-true flag (the
+    `--format=` value form is retired); the JSON rendering itself
+    (DD-0002 §3's shape) is slice h's, not argv surface.
+    """
+    calls: list[tuple[argparse.Namespace, Path]] = []
+
+    def recorder(args: argparse.Namespace, ws: Path) -> int:
+        calls.append((args, ws))
+        return 0
+
+    monkeypatch.setattr(dod.cli, "cmd_trace", recorder)
+
+    assert main(["trace", "--json"]) == 0
+    assert len(calls) == 1
+    assert calls[0][0].json is True
+
+
+# Trace: DD-0004 §1
+def test_trace_cwd_overrides_start_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`--cwd` overrides the start directory trace discovers from (§1's
+    global behavior), the trace mirror of section 1's init pin and the
+    check pin above.
+
+    Why it matters for trace specifically: every trace behaviour test
+    below routes the fixture workspace through `--cwd` — the same
+    mechanism, so the routing is pinned once per command rather than
+    assumed.
+    """
+    calls: list[tuple[argparse.Namespace, Path]] = []
+
+    def recorder(args: argparse.Namespace, ws: Path) -> int:
+        calls.append((args, ws))
+        return 0
+
+    monkeypatch.setattr(dod.cli, "cmd_trace", recorder)
+    ws_dir = tmp_path / "ws"
+    ws_dir.mkdir()
+
+    assert main(["trace", "--cwd", str(ws_dir)]) == 0
+    assert len(calls) == 1
+    assert calls[0][1] == ws_dir
+
+
+# ---- trace usage (§6, HLD-0001 §9.1) ----
+
+
+# Trace: HLD-0001 §4, DD-0004 §6
+def test_trace_require_without_value_is_usage_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`--require` takes exactly one value (HLD-0001 §4:
+    `dod trace [--require REQ-xxxx]`); missing its argument is an
+    argparse usage error → exit 2 with no run (§9.1: "argparse message,
+    no run").
+
+    Why the recorder: the same mechanism-free "no run" proof as section
+    1's out-of-table-flag test — parse-time rejection, dispatch never
+    reached.
+    """
+    calls: list[argparse.Namespace] = []
+
+    def recorder(args: argparse.Namespace) -> int:
+        calls.append(args)
+        return 0
+
+    monkeypatch.setattr(dod.cli, "cmd_trace", recorder)
+    code = main(["trace", "--require"])
+
+    assert code == 2
+    assert calls == []
+
+
+# ---- trace --require behaviour (DD-0004 §1, HLD-0001 §3.3/§4) — RED ----
+
+
+# Trace: DD-0004 §1/§6, DD-0002 §3
+def test_trace_require_unknown_id_renders_trace_not_found_exit_2(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`dod trace --require REQ-9999` against a graph that does not hold
+    it exits 2 rendering DD-0002 §3's exact sentence (DD-0004 §6:
+    "TraceNotFound renders DD-0002 §3's exact text (→ exit 2, §1)"; G2
+    maps it to usage/environment → 2).
+
+    Why a fixture workspace: TraceNotFound is a graph-level answer —
+    the command must first discover the workspace and build the graph
+    (DD-0002 §1) for the id to be "unknown" at all. The resolved tree
+    holds REQ-0001, so REQ-9999 has no node; the sentence's id slot
+    takes the queried id (DD-0002 §3's example uses 'UC-0099'; the
+    shape is what §3 pins, and the library's message parameterises the
+    id — read-only evidence, never imported here: the pin is the CLI's
+    rendered text).
+
+    Why not assert the closest-ids tail: §3 pins the rendered sentence;
+    the difflib closest-ids listing is library-side formatting, not CLI
+    golden territory.
+
+    Red state: cmd_trace is a stub raising before discovery — declared
+    red; h lands the rendering.
+    """
+    ws = _resolved_trace_tree(tmp_path)
+    code = main(["trace", "--require", "REQ-9999", "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert code == 2
+    assert (
+        "no node 'REQ-9999' — no matching node in the graph. Check the "
+        "id, or run 'dod trace' to see what the graph contains."
+        in captured.out + captured.err
+    )
+
+
+# Trace: DD-0004 §1 (G2), HLD-0001 §3.3/§4
+def test_trace_require_resolvable_req_exits_0(tmp_path: Path) -> None:
+    """`dod trace --require REQ-0001` on the resolved fixture exits 0:
+    G2's exit table gives trace "0 | no FAILs | ... trace subtree
+    resolves", and HLD-0001 §4's trace row: "0 no forward orphans
+    (subtree resolves)".
+
+    Why this fixture is "resolved": the tree's only child (UC-0001)
+    carries its required parent edge (`req: REQ-0001`, HLD §3.1 edge 1)
+    and no edge dangles (DD-0002 §4) — the minimal tree with nothing
+    for the exit-1 row (orphan/missing) to bite on.
+
+    Red state: cmd_trace stub — declared red; h resolves via the pinned
+    query surface (HLD §3.3's coverage / DD-0002 §1's reachable) and
+    returns 0 on a resolving subtree.
+    """
+    ws = _resolved_trace_tree(tmp_path)
+
+    assert main(["trace", "--require", "REQ-0001", "--cwd", str(ws)]) == 0
+
+
+# ---- §6 output courtesy (BrokenPipeError) — RED ----
+
+
+# Trace: DD-0004 §6/§7
+def test_check_with_closed_stdout_exits_0_quietly(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With stdout closed (`dod check | head`), the output path catches
+    BrokenPipeError and exits 0 quietly — no message, none wanted (§6's
+    row; §7's monkeypatched-stream hook; the standard CLI courtesy).
+
+    Why a raising stand-in: a closed pipe makes the FIRST write raise,
+    so any emission attempt trips the contract; an implementation that
+    writes without catching fails here, one that catches returns 0 (§6)
+    — the stand-in IS the assertion (see _BrokenPipeStdout).
+
+    Why the resolved-tree fixture: the command must reach the output
+    stage at all — discovery succeeds, the suite runs, emit hits the
+    dead stream. No gate findings are asserted: the BrokenPipe row is
+    about the output path, whatever the results.
+
+    Red state: cmd_check stub raises before any output — declared red;
+    h catches in the output path.
+    """
+    import sys
+
+    ws = _resolved_trace_tree(tmp_path)
+    monkeypatch.setattr(sys, "stdout", _BrokenPipeStdout())
+
+    assert main(["check", "--cwd", str(ws)]) == 0
+
+
+# ---- --json scope (G7, §6) ----
+
+
+# Trace: DD-0004 §6 (G7), HLD-0001 §4
+@pytest.mark.parametrize(
+    "argv",
+    [
+        pytest.param(["init", "--json"], id="init"),
+        pytest.param(["pack", "collateral.md", "--json"], id="pack"),
+        pytest.param(["version", "--json"], id="version"),
+    ],
+)
+def test_json_flag_on_commands_without_it_is_usage_error(
+    argv: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`--json` exists on check/trace only (G7; HLD-0001 §4's table is
+    exhaustive); passing it to init/pack/version is an argparse usage
+    error → exit 2 (§6's row: "argparse error, exit 2 (G7 — `--json`
+    exists on `check`/`trace` only)").
+
+    Real today: slice d's tree gives `--json` to check/trace alone, so
+    argparse rejects all three at parse time (declared expected pass,
+    DD-0002c precedent).
+
+    Why the bare exit-2 shape: the rejection is parse-time by
+    construction — section 1's out-of-set-command test pins the same
+    shape. Why the cmd_init recorder on every parametre: defence in
+    depth — if the parser ever regressed to accept `--json` on init,
+    dispatch would scaffold into the test session's cwd (the repo
+    root); the recorder intercepts, keeps the regression a clean
+    assertion failure, and writes nothing anywhere. (pack and
+    version need no stand-in: a stubbed pack raises loudly, a printed
+    version returns 0 — both fail the assertion without side effects.)
+    """
+    calls: list[argparse.Namespace] = []
+
+    def recorder(args: argparse.Namespace, ws_dir: Path) -> int:
+        calls.append((args, ws_dir))
+        return 0
+
+    monkeypatch.setattr(dod.cli, "cmd_init", recorder)
+
+    assert main(argv) == 2
+    assert calls == []
+
+
+# ---- pack refusal (G4) — RED ----
+
+
+# Trace: DD-0004 §1 (G4)
+def test_pack_refuses_until_dd0006_lands(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`dod pack <file>` exits 2 with the §9.3 refusal message until
+    DD-0006 exists — honest refusal, never fake success (G4; DD-0004
+    §1: "returns exit 2 with a §9.3 message ('pack audit lands with
+    DD-0006' + next step) until DD-0006 exists").
+
+    Why marker-substring assertion: the plan pins the message by marker
+    ("asserted by marker substrings per house style"); the next-step
+    wording beyond the marker is pinned nowhere, so it is NOT asserted
+    (recorded as a gap for human, never invented).
+
+    Why a workspace fixture + a real file: §1's discovery runs once per
+    command, so pack must find a workspace to refuse IN; the file exists
+    so the refusal cannot be confused with HLD §4's "2 bad path" row
+    (unpinned interaction — the refusal is unconditional until DD-0006).
+
+    Red state: cmd_pack is a stub raising `NotImplementedError("DD-0006:
+    ...")` — declared red; h lands the §9.3 refusal text."""
+    ws = _make_workspace(tmp_path)
+    _write(ws, "collateral.md", "# Collateral pack\n")
+    code = main(["pack", str(ws / "collateral.md"), "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert code == 2
+    assert "pack audit lands with DD-0006" in captured.out + captured.err
