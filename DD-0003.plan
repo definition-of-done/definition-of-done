@@ -319,6 +319,19 @@ graph-wide dangling-edge check, mapping-table note).
   builds a copy-pasteable fixture cookbook (artifact front matter,
   workspace/graph construction, edge-formation rules, failure triggers);
   the h1 re-dispatch receives it inline so it writes instead of reads.
+- 2026-12-20 (h1 cookbook dispatch #5 — drift, zero damage): the session
+  completed but returned a hallucinated foreign-codebase response (yaml
+  front-matter validator with title/slug/date — this repo uses the hand-rolled
+  DD-0001 parser keyed on `id`, zero YAML deps). Forensics: no commits,
+  `git diff` empty for src/docs/plans/pyproject/scripts/specs, no `yaml`
+  import anywhere, DD-0001 read-only surface intact, test_checks.py still
+  23 tests + the known +9 import residue. Failure-mode shift noted:
+  read-light sessions drift instead of compacting — smaller task surface is
+  the lever. h1 split into sequential h1a (FM/ID) + h1b (COV) in
+  DD-0003h.plan (decomposition round 2). Decision rule: h1a gets one bounded
+  dispatch; if it fails, the orchestrator implements the remaining red slices
+  directly (single-file, cookbook-verified facts) and records the takeover
+  here.
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment

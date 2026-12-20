@@ -27,6 +27,25 @@ sub-slices (same file, same contract — no test or severity changes):
   Commit: `test: red suite for trace, orphan, and index checks (REQ-0001)`.
 The h-plan inventory below is unchanged and splits along that line; each
 sub-slice's DoD is the DoD below scoped to its checks, with its own commit.
+- 2026-12-20 (decomposition round 2 — fourth/fifth dispatch failures): the
+  lean-brief h1 died on compaction (death #4, zero output) and the
+  cookbook-brief h1 COMPLETED WITH DRIFT (death #5 — the session returned a
+  hallucinated foreign-codebase response: yaml.safe_load + title/slug/date
+  fields; this repo has neither). Zero-damage forensics: no commits,
+  src/docs/plans/pyproject/scripts/specs untouched, no yaml import anywhere,
+  DD-0001 read-only surface intact, test_checks.py still 23 tests + the known
+  +9 import residue. Per "the fix goes into the artifact that let it stall":
+  h1 splits into two SEQUENTIAL sub-slices —
+  - **h1a** — FM001/FM002, ID001 (artifact-level fixtures only; no
+    TraceGraph, no specs). Commit: `test: red suite for frontmatter and
+    id-integrity checks (REQ-0001)`.
+  - **h1b** — COV001–COV004 (graph/spec fixtures + the COV003 gherkin
+    API-shape pin). Commit: `test: red suite for coverage checks
+    (REQ-0001)`.
+  Import-block rule: each sub-slice's commit leaves test_checks.py's import
+  block matching exactly the check classes its tests use (ruff F401 clean at
+  every commit) — h1a normalizes the uncommitted +9-class residue down to its
+  3 classes; h1b re-extends for the 6 COV classes.
 
 ## Preconditions (verify before starting; record in work state)
 - Slice a landed — codes/severities are pinned by the G1 mapping table (FM001/2
@@ -94,9 +113,10 @@ sub-slice's DoD is the DoD below scoped to its checks, with its own commit.
 - [ ] Suite red for the right reason (stub `run()` bodies); no import errors,
       nothing skipped.
 - [ ] ruff, mypy, check_specs green; no regressions.
-- [ ] h1 commit `test: red suite for frontmatter, id-integrity, and coverage
-      checks (REQ-0001)`; h2 commit `test: red suite for trace, orphan, and
-      index checks (REQ-0001)` (sequential — h2 after h1 lands).
+- [ ] h1a commit `test: red suite for frontmatter and id-integrity checks
+      (REQ-0001)`; h1b commit `test: red suite for coverage checks
+      (REQ-0001)`; h2 commit `test: red suite for trace, orphan, and index
+      checks (REQ-0001)` (strictly sequential).
 
 ## Relevant files
 - `docs/DD-0003.md` §3/§4/§6 (as amended), `docs/DD-0002.md` §4 (TR/IX rows,
