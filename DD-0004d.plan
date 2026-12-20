@@ -2,7 +2,7 @@
 id: DD-0004d
 kind: dd
 title: "DD-0004d — Implement dod init + dod version + cli dispatch (green c)"
-status: planned
+status: done
 ---
 
 # DD-0004d — Implement `dod init` + `dod version` + dispatch (issue #22, part 1)
@@ -91,3 +91,20 @@ stay. Nothing else: `check`/`trace`/`pack` stay unimplemented until g/h.
 
 ## Work state
 - planned (2026-12-18) — written from the DD-0004.plan index; not executed.
+- 2026-12-20: executed — `023ed84` (2 files, 217+/38−: `cli.py` argparse tree
+  + dispatch; `init.py` real `cmd_init`). Slice c's suite fully green (17
+  passed: the 11 declared reds flipped, the 6 declared passes held honestly);
+  suite 279 passed/17 failed → **290 passed / 6 failed** (remaining 6 =
+  parallel session's in-flight `test_collateral.py` reds, untouched).
+  ruff/mypy/check_specs green. DoD verified: `sys.exit` only in cli.py's
+  `__main__` guard; templates + `TEMPLATE_MANIFEST` byte-identical; no
+  DD-0001/2/3 file touched; `register_all()` not called; no crash-note wrapper
+  added (both carried to g/h as instructed).
+  Test-arbitrated decisions: `--cwd` per-command on check/trace/init/pack
+  (version takes no workspace); check stage = positional `nargs="?"` default
+  `"all"` (amended §6 — flag-form `--stage` an argparse error by construction;
+  G10 value-shape open, parsed as a plain string); `SystemExit` caught in
+  `main`, code returned (c's tests assert returned ints, not raises); stub
+  handlers `cmd_check/trace/pack(args, ws: Path)` take the pre-discovery start
+  dir (discovery + WS001/G6 rendering wire in g/h); refusal message §9.3-shaped
+  on stderr, lists only existing collisions, names the fix.
