@@ -6,30 +6,18 @@ the agent records it. This file is kept current; delete rows as they land.
 
 | # | Action | Where | Urgency |
 | --- | --- | --- | --- |
-| 1 | Stage-4 signoff — review HLD-0001/0002 + DD-0001..0005, comment `approved` on #10 — **nothing pending on the agent side; the ball is yours** | [issue #10](https://github.com/definition-of-done/definition-of-done/issues/10) | **Now — blocks all Stage-5 work** |
 | 2 | Run the remaining 4 market-validation conversations — **1 done** (steve, 3/5 signals; see `market-surveys/steve survey`) | [issue #7](https://github.com/definition-of-done/definition-of-done/issues/7) | Before Stage 5 investment |
 | 3 | Signoff at every later stage gate | Each stage issue | Recurring |
+| 4 | Approve/rename the 13 coined check ids — before DD-0003 slices g/h land (§7; brief: OW-05 in `OUTSTANDING-WORK.plan`) | `docs/DD-0003.md` §10 + `DD-0003.plan` work state | **Now — slice g's red tests pin the ids** |
+| 5 | Disposition the 11 deferred HLD §5 check rows (§8; brief: OW-06 in `OUTSTANDING-WORK.plan`) | `DD-0003.plan` "Deferred steps" table | Before DD-0006/7 scoping + closeout |
 
 ---
 
-## 1. Stage-4 signoff (issue #10)
+## 1. Stage-4 signoff (issue #10) — RETIRED 2026-12-20
 
-**Hold lifted:** the review feedback that paused this request —
-[#28](https://github.com/definition-of-done/definition-of-done/issues/28), error messages
-must carry 3 bits for the human (problem / cause / next action) — is complete and closed:
-the standard is normative in HLD-0001 §9.3, every defined message now names what/why/
-next-step, and the full audit is on #28. ([#27](https://github.com/definition-of-done/definition-of-done/issues/27),
-the regex readability fix, landed in `733bb82` and is closed.)
-
-All agent-side work is done and re-verified (repo clean, spec gate exits 0). The set to
-review: `docs/HLD-0001.md`, `docs/HLD-0002.md`, `docs/DD-0001.md` … `docs/DD-0005.md` —
-it passed self-review plus two independent subagent reviews; every finding was fixed
-(commit history and review notes are on the issue).
-
-Same drill as Stages 1–3: read what you have time for (the issue has a reading-order
-TOC), then comment `approved` or `approved-with-conditions <conditions>` — objections
-get fixed and re-requested. On approval the agent does the closeout mechanics (ARCH v3
-pointer, REQ-0001 front matter → `stage: stage-5`) and starts #15.
+Landed 2026-11-07 (#10 closed); Stage-5 work is deep underway. Section and row
+numbers below are kept stable on purpose — other artifacts cite them
+(`human_actions.md` §5 in particular).
 
 ## 2. Market validation — 5 conversations (issue #7)
 
@@ -107,3 +95,30 @@ You confirmed **FAIL** for both `dod.id.integrity` (ID001) and
 in `docs/DD-0003.md` §3 (severity lines) and §10 (G14 entry); gap table closed
 in `DD-0003.plan`; the "pending human confirm" comments dropped from
 `src/dod/gates/checks.py`. Nothing pending on this item.
+
+## 7. 13 coined check names — approve or rename (DD-0003)
+
+Slice a (2026-12-18) coined `dod.*` ids for checks with no HLD-0001 §5 row.
+All 13 are tabulated in `docs/DD-0003.md` §10 ("coined — proposed, human
+review") and already coded as constants in `src/dod/gates/checks.py`;
+`DD-0003.plan`'s work state flags them for human review — no resolution
+record exists yet.
+
+**Ask:** approve each name as listed, or rename with a one-line reason.
+**Deadline: before DD-0003 slices g/h land** — their red tests pin the
+canonical ids, and the G1-(a) rule binds coined names from first release
+(renaming later breaks the stability rule the coining exists for). The ruling
+gets recorded in DD-0003 §10 (drop "proposed, human review") + the plan's
+work state. Decision brief: OW-05 in `OUTSTANDING-WORK.plan`.
+
+## 8. 11 deferred HLD §5 check rows — disposition (DD-0003)
+
+`DD-0003.plan`'s "Deferred steps" table lists 11 HLD-0001 §5 check rows that
+DD-0003 §3 does not implement, each unowned ("Unowned — flagged to human" or
+"Near-miss — flagged"). Leaving a row silently unowned violates the G1-b rule.
+
+**Ask:** for each row, pick (a) an owning future DD or (b) explicit deferral
+past v0 with a one-line reason. **Deadline:** before DD-0006/7 scoping (OW-13)
+and closeout (OW-16) — the backlog must be honest at Stage 8. Recorded in the
+plan's Deferred table (owner column). Decision brief: OW-06 in
+`OUTSTANDING-WORK.plan`.
