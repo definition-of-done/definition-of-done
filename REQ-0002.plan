@@ -58,9 +58,17 @@ Decisions (settled — do not relitigate)
   -> CheckResult`, `register()` (duplicate id crashes), `register_all()` called
   by the CLI; `GateContext` carries `ws/graph/specs/code` — it carries NO
   entries field (consequence: gap G8).
-- `cli.py` already reserves `dod pack` as a placeholder returning exit 2 with
-  a §9.3 message ("pack audit lands with DD-0007") — DD-0007 REPLACES the
-  placeholder; it does not add a new command or touch the tree shape.
+- `cli.py` reserves `dod pack` as a RAISING stub today
+  (`NotImplementedError("DD-0006: cmd_pack ...")`); DD-0004 §2 pins the
+  eventual exit-2 honest-refusal message as "pack audit lands with DD-0006"
+  and the dispatch contract `audit_pack(ws, path) -> int`. DRIFT FOUND
+  2026-12-20: DD-0004 §1-G4/§2 + the stub name DD-0006, but HLD-0002 §9
+  (approved) and ruling G5 (2026-12-20) assign pack + `dod pack` to
+  DD-0007. Latest human intent wins: DD-0007 owns the audit and honors the
+  `audit_pack(ws, path) -> int` contract; the DD-0004 pointers (doc §2 +
+  stub message text) are record-only drift — cli.py is DD-0004's file until
+  their slice i, DD-0004 §2 is their doc to amend. Flagged at #30; DD-0007
+  REPLACES the placeholder — no new command, tree shape untouched.
 - Master-plan naming: this file is `REQ-0002.plan` (sibling of `REQ-0001.plan`,
   the repo's only master-plan convention). REQ-0002 is the collateral REQ;
   HLD-0002's decomposition is this plan's core. Per-DD trees hang underneath;
@@ -162,6 +170,10 @@ Completed
 - G1–G9 ruled by human 2026-12-20 exactly as recommended (G6/G7/G10/G11
   confirmed mechanical/record-only). Recorded in the Rulings section; plan
   unblocked.
+- DD-0006 doc written (DRAFT, `9935f7d`); #30 created (Stage-4 batch, G9);
+  roles handoff comment posted on #12 (G4). DD-0004 §2 "pack audit lands
+  with DD-0006" pointer drift found 2026-12-20 — record-only, flagged at
+  #30 (see Landed facts, cli.py bullet).
 
 Active (parallel sessions — NOT this plan's to execute)
 - DD-0005 slices g–i (#23/#24); working tree held `tests/unit/test_collateral_schema.py`.
