@@ -233,6 +233,16 @@ Also recorded in slice a (record-only, no DD-0005 action):
   a throwaway reference loader, so slice h cannot produce false reds. Note:
   the push also published 13 complete-but-unpushed parallel-session commits
   (inherent to shared main; flagged, not ours).
+- 2026-12-20: **slice h done** — `29db44e`: `load_collateral` implemented
+  (sorted `*.md` glob, per-file `parse_entries`, union `validate`; parse-
+  then-schema error order; missing dir → `([], [])` naturally). All 6
+  loader reds green; collateral+schema surface **96 passed**; ruff/mypy/
+  check_specs green; 55 remaining suite failures are parallel-session
+  DD-0004 reds (recorded, not ours). Flags: explicit `encoding="utf-8"`
+  (determinism, HLD-0002 §8.5); deferred `validate` import (circularity —
+  the loader is the documented meeting point of the two halves);
+  **stale module docstring** in `collateral.py` ("stays stubbed until
+  DD-0005h") — record-only hand-off, fix at closeout slice i.
 - Working tree held other sessions' uncommitted files during planning
   (`DD-0002*.plan`, `DD-0003*.plan`, `docs/DD-0001.md`, `src/dod/collection.py`,
   `tests/unit/test_artifact.py`) — this plan's commits touch only
