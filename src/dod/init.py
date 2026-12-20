@@ -12,18 +12,15 @@ Why templates are package data: §4 pins the scaffold files as human-editable
 files under `dod/templates/*` (shipped via `[tool.setuptools.package-data]`),
 never generated strings — user-facing docs belong in files a human edits.
 `TEMPLATE_MANIFEST` below enumerates every scaffold target and drives both
-the future scaffold (slice DD-0004d) and the §7 manifest test ("success tree
-matches template manifest", DD-0004 §7).
-
-STUB: slice DD-0004d implements `cmd_init` (refusal lists every collision;
-success materialises the manifest via `importlib.resources`); the signature
-is already pinned in DD-0004 §1/§4, so slice DD-0004c's tests fail
-behaviourally, never at import (DD-0002b lesson).
+the scaffold and the §7 manifest test ("success tree matches template
+manifest", DD-0004 §7).
 """
 
 from __future__ import annotations
 
 import argparse
+import sys
+from importlib import resources
 from pathlib import Path
 
 __all__ = ["TEMPLATE_MANIFEST", "cmd_init"]
@@ -51,18 +48,47 @@ TEMPLATE_MANIFEST: dict[str, str] = {
 def cmd_init(args: argparse.Namespace, ws_dir: Path) -> int:
     """Scaffold the G3 layout relative to *ws_dir* (DD-0004 §4).
 
-    STUB: slice DD-0004d implements the contract — refuse (exit 2, listing
-    EVERY collision) if ANY manifest target exists, never overwrite; on
-    success materialise every target from `dod/templates/*` via
-    `importlib.resources` and return 0. No git init, no git config (§4 —
-    the harness's job).
+    Refusal first, writes never (HLD-0001 §9.3 order): if ANY manifest target
+    exists under *ws_dir*, list EVERY colliding path and return 2 without
+    writing anything — `dod init` never overwrites (§4). On success,
+    materialise every target from `dod/templates/*` via
+    `importlib.resources` (package data, not generated strings) and return 0.
+    No git init, no git config (§4 — the harness's job); no writes anywhere
+    except the init target tree (DD-0004.plan hard constraints).
 
-    Why *args* carries `argparse.Namespace`: §1 pins the handler signature
-    without annotating *args*, but mypy strict (disallow_incomplete_defs)
-    requires a complete signature, and the value crossing §1's dispatch
-    layer IS an argparse.Namespace — §2's handlers read attributes off it
-    (`args.stage`, `args.fix`, `args.json`). The annotation names the
-    incoming value's type; init.py keeps no argparse machinery of its own
-    (§1: "no argparse types past this layer").
+    Why *args* carries `argparse.Namespace` but reads nothing: HLD-0001 §4
+    pins no flags for `dod init` (no --json, no --require — those belong to
+    check/trace), and §1 pins the handler signature, not the contents; the
+    annotation names the incoming value's type so mypy strict
+    (disallow_incomplete_defs) passes. init.py keeps no argparse machinery of
+    its own (§1: "no argparse types past this layer").
     """
-    raise NotImplementedError("DD-0004d: cmd_init (DD-0004 §4)")
+    collisions = [target for target in TEMPLATE_MANIFEST if (ws_dir / target).exists()]
+    if collisions:
+        # §9.3 three parts, one block: what happened (refusal), where + why
+        # (every colliding path, named), next step (remove or rename — init
+        # never overwrites). Only EXISTING targets are listed: an absent
+        # target is not a collision and naming it would misdescribe the tree.
+        listed = "\n".join(f"  {target}" for target in collisions)
+        print(
+            "ERROR: dod init refused — the workspace already has files where "
+            "the scaffold would write:\n"
+            f"{listed}\n"
+            "dod init never overwrites: remove or rename these files, then "
+            "run 'dod init' again.",
+            file=sys.stderr,
+        )
+        return 2
+
+    for target, template_name in TEMPLATE_MANIFEST.items():
+        dest = ws_dir / target
+        # Parent dirs come into existence with the first file under them:
+        # ".dod/" needs docs/ + specs/ created before either file lands, and
+        # mkdir(parents=True) covers a not-yet-existing ws_dir too — the only
+        # directories ever created are manifest targets' parents.
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        template_text = resources.files("dod").joinpath(
+            "templates", template_name
+        ).read_text(encoding="utf-8")
+        dest.write_text(template_text, encoding="utf-8")
+    return 0
