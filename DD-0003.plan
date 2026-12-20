@@ -309,6 +309,16 @@ graph-wide dangling-edge check, mapping-table note).
   Decomposed h into sequential h1 (FM/ID/COV) + h2 (TR/ORP/IX + fixable
   flags) per DD-0003h.plan's Decomposition note (`4388bf2`); h1 dispatched
   with the context-economy brief that recovered slice g.
+- 2026-12-20 (h1 lean-brief dispatch also died): compaction death #3 — the
+  lean brief was not sufficient. Residue: a valid +9 import block in
+  `tests/unit/test_checks.py` (exactly the 9 h1 check classes; collection
+  still green, 23 tests; left UNSTAGED for the re-dispatch to consume —
+  committing imports alone would trip ruff F401). Root-cause read: the
+  sessions die on READING load (learning fixture APIs from 4+ source files
+  plus the contract), not writing load. Countermeasure: an investigator
+  builds a copy-pasteable fixture cookbook (artifact front matter,
+  workspace/graph construction, edge-formation rules, failure triggers);
+  the h1 re-dispatch receives it inline so it writes instead of reads.
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
