@@ -42,11 +42,11 @@ sessions are active and commit mid-flight.
 ```
 Phase 0  (now):        OW-01 close #29 · OW-02 human_actions refresh
 Phase 0b (flow-down):  OW-17 PR-1 flow rule · OW-18 PR-2 question shape · OW-19 PR-3 persona gate
-                       OW-20 PR-4 plan-tree rule · OW-21 PR-5 prune duty
+                       OW-20 PR-4 plan-tree rule · OW-21 PR-5 prune duty · OW-23 PR-6 modular default
 Phase 1  (leverage):   OW-03 G10 · OW-04 G11 · OW-05 coined names · OW-06 deferred rows
 Phase 2  (scope):      OW-07 #12 · OW-08 #11 · OW-09 CI+#6+#8
 Phase 3  (build):      OW-10 DD-0003 g→h→i · OW-11 DD-0004 b→i · OW-12 DD-0005 b→i · OW-13 DD-0006/7
-                       OW-22 collateral capture of PR-1..PR-5
+                       OW-22 collateral capture of PR-1..PR-6
 Phase 4  (closeout):   OW-14 market validation · OW-15 #25 review · OW-16 #26 closeout
 ```
 
@@ -55,8 +55,8 @@ OW-04 → OW-11 (slices e/f); OW-03 → OW-11 (slices g/h); OW-10+OW-11+OW-12 �
 OW-15 → OW-16; OW-14 → OW-16; OW-07/08/09 → OW-16 (closeout needs an honest
 backlog). OW-22 waits on the collateral machinery — DD-0005 parser/schema/loader
 landed (`29db44e`), schema frozen (`eaf00ed`); validate entries against the landed
-loader before committing. OW-17..21 are quick docs/convention work with no hard
-dependencies — parallelizable with everything.
+loader before committing. OW-17..21 and OW-23 are quick docs/convention work with
+no hard dependencies — parallelizable with everything.
 
 ---
 
@@ -103,7 +103,7 @@ Done: file's top table matches reality; both plan-tree flags have rows.
 
 ---
 
-## Phase 0b — process-requirement flow-down (REQ-0001 §4 PR-1..PR-5; quick docs work)
+## Phase 0b — process-requirement flow-down (REQ-0001 §4 PR-1..PR-6; quick docs work)
 
 ### OW-17 — Flow down PR-1: make the flow-down obligation operational  [human + agent brief]
 
@@ -214,6 +214,33 @@ Recommendation: fold into the same global-rules-table edit as OW-20 if convenien
 (one commit, two rows).
 
 Done: prune duty recorded in a binding location.
+
+### OW-23 — Flow down PR-6: prefer modular architecture as binding default  [agent]
+
+**Owner:** any agent. **Depends on:** nothing. **Touches:** this plan's
+global-rules table; future `docs/ARCH-*`/HLD/DD design artifacts (one-line
+PR-6 citation only).
+
+Context: the repo already practices modularity — AGENTS.md §6 containment rules
+("One agent, one module, one concern. No cross-system edits"), the DD module map
+(DD-0001 = frontmatter/workspace/artifacts, DD-0002 = collection/trace/index,
+DD-0003 = gates, DD-0004 = cli/report/init, DD-0005 = collateral
+parser/schema), and read-only module boundaries honored during parallel work.
+Gap: the preference is not written as a binding rule, and ARCH-0001/HLD/DD do
+not cite it as the default for future design decisions.
+
+Action: record PR-6 in this plan's "Global rules for every step" table (prefer
+modular architecture unless the human requests otherwise; a deviation is an
+explicit human request); flow down to ARCH-0001/HLD/DD as the cited default for
+FUTURE design decisions only — approved docs already embody modular layout, so
+verify alignment, no retroactive edits.
+
+Recommendation: one table row citing the DD module-map precedent; future design
+artifacts add a one-line PR-6 citation — no gate check needed (module boundaries
+are already review-enforced, AGENTS §6).
+
+Done: rule in the global-rules table; future design artifacts cite PR-6 as their
+default.
 
 ---
 
@@ -503,7 +530,7 @@ signoff); file the REQ-0002 issue chain mirroring REQ-0001's structure (#23/#24 
 
 Done: both DDs approved; REQ-0002 issue chain exists; this plan's snapshot updated.
 
-### OW-22 — Capture PR-1..PR-5 in marketing collateral (REQ-0002)  [agent]
+### OW-22 — Capture PR-1..PR-6 in marketing collateral (REQ-0002)  [agent]
 
 **Owner:** any agent. **Depends on:** the collateral machinery — DD-0005
 parser/schema/loader landed (`29db44e`), schema frozen (`eaf00ed`); validate entries
@@ -516,13 +543,14 @@ they concern; FR-2 requires evidence citations. HLD-0002 §2 pins the storage:
 `+++` with per-entry front-matter (`tags:` carries ≥1 `REQ-\d{4}`; `kind` from the
 frozen enum; `evidence:` path) — READ `docs/HLD-0002.md` + `docs/DD-0005.md` before
 drafting; invent no path or field. DD-0005 slices b–h landed (slice i gated on the
-suite going green); `docs/collateral/` does not exist yet. The five process
+suite going green); `docs/collateral/` does not exist yet. The six process
 requirements are product value signals — artifact-chain discipline is the
 differentiator in REQ-0001 §3.
 
-Action: draft collateral entries for PR-1..PR-5 in the storage location HLD-0002
+Action: draft collateral entries for PR-1..PR-6 in the storage location HLD-0002
 pins, each tagged `REQ-0001` + the PR id, evidence = human owner direction
-2026-12-20 + commit `10727a6`. Validate against the landed loader/gates
+2026-12-20 + commit `10727a6` (PR-1..PR-5); 2026-12-21 + commit `98f23e3`
+(PR-6). Validate against the landed loader/gates
 (`src/dod/collateral.py`, `collateral_schema.py`) before committing; if the machinery
 is not ready at execution, record the dependency on the DD-0005 slices in work state
 instead of committing unvalidated entries.
@@ -629,6 +657,10 @@ OW-13's REQ-0002 chain becomes the next campaign.
   binding plan rules / gate checks (PR-1's flow-down obligation), and OW-22 defined
   to capture PR-1..PR-5 in marketing collateral (REQ-0002's domain). No step
   executed yet — plan entries only.
+- 2026-12-21 (PR-6 flow-down entry defined): human direction added PR-6 (prefer
+  modular architecture unless requested otherwise) to `docs/REQ-0001.md` §4,
+  commit `98f23e3`. OW-23 defined for its flow-down; OW-22's scope extended from
+  PR-1..PR-5 to PR-1..PR-6. No step executed — plan entries only.
 
 ## Next move
 
