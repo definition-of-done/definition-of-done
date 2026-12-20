@@ -13,6 +13,21 @@ the artifact loader, the trace graph, or the index: FM001/FM002, ID001,
 COV001–COV004, TR001/TR002, ORP001, IX001/IX002/IX003. Appends to
 `tests/unit/test_checks.py` (part 1 landed in slice g).
 
+## Decomposition (2026-12-20 — orchestrator, context-economy)
+The monolithic slice-h dispatch died twice on subagent context compaction
+(zero output both times; tree verified clean). Split into two SEQUENTIAL
+sub-slices (same file, same contract — no test or severity changes):
+- **h1** — FM001/FM002, ID001, COV001–COV004 (+ their §4 fixable-flag
+  assertions: degraded front-matter per amended contract; coverage findings
+  never fixable). Commit: `test: red suite for frontmatter, id-integrity,
+  and coverage checks (REQ-0001)`.
+- **h2** — TR001/TR002, ORP001, IX001/IX002/IX003 (+ their §4 fixable-flag
+  assertions: IX003 fixable; missing-index per amended contract; dangling/
+  coverage findings never fixable). Starts only after h1's commit lands.
+  Commit: `test: red suite for trace, orphan, and index checks (REQ-0001)`.
+The h-plan inventory below is unchanged and splits along that line; each
+sub-slice's DoD is the DoD below scoped to its checks, with its own commit.
+
 ## Preconditions (verify before starting; record in work state)
 - Slice a landed — codes/severities are pinned by the G1 mapping table (FM001/2
   and ID001 severities are proposals there; tests follow the amended contract,
@@ -75,11 +90,13 @@ COV001–COV004, TR001/TR002, ORP001, IX001/IX002/IX003. Appends to
   findings carry the fixable flag per the amended contract; coverage/dangling
   findings are never fixable (§4: the tool cannot invent intent).
 
-## DoD
+## DoD (per sub-slice; commit lines superseded by the Decomposition note)
 - [ ] Suite red for the right reason (stub `run()` bodies); no import errors,
       nothing skipped.
 - [ ] ruff, mypy, check_specs green; no regressions.
-- [ ] Commit `test: red suite for workspace and graph checks (REQ-0001)`.
+- [ ] h1 commit `test: red suite for frontmatter, id-integrity, and coverage
+      checks (REQ-0001)`; h2 commit `test: red suite for trace, orphan, and
+      index checks (REQ-0001)` (sequential — h2 after h1 lands).
 
 ## Relevant files
 - `docs/DD-0003.md` §3/§4/§6 (as amended), `docs/DD-0002.md` §4 (TR/IX rows,
