@@ -201,6 +201,13 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   (None-as-no-filter); h's all-path parked. All rulings recorded in
   `docs/DD-0004.md` §2/§3/§6/§7/§8 + slice-plan work states (this commit).
   e/f unblocked; g/h: G10 settled, h's all-path gated on G12 landing.
+- 2026-12-20: slice e done — `fd5af6d` (18 declared reds via the DD-0004f
+  stub; G11 normalization as ruled; suite 290/24, 6 = parallel collateral).
+  f blocked on two human pins (findings-element JSON keys; None rendering +
+  sort rule — asked 2026-12-20). g's gate verified OPEN 2026-12-20: DD-0002
+  a–i all done (collection/trace/index landed, suites green), DD-0003 b+e
+  landed (run_all usable), checks.py exists (register_all stub = DD-0003i,
+  not required by g's gate item 2); G10 settled. g next.
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
@@ -210,12 +217,12 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    done 2026-12-20 (`d6629be` race disposition + `d8c7859`; DD-0004b.plan).
    ~~c → d~~ — done 2026-12-20 (`3d7c2bc` + `023ed84`; c's suite green, suite
    290 passed / 6 failed — 6 = parallel session's in-flight collateral reds).
-   Next: e → f (report rendering — G11 settled 2026-12-20: render_json reads
-   the end clock, goldens normalize `duration_ms`), then g/h (verify DD-0002
-   g–i + DD-0003 gates landed at execution; G10 settled — positional group
-   names, mapping in DD-0004 §8; h's all-path gated on the G12 hand-off
-   landing in DD-0003), then i closeout (push step re-measures — origin/main
-   already carries this tree's commits).
+   ~~e~~ — done 2026-12-20 (`fd5af6d`; 18 declared reds). Next: g (gate
+   verified OPEN 2026-12-20 — DD-0002 a–i done, DD-0003 b+e landed, G10
+   settled), f (blocked on two human pins: findings-element JSON keys; None
+   rendering + sort rule), h (gated on g + G12 hand-off landing in DD-0003;
+   register_all lands with DD-0003i), then i closeout (push step re-measures
+   — origin/main already carries this tree's commits).
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
    plain `dod trace` output shape approved as-is and pinned in HLD-0001
    §3.3/§4 (amendment note in the doc). Slice a records it in DD-0004 §8;

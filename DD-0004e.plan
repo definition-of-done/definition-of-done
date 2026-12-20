@@ -2,7 +2,7 @@
 id: DD-0004e
 kind: dd
 title: "DD-0004e — Failing tests: report rendering (grouping, footer, color, JSON)"
-status: planned
+status: done
 ---
 
 # DD-0004e — Failing tests: `src/dod/report.py` (issue #21, part 2)
@@ -121,3 +121,23 @@ green comes with slice f. File: `tests/unit/test_report.py` (new).
   byte-exactly and NORMALIZES `duration_ms` (assert int ≥ 0; replace before
   any byte compare) per DD-0004 §8's resolution entry. Everything else in the
   plan stands. Baseline at execution: re-measure (parallel session moves it).
+- 2026-12-20: executed — `fd5af6d`: `tests/unit/test_report.py` (383 lines,
+  18 declared reds, all via the DD-0004f stub — grep-verified 18/18, no
+  collection errors, no skips/xfails). Suite 290 passed/6 failed → 290/24
+  (6 = parallel collateral reds, untouched); no regressions; ruff/mypy/
+  check_specs green. G11 normalization as ruled: `duration_ms` asserted int
+  ≥ 0 + regex-normalized before byte-compare; no fixed-value assertion.
+  Agent-side resolutions recorded (test = contract; f conforms or escalates):
+  main()-level NO_COLOR/TTY seam NOT written (cmd_check stub is DD-0004h —
+  such a test would red on h's stub now AND after f); natural home = slice
+  g's argv tables (§7 anchors CLI hooks there) unless a human pins an
+  importable emit seam. ANSI SGR: tests pin the canonical reading 33/31/32
+  (WARN/FAIL/PASS) — §3 names colors without codes. JSON `ok` semantics:
+  tests assert the key SET only; mirroring CheckResult.ok (per-check) and
+  all-ok (top-level, ↔ HLD exit-0 "no FAILs") is f's assumption to confirm.
+  Human pins requested 2026-12-20 (asked in session; recorded in §8 + ledger
+  when ruled): (a) JSON findings-element keys — the container key set is
+  frozen but `findings: [...]` element shape is pinned nowhere; (b)
+  line=None / stage=None rendering + sort rule (Finding.line and
+  CheckResult.stage are both int|None — real cases, unpinned text/JSON/sort
+  behavior).

@@ -132,3 +132,10 @@ goldens on fixture workspaces. Tests only; green comes with slice h.
   accepted values + unknown-value rejection (argparse `choices`, exit 2).
   Mapping table: DD-0004 §8. Gate status re-measures at execution (DD-0002
   g–i + DD-0003 gates may have landed since write time).
+- 2026-12-20: **GATE verified OPEN** — DD-0002 slices g–i landed (all
+  DD-0002a–i.plan status: done; collection.py `2961f4b` / trace.py `1ffad57`
+  / index.py `77d8ca9` landed; their suites green in the current baseline),
+  DD-0003 slice b (`3fa56a4`) + slice e framework (`0bf2ffa`, run_all
+  usable) landed, checks.py exists per the taxonomy (register_all stub =
+  DD-0003i — gate item 2 does not require it). G10 settled 2026-12-20
+  (positional group names; mapping DD-0004 §8). Execute.
