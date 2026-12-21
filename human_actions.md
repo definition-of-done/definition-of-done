@@ -10,6 +10,7 @@ the agent records it. This file is kept current; delete rows as they land.
 | 3 | Signoff at every later stage gate | Each stage issue | Recurring |
 | 4 | Approve/rename the 13 coined check ids — before DD-0003 slices g/h land (§7; brief: OW-05 in `OUTSTANDING-WORK.plan`) | `docs/DD-0003.md` §10 + `DD-0003.plan` work state | **Now — slice g's red tests pin the ids** |
 | 5 | Disposition the 11 deferred HLD §5 check rows (§8; brief: OW-06 in `OUTSTANDING-WORK.plan`) | `DD-0003.plan` "Deferred steps" table | Before DD-0006/7 scoping + closeout |
+| 6 | Close the AR003 loader channel gap — `InvalidId` propagates through `Workspace.all_artifacts()` instead of being recorded in `problems` (the walk catches only sibling `InvalidArtifact`); DD-0003's FM001 catches it locally as defense-in-depth, but the surfacing channel belongs to DD-0001/DD-0002 | `src/dod/collection.py` walk catch site; `src/dod/errors.py` (`InvalidId`) | Non-blocking — FM001 workaround lands at slice i; fix belongs to the DD-0001/DD-0002 owner |
 
 ---
 

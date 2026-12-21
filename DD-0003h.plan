@@ -47,6 +47,18 @@ sub-slice's DoD is the DoD below scoped to its checks, with its own commit.
   every commit) — h1a normalizes the uncommitted +9-class residue down to its
   3 classes; h1b re-extends for the 6 COV classes.
 
+### h1a — DONE 2026-12-20 (`5c4d76f`)
+Commit `5c4d76f` (test_checks.py +188, one file): 13 new tests — 3 id/
+severity/stage pins green, 10 behavioural red, every red a
+`NotImplementedError` at a `run()` call site (orchestrator-verified: 30
+failed / 6 passed, 0 skips; full-suite reds = test_checks 30 + parallel
+test_cli 8, attributed). Gates green (ruff / mypy 17 files / collect /
+specs). Import block normalized per the rule above. Empirical flag
+verified at source: AR003 `InvalidId` propagates through `all_artifacts()`
+(§10 bullet + §3 ID001 correction + i-plan spec note 1); collision fixture
+isolated same-day (`49d222f`, §10 item 3); handoff recorded for the
+upstream loader fix (DD-0001/DD-0002 territory).
+
 ## Preconditions (verify before starting; record in work state)
 - Slice a landed — codes/severities are pinned by the G1 mapping table (FM001/2
   and ID001 severities are proposals there; tests follow the amended contract,

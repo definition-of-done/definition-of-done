@@ -332,6 +332,17 @@ graph-wide dangling-edge check, mapping-table note).
   dispatch; if it fails, the orchestrator implements the remaining red slices
   directly (single-file, cookbook-verified facts) and records the takeover
   here.
+- 2026-12-20 (h1a DONE — dispatch #6 landed): `5c4d76f` — test_checks.py
+  +188 (13 tests: 3 pins green, 10 behavioural red, all NIE-traced; 30
+  failed / 6 passed, 0 skips; orchestrator-verified: one-file commit, red
+  attribution test_checks 30 + parallel test_cli 8, gates green). Empirical
+  flag VERIFIED at source: AR003 `InvalidId` propagates through
+  `all_artifacts()` (walk catches only sibling `InvalidArtifact`) — §10
+  bullet + §3 ID001 parenthetical correction + i-plan spec note + human
+  handoff row. Collision fixture isolated (`49d222f` — subdirectory
+  variant, §3 per-rule consistency). Decision rule armed: h1b gets one
+  bounded dispatch; on failure the orchestrator implements the remaining
+  red slices directly.
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment

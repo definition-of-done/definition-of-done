@@ -33,6 +33,21 @@ then close out issues #19/#20 and record outcomes.
 - Contract-gap rule as in slices e/f: amend the doc first (+ §10 row), then
   code; never touch a green test.
 
+## Slice-i spec notes (h1a findings, 2026-12-20 — DD-0003.md §10)
+1. **FM001 body** (`DodFmLoad.run`): consume `ws.problems` AND catch
+   `InvalidId` locally per file during your own docs walk (catch ONLY
+   `InvalidId` — `InvalidArtifact`/AR002 defects are already recorded in
+   `ws.problems` by the loader; a second catch double-counts). Report each
+   local catch as one FAIL naming file + cause. This satisfies
+   `test_fm_load_dirty_id_is_one_fail` without cross-DD edits; the upstream
+   loader fix is a human handoff, not yours.
+2. **ID001 collision semantics**: the red fixture is collision-only
+   (subdirectory isolation, §10 h1a findings) — one finding per colliding
+   id, no incidental stem-mismatch findings.
+3. **RL001 glob guard**: remains UNPINNED defense-in-depth (§10, glob-
+   unreachable ruling) — implement the `fnmatch.translate` guard; no test
+   pins it.
+
 ## Closeout (after green)
 1. Full gates: pytest (entire suite), ruff, mypy --strict, check_specs.
 2. `gh issue close 19` / `gh issue close 20` with a comment summarising
