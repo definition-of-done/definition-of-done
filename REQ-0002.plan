@@ -113,9 +113,19 @@ plan-0002 session, 2026-12-20):
 | G6 | (mechanical, confirmed) DD-0007 imports DD-0006's evidence resolver — single implementation; DD-0006 doc pins the resolver before DD-0007 doc is written. |
 | G7 | (record-only, confirmed) CI wiring is a human/infra decision; no DD blocks on it; the HLD's "CI runs…" clauses stay aspirational until a human wires CI. |
 | G8 | Checks self-load: each derives the collateral dir from `ctx.ws` and calls DD-0005's `load_collateral` (collecting shape); no `GateContext` edit. |
-| G9 | #30 = Stage-4 design signoff batch (DD-0006.md now, DD-0007.md when written — the #10 batch pattern), created when the first doc is posted for review; #31/#32 = DD-0006 tests/impl pair; #33/#34 = DD-0007 pair — created at doc signoff. |
+| G9 | #30 = Stage-4 design signoff batch (DD-0006.md now, DD-0007.md when written — the #10 batch pattern), created when the first doc is posted for review; ~~#31/#32 = DD-0006 tests/impl pair; #33/#34 = DD-0007 pair~~ **(amended 2026-12-21: #32/#33 = DD-0006 tests/impl pair; #34/#35 = DD-0007 pair)** — created at doc signoff. |
 | G10 | (mechanical, confirmed) The coverage check pins its exact reachability query against the landed `trace.py` surface inside the DD-0006 doc. |
 | G11 | (record-only, confirmed) DD-0005 closeout owes the orphan-file front-matter item to `human_actions.md`; this plan takes no action. |
+
+Amendment (2026-12-21, G9 numbering +1 shift): the HLD↔DD coverage audit
+record (issue #31, filed by the DD-0002 closeout session) took the next free
+number after #30, so G9's reserved mapping shifts +1 from #31: DD-0006
+tests/impl pair = **#32/#33** (was #31/#32); DD-0007 pair = **#34/#35** (was
+#33/#34). #30 is unaffected. Owner ruling 2026-12-21 ("adjust the numbering
+to ensure uniqueness"); recorded at #31 and in the comment on #30. The
+slice-i rows and Next Move below are amended in the same change; the
+recommendation column of the gap table keeps the original 2026-12-20 text
+as history.
 
 ## Slice taxonomy sketches (materialize as `DD-0006a–i.plan` / `DD-0007a–i.plan` AFTER doc signoff)
 
@@ -131,7 +141,7 @@ DD-0006 (edges + checks; test anchor UC-0004 S4 + UC-0005 S3):
 | f | Implement the four non-coverage checks | `feat:` |
 | g | Failing tests — `coverage`: integrated-REQ reachability; zero entries → WARN naming the REQ; missing `docs/collateral/` → flag every integrated REQ, no crash | `test:` |
 | h | Implement coverage | `feat:` |
-| i | Closeout: flip statuses, close #31/#32 with audit comments, update plans, push | `docs:` |
+| i | Closeout: flip statuses, close #32/#33 with audit comments, update plans, push | `docs:` |
 
 DD-0007 (pack + `dod pack`; test anchor UC-0005 S4):
 
@@ -145,7 +155,7 @@ DD-0007 (pack + `dod pack`; test anchor UC-0005 S4):
 | f | Implement audit | `feat:` |
 | g | Failing tests — CLI: `dod pack <file>` exit codes + §9.3 messages | `test:` |
 | h | Implement CLI wiring — ONLY after DD-0004 slice i (G5); replaces the exit-2 placeholder | `feat:` |
-| i | Closeout: flip statuses, close #33/#34, update plans, push | `docs:` |
+| i | Closeout: flip statuses, close #34/#35, update plans, push | `docs:` |
 
 Order: DD-0006 doc → human review → DD-0006 issues + slice tree → DD-0006
 execution (soft-gated: DD-0003 slice i + DD-0005 slices g–h landed; re-check
@@ -190,12 +200,12 @@ Next Move
    rulings recorded above.
 2. ~~Write `docs/DD-0006.md`… Post for review; create #30~~ DONE 2026-12-20:
    doc written (DRAFT, reviewer flags in §9), #30 created for Stage-4 signoff.
-   On signoff: create #31/#32 and post the breakdown comments.
+   On signoff: create #32/#33 (G9 amended 2026-12-21) and post the breakdown comments.
 3. Materialize `DD-0006a–i.plan` after the doc review (index → gaps → slice
    tree precedent), then execute per the sketch — re-check the baseline first.
 4. Write `docs/DD-0007.md` once DD-0006's resolver is pinned (§5 of the doc
    pins it now — so DD-0007 may be written next, pending human review of the
-   resolver pin); same drill (#30 review, #33/#34, `DD-0007a–i.plan`).
+   resolver pin); same drill (#30 review, #34/#35, `DD-0007a–i.plan`).
 5. Never stage parallel-session files; re-check `git status` +
    `git log origin/main..HEAD` before every commit/push.
 
