@@ -59,6 +59,11 @@ verified at source: AR003 `InvalidId` propagates through `all_artifacts()`
 isolated same-day (`49d222f`, §10 item 3); handoff recorded for the
 upstream loader fix (DD-0001/DD-0002 territory).
 
+### h1b — takeover (2026-12-22)
+Dispatch #7 returned zero output (server restart orphaned the session;
+tree forensics: no commit, no residue). Decision rule fired: the
+orchestrator implements h1b directly from the verified cookbook.
+
 ## Preconditions (verify before starting; record in work state)
 - Slice a landed — codes/severities are pinned by the G1 mapping table (FM001/2
   and ID001 severities are proposals there; tests follow the amended contract,

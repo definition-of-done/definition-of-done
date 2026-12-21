@@ -343,6 +343,20 @@ graph-wide dangling-edge check, mapping-table note).
   variant, §3 per-rule consistency). Decision rule armed: h1b gets one
   bounded dispatch; on failure the orchestrator implements the remaining
   red slices directly.
+- 2026-12-22 (h1b dispatch #7 — zero output, restart-orphaned): no commit,
+  no residue (test_checks.py unchanged at 557 lines / 36 tests, zero
+  COV-class refs; collection green; reds unchanged test_checks 30 +
+  test_cli 8). Per the decision rule above, the orchestrator takes over the
+  remaining red slices directly: h1b now, then h2. Facts from the verified
+  cookbook; single-file whitelist and gates unchanged.
+- 2026-12-21 (OW-05 ruling, recorded 2026-12-22): human owner approved all
+  13 coined check names as listed — no renames (in session; source: product
+  owner). Recorded in `docs/DD-0003.md` §10 (mapping rows flipped to
+  "approved, human ruling 2026-12-21" + dated bullet); `human_actions.md`
+  row 4 retired, §7 marked APPROVED. The "13 coined names flagged for human
+  review" flag (slice a work state) is resolved. No slice impact: g landed
+  (`e9708a4`), h1a's red suite (`5c4d76f`) confirms the approved names;
+  h1b/i inherit them as canonical. OW-10's name gate closed.
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
