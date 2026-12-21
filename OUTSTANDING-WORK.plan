@@ -661,12 +661,17 @@ OW-13's REQ-0002 chain becomes the next campaign.
   modular architecture unless requested otherwise) to `docs/REQ-0001.md` §4,
   commit `98f23e3`. OW-23 defined for its flow-down; OW-22's scope extended from
   PR-1..PR-5 to PR-1..PR-6. No step executed — plan entries only.
+- 2026-12-22 (OW-05 executed — ruling recorded): human owner approved all 13
+  coined check names as listed, no renames (ruling 2026-12-21, in session;
+  recorded 2026-12-22). `docs/DD-0003.md` §10 mapping rows flipped to
+  "approved, human ruling 2026-12-21" + dated ruling bullet; `DD-0003.plan`
+  work state records the resolution; `human_actions.md` row 4 retired, §7
+  marked APPROVED. OW-10's name-pinning gate closed — slice g (`e9708a4`)
+  and h1a (`5c4d76f`) already landed, pinning five of the thirteen; the
+  ruling confirms them.
 
 ## Next move
 
-1. OW-05 ruling — owed NOW: slice g's in-flight red tests already pin 2 of the
-   13 coined ids; slice h pins the rest. Approve-as-listed or rename with a
-   one-line reason; record in DD-0003 §10 (drop "proposed, human review") +
-   this plan's work state.
-2. OW-06 disposition table next (soft deadline: OW-13/OW-16).
-3. OW-07/OW-08/OW-09 briefs before closeout (OW-16).
+1. OW-06 disposition table next (soft deadline: OW-13/OW-16) — the 11
+   deferred HLD §5 rows each need an owner or an explicit deferral.
+2. OW-07/OW-08/OW-09 briefs before closeout (OW-16).

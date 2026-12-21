@@ -8,7 +8,6 @@ the agent records it. This file is kept current; delete rows as they land.
 | --- | --- | --- | --- |
 | 2 | Run the remaining 4 market-validation conversations — **1 done** (steve, 3/5 signals; see `market-surveys/steve survey`) | [issue #7](https://github.com/definition-of-done/definition-of-done/issues/7) | Before Stage 5 investment |
 | 3 | Signoff at every later stage gate | Each stage issue | Recurring |
-| 4 | Approve/rename the 13 coined check ids — before DD-0003 slices g/h land (§7; brief: OW-05 in `OUTSTANDING-WORK.plan`) | `docs/DD-0003.md` §10 + `DD-0003.plan` work state | **Now — slice g's red tests pin the ids** |
 | 5 | Disposition the 11 deferred HLD §5 check rows (§8; brief: OW-06 in `OUTSTANDING-WORK.plan`) | `DD-0003.plan` "Deferred steps" table | Before DD-0006/7 scoping + closeout |
 | 6 | Close the AR003 loader channel gap — `InvalidId` propagates through `Workspace.all_artifacts()` instead of being recorded in `problems` (the walk catches only sibling `InvalidArtifact`); DD-0003's FM001 catches it locally as defense-in-depth, but the surfacing channel belongs to DD-0001/DD-0002 | `src/dod/collection.py` walk catch site; `src/dod/errors.py` (`InvalidId`) | Non-blocking — FM001 workaround lands at slice i; fix belongs to the DD-0001/DD-0002 owner |
 
@@ -102,20 +101,15 @@ in `docs/DD-0003.md` §3 (severity lines) and §10 (G14 entry); gap table closed
 in `DD-0003.plan`; the "pending human confirm" comments dropped from
 `src/dod/gates/checks.py`. Nothing pending on this item.
 
-## 7. 13 coined check names — approve or rename (DD-0003)
+## 7. 13 coined check names — APPROVED as listed (2026-12-21)
 
-Slice a (2026-12-18) coined `dod.*` ids for checks with no HLD-0001 §5 row.
-All 13 are tabulated in `docs/DD-0003.md` §10 ("coined — proposed, human
-review") and already coded as constants in `src/dod/gates/checks.py`;
-`DD-0003.plan`'s work state flags them for human review — no resolution
-record exists yet.
-
-**Ask:** approve each name as listed, or rename with a one-line reason.
-**Deadline: before DD-0003 slices g/h land** — their red tests pin the
-canonical ids, and the G1-(a) rule binds coined names from first release
-(renaming later breaks the stability rule the coining exists for). The ruling
-gets recorded in DD-0003 §10 (drop "proposed, human review") + the plan's
-work state. Decision brief: OW-05 in `OUTSTANDING-WORK.plan`.
+You approved all 13 coined names as listed — no renames (human ruling
+2026-12-21; OW-05). Recorded in `docs/DD-0003.md` §10 (mapping rows flipped
+to "approved, human ruling 2026-12-21" + a dated ruling bullet) and
+`DD-0003.plan`'s work state. Per the G1-(a) registry rule the names bind as
+stable public surface from first release; slice g (`e9708a4`) and h1a's red
+suite (`5c4d76f`) already pin five of them — the ruling confirms, never
+changes, landed tests. Nothing pending on this item.
 
 ## 8. 11 deferred HLD §5 check rows — disposition (DD-0003)
 
