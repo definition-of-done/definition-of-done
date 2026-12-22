@@ -26,8 +26,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from dod.collateral import Entry
-from dod.gates import CheckResult, GateContext
+from dod.collateral import CollateralError, Entry, load_collateral, parse_entries
+from dod.gates import CheckResult, Finding, GateContext, register
 from dod.trace import Edge
 
 __all__ = [
@@ -128,7 +128,45 @@ def resolve_evidence(evidence: str, root: Path) -> bool:
     implementation, two consumers (ruling G6): `dod.collateral.evidence`
     here and DD-0007's `dod pack` staleness verdict later.
     """
-    raise NotImplementedError("DD-0006f: resolve_evidence (DD-0006 §5)")
+    # Why strip at the FIRST '#': anchors name a section, not a file, and
+    # HLD-0002 §4 does not deep-check them — the path part is all that can
+    # resolve. Why the empty guard: an empty path part has nothing to test,
+    # and DD §5 pins the empty value to False. Why join to *root*: evidence
+    # is repo-relative (DD-0005's schema requires it), so the workspace root
+    # is the only sane base — a bare exists() would depend on the caller's
+    # cwd and break determinism (HLD-0001 §9.2).
+    target = evidence.split("#", 1)[0]
+    if not target:
+        return False
+    return (root / target).exists()
+
+
+# Trace: DD-0006 §3.1
+def _schema_finding(err: CollateralError) -> Finding:
+    """Map one collected error to its FAIL finding (DD §3.1's mapping).
+
+    Why a named helper: the `loc` split is the one piece of DD-0006 logic
+    the schema check owns (the message itself is DD-0005's, verbatim — §3.1
+    forbids rewording), and the `loc=None` fallback is a pinned defensive
+    row with no public surface to reach it through (the landed loader always
+    sets loc, DD-0005 §6). One helper keeps the mapping testable in
+    isolation.
+    """
+    path, line = "", None
+    if err.loc is not None:
+        # Why rpartition: loc is 'path:line' and the path may itself carry
+        # colons — the LAST colon is the boundary (DD §3.1). No colon at all
+        # leaves line=None rather than crashing (defensive, same spirit).
+        path, _, tail = err.loc.rpartition(":")
+        line = int(tail) if tail.isdigit() else None
+    return Finding(
+        check="dod.collateral.schema",
+        severity="FAIL",
+        path=path,
+        line=line,
+        message=err.message,
+        fixable=False,
+    )
 
 
 # Trace: DD-0006 §3
@@ -147,7 +185,16 @@ class DodCollateralSchema:
 
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per collected error; `path`/`line` from `loc` (DD §3.1)."""
-        raise NotImplementedError("DD-0006f: DodCollateralSchema.run (DD-0006 §3)")
+        # Why self-load (ruling G8): GateContext is frozen and gains no
+        # collateral field; load_collateral is pure and cheap, so deriving
+        # the directory here keeps the framework untouched (DD §3). A
+        # missing dir is ([], []) — zero findings, no crash (HLD-0002 §8.3).
+        _, errors = load_collateral(ctx.ws.docs_dir / "collateral")
+        return CheckResult(
+            check_id=self.id,
+            stage=self.stage,
+            findings=tuple(_schema_finding(err) for err in errors),
+        )
 
 
 # Trace: DD-0006 §3
@@ -165,7 +212,36 @@ class DodCollateralEvidence:
 
     def run(self, ctx: GateContext) -> CheckResult:
         """One WARN per unresolvable evidence value (DD §3.2, §6 exact text)."""
-        raise NotImplementedError("DD-0006f: DodCollateralEvidence.run (DD-0006 §3)")
+        # Why per-entry resolve against ctx.ws.root: evidence is
+        # repo-relative, and the entry's own loc names it in the message
+        # (DD §6 convention — entries by loc, never by index). Anchors are
+        # stripped inside resolve_evidence; they are never deep-checked
+        # (HLD-0002 §4), so 'x.md#anchor' resolves whenever x.md exists.
+        entries, _ = load_collateral(ctx.ws.docs_dir / "collateral")
+        findings: list[Finding] = []
+        for entry in entries:
+            evidence = entry.fields.get("evidence")
+            if not isinstance(evidence, str):
+                continue
+            if resolve_evidence(evidence, ctx.ws.root):
+                continue
+            findings.append(
+                Finding(
+                    check=self.id,
+                    severity="WARN",
+                    path=entry.path,
+                    line=entry.line,
+                    message=(
+                        f"{entry.loc()}: evidence does not resolve — "
+                        f"'{evidence}' does not exist in the repo; fix the "
+                        "evidence path or remove the evidence key"
+                    ),
+                    fixable=False,
+                )
+            )
+        return CheckResult(
+            check_id=self.id, stage=self.stage, findings=tuple(findings)
+        )
 
 
 # Trace: DD-0006 §3
@@ -183,7 +259,45 @@ class DodCollateralTagResolve:
 
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per dangling REQ member, entry-then-tag order (DD §3.3)."""
-        raise NotImplementedError("DD-0006f: DodCollateralTagResolve.run (DD-0006 §3)")
+        # Why the REQ-id set from all_artifacts: the pinned query (DD §4)
+        # keeps only artifacts whose type is "REQ" — a degraded (id-less)
+        # file carries type "" and never matches, so its serial stays
+        # dangling here; the defect itself is FM001's finding (no double
+        # jeopardy). Why entry-then-tag order: load order is the contract
+        # (HLD-0002 §8.5); sorted order would leak a second ordering.
+        req_ids = {a.id for a in ctx.ws.all_artifacts() if a.type == "REQ"}
+        entries, _ = load_collateral(ctx.ws.docs_dir / "collateral")
+        findings: list[Finding] = []
+        for entry in entries:
+            tags = entry.fields.get("tags")
+            if not isinstance(tags, list):
+                continue
+            for tag in tags:
+                # Why the grammar guard: only clean REQ tokens are checked
+                # (DD §3.3 — HLD-0002 §4's row is REQ ids only); UC ids and
+                # feature slugs carry no resolution promise, so they are
+                # skipped, not reported.
+                if not isinstance(tag, str) or not _REQ_ID.fullmatch(tag):
+                    continue
+                if tag in req_ids:
+                    continue
+                findings.append(
+                    Finding(
+                        check=self.id,
+                        severity="FAIL",
+                        path=entry.path,
+                        line=entry.line,
+                        message=(
+                            f"{entry.loc()}: tag '{tag}' does not resolve to "
+                            f"an existing REQ — create {ctx.ws.docs_dir}/"
+                            f"{tag}.md or correct the tag"
+                        ),
+                        fixable=False,
+                    )
+                )
+        return CheckResult(
+            check_id=self.id, stage=self.stage, findings=tuple(findings)
+        )
 
 
 # Trace: DD-0006 §3
@@ -226,7 +340,38 @@ class DodCollateralEmpty:
 
     def run(self, ctx: GateContext) -> CheckResult:
         """One WARN per zero-entry file, sorted glob order (DD §3.5, §6)."""
-        raise NotImplementedError("DD-0006f: DodCollateralEmpty.run (DD-0006 §3)")
+        # Why parse_entries and not load_collateral: this check is per-file,
+        # so it needs each file's OWN entry count, not the merged tuple —
+        # and the path string passed through is the globbed file's, matching
+        # DD-0005's landed surface (DD §3.5). Why sorted glob: directory
+        # order must never leak into finding order (HLD-0001 §9.2). A
+        # missing directory globs to nothing — no crash (HLD-0002 §8.3).
+        # Why the WARN fires regardless of collected errors (pinned reading,
+        # approved 2026-12-21 #30): a file whose blocks all fail to parse
+        # contributes zero entries, so schema FAILs name the defects while
+        # `empty` names the silence — the two coexist by design (§3.5).
+        collateral_dir = ctx.ws.docs_dir / "collateral"
+        findings: list[Finding] = []
+        for path in sorted(collateral_dir.glob("*.md")):
+            entries, _ = parse_entries(path.read_text(encoding="utf-8"), str(path))
+            if entries:
+                continue
+            findings.append(
+                Finding(
+                    check=self.id,
+                    severity="WARN",
+                    path=str(path),
+                    line=None,
+                    message=(
+                        f"{path}: no collateral entries found — if entries "
+                        "exist, check the '+++' fences; otherwise delete the file"
+                    ),
+                    fixable=False,
+                )
+            )
+        return CheckResult(
+            check_id=self.id, stage=self.stage, findings=tuple(findings)
+        )
 
 
 # Trace: DD-0006 §7
@@ -239,4 +384,13 @@ def register_collateral_checks() -> None:
     `dod check` does not run the collateral checks (record-only handoff to
     DD-0004's `cli.py`, ruling G5 protocol).
     """
-    raise NotImplementedError("DD-0006f: register_collateral_checks (DD-0006 §7)")
+    # Why all five in one function: the five ids are one surface (DD §7) —
+    # registering a subset would let `dod check` silently miss a check.
+    # Duplicate ids raise DuplicateCheckError at the SECOND call (DD-0003
+    # §1), which is the pinned crash path. Coverage's run() is still a stub
+    # until slice h; registration is structural, not behavioural.
+    register(DodCollateralSchema())
+    register(DodCollateralEvidence())
+    register(DodCollateralTagResolve())
+    register(DodCollateralCoverage())
+    register(DodCollateralEmpty())
