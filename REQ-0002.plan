@@ -79,8 +79,8 @@ Decisions (settled — do not relitigate)
 | DD | Covers (HLD-0002) | Code surface | Doc | Plan tree | Issues | State |
 |---|---|---|---|---|---|---|
 | DD-0005 | §2 entry format + schema | `collateral.py`, `collateral_schema.py` | `docs/DD-0005.md` (amended, human-reviewed 2026-12-20) | `DD-0005.plan` + a–i | #23/#24 | in flight (parallel; a–f committed, g–i pending) |
-| DD-0006 | §3 edges + §4 checks (+ §8 errors) | `collateral_checks.py` (G1 ruled) | `docs/DD-0006.md` written 2026-12-20, DRAFT | pending #30 | none — create at signoff (G9) | doc posted for review 2026-12-20 |
-| DD-0007 | §5 pack format + `dod pack` | `pack.py` (G2 ruled) + `cli.py` (only after DD-0004-i, G5 ruled) | none | none | none — create (G9) | awaits DD-0006 resolver pin (G6) |
+| DD-0006 | §3 edges + §4 checks (+ §8 errors) | `collateral_checks.py` (G1 ruled) | `docs/DD-0006.md` APPROVED 2026-12-21 (#30) | `DD-0006.plan` index + b (materialized 2026-12-22; slice files as needed) | #32/#33 (G9 amended 2026-12-21) | executing — slice b next |
+| DD-0007 | §5 pack format + `dod pack` | `pack.py` (G2 ruled) + `cli.py` (only after DD-0004-i, G5 ruled) | none — after DD-0006 execution (Order) | none | none — #34/#35 at signoff (G9 amended) | resolver pinned (DD-0006 §5, approved 2026-12-21) |
 
 ## Contract gaps (ALL ruled 2026-12-20 — see Rulings; docs + slice trees may proceed)
 
@@ -184,6 +184,19 @@ Completed
   roles handoff comment posted on #12 (G4). DD-0004 §2 "pack audit lands
   with DD-0006" pointer drift found 2026-12-20 — record-only, flagged at
   #30 (see Landed facts, cli.py bullet).
+- DD-0006 Stage-4 signed off by human 2026-12-21 ("DD-0006 approved", #30):
+  approved as written — the three reviewer flags stand (integrated chain
+  excludes `dd_fulfills_req`; `entry_edges` + seeding is the seam, not a
+  TraceSource; `empty` coexists with schema FAILs). Recorded in DD-0006 §9.
+  Pack-pointer drift stays record-only under G5 (independently recorded at
+  #22 + #31 gap 3).
+- #32/#33 created (G9 amended 2026-12-21: #31 = the audit record, DD-0002
+  closeout session); `DD-0006.plan` index + `DD-0006b.plan` materialized
+  2026-12-22 (further slice files as needed — DD-0005/DD-0004 precedent);
+  breakdown posted to both issues. Cross-notes from #31: its
+  gap-4 "TraceSource emits" wording is superseded by approved DD-0006 §2
+  (the seam is `entry_edges` + seeding); UC-0004 S4's `dod trace` command
+  quote awaits amendment (OW-03 bundle) — the anchor's semantics unchanged.
 
 Active (parallel sessions — NOT this plan's to execute)
 - DD-0005 slices g–i (#23/#24); working tree held `tests/unit/test_collateral_schema.py`.
@@ -198,14 +211,16 @@ Blocked
 Next Move
 1. ~~Human rules on G1–G5, G8, G9~~ DONE 2026-12-20 — all as recommended;
    rulings recorded above.
-2. ~~Write `docs/DD-0006.md`… Post for review; create #30~~ DONE 2026-12-20:
-   doc written (DRAFT, reviewer flags in §9), #30 created for Stage-4 signoff.
-   On signoff: create #32/#33 (G9 amended 2026-12-21) and post the breakdown comments.
-3. Materialize `DD-0006a–i.plan` after the doc review (index → gaps → slice
-   tree precedent), then execute per the sketch — re-check the baseline first.
-4. Write `docs/DD-0007.md` once DD-0006's resolver is pinned (§5 of the doc
-   pins it now — so DD-0007 may be written next, pending human review of the
-   resolver pin); same drill (#30 review, #34/#35, `DD-0007a–i.plan`).
+2. ~~Write `docs/DD-0006.md`… On signoff: create #32/#33 … post the
+   breakdown comments~~ DONE: doc approved 2026-12-21; #32/#33 created
+   2026-12-22; breakdown posted.
+3. ~~Materialize `DD-0006a–i.plan`…~~ DONE 2026-12-22. Execute per the tree
+   — slice b (skeletons) next; soft gates verified (DD-0005 g–h landed
+   `0e03ad7`/`29db44e`; DD-0003 registry landed); re-check baseline at every
+   slice start (parallel sessions active).
+4. Write `docs/DD-0007.md` after DD-0006 execution (Order section; resolver
+   pinned + approved 2026-12-21); same drill (#30 review, #34/#35,
+   `DD-0007a–i.plan`).
 5. Never stage parallel-session files; re-check `git status` +
    `git log origin/main..HEAD` before every commit/push.
 

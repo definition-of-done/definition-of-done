@@ -1,0 +1,85 @@
+---
+id: DD-0006b
+kind: dd
+title: "DD-0006b — Skeletons: collateral_checks.py (entry_edges, resolve_evidence, five checks, register)"
+status: pending
+---
+
+# DD-0006b — Skeletons (issue #32, part 1)
+
+## Objective
+
+Create `src/dod/collateral_checks.py` with every public unit of the
+approved DD present at its pinned signature and a `NotImplementedError`
+body: `entry_edges` (DD §2), `resolve_evidence` (DD §5), the five check
+classes with their canonical ids/severities/stage (DD §3), and
+`register_collateral_checks` (DD §7). Signatures match the DD byte-for-byte
+so slice c's tests import cleanly and go red BEHAVIOURALLY, never as a
+collection error (DD-0002b lesson, pinned in the index plan).
+
+## Preconditions (verify before starting; record in work state)
+
+- Baseline re-run: `.venv/bin/python -m pytest -q`,
+  `.venv/bin/ruff check src tests scripts`, `.venv/bin/mypy`,
+  `.venv/bin/python scripts/check_specs.py`. Record the numbers; the ONLY
+  acceptable failures are parallel-session reds already present at baseline
+  (this slice adds no tests, so it must add ZERO new failures).
+- Soft gates re-verified (index plan): DD-0005 `load_collateral` landed;
+  `EDGE_TYPES` carries both entry edge types; DD-0003 registry live.
+- `docs/DD-0006.md` approved (2026-12-21, #30) — the contract is stable.
+
+## Steps
+
+1. Re-check baseline; note any drift (parallel sessions active).
+2. Module skeleton, in this order (import block first, then units):
+   - Module docstring: what the module is, why one module (G1:
+     `collateral.py` stays parser/schema-only; `gates/checks.py` stays
+     DD-0003's), which HLD sections it serves. `# Trace: DD-0006` header.
+   - Imports: `from __future__ import annotations`; `pathlib.Path`;
+     `dod.collateral` (`Entry`, `CollateralError`, `parse_entries`,
+     `load_collateral`); `dod.gates` (`CheckResult`, `Finding`,
+     `GateContext`, `register`); `dod.trace` (`Edge`). No new error
+     classes — the module raises nothing of its own (index plan, hard
+     constraints).
+   - `entry_edges(entries: list[Entry]) -> list[Edge]` — docstring quotes
+     DD §2's contract (skip malformed ids; REQ-member `entry_supports`;
+     anchor-stripped `entry_evidence`; `file`/`line`/`dangling=False`);
+     body `raise NotImplementedError`.
+   - `resolve_evidence(evidence: str, root: Path) -> bool` — docstring
+     quotes DD §5 (strip from first `#`; join to root; `exists()`; empty →
+     False; filesystem-only); body `raise NotImplementedError`.
+   - Five check classes, each with class attributes `id`, `severity`,
+     `stage` (DD-0003 `Check` protocol shape) and a `run(self, ctx:
+     GateContext) -> CheckResult` stub:
+     `DodCollateralSchema` (`dod.collateral.schema`, `FAIL`, 7),
+     `DodCollateralEvidence` (`dod.collateral.evidence`, `WARN`, 7),
+     `DodCollateralTagResolve` (`dod.collateral.tag-resolve`, `FAIL`, 7),
+     `DodCollateralCoverage` (`dod.collateral.coverage`,
+     `WARN`, 7), `DodCollateralEmpty` (`dod.collateral.empty`, `WARN`, 7).
+     Class docstrings state the DD §3 contract in one line + the finding
+     severity; every finding is `fixable=False` (DD §3).
+   - `register_collateral_checks() -> None` — docstring quotes DD §7
+     (explicit call; duplicate id raises `DuplicateCheckError`); body
+     `raise NotImplementedError`.
+3. `# Trace: DD-0006 §N` markers on every public unit; "why" comment on
+   the module (AGENTS §7).
+4. Verify: `.venv/bin/python -c "import dod.collateral_checks"` clean;
+   all four gates re-run — zero NEW failures vs baseline; ruff/mypy clean.
+5. Commit `feat: collateral checks module skeletons (REQ-0002)` — stage
+   ONLY `src/dod/collateral_checks.py` (+ this file's work-state update if
+   committed with it). Never stage parallel-session files.
+6. Record the work state below with baseline numbers + commit hash.
+
+## Gates
+
+- Import clean; ruff + mypy clean; `check_specs.py` exit 0 (untouched).
+- pytest: identical failure set to baseline (no test file exists yet; the
+  stubs are not imported by any test — zero new reds expected).
+
+## Commit shape
+
+`feat:` — one commit for the slice.
+
+## Work state
+
+- (to be filled at execution)

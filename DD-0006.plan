@@ -1,0 +1,181 @@
+---
+id: DD-0006
+kind: dd
+title: "DD-0006 — Collateral graph edges and checks (index plan)"
+status: in-progress
+---
+
+# DD-0006 — Collateral graph edges and checks: plan index
+
+**Issues:** #33 (tests) / #32 (implementation). G9 numbering amended
+2026-12-21: #31 became the DD-0002 closeout audit record, so the DD-0006
+pair is #32/#33 (impl/tests — NOT the #23/#24 order; #32's body was
+cross-fixed 2026-12-22 after a concurrent-create race inverted it).
+**Contract:** `docs/DD-0006.md` §1–§8 (APPROVED 2026-12-21, #30), with
+HLD-0002 §3 (graph edges), §4 (checks), §8 (errors), §9 (DD split),
+HLD-0001 §9.2 (determinism) + §9.3 (3-bit messages), ARCH-0001 §7 ("claims
+carry receipts").
+**Depends on:** DD-0002 (`trace.py`: `EDGE_TYPES` incl. `entry_supports`/
+`entry_evidence`, `Edge`, `TraceGraph` — landed `77d8ca9`, **read-only**);
+DD-0003 (`gates/`: `Check`, `CheckResult`, `Finding`, `GateContext`,
+`register` — landed, **read-only**); DD-0005 (`collateral.py`,
+`collateral_schema.py`: `Entry`, `CollateralError`, `parse_entries`,
+`load_collateral` — slices g–h landed `0e03ad7`/`29db44e`, **read-only**);
+DD-0004 (`cli.py` — **read-only** until their slice i; wiring is a
+record-only handoff, ruling G5 protocol). No `GateContext` edit (G8); no CI
+(G7); roles → #12 (G4).
+
+## Objective
+
+Deliver `src/dod/collateral_checks.py` (ruling G1): the two collateral
+graph-edge types (`entry_edges`, HLD-0002 §3), the five checks
+(`dod.collateral.schema`/`.evidence`/`.coverage`/`.tag-resolve`/`.empty`,
+HLD-0002 §4 + §8.2's fifth per ruling G3), the registration entry point
+(`register_collateral_checks`), and the single evidence resolver
+(`resolve_evidence`, ruling G6 — DD-0007 imports it). Tests-first, in small
+verifiable slices. Library surface only: no `cli.py` edit, no `TraceGraph`
+or `EDGE_TYPES` edit, no `GateContext` edit.
+
+## Soft gates (verified 2026-12-22; re-check the baseline at EVERY slice
+## start — parallel sessions active)
+
+- DD-0005 `load_collateral` landed (`collateral.py:207`, no stub remains) —
+  the checks' self-load path (G8) is real.
+- `EDGE_TYPES` carries `entry_supports: ("ENTRY", "REQ")` +
+  `entry_evidence: ("ENTRY", "CODE")` (`trace.py:58-59`) — the edge names
+  §2 builds on exist.
+- DD-0003 registry live (`register`, `DuplicateCheckError`, `run_all`) —
+  the five checks register through it.
+- Baseline at tree-write time: see Work state (moving target).
+
+## Hard constraints (binding on every slice)
+
+- **Read-only:** `docs/DD-0001..0005.md`, all other `*.plan` trees,
+  `src/dod/{front_matter,artifact,collection,codescan,trace,index,
+  collateral,collateral_schema,gates/}`, `src/dod/cli.py` (until DD-0004
+  slice i), `tests/` files owned by other sessions. Their sessions are
+  active (2026-12-22); pins that would require such an edit are handed to
+  the human, not made.
+- New code lives only in DD-0006-owned files: `src/dod/collateral_checks.py`
+  and `tests/unit/test_collateral_checks.py` (DD §8). `errors.py` gains no
+  classes — the module needs none (checks turn collected errors into
+  findings; `entry_edges`/`resolve_evidence` return values).
+- Tests first: each test slice commits red-for-the-right-reason;
+  implementation slices turn them green. No contract weakened to pass
+  (Golden Rule). Red = behavioural, never a collection error: slice b
+  lands stub bodies (`NotImplementedError`, signatures per the approved DD)
+  before any test slice imports them.
+- Gates use `.venv/bin/python`: `pytest -q`, `ruff check src tests scripts`,
+  `mypy`, `scripts/check_specs.py`. No NEW failures at every commit beyond
+  the slice's declared expected reds.
+- Commits `<type>: <summary> (REQ-0002)`. One commit per slice. Commit at
+  every verifiable increment (AGENTS §5).
+- Tests in `tests/unit/`, `tmp_path` only, no `conftest.py` (STD-0001 §5/§7;
+  DD §8). File anchors: UC-0004 S4 (coverage flags the silent feature),
+  UC-0005 S3 (broken evidence is named, not lost). Trace markers
+  `# Trace: DD-0006 §N` on every public unit; "why" comments on non-trivial
+  functions (STD-0001, AGENTS §7).
+- Messages: HLD-0001 §9.3 3-bit standard; DD-0006 §6 pins exact texts —
+  render VERBATIM, never reword (the schema check forwards DD-0005 §6 text
+  verbatim). Entries are named by loc (`path:line`), NOT by index (DD §6
+  convention). Ordering: findings in load order ((file, index), HLD-0002
+  §8.5); coverage findings sorted by REQ id; no timestamps (HLD-0001 §9.2).
+- **Every regex carries a plain-language comment** stating what it matches
+  in human terms (repo readability standard; DD §4 final row).
+- No invented surface: no new edge types, no `TraceSource` edit, no
+  `GateContext` field, no `dod` command change, no `roles/` content (G4),
+  no CI config (G7), no pack logic (DD-0007).
+- Determinism (HLD-0002 §8.5): entries processed in (file, index) order;
+  two runs over one fixture tree produce identical finding lists (DD §8).
+
+## Slice taxonomy (per the REQ-0002.plan sketch, materialized 2026-12-22)
+
+| Slice | Plan | Deliverable | Turns green | Commit shape |
+|---|---|---|---|---|
+| a | — | `docs/DD-0006.md` written against HLD §3/§4/§8 + pinned dependency APIs; human reviews (#30) | — (docs) | `docs:` — DONE: draft `9935f7d`; APPROVED as written 2026-12-21 (#30), recorded in DD §9 |
+| b | `DD-0006b.plan` | Skeletons: `collateral_checks.py` — `entry_edges`, `resolve_evidence`, five check classes, `register_collateral_checks`; signatures per DD, `NotImplementedError` bodies | c (via b) | `feat:` |
+| c | — | Failing tests — edges: `entry_supports` from `tags` REQ members; `entry_evidence` from `evidence` paths (anchor stripped); malformed-id entries skipped; UC/slug members ignored; document order | — | `test:` |
+| d | — | Implement `entry_edges` | c | `feat:` |
+| e | — | Failing tests — `schema`/`evidence`/`tag-resolve`/`empty` checks: exact 3-bit texts, `path:line`, (file, index) order; `empty` coexists with schema FAILs (§3.5 pinned reading) | — | `test:` |
+| f | — | Implement the four non-coverage checks | e | `feat:` |
+| g | — | Failing tests — `coverage`: integrated-REQ reachability (pinned query, G10); zero entries → WARN naming the REQ; missing `docs/collateral/` → flag every integrated REQ, no crash; sorted by REQ id | — | `test:` |
+| h | — | Implement coverage | g | `feat:` |
+| i | — | Closeout: flip statuses, close #32/#33 with audit comments, update plans, push | — | `docs:` |
+
+Order: b → c → d → e → f → g → h → i. One commit per slice. Per-slice plan
+files materialize as needed (DD-0004/DD-0005 precedent: only where
+decomposition adds value — b has preconditions worth pinning; later test
+slices pin their fixture geometry in the issue comments instead).
+
+## Binding API summary (pinned by the approved DD; slice b matches exactly)
+
+- `entry_edges(entries: list[Entry]) -> list[Edge]` (DD §2): per entry in
+  list order — non-`COL-\d{4}` ids SKIPPED; one `entry_supports` per
+  `tags` member fully matching `REQ-\d{4}`; one `entry_evidence` when
+  `evidence` present (everything from the first `#` stripped); every edge
+  `file=Path(entry.path)`, `line=entry.line`, `dangling=False`.
+- `resolve_evidence(evidence: str, root: Path) -> bool` (DD §5): strip from
+  first `#`; join to `root`; `Path.exists()`; empty value → False;
+  filesystem-only (HLD-0001 §8 purity). ONE implementation — DD-0007
+  imports it (G6).
+- Five check classes (DD §3), all stage 7, `fixable=False`, self-load
+  `ctx.ws.docs_dir / "collateral"` via `load_collateral` (G8), `run()`
+  ignores `ctx.options`, return `CheckResult(check_id=self.id,
+  stage=self.stage, findings=...)`:
+  - `DodCollateralSchema` — `dod.collateral.schema`, FAIL: one FAIL per
+    collected error, DD-0005 §6 message VERBATIM; `path`/`line` from
+    `CollateralError.loc` split at its last `:`; `loc=None` → `path=""`,
+    `line=None`.
+  - `DodCollateralEvidence` — `dod.collateral.evidence`, WARN: per entry
+    with `evidence`, `resolve_evidence` False → exact §6 text.
+  - `DodCollateralTagResolve` — `dod.collateral.tag-resolve`, FAIL: per
+    entry per `REQ-\d{4}` tag member not in the REQ-id set → exact §6
+    text; UC/slug members ignored.
+  - `DodCollateralCoverage` — `dod.collateral.coverage`, WARN: integrated
+    (pinned query, G10: `code_implements_dd` + `dd_details_hld` +
+    `hld_fulfills_req` from `ctx.code.files()`, `dd_fulfills_req` EXCLUDED
+    — reviewer flag approved as written) minus covered (tag REQ members);
+    one WARN per uncovered integrated REQ, sorted by REQ id; zero entries
+    (incl. missing dir) → flag EVERY integrated REQ; no code edges →
+    vacuous pass.
+  - `DodCollateralEmpty` — `dod.collateral.empty`, WARN: sorted glob of
+    `docs_dir/collateral/*.md`, `parse_entries` per file, a file yielding
+    ZERO entries → HLD-0002 §8.2 text verbatim; fires REGARDLESS of
+    collected parse errors (§3.5 pinned reading, approved).
+- `register_collateral_checks() -> None` (DD §7): registers the five
+  through `register()`; explicit call — no import-time side effects
+  (DD-0003 §1 registry discipline). CLI wiring is a record-only handoff to
+  DD-0004's `cli.py` (G5 protocol).
+
+## Work state
+
+- 2026-12-20: doc written (DRAFT, `9935f7d`); #30 created (Stage-4 batch,
+  G9) with the DD-0004 pack-pointer drift flagged (record-only under G5).
+- 2026-12-21: **DD-0006 approved as written** by human (#30) — the three
+  reviewer flags stand: (1) integrated chain excludes `dd_fulfills_req`;
+  (2) `entry_edges` + `TraceGraph(edges=...)` seeding is the seam, not a
+  `TraceSource`; (3) `empty` fires even when parse errors exist. Recorded
+  in DD §9; #30 body checkboxes updated.
+- 2026-12-22: #32/#33 created (G9 amended 2026-12-21: #31 = the audit
+  record). Concurrent-create race inverted the intended numbers — #32 =
+  implementation, #33 = tests; #32's body self-reference ("tests from #32")
+  cross-fixed to #33. Breakdown comments posted to both issues.
+- 2026-12-22: this index + `DD-0006b.plan` materialized. Soft gates
+  re-verified (loader landed, `EDGE_TYPES` reserves both edge types,
+  registry live). Baseline at tree-write time: moving target — two local
+  parallel-session commits ahead (`9d89815`, `2b60d25`, REQ-0001 docs) plus
+  their dirty `tests/unit/test_checks.py`; re-run all four gates at every
+  slice start.
+- Working tree holds other sessions' files — this tree's commits touch only
+  `DD-0006*.plan`, `REQ-0002.plan`, `docs/DD-0006.md`.
+
+## Next move
+
+1. Execute slice b (`DD-0006b.plan`): skeletons — re-check the baseline
+   first.
+2. Then c → d (edges), e → f (schema/evidence/tag-resolve/empty), g → h
+   (coverage), i closeout (flip statuses, close #32/#33 with audit
+   comments, update `REQ-0002.plan`, push).
+3. After DD-0006 execution: `docs/DD-0007.md` (REQ-0002.plan Order — the
+   resolver is pinned + approved, so DD-0007 may be written once DD-0006's
+   resolver lands in code; the resolver pin itself is approved).
