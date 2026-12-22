@@ -20,6 +20,7 @@ never at import.
 from __future__ import annotations
 
 import re
+from fnmatch import fnmatch
 
 from gherkin.errors import CompositeParserException
 from gherkin.parser import Parser
@@ -27,6 +28,7 @@ from gherkin.parser import Parser
 from dod.artifact import Artifact, load_artifact
 from dod.errors import InvalidArtifact, InvalidId
 from dod.gates import CheckResult, Finding, GateContext
+from dod.index import index_state, render_table
 
 __all__ = [
     "DodCodeTracePublic",
@@ -54,6 +56,14 @@ __all__ = [
 # severity flip must be a one-line, spec-tracked change, so the severity lives
 # here and nowhere else.
 _TRACE_PUBLIC_SEVERITY: str = "WARN"
+
+# Why verbatim copies: DD-0002 §2 pins the sentinels as the public FILE
+# format, not index.py's API (its own constants are private, and the red
+# tests hold the same strings verbatim); the drift check reads them FROM
+# the file, so it holds the same two strings — the single-reader rule
+# (G12) applies to .dodignore only, never to file format.
+_INDEX_BEGIN = "<!-- dod:index:begin -->"
+_INDEX_END = "<!-- dod:index:end -->"
 
 
 # Trace: DD-0003 §3
@@ -438,8 +448,27 @@ class DodTraceDangling:
     stage: int | None = None
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """Format Findings from DD-0002's flagged dangling edges — no re-detection (G6, §3)."""
-        raise NotImplementedError("DD-0003i: DodTraceDangling.run (DD-0003 §3)")
+        """One FAIL per dangling edge — the cited target has no node (§3).
+
+        Why format-only: DD-0002 DETECTS and keeps dangling edges (§4);
+        this check only FORMATS Findings from them (G6 — never re-detect).
+        """
+        findings: list[Finding] = []
+        for edge in ctx.graph.edges():
+            if not edge.dangling:
+                continue
+            # Why the root fallback: `file` is None for spec-cited edges
+            # (SpecHeader carries no path, DD-0002 §2) — the workspace root
+            # is the honest fallback path, the same one the framework's
+            # crash-note uses for workspace-level findings.
+            findings.append(Finding(
+                self.id, self.severity,
+                str(edge.file) if edge.file is not None else str(ctx.ws.root),
+                edge.line,
+                f"{edge.frm} cites {edge.to}, which has no node in the workspace — "
+                f"create {edge.to} or correct the citation",
+            ))
+        return CheckResult(self.id, self.stage, tuple(findings))
 
 
 # Trace: DD-0003 §3
@@ -451,8 +480,21 @@ class DodTraceSelfEdge:
     stage: int | None = None
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """Format Findings from DD-0002's recorded self_edges (path, line, id) (G6, §3)."""
-        raise NotImplementedError("DD-0003i: DodTraceSelfEdge.run (DD-0003 §3)")
+        """One WARN per recorded self-citation — file, line, and id (§3).
+
+        Why format-only: build DROPS self-citations and records them as
+        (path, line, id) (§4); the check formats them — the human must
+        delete or rephrase; §4's fixable list is exhaustive, so no --fix.
+        """
+        findings: list[Finding] = []
+        for path, line, node_id in ctx.graph.self_edges:
+            findings.append(Finding(
+                self.id, self.severity, str(path), line,
+                f"{path.name} cites its own id {node_id} (line {line}) — a "
+                f"self-citation carries no trace information; delete the mention "
+                f"or cite a different artifact",
+            ))
+        return CheckResult(self.id, self.stage, tuple(findings))
 
 
 # Trace: DD-0003 §3
@@ -468,8 +510,35 @@ class DodGraphOrphan:
     stage: int | None = None
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """One WARN per orphan node, exclusions consumed from ctx.code.ignore (§3)."""
-        raise NotImplementedError("DD-0003i: DodGraphOrphan.run (DD-0003 §3)")
+        """One WARN per orphan node, exclusions consumed from ctx.code.ignore (§3).
+
+        Why consume ctx.code.ignore (G12 single reader): exclusions never
+        re-read .dodignore; they are matched with the same fnmatch idiom
+        codescan uses (identical function — codescan reaches it as
+        fnmatch.fnmatch), against the root-relative path. SPEC nodes are
+        out of scope: SpecHeader carries no path, so a Finding could not
+        honestly name a file. Degraded/empty-id artifacts never become
+        nodes (G8), so they cannot orphan. Fixed kind order + sorted ids
+        give deterministic output.
+        """
+        by_id = {a.id: a for a in ctx.ws.all_artifacts()}
+        findings: list[Finding] = []
+        for kind in ("REQ", "UC", "HLD", "DD"):
+            for node_id in sorted(ctx.graph.orphans(kind)):
+                artifact = by_id.get(node_id)
+                if artifact is None:
+                    continue
+                relative = artifact.path.relative_to(ctx.ws.root)
+                if any(fnmatch(relative.as_posix(), pattern)
+                       for pattern in ctx.code.ignore):
+                    continue
+                findings.append(Finding(
+                    self.id, self.severity, str(artifact.path), None,
+                    f"{node_id} is a {kind} node with no edges in the trace graph — "
+                    f"connect it (add the missing front-matter link) or exclude it "
+                    f"in .dodignore",
+                ))
+        return CheckResult(self.id, self.stage, tuple(findings))
 
 
 # Trace: DD-0003 §3
@@ -481,8 +550,21 @@ class DodIndexSentinel:
     stage: int | None = 8
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """Format Findings from DD-0002's index_state — no re-detection (G6, §3)."""
-        raise NotImplementedError("DD-0003i: DodIndexSentinel.run (DD-0003 §3)")
+        """One FAIL when the index block is unpaired — begin without end (§3).
+
+        Why unfixable: §4's fixable list is exhaustive and sync_index
+        deliberately leaves an unpaired block untouched (DD-0002 §2) —
+        repair is manual; the message is §3's exemplar as amended
+        2026-12-23 (5afe43f), which dropped the stale --fix suggestion.
+        """
+        if index_state(ctx.ws) != "unpaired":
+            return CheckResult(self.id, self.stage, ())
+        index_path = ctx.ws.docs_dir / "index.md"
+        return CheckResult(self.id, self.stage, (Finding(
+            self.id, self.severity, str(index_path), None,
+            "index block start without end marker — the index is broken; restore "
+            "the file from git or repair the sentinel pair by hand",
+        ),))
 
 
 # Trace: DD-0003 §3
@@ -494,8 +576,22 @@ class DodIndexExpected:
     stage: int | None = 8
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """WARN only when --fix was requested or an index is expected; else pass (§3)."""
-        raise NotImplementedError("DD-0003i: DodIndexExpected.run (DD-0003 §3)")
+        """One fixable WARN when --fix was requested and the index is absent (§3).
+
+        Why the --fix-only trigger: §3 as amended 5afe43f — the former
+        "existing index is expected" trigger has no RunOptions surface;
+        §4 lists "missing index (create)" as fixable, so the WARN carries
+        fixable=True.
+        """
+        if index_state(ctx.ws) != "absent" or not ctx.options.fix:
+            return CheckResult(self.id, self.stage, ())
+        index_path = ctx.ws.docs_dir / "index.md"
+        return CheckResult(self.id, self.stage, (Finding(
+            self.id, self.severity, str(index_path), None,
+            f"{index_path} is missing — run with --fix to create it, or create the "
+            f"index by hand",
+            fixable=True,
+        ),))
 
 
 # Trace: DD-0003 §3
@@ -507,8 +603,32 @@ class DodIndexDrift:
     stage: int | None = 8
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """One FAIL when the table differs byte-for-byte; --fix available (§3)."""
-        raise NotImplementedError("DD-0003i: DodIndexDrift.run (DD-0003 §3)")
+        """One FAIL when the table differs byte-for-byte; --fix available (§3).
+
+        Why skip non-'ok' states: they belong to sibling checks — unpaired
+        is IX001, absent is IX002; one class per canonical id, no overlap.
+        """
+        if index_state(ctx.ws) != "ok":
+            return CheckResult(self.id, self.stage, ())
+        index_path = ctx.ws.docs_dir / "index.md"
+        text = index_path.read_text(encoding="utf-8")
+        begin = text.find(_INDEX_BEGIN)
+        end = text.find(_INDEX_END)
+        # Why strip() only: sync_index writes "\n" + table + "\n" between
+        # the sentinels, so strip normalizes only the sentinel-adjacent
+        # newlines; interior differences (internal blank lines, trailing
+        # spaces on rows) remain byte mismatches → drift (§3: byte-for-byte).
+        interior = text[begin + len(_INDEX_BEGIN):end]
+        if interior.strip() == render_table(ctx.graph):
+            return CheckResult(self.id, self.stage, ())
+        # Why fixable=True: §4 lists IX003 (rewrite table) as fixable, so
+        # the message truthfully offers --fix.
+        return CheckResult(self.id, self.stage, (Finding(
+            self.id, self.severity, str(index_path), None,
+            f"{index_path}: the index table differs from the trace graph — re-run "
+            f"with --fix to rewrite it",
+            fixable=True,
+        ),))
 
 
 # Trace: DD-0003 §3
