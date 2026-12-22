@@ -738,8 +738,20 @@ OW-13's REQ-0002 chain becomes the next campaign.
   unblocked: Stage 1 command-surface decision (opencode skills vs new `dod`
   subcommands vs both) under active analysis — pros/cons being prepared for the
   owner.
+- 2026-12-22 (OW-07 partial ruling — planner gap dispositioned): owner ruled
+  on brief finding 1 (the planner gap): issue **#34** created — implement the
+  planner role by reopening REQ-0001 (scope delta + Stage-0 gate re-run) and
+  flowing the role down the artifact chain (REQ → UC → Gherkin → HLD/DD →
+  tests → code); implementation **deferred** until other stages complete (new
+  `deferred` label created to carry that), so the contradiction between #12's
+  criteria (planner mandated) and the implemented work (no planner in AGENTS
+  §6 / the chain / the RL001–RL002 lint surface) is resolved in order without
+  blocking in-flight stages. Still open on OW-07: the catalog question itself
+  (a: new REQ-0004 vs b: extend REQ-0001 — agent recommendation (a) stands,
+  unruled) and the fix-loop-role finding (brief finding 2).
 
 ## Next move
 
-1. OW-07/OW-08/OW-09 briefs before closeout (OW-16); carry the §2.2
-   completeness observation into the OW-16 closeout brief.
+1. OW-07 completion — awaiting owner ruling: catalog a/b + fix-loop role
+   (planner gap done via #34, deferred). OW-08/OW-09 briefs next; carry the
+   §2.2 completeness observation into the OW-16 closeout brief.
