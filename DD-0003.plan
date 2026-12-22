@@ -349,6 +349,11 @@ graph-wide dangling-edge check, mapping-table note).
   test_cli 8). Per the decision rule above, the orchestrator takes over the
   remaining red slices directly: h1b now, then h2. Facts from the verified
   cookbook; single-file whitelist and gates unchanged.
+- 2026-12-22 (h1b DONE — orchestrator takeover): `466349c` — test_checks.py
+  +195 (15 tests: 7 green pins incl. gherkin API-shape, 8 behavioural red,
+  all NIE-traced; 38 failed / 13 passed, 0 skips; gates green). h1 complete
+  (h1a `5c4d76f` + h1b). Next: h2 (TR/ORP/IX + fixable flags), also direct
+  per the decision rule.
 - 2026-12-21 (OW-05 ruling, recorded 2026-12-22): human owner approved all
   13 coined check names as listed — no renames (in session; source: product
   owner). Recorded in `docs/DD-0003.md` §10 (mapping rows flipped to

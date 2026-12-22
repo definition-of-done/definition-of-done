@@ -64,6 +64,16 @@ Dispatch #7 returned zero output (server restart orphaned the session;
 tree forensics: no commit, no residue). Decision rule fired: the
 orchestrator implements h1b directly from the verified cookbook.
 
+### h1b — DONE 2026-12-22 (`466349c`)
+Orchestrator takeover landed `466349c` (test_checks.py +195, one file):
+15 new tests — 6 id/severity/stage pins + 1 gherkin API-shape pin green,
+8 behavioural red, every red a `NotImplementedError` at a `run()` call
+site (verified: 38 failed / 13 passed, 0 skips, NIE-only across all 38).
+Gates green (ruff / mypy 17 files / collect / specs). COV red distribution:
+DodUcCoverage 2, DodUcNoReq 1, DodSpecFilePerUc 2, DodSpecParse 1,
+DodDesignHldPerReq 1, DodDesignDdPerHld 1. Imports extended with the 6 COV
+classes + pytest/gherkin (ruff-clean). **h1 complete (h1a + h1b).**
+
 ## Preconditions (verify before starting; record in work state)
 - Slice a landed — codes/severities are pinned by the G1 mapping table (FM001/2
   and ID001 severities are proposals there; tests follow the amended contract,
