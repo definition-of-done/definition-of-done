@@ -300,6 +300,14 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   Rule: contract → test → code). DD-0007's real CLI slice is hard-gated on
   our slice i (DD-0006.plan Next move 2) — noted for closeout. Next-step
   wording stays unpinned (f-precedent).
+- 2026-12-22: pack-test-first amendment landed — `3feab96`:
+  `test_pack_refuses_until_dd0006_lands` → `test_pack_refuses_until_dd0007_lands`
+  (marker → "pack audit lands with DD-0007"; docstring cites the amended §1
+  + ruling #30; surgical banner correction for the cmd_pack stub attribution;
+  `# Trace:` marker kept). +18/−11, one test, suite 405/54 UNCHANGED, red
+  stays behavioural via the stub. The contract → test → code chain for the
+  pack pointer is complete on the contract + test side; h implements the
+  amended refusal (step 4).
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
@@ -319,11 +327,10 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    ruled 2026-12-22 (G17: JSON elements mirror trace.py; G18: tests'
    exit reading confirmed; G19: mid-chain break → tail + exit 1).
    ~~pack pointer amendment~~ — executed 2026-12-22 (ruling #30; §1 + §8
-   amended; h.plan step 4 rewritten). Next: pack-test-first amendment
-   increment (old marker → DD-0007), then h — still gated on the G12
-   hand-off + register_all (their DD-0003i; parallel now on REQ-0002
-   collateral + REQ-0003 trees), then i closeout (push step re-measures —
-   origin/main already carries this tree's commits).
+   amended; h.plan step 4 rewritten; test amended `3feab96`). Next: h —
+   still gated on the G12 hand-off + register_all (their DD-0003i; parallel
+   now on REQ-0002 collateral + REQ-0003 trees), then i closeout (push
+   step re-measures — origin/main already carries this tree's commits).
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
    plain `dod trace` output shape approved as-is and pinned in HLD-0001
    §3.3/§4 (amendment note in the doc). Slice a records it in DD-0004 §8;
