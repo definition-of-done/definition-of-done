@@ -109,7 +109,7 @@ is mechanical: slice a rewrites the row to scaffold `.dod/docs/index.md` +
 | G5 | UC-0001 S3/S4 cite `dod gate` / `dod gate --stage N`, absent from HLD §4; §7 anchors every UC-0001 scenario as a test hook. | Treat "gate" as process language in the spec; honour its semantics (missing/unapproved artifact → non-zero exit + plain-language name of the missing artifact and the producing role) through `dod check --stage`; no `gate` command; record the interpretation in §8. Locked Gherkin stays untouched. **[human confirm]** **Resolved 2026-12-18 (human):** approved — "gate" is process language honoured through `dod check --stage`; interpretation recorded in §8; locked Gherkin untouched. |
 | G6 | §6 workspace-not-found text is stale ("looked for docs/index.md"). DD-0001 §2 pins WS001 (test-pinned): `No workspace found: no .dod/ or .git/ in this or any parent directory.`; HLD §4 requires a `dod init` hint. | Mechanical: render WS001 verbatim plus the next-step line `Run 'dod init' to start one.`; pin the exact rendered form in §6 in slice a. The alignment is already recorded in DD-0001 §9 — no signoff needed. |
 | G7 | `--json` vs `--format`. HLD §4 pins `--json` on check/trace and makes out-of-table flags usage errors (exit 2); DD-0004 §2/§3 use `args.format`/`--format`; DD-0002 §3/§10 cite "the CLI's --format flag passes through (DD-0004 §5)" — stale (§5 does not cover format). | `--json` boolean flag everywhere per HLD §4; `explain`'s `fmt='json'` (DD-0002 §3) maps from `--json` if that command lands (G1). The stale DD-0002.md citations: record-only, handed to the human / DD-0002 closeout (DD-0002 docs are read-only to us). |
-| G8 | Version source. §5 says `importlib.metadata.version("definition-of-done")` — the distribution is `dod` (pyproject `name = "dod"`), so that raises `PackageNotFoundError`; `__version__` does not exist in `src/`; HLD §1's layout wants `__init__.py` `__version__` as single source (a DD-0001-owned file). | Print `importlib.metadata.version("dod")` (single source = pyproject, no source edit); record HLD §1's `__version__` expectation as a known drift for the human. **[human confirm]** **Resolved 2026-12-18 (human):** approved — `importlib.metadata.version("dod")`; HLD §1's `__version__` expectation recorded as known drift. |
+| G8 | Version source. §5 says `importlib.metadata.version("definition-of-done")` — the distribution is `dod` (pyproject `name = "dod"`), so that raises `PackageNotFoundError`; `__version__` does not exist in `src/`; HLD §1's layout wants `__init__.py` `__version__` as single source (a DD-0001-owned file). | Print `importlib.metadata.version("dod")` (single source = pyproject, no source edit); record HLD §1's `__version__` expectation as a known drift for the human. **[human confirm]** **Resolved 2026-12-18 (human):** approved — `importlib.metadata.version("dod")`; HLD §1's `__version__` expectation recorded as known drift. **Drift resolved 2026-12-22 (human):** HLD §1 layout line + §4 version row amended to the landed reality (inline amendment note); src untouched. See §8. |
 | G9 | §2 pseudocode names undefined. `GateContext.build`, `options_from`, `apply_fixes`, `emit` exist nowhere; DD-0003 §1 defines `GateContext` as a fields dataclass; DD-0003.plan G3 pins `RunOptions(stage, fix, only, json)`; DD-0003.plan G10 pins `register_all()` called by the CLI at startup; fix mechanics belong to DD-0003 §4 / DD-0001 §5; DD-0003 docs are read-only to us. | Slice a pins the concrete wiring in §2: `register_all()` once at startup; construct `GateContext(ws=, graph=, specs=, code=, options=RunOptions(...))` directly; `emit` = report.py dispatch (`render_text`/`render_json` selected by `--json`); `apply_fixes(ctx, results) -> None` is a DD-0003-owned hook whose signature is pinned here as a CLI-side expectation, mirror pin handed to the human for DD-0003 §4. Also: `CodeIndex.scan` (DD-0003 §2) and the gates are unbuilt → g/h gating. |
 | G10 | Stage argument shape (found while amending, slice a): HLD §4 positional `[stage]` with group names vs `RunOptions.stage: int \| None` vs old `--stage` flag row vs UC-0001 S4's `--stage N`; group-name → stage-number mapping pinned nowhere. | **[human ruling 2026-12-20]** positional group names — `req`, `uc`, `spec`, `design`, `code`, `collateral`, `all` (HLD §4's exact set, default `all`); `cmd_check` maps name → AGENTS stage number via DD-0004 §8's table (source: HLD §5 registry); `all` → `None`; `RunOptions.stage` stays `int \| None` internally; unknown → argparse `choices` exit 2 (§6 row added). No doc amendment — HLD §4 stands. Recorded consequence: stages 1/5/8 carry no group name (G1 forbids extra surface) — `all`-only. Unblocks g/h stage argv. |
 | G11 | `render_json(results, *, started_ms: int)` emits `duration_ms` (found while amending, slice a); end-clock read unpinned — two renders of the same input then differ in `duration_ms`, breaking a fixed-duration golden. | **[human ruling 2026-12-20]** render_json reads the end clock: `duration_ms = int(time.monotonic() * 1000) - started_ms`, both ends integer ms of the same monotonic clock (the only unit-consistent reading of the ruling given `started_ms: int`; the option text's formula was unit-inconsistent — reconciliation recorded in DD-0004 §8); no wall-clock read (HLD §9.2); e/f goldens normalize `duration_ms`; render_json recorded as the one impure report function. Unblocks e/f JSON goldens. |
@@ -308,6 +308,19 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   stays behavioural via the stub. The contract → test → code chain for the
   pack pointer is complete on the contract + test side; h implements the
   amended refusal (step 4).
+- 2026-12-22: **open human batch ruled (3/3 recommended)** — (1) G8 drift
+  resolved: HLD §1 + §4 amended to the landed version reality
+  (`importlib.metadata.version("dod")` single source; src untouched); (2)
+  requires-python: pyproject tightens `>=3.11` → `>=3.12` (inherited
+  constraint wins; tooling targets py311 stay as conservative floors —
+  noted, not bumped); (3) apply_fixes mirror pinned verbatim
+  `apply_fixes(ctx: GateContext, results: list[CheckResult]) -> None` for
+  DD-0003 §4 (§2 forward pointer added; hook absent from src until their
+  slice i). Cross-session carry recorded in `human_actions.md` row 7:
+  DD-0003 slice i lands `>=3.12` + the mirror signature. Recorded in
+  DD-0004 §8 (three entries). All three §8 hand-offs from slice a are now
+  closed: __version__ ✓, requires-python ✓, apply_fixes ✓ (HLD §4 init-row
+  was already closed 2026-12-19).
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
@@ -327,7 +340,10 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    ruled 2026-12-22 (G17: JSON elements mirror trace.py; G18: tests'
    exit reading confirmed; G19: mid-chain break → tail + exit 1).
    ~~pack pointer amendment~~ — executed 2026-12-22 (ruling #30; §1 + §8
-   amended; h.plan step 4 rewritten; test amended `3feab96`). Next: h —
+   amended; h.plan step 4 rewritten; test amended `3feab96`).
+   ~~open human batch~~ — ruled 2026-12-22 (G8: HLD amended; requires-python:
+   `>=3.12`; apply_fixes: mirror pinned; hand-offs in human_actions row 7).
+   Next: h —
    still gated on the G12 hand-off + register_all (their DD-0003i; parallel
    now on REQ-0002 collateral + REQ-0003 trees), then i closeout (push
    step re-measures — origin/main already carries this tree's commits).

@@ -10,6 +10,7 @@ the agent records it. This file is kept current; delete rows as they land.
 | 3 | Signoff at every later stage gate | Each stage issue | Recurring |
 
 | 6 | Close the AR003 loader channel gap — `InvalidId` propagates through `Workspace.all_artifacts()` instead of being recorded in `problems` (the walk catches only sibling `InvalidArtifact`); DD-0003's FM001 catches it locally as defense-in-depth, but the surfacing channel belongs to DD-0001/DD-0002 | `src/dod/collection.py` walk catch site; `src/dod/errors.py` (`InvalidId`) | Non-blocking — FM001 workaround lands at slice i; fix belongs to the DD-0001/DD-0002 owner |
+| 7 | Cross-session carry from the 2026-12-22 human ruling batch: (a) requires-python ruling — pyproject tightens to `>=3.12` (landing in the same batch); the parallel DD-0003 slice i must land `>=3.12` for the gherkin dev dep, NOT `>=3.11` (facts: zero runtime deps; probe clean on 3.12.3); (b) DD-0003 §4 must mirror `apply_fixes(ctx: GateContext, results: list[CheckResult]) -> None` verbatim when the hook lands at their slice i (ruling + hand-off: DD-0004 §8); (c) HLD §1/§4 amended to the G8 version reality — record-only, no action | `pyproject.toml` (this batch); DD-0003 §4 + slice i; DD-0004 §8 | Before DD-0003 slice i lands pyproject |
 
 ---
 
