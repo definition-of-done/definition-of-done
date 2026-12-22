@@ -21,17 +21,27 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+from gherkin.errors import CompositeParserException
+from gherkin.parser import Parser
+
 from dod.codescan import CodeIndex
 from dod.collection import Workspace
 from dod.gates import GateContext, RunOptions
 from dod.gates.checks import (
     _TRACE_PUBLIC_SEVERITY,
     DodCodeTracePublic,
+    DodDesignDdPerHld,
+    DodDesignHldPerReq,
     DodFmDegraded,
     DodFmLoad,
     DodIdIntegrity,
     DodRoleManifest,
     DodRoleSchema,
+    DodSpecFilePerUc,
+    DodSpecParse,
+    DodUcCoverage,
+    DodUcNoReq,
 )
 from dod.trace import TraceGraph
 
@@ -555,3 +565,188 @@ def test_id_integrity_clean_workspace_has_no_findings(tmp_path: Path) -> None:
     _write(tmp_path / "docs" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
     result = DodIdIntegrity().run(_h1_ctx(tmp_path))
     assert result.findings == ()
+
+
+# --- slice h1b: coverage checks (COV001-COV004, DD-0003 §3) ---
+
+_FEATURE_OK = (
+    "# ---\n"
+    "# id: SPEC-UC-0001\n"
+    "# uc: UC-0001\n"
+    "# req: REQ-0001\n"
+    "# ---\n"
+    "\n"
+    "Feature: UC-0001 gate pass\n"
+    "  Scenario: happy path\n"
+    "    Given a clean workspace\n"
+    "    When dod check runs\n"
+    "    Then all findings are absent\n"
+)
+
+
+def test_uc_coverage_pins_id_severity_stage() -> None:
+    # Why: §3 pins dod.uc.coverage (COV001) at stage 2, FAIL severity.
+    assert DodUcCoverage.id == "dod.uc.coverage"
+    assert DodUcCoverage.severity == "FAIL"
+    assert DodUcCoverage.stage == 2
+
+
+def test_uc_no_req_pins_id_severity_stage() -> None:
+    # Why: §3 pins dod.uc.no-req (COV001 companion) at stage 2, FAIL.
+    assert DodUcNoReq.id == "dod.uc.no-req"
+    assert DodUcNoReq.severity == "FAIL"
+    assert DodUcNoReq.stage == 2
+
+
+def test_spec_file_per_uc_pins_id_severity_stage() -> None:
+    # Why: §3 pins dod.spec.file-per-uc (COV002) at stage 3, FAIL.
+    assert DodSpecFilePerUc.id == "dod.spec.file-per-uc"
+    assert DodSpecFilePerUc.severity == "FAIL"
+    assert DodSpecFilePerUc.stage == 3
+
+
+def test_spec_parse_pins_id_severity_stage() -> None:
+    # Why: §3 pins dod.spec.parse (COV003) at stage 3, FAIL.
+    assert DodSpecParse.id == "dod.spec.parse"
+    assert DodSpecParse.severity == "FAIL"
+    assert DodSpecParse.stage == 3
+
+
+def test_design_hld_per_req_pins_id_severity_stage() -> None:
+    # Why: §3 pins dod.design.hld-per-req (COV004) at stage 4, FAIL.
+    assert DodDesignHldPerReq.id == "dod.design.hld-per-req"
+    assert DodDesignHldPerReq.severity == "FAIL"
+    assert DodDesignHldPerReq.stage == 4
+
+
+def test_design_dd_per_hld_pins_id_severity_stage() -> None:
+    # Why: §3 pins dod.design.dd-per-hld (COV004) at stage 4, FAIL.
+    assert DodDesignDdPerHld.id == "dod.design.dd-per-hld"
+    assert DodDesignDdPerHld.severity == "FAIL"
+    assert DodDesignDdPerHld.stage == 4
+
+
+def test_cov_parse_gherkin_api_shape() -> None:
+    # Why: pins the COV003 runtime API shape before slice i implements the
+    # body — the official parser returns a dict (feature/comments keys) and
+    # rejects non-gherkin text with CompositeParserException. Tests the
+    # library, not the stub, so it is green by design (§6 real-shape pin).
+    good = Parser().parse("Feature: f\n  Scenario: s\n    Given x\n")
+    assert isinstance(good, dict)
+    assert "feature" in good
+    assert "comments" in good
+    with pytest.raises(CompositeParserException):
+        Parser().parse("just prose, not gherkin\n")
+
+
+def test_uc_coverage_uncovered_req_is_one_fail(tmp_path: Path) -> None:
+    # Why: §3 COV001 — every REQ needs a covering UC (uc_covers_req edge).
+    # docs/REQ-0002.md has none. Fixable is False: the tool cannot invent
+    # intent (§4).
+    _write(tmp_path / "docs" / "REQ-0002.md", "---\nid: REQ-0002\n---\nbody text\n")
+    result = DodUcCoverage().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.uc.coverage"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("REQ-0002.md")
+    assert "REQ-0002" in finding.message
+    assert finding.fixable is False
+
+
+def test_uc_no_req_missing_req_field_is_one_fail(tmp_path: Path) -> None:
+    # Why: §3 COV001 — a UC with no req: field forms no uc_covers_req edge;
+    # it covers nothing. Fixable False (§4).
+    _write(tmp_path / "docs" / "UC-0001.md", "---\nid: UC-0001\n---\nbody text\n")
+    result = DodUcNoReq().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.uc.no-req"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("UC-0001.md")
+    assert "UC-0001" in finding.message
+    assert finding.fixable is False
+
+
+def test_full_chain_has_no_coverage_findings(tmp_path: Path) -> None:
+    # Why: §3 — the full REQ→UC→HLD→DD chain plus a matching feature file
+    # satisfies every COV rule; all six coverage checks stay silent.
+    _write(tmp_path / "docs" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
+    _write(tmp_path / "docs" / "UC-0001.md", "---\nid: UC-0001\nreq: REQ-0001\n---\nbody text\n")
+    _write(tmp_path / "docs" / "HLD-0001.md", "---\nid: HLD-0001\nreq: REQ-0001\n---\nbody text\n")
+    _write(tmp_path / "docs" / "DD-0001.md", "---\nid: DD-0001\nhld: HLD-0001\n---\nbody text\n")
+    _write(tmp_path / "specs" / "UC-0001.feature", _FEATURE_OK)
+    ctx = _h1_ctx(tmp_path)
+    assert DodUcCoverage().run(ctx).findings == ()
+    assert DodUcNoReq().run(ctx).findings == ()
+    assert DodSpecFilePerUc().run(ctx).findings == ()
+    assert DodSpecParse().run(ctx).findings == ()
+    assert DodDesignHldPerReq().run(ctx).findings == ()
+    assert DodDesignDdPerHld().run(ctx).findings == ()
+
+
+def test_spec_file_per_uc_missing_feature_is_one_fail(tmp_path: Path) -> None:
+    # Why: §3 COV002 — every UC needs a matching feature file
+    # (docs/UC-0001.md ↔ specs/UC-0001.feature). Missing → FAIL naming the UC.
+    # Fixable False (§4).
+    _write(tmp_path / "docs" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
+    _write(tmp_path / "docs" / "UC-0001.md", "---\nid: UC-0001\nreq: REQ-0001\n---\nbody text\n")
+    result = DodSpecFilePerUc().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.spec.file-per-uc"
+    assert finding.severity == "FAIL"
+    assert "UC-0001" in finding.message
+    assert finding.fixable is False
+
+
+def test_spec_file_per_uc_with_feature_is_none(tmp_path: Path) -> None:
+    # Why: §3 COV002 — the matching feature file satisfies the rule.
+    _write(tmp_path / "docs" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
+    _write(tmp_path / "docs" / "UC-0001.md", "---\nid: UC-0001\nreq: REQ-0001\n---\nbody text\n")
+    _write(tmp_path / "specs" / "UC-0001.feature", _FEATURE_OK)
+    result = DodSpecFilePerUc().run(_h1_ctx(tmp_path))
+    assert result.findings == ()
+
+
+def test_spec_parse_bad_feature_is_one_fail(tmp_path: Path) -> None:
+    # Why: §3 COV003 — every feature file must parse with the official
+    # gherkin parser. Prose is not gherkin. Fixable False (§4).
+    _write(tmp_path / "specs" / "UC-0001.feature", "just prose, not gherkin\n")
+    result = DodSpecParse().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.spec.parse"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("UC-0001.feature")
+    assert "UC-0001" in finding.message
+    assert finding.fixable is False
+
+
+def test_design_hld_per_req_missing_hld_is_one_fail(tmp_path: Path) -> None:
+    # Why: §3 COV004 — every REQ needs an HLD fulfilling it
+    # (hld_fulfills_req edge). REQ-0002 has none. Fixable False (§4).
+    _write(tmp_path / "docs" / "REQ-0002.md", "---\nid: REQ-0002\n---\nbody text\n")
+    result = DodDesignHldPerReq().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.design.hld-per-req"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("REQ-0002.md")
+    assert "REQ-0002" in finding.message
+    assert finding.fixable is False
+
+
+def test_design_dd_per_hld_missing_dd_is_one_fail(tmp_path: Path) -> None:
+    # Why: §3 COV004 — every HLD needs a DD detailing it
+    # (dd_details_hld edge). HLD-0001 has none. Fixable False (§4).
+    _write(tmp_path / "docs" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
+    _write(tmp_path / "docs" / "HLD-0001.md", "---\nid: HLD-0001\nreq: REQ-0001\n---\nbody text\n")
+    result = DodDesignDdPerHld().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.design.dd-per-hld"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("HLD-0001.md")
+    assert "HLD-0001" in finding.message
+    assert finding.fixable is False
