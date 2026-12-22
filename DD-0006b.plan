@@ -2,7 +2,7 @@
 id: DD-0006b
 kind: dd
 title: "DD-0006b — Skeletons: collateral_checks.py (entry_edges, resolve_evidence, five checks, register)"
-status: pending
+status: done
 ---
 
 # DD-0006b — Skeletons (issue #32, part 1)
@@ -82,4 +82,24 @@ collection error (DD-0002b lesson, pinned in the index plan).
 
 ## Work state
 
-- (to be filled at execution)
+- 2026-12-22: executed. Baseline at start: 57 failed (all parallel-session
+  stub reds — DD-0003i `gates/checks.py` + DD-0004h `cli.py` stubs), 0
+  collection errors; ruff/mypy/check_specs green.
+- Module landed: `src/dod/collateral_checks.py` — `entry_edges`,
+  `resolve_evidence`, five check classes (`id`/`severity`/`stage` attrs per
+  DD-0003 `Check` protocol; all `stage = 7`), `register_collateral_checks`;
+  all bodies `NotImplementedError` with slice-targeted messages
+  (`DD-0006d`/`DD-0006f`/`DD-0006h` — edge extraction lands in d, the four
+  non-coverage checks + resolver + registration in f, coverage in h).
+- Deviation from step 2 (recorded): imports limited to names the skeleton
+  references (`Path`, `Entry`, `CheckResult`, `GateContext`, `Edge`) —
+  `Finding`/`register`/`CollateralError`/`parse_entries`/`load_collateral`
+  join in the implementation slices (ruff F401 hygiene; `__all__` lists the
+  module's public surface only).
+- Gates after: ruff clean (one W292 fixed via `ruff --fix` on this file);
+  mypy clean (18 source files); check_specs GATE PASS; pytest 64 failed vs
+  baseline 57 — the 7 new reds are ALL parallel-session
+  `test_cli.py::test_plain_trace_*` (DD-0004h `cmd_trace` stub; their
+  unstaged `tests/unit/test_cli.py`), proven by diffing the FAILED sets —
+  zero new failures attributable to this slice.
+- Commit: see index plan work state (hash recorded at next increment).
