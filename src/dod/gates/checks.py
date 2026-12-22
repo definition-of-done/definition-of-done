@@ -20,12 +20,17 @@ never at import.
 from __future__ import annotations
 
 import re
-from fnmatch import fnmatch
+
+# Why translate: RL001's glob guard (§3 defense-in-depth) needs the regex
+# form of a glob to probe syntax; i3's ORP001 keeps using fnmatch() below.
+from fnmatch import fnmatch, translate
+from pathlib import Path
 
 from gherkin.errors import CompositeParserException
 from gherkin.parser import Parser
 
 from dod.artifact import Artifact, load_artifact
+from dod.codescan import TRACE_RE
 from dod.errors import InvalidArtifact, InvalidId
 from dod.gates import CheckResult, Finding, GateContext
 from dod.index import index_state, render_table
@@ -64,6 +69,22 @@ _TRACE_PUBLIC_SEVERITY: str = "WARN"
 # (G12) applies to .dodignore only, never to file format.
 _INDEX_BEGIN = "<!-- dod:index:begin -->"
 _INDEX_END = "<!-- dod:index:end -->"
+
+# Why separate def/class regexes with a shared leading-whitespace allowance:
+# TC001's def pass must catch methods too (any indentation — a public method
+# is still a public function, §3), and python has no `export` form; the
+# `_`-prefix privacy rule is applied per §3's python clause, not in the regex.
+_PY_DEF_RE = re.compile(r"^\s*(?:async\s+)?def\s+(\w+)")
+_PY_CLASS_RE = re.compile(r"^\s*class\s+(\w+)")
+# Why one combined regex with the keyword in group 1: ts/js §3 pins only
+# function/class (+ their export variants) — no declare/abstract, do not
+# invent — and the message needs the keyword, so group 1 carries it.
+_TSJS_DEF_RE = re.compile(r"^\s*(?:export\s+)?(function|class)\s+(\w+)")
+
+# Why this exact set: HLD-0001 §6 ("the format the checker validates") adds
+# exactly stage, may_touch, forbidden, produces to the dod: block — the set is
+# both required and allowed; any other key is DodRoleSchema's WARN (§3).
+_ROLE_ALLOWED_KEYS: tuple[str, ...] = ("stage", "may_touch", "forbidden", "produces")
 
 
 # Trace: DD-0003 §3
@@ -647,16 +668,209 @@ class DodCodeTracePublic:
     stage: int | None = 6
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """One finding per public def with no Trace: comment within the 3 preceding lines (§3)."""
-        raise NotImplementedError("DD-0003i: DodCodeTracePublic.run (DD-0003 §3)")
+        """One finding per public def with no Trace: comment within the 3 preceding lines (§3).
+
+        Why a check-local def pass (G11): the scanner (DD-0002) stays pure —
+        its only job is collecting Trace citations — so TC001 owns def
+        detection over ctx.code.files(), whose sorted, .dodignore-filtered
+        output makes the finding order deterministic (HLD-0001 §9.2).
+        """
+        findings: list[Finding] = []
+        # Why iterate files() and nothing else: the scanner already applied
+        # .dodignore (G12 single reader — never re-read it here) and sorted
+        # the paths; re-filtering or re-sorting in the check would duplicate
+        # that contract instead of consuming it.
+        for path in ctx.code.files():
+            if path.name == "__init__.py":
+                # §3's exclusion: package re-export stubs stay untraced (the
+                # HLD `dod.code.trace` precedent), even though the scanner
+                # indexes the file.
+                continue
+            suffix = path.suffix
+            defs: list[tuple[int, str, str]] = []  # (lineno, kind, name)
+            if suffix == ".py":
+                lines = path.read_text(encoding="utf-8").splitlines()
+                for idx, line in enumerate(lines):
+                    # Why try def before class: a line can only be one or the
+                    # other; the else keeps the passes mutually exclusive.
+                    m = _PY_DEF_RE.match(line)
+                    if m:
+                        defs.append((idx + 1, "function", m.group(1)))
+                    else:
+                        m = _PY_CLASS_RE.match(line)
+                        if m:
+                            defs.append((idx + 1, "class", m.group(1)))
+            elif suffix in (".ts", ".js"):
+                lines = path.read_text(encoding="utf-8").splitlines()
+                for idx, line in enumerate(lines):
+                    m = _TSJS_DEF_RE.match(line)
+                    if m:
+                        defs.append((idx + 1, m.group(1), m.group(2)))
+            else:
+                # Defensive: the scanner only indexes .py/.ts/.js; a new
+                # suffix arriving here would mean a scanner change first.
+                continue
+            for lineno, kind, name in defs:
+                if suffix == ".py" and name.startswith("_"):
+                    # Why python-only: §3 attaches the `_`-prefix privacy rule
+                    # to the python clause; ts/js §3 pins every function/class
+                    # as public, export variants included.
+                    continue
+                # Why this slice: lines[lineno-4 : lineno-1] is exactly the
+                # literal 3 preceding lines — the inclusive boundary the red
+                # suite pins (3 above passes, 4 above flags).
+                window = lines[max(0, lineno - 4) : lineno - 1]
+                # Why TRACE_RE: §2's regex is the comment contract's encoding
+                # (five comment styles, id list) — never reinvent comment
+                # detection, or the window would disagree with the scanner.
+                if any(TRACE_RE.search(w) for w in window):
+                    continue
+                findings.append(Finding(
+                    self.id, self.severity, str(path), lineno,
+                    f"{path}:{lineno} — public {kind} `{name}` has no Trace "
+                    f"comment within the 3 preceding lines — add one citing "
+                    f"the artifact it implements (e.g. # Trace: UC-0001) "
+                    f"directly above",
+                ))
+        return CheckResult(self.id, self.stage, tuple(findings))
+
+
+# Why a line-based parser: no YAML dependency is permitted (zero runtime deps
+# beyond the gherkin-official), and HLD-0001 §6's `dod:` block is flat,
+# two-space-indented `key: value` — a minimal line parser is the honest
+# reading of that format, not a shortcut. Returns (keys, dod_line): each key
+# maps to (value text, 1-based lineno); dod_line is the `dod:` header line
+# (None when the file carries no block at all).
+def _read_role_block(path: Path) -> tuple[dict[str, tuple[str, int]], int | None]:
+    """Parse one SKILL.md's additive `dod:` block into (keys, dod_line)."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    # Why "stripped == dod:" at any column is unambiguous: §2.1's front-matter
+    # subset has no nesting, so the only `dod:` line in a SKILL.md is the
+    # additive block's header — the first match wins.
+    dod_line: int | None = None
+    keys: dict[str, tuple[str, int]] = {}
+    for idx, line in enumerate(lines):
+        if dod_line is None:
+            if line.strip() == "dod:":
+                dod_line = idx + 1
+            continue
+        if not line.strip():
+            continue  # blank line inside the block — skip, keep scanning
+        m = re.match(r"^\s+([\w-]+):\s*(.*)$", line)
+        if m:
+            keys[m.group(1)] = (m.group(2), idx + 1)
+            continue
+        # First non-blank, non-indented line ends the block (§6's shape: the
+        # block is the file's tail); anything after it is out of scope.
+        break
+    if dod_line is None:
+        return {}, None
+    return keys, dod_line
+
+
+# Why minimal flow-list parsing: no YAML dependency is permitted, and §6's
+# format is a flat flow list (`["a", "b"]`) — this is the minimal honest
+# reading. Unbalanced brackets degrade to None ("not a list"), which the
+# manifest class then flags; the red suite does not pin that case.
+def _parse_flow_list(value: str) -> list[str] | None:
+    """Parse a §6 flow list value; None when the value is not a list."""
+    stripped = value.strip()
+    if not (stripped.startswith("[") and stripped.endswith("]")):
+        return None  # scalar (or malformed) — not a list
+    inner = stripped[1:-1]
+    if not inner.strip():
+        return []  # empty flow list is a valid, empty list
+    items: list[str] = []
+    for part in inner.split(","):
+        item = part.strip()
+        # Why strip one quote layer: §6's exemplar quotes each glob; a single
+        # layer of matching quotes is the format's, not nested structure.
+        if len(item) >= 2 and item[0] == item[-1] and item[0] in ("'", '"'):
+            item = item[1:-1]
+        items.append(item)
+    return items
+
+
+# Why first-broken-rule-wins: §3 — "One FAIL per malformed manifest, naming
+# the rule broken" — contrast DodRoleSchema's per-key WARNs: a malformed file
+# gets AT MOST ONE finding here, so the rules run in a fixed order and the
+# first failure is returned. The fixed order also keeps the message
+# deterministic for files that break several rules at once.
+def _manifest_violation(
+    path: Path,
+    keys: dict[str, tuple[str, int]],
+    dod_line: int,
+) -> Finding | None:
+    """First structural rule broken by one `dod:` block, or None if well-formed.
+
+    Why reference DodRoleManifest's pinned attributes: the helper is private
+    to this module and exists only for that class — reading id/severity from
+    the class at call time keeps the §3 table the single source of truth.
+    """
+    # Rule 1 — missing required key, in _ROLE_ALLOWED_KEYS order so the
+    # reported rule never depends on file layout; line = the dod: header.
+    for key in _ROLE_ALLOWED_KEYS:
+        if key not in keys:
+            return Finding(
+                DodRoleManifest.id, DodRoleManifest.severity, str(path), dod_line,
+                f"{path} — dod: block is missing the required key '{key}' — "
+                f"HLD-0001 §6 requires stage, may_touch, forbidden, produces",
+            )
+    # Rule 2 — stage must parse as an integer.
+    stage_value, stage_lineno = keys["stage"]
+    try:
+        stage = int(stage_value.strip())
+    except ValueError:
+        return Finding(
+            DodRoleManifest.id, DodRoleManifest.severity, str(path), stage_lineno,
+            f"{path}:{stage_lineno} — 'stage' must be an integer, got "
+            f"'{stage_value.strip()}' — the stage filter and containment "
+            f"whitelist need an int",
+        )
+    # Rule 3 — stage inside 0-8 inclusive (AGENTS.md §5's stages end at 8).
+    if not 0 <= stage <= 8:
+        return Finding(
+            DodRoleManifest.id, DodRoleManifest.severity, str(path), stage_lineno,
+            f"{path}:{stage_lineno} — 'stage' {stage} is outside 0-8 — "
+            f"AGENTS.md §5 stages end at 8",
+        )
+    # Rules 4/5 — may_touch and forbidden must be flow lists (the harness-side
+    # containment whitelist is generated from them).
+    for key in ("may_touch", "forbidden"):
+        value, lineno = keys[key]
+        if _parse_flow_list(value) is None:
+            return Finding(
+                DodRoleManifest.id, DodRoleManifest.severity, str(path), lineno,
+                f"{path}:{lineno} — '{key}' must be a list of globs, got "
+                f"'{value.strip()}' — the harness-side containment whitelist "
+                f"is generated from it",
+            )
+    # Rule 6 — glob guard. Why defense-in-depth (§3/§10): on every supported
+    # interpreter fnmatch.translate cannot raise re.error, so this class is
+    # currently UNREACHABLE; the guard exists for a future Python that
+    # tightens translate. Unpinned by the red suite, by design.
+    for key in ("may_touch", "forbidden"):
+        value, lineno = keys[key]
+        for glob in _parse_flow_list(value) or []:
+            try:
+                translate(glob)
+            except re.error:
+                return Finding(
+                    DodRoleManifest.id, DodRoleManifest.severity, str(path), lineno,
+                    f"{path}:{lineno} — '{key}' glob '{glob}' does not compile — "
+                    f"fnmatch.translate rejects its syntax — fix the glob pattern",
+                )
+    return None
 
 
 # Trace: DD-0003 §3
 class DodRoleManifest:
-    """`dod.role.manifest` (alias RL001): roles/*/SKILL.md is well-formed (HLD-0001 §6).
+    """`dod.role.manifest` (alias RL001): roles/*/SKILL.md is structurally well-formed.
 
-    Required keys present, `dod:` block keys exactly the allowed set, stage in
-    0-8, may_touch/forbidden are lists, glob syntax compiles (§3).
+    Required keys present, stage in 0-8, may_touch/forbidden are lists, glob
+    syntax compiles (§3). Unknown `dod:` keys are NOT this class's job: the
+    2026-12-20 graduated ruling (DD-0003 §3) splits RL001 — DodRoleSchema owns
+    the soft unknown-key WARN, this class is structural only.
     """
 
     # Severity FAIL — human ruling 2026-12-19 (G14; DD-0003 §3/§10).
@@ -665,8 +879,31 @@ class DodRoleManifest:
     stage: int | None = 1
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """One FAIL per malformed role manifest, naming the rule broken (§3)."""
-        raise NotImplementedError("DD-0003i: DodRoleManifest.run (DD-0003 §3)")
+        """One FAIL per malformed role manifest, naming the rule broken (§3).
+
+        Why at most one finding per file: §3 — "One FAIL per malformed
+        manifest" — contrast the schema class's per-key WARNs;
+        _manifest_violation returns the first broken rule in fixed order.
+
+        Why the sorted glob over roles/: determinism (HLD-0001 §9.2), and
+        Path.glob on a missing roles/ yields an empty iterator — a
+        docs-only/role-less repo passes without a crash (§5's
+        missing-code-dir row mirrored for roles).
+        """
+        findings: list[Finding] = []
+        for path in sorted((ctx.ws.root / "roles").glob("*/SKILL.md")):
+            keys, dod_line = _read_role_block(path)
+            if dod_line is None:
+                # Why skip: a SKILL.md with no dod: block is a valid
+                # agentskills file — the block is an ADDITIVE extension, so
+                # only files that carry it are judged against it (§3,
+                # unpinned; see DodRoleSchema's why-comment for the same
+                # choice).
+                continue
+            violation = _manifest_violation(path, keys, dod_line)
+            if violation is not None:
+                findings.append(violation)
+        return CheckResult(self.id, self.stage, tuple(findings))
 
 
 # Trace: DD-0003 §3
@@ -686,8 +923,39 @@ class DodRoleSchema:
     stage: int | None = 1
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """One WARN per unknown `dod:` key, naming file, key, value, next step (§3)."""
-        raise NotImplementedError("DD-0003i: DodRoleSchema.run (DD-0003 §3)")
+        """One WARN per unknown `dod:` key, naming file, key, value, next step (§3).
+
+        Why one WARN per unknown key (2026-12-20 graduated ruling): an unknown
+        key breaks nothing structurally — the block still parses and the four
+        required keys may all be present — so it stays the soft signal, in
+        contrast DodRoleManifest's at-most-one structural FAIL per file.
+        """
+        findings: list[Finding] = []
+        # Why skip dod-less files: a SKILL.md with no `dod:` block is a valid
+        # agentskills file — the block is an ADDITIVE extension (§3, unpinned)
+        # — so only files that carry the block are judged against it; a block
+        # that parses to zero keys skips for the same reasoning.
+        # Why sorted glob: determinism (HLD-0001 §9.2); a missing roles/ dir
+        # yields an empty iterator, so role-less repos pass without a crash.
+        for path in sorted((ctx.ws.root / "roles").glob("*/SKILL.md")):
+            keys, _dod_line = _read_role_block(path)
+            if not keys:
+                continue
+            # Why iterate the parsed dict: insertion order is file order, so
+            # the WARN sequence never depends on walk order (§9.2).
+            for key, (value, lineno) in keys.items():
+                if key not in _ROLE_ALLOWED_KEYS:
+                    # Why key AND value in the message (§9.3 + test pin): the
+                    # human must see what the offending key holds to decide
+                    # removal vs. HLD amendment. Never fixable — §4's list is
+                    # exhaustive.
+                    findings.append(Finding(
+                        self.id, self.severity, str(path), lineno,
+                        f"{path}:{lineno} — unknown dod: key '{key}: {value}' — "
+                        f"HLD-0001 §6 allows exactly stage, may_touch, forbidden, "
+                        f"produces; remove the key or amend the HLD",
+                    ))
+        return CheckResult(self.id, self.stage, tuple(findings))
 
 
 # Trace: DD-0003 §3
