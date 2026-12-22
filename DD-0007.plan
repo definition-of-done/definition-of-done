@@ -1,0 +1,154 @@
+---
+id: DD-0007
+kind: dd
+title: "DD-0007 — Pack format parsing and the dod pack audit (index plan)"
+status: executing
+---
+
+# DD-0007 — Pack format parsing and the `dod pack` audit: plan index
+
+**Issues:** #35 (implementation) / #36 (tests). G9's reserved pair
+#34/#35 is STALE — #34 was taken 2026-12-22 by the parallel session's
+OW-07 ruling (planner role, `c2baad3`); the pair was created at doc
+signoff with the next-free numbers.
+**Contract:** `docs/DD-0007.md` §1–§5 (APPROVED 2026-12-22, #30 — all
+8 reviewer flags as proposed, recorded in §6/§7), with HLD-0002 §5
+(pack format + `dod pack`), §8.4 (the auditor never edits the audited),
+§8.5 (determinism), HLD-0001 §9.3 (3-bit messages), UC-0005 S3 (a
+broken evidence link downgrades, not disappears) + S4 (an unverified
+claim is caught — the audit's refusal).
+**Depends on:** DD-0005 (`collateral.py`: `load_collateral`, `Entry` —
+landed, **read-only**); DD-0006 (`collateral_checks.py`:
+`resolve_evidence` — landed `7f7d090`, **read-only**; ruling G6: single
+implementation, imported not re-implemented); DD-0001 (`collection.py`:
+`Workspace` — **read-only**); DD-0004 (`cli.py` — **read-only** until
+their slice i; the dispatch contract `audit_pack(ws, path) -> int` is
+theirs §1/§8, amended 2026-12-22 per ruling #30: `68865f0` +
+`3feab96`). No new flags (HLD-0001 §4 closed tree); roles → #12 (G4);
+no CI (G7).
+
+## Objective
+
+Deliver `src/dod/pack.py` (ruling G2): the pack parse (DD §2 — claim
+bullets, receipt zone per flag 1, citation grammar per §2.2) and
+`audit_pack(ws: Workspace, path: Path) -> int` (DD §3 — verdict table
+verbatim from HLD-0002 §5: pass 0 / refuse 1 naming each offending
+claim line + the source entry to fix / bad path or unparseable 2;
+exact §9.3 message table DD §4, rendered VERBATIM). The audit is
+READ-ONLY (HLD-0002 §8.4): never rewrites the pack. Tests-first, in
+small verifiable slices. The CLI slice (h) is the tree's last
+implementation slice — hard-gated on DD-0004 slice i (G5) — and
+replaces the `cmd_pack` stub + amends
+`test_pack_refuses_until_dd0007_lands` test-first (Golden Rule).
+
+## Soft gates (re-check the baseline at EVERY slice start — parallel
+## sessions active)
+
+- `resolve_evidence` is real code (`7f7d090`) — the staleness verdict
+  imports it (G6); no re-implementation.
+- `load_collateral` landed (`collateral.py`) — the id→entry map builds
+  on it; missing dir → `([], [])` → every citation refused, no crash
+  (HLD-0002 §8.3's theme).
+- DD-0004's pack-pointer amendment landed (`68865f0` + `3feab96`):
+  marker "pack audit lands with DD-0007"; dispatch target is this DD's
+  `audit_pack`. Their slice-i closeout is slice h's hard gate — check
+  `DD-0004.plan` status before starting slices g/h.
+- Baseline: full-suite reds are parallel-session stubs (DD-0003i check
+  impls + DD-0004h CLI commands) — zero attributable to this tree;
+  re-count at every slice start (moving target).
+
+## Hard constraints (binding on every slice)
+
+- **Read-only:** `docs/DD-0001..0006.md`, all other `*.plan` trees,
+  `src/dod/{front_matter,artifact,collection,codescan,trace,index,
+  collateral,collateral_schema,collateral_checks,gates/}`,
+  `src/dod/cli.py` (until DD-0004 slice i), `tests/` files owned by
+  other sessions. Their sessions are active (2026-12-22); pins that
+  would require such an edit are handed to the human, not made.
+- New code lives only in DD-0007-owned files: `src/dod/pack.py` and
+  `tests/unit/test_pack.py` (name confirmed at slice b against the
+  house convention). `cli.py` is touched ONLY by slice h (after
+  DD-0004-i), and ONLY the `cmd_pack` body + docstring.
+- Tests first: each test slice commits red-for-the-right-reason;
+  implementation slices turn them green. No contract weakened to pass
+  (Golden Rule). Red = behavioural, never a collection error (DD-0002b
+  lesson): slice b lands stub bodies (`NotImplementedError`,
+  signatures per the approved DD, messages naming the implementing
+  slice — `DD-0007d` parsing, `DD-0007f` audit) before any test slice
+  imports them.
+- Gates use `.venv/bin/python`: `pytest -q`, `ruff check src tests
+  scripts`, `mypy`, `scripts/check_specs.py`. No NEW failures at every
+  commit beyond the slice's declared expected reds.
+- Commits `<type>: <summary> (REQ-0002)`. One commit per slice. Commit
+  at every verifiable increment (AGENTS §5).
+- Tests in `tests/unit/`, `tmp_path` only, no `conftest.py` (STD-0001
+  §5/§7). File anchors: UC-0005 S3/S4. Trace markers `# Trace:
+  DD-0007 §N` on every public unit; "why" comments on non-trivial
+  functions (STD-0001, AGENTS §7).
+- Messages: HLD-0001 §9.3 3-bit standard; DD-0007 §4 pins exact texts
+  — render VERBATIM, never reword. Claims are named by `path:line`
+  (the claim bullet's line); source entries by their own `Entry.loc()`.
+  Ordering: claim-file order (HLD-0002 §8.5); no timestamps, no
+  wall-clock.
+- **Every regex carries a plain-language comment** (the citation
+  grammar §2.2 is the only regex in scope).
+- No invented surface: no new `dod` command or flag (HLD-0001 §4 closed
+  tree), no pack GENERATION (the compiler role writes packs — this DD
+  audits them), no section/audience enforcement (flag 5), no check
+  registration (the audit is a command, not a gate check), no `roles/`
+  content (G4), no CI config (G7).
+- Determinism (HLD-0002 §8.5): claims processed in file order; the same
+  pack + collateral tree always yields the same lines and the same
+  exit code.
+
+## Slice taxonomy (per the REQ-0002.plan sketch, materialized 2026-12-22;
+## the approved doc governs where the sketch differs — see the sketch
+## note in `REQ-0002.plan`: audience mapping is NOT audited)
+
+| Slice | Plan | Deliverable | Turns green | Commit shape |
+|---|---|---|---|---|
+| a | — | `docs/DD-0007.md` written against HLD §5 + the landed resolver; human reviews (#30) | — (docs) | `docs:` — DONE: draft `e4bca61`; APPROVED as written 2026-12-22 (#30), all 8 flags as proposed, recorded in DD §6/§7 |
+| b | `DD-0007b.plan` (as needed) | Skeletons: `pack.py` — parse helpers + `audit_pack`, signatures per DD §2/§3, `NotImplementedError` bodies naming `DD-0007d`/`DD-0007f` | c (via b) | `feat:` |
+| c | — | Failing tests — parsing: claim bullets, receipt zone (flag 1: indented lines after the bullet; zone ends at blank), citation grammar (§2.2), malformed comment (flag 3), `[unverified]` marks, no-H1 (flag 2) | — | `test:` |
+| d | — | Implement parsing | c | `feat:` |
+| e | — | Failing tests — audit: pass 0 (grounded+resolved / marked / zero-claims vacuous per flag 2); refusals 1 (ungrounded, malformed, nonexistent entry, no evidence per flag 8, stale per flag 4 — exact §4 texts); exit 2 (missing file, no H1); stdout one-line-per-claim no-summary (flag 7); id map first-wins + missing-dir no-crash | — | `test:` |
+| f | — | Implement audit | e | `feat:` |
+| g | — | Failing tests — CLI: `dod pack <file>` exit codes + §9.3 messages; amends `test_pack_refuses_until_dd0007_lands` test-first. **HARD-gated on DD-0004 slice i (G5) — do not start before their closeout** | — | `test:` |
+| h | — | Implement CLI wiring: replace the `cmd_pack` stub, dispatch to `audit_pack` per DD-0004 §1 | g | `feat:` — ONLY after DD-0004 slice i |
+| i | — | Closeout: flip statuses, close #35/#36 with audit comments, update plans, push when safe | — | `docs:` |
+
+## Rulings carried into this tree
+
+- G2: module `pack.py`. G4: roles record-only → #12. G5: CLI slice
+  last, hard-gated on DD-0004-i; `audit_pack(ws, path) -> int` dispatch
+  contract honored (DD-0004 §1/§8, amended `68865f0`). G6: single
+  resolver — import `resolve_evidence`, never re-implement. G7: no CI.
+- Flags 1–8 (DD §6, RULED 2026-12-22 as proposed): receipt zone;
+  no-H1 → 2 + zero-claims vacuous pass; malformed comment beats
+  `[unverified]`; staleness on the ENTRY's evidence (flagged cost
+  stands); sections not audited; `Workspace` type pin, path as given;
+  stdout no-summary; no-evidence → refusal.
+
+## Work state
+
+- 2026-12-22: index materialized at signoff; pair #35/#36 created
+  (next-free numbers, no race); #30 closed with the approval record
+  (both batch halves approved). Working tree holds other sessions'
+  files — this tree's commits touch only `DD-0007*.plan`,
+  `REQ-0002.plan`, `docs/DD-0007.md`, then `src/dod/pack.py` +
+  `tests/unit/test_pack.py` (and `cli.py` in slice h only, after
+  DD-0004-i).
+
+## Next move
+
+1. Re-check the four gates + baseline at slice start; confirm the
+   `resolve_evidence` / `load_collateral` pins are unchanged.
+2. Slice b: skeletons in `src/dod/pack.py` — stub bodies naming
+   `DD-0007d` (parsing) / `DD-0007f` (audit); signatures per DD §2/§3;
+   `feat:` commit.
+3. Slices c–f: parsing + audit reds/greens. Slices g–h: CLI, ONLY
+   after DD-0004 slice i lands (check `DD-0004.plan` status first).
+4. Slice i: closeout — flip statuses, close #35/#36 with audit
+   comments, update `REQ-0002.plan`, push when safe (interleaved
+   parallel-commit policy unchanged: never push while their commits sit
+   below ours).
