@@ -21,6 +21,9 @@ from __future__ import annotations
 
 import re
 
+from gherkin.errors import CompositeParserException
+from gherkin.parser import Parser
+
 from dod.artifact import Artifact, load_artifact
 from dod.errors import InvalidArtifact, InvalidId
 from dod.gates import CheckResult, Finding, GateContext
@@ -211,8 +214,30 @@ class DodUcCoverage:
     stage: int | None = 2
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """One FAIL per REQ with no incoming uc_covers_req (§3)."""
-        raise NotImplementedError("DD-0003i: DodUcCoverage.run (DD-0003 §3)")
+        """One FAIL per REQ with no incoming uc_covers_req (§3).
+
+        Why format-only: the graph DETECTS edges (DD-0002); this check only
+        turns missing edges into Findings. A dangling incoming edge still
+        counts as coverage — the target may sit outside the workspace, and
+        TR001 owns dangling truth (§3).
+        """
+        # Why one covered-set pass: edges() returns a deterministically
+        # sorted view and all_artifacts() is path-sorted, so neither the set
+        # membership nor the finding order depends on walk order (HLD-0001
+        # §9.2 — directory order never leaks into the report).
+        covered: set[str] = {e.to for e in ctx.graph.edges(type="uc_covers_req")}
+        findings: list[Finding] = []
+        for artifact in ctx.ws.all_artifacts():
+            if artifact.type == "REQ" and artifact.id not in covered:
+                # §3's COV001 exemplar verbatim as the message template: what
+                # is missing, then the next step (§9.3). Coverage findings are
+                # never fixable (§4) — the tool cannot invent intent.
+                findings.append(Finding(
+                    self.id, self.severity, str(artifact.path), None,
+                    f"{artifact.id} has no UC covering it (add a UC whose "
+                    f"front-matter lists req: {artifact.id})",
+                ))
+        return CheckResult(self.id, self.stage, tuple(findings))
 
 
 # Trace: DD-0003 §3
@@ -224,8 +249,26 @@ class DodUcNoReq:
     stage: int | None = 2
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """One FAIL per UC with no outgoing uc_covers_req (§3)."""
-        raise NotImplementedError("DD-0003i: DodUcNoReq.run (DD-0003 §3)")
+        """One FAIL per UC with no outgoing uc_covers_req (§3).
+
+        Why a UC with a req: field pointing at a missing REQ is NOT flagged
+        here: the edge still exists (dangling edges are kept, never
+        dropped), so as far as the graph knows the UC covers something —
+        TR001 owns dangling truth (§3).
+        """
+        # Why the covering set comes from edge sources: a UC "covers" exactly
+        # what its outgoing uc_covers_req edges name — no second source of
+        # truth, mirroring DD-0003's format-only rule for coverage checks.
+        covering: set[str] = {e.frm for e in ctx.graph.edges(type="uc_covers_req")}
+        findings: list[Finding] = []
+        for artifact in ctx.ws.all_artifacts():
+            if artifact.type == "UC" and artifact.id not in covering:
+                findings.append(Finding(
+                    self.id, self.severity, str(artifact.path), None,
+                    f"{artifact.id} covers no requirement (add a 'req:' field "
+                    "to its front matter naming a REQ id)",
+                ))
+        return CheckResult(self.id, self.stage, tuple(findings))
 
 
 # Trace: DD-0003 §3
@@ -241,8 +284,28 @@ class DodSpecFilePerUc:
     stage: int | None = 3
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """One FAIL per UC without a spec file, naming the path to create (§3)."""
-        raise NotImplementedError("DD-0003i: DodSpecFilePerUc.run (DD-0003 §3)")
+        """One FAIL per UC without a spec file, naming the path to create (§3).
+
+        Why id ↔ filename pairing: §3's rule is the canonical UC-xxxx ↔
+        specs/UC-xxxx.feature pairing, never by header contents — a spec
+        whose header names another UC does not satisfy it.
+        """
+        findings: list[Finding] = []
+        for artifact in ctx.ws.all_artifacts():
+            if artifact.type == "UC":
+                spec_path = ctx.ws.specs_dir / f"{artifact.id}.feature"
+                if not spec_path.is_file():
+                    # Why relative_to(root): the spec directory is specs/ or
+                    # .dod/specs/ depending on workspace layout; a
+                    # root-relative path keeps the message true in both
+                    # layouts and matches §3's exemplar shape ("create
+                    # specs/UC-0003.feature").
+                    findings.append(Finding(
+                        self.id, self.severity, str(artifact.path), None,
+                        f"{artifact.id} has no spec — create "
+                        f"{spec_path.relative_to(ctx.ws.root)}",
+                    ))
+        return CheckResult(self.id, self.stage, tuple(findings))
 
 
 # Trace: DD-0003 §3
@@ -259,8 +322,47 @@ class DodSpecParse:
     stage: int | None = 3
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """One FAIL per ParseError (gherkin line/message) and per empty feature (§3)."""
-        raise NotImplementedError("DD-0003i: DodSpecParse.run (DD-0003 §3)")
+        """One FAIL per ParseError (gherkin line/message) and per empty feature (§3).
+
+        The official gherkin parser is the sole oracle: non-gherkin prose
+        raises CompositeParserException (the where/why comes from gherkin
+        itself), and a parsed feature with zero children has no scenarios
+        or rules.
+        """
+        findings: list[Finding] = []
+        # Why the is_dir guard: it mirrors the loader's "missing dir is
+        # empty, not an error" rule (DD-0002 §2) — a workspace without
+        # specs/ has zero spec defects, not one per missing file.
+        if ctx.ws.specs_dir.is_dir():
+            # Why sorted glob: finding order must never depend on directory
+            # order (HLD-0001 §9.2); the non-recursive glob mirrors
+            # Workspace.all_specs()'s §2 read rule.
+            for path in sorted(ctx.ws.specs_dir.glob("*.feature")):
+                text = path.read_text(encoding="utf-8")
+                try:
+                    parsed = Parser().parse(text)
+                except CompositeParserException as exc:
+                    # §3's message shape: what happened (gherkin's own
+                    # message is the where/why), where (the path prefix),
+                    # then the next step. Coverage findings are never
+                    # fixable (§4) — syntax repair needs a human decision.
+                    findings.append(Finding(
+                        self.id, self.severity, str(path), None,
+                        f"{path}: {exc}; fix the Gherkin syntax so the "
+                        "official parser accepts it",
+                    ))
+                    continue
+                # Why the children count is the emptiness signal: §3's
+                # canonical structure is Rule: blocks, but a bare Scenario
+                # also satisfies "not empty" — only zero children is a
+                # defect. The pinned fix text is §3's verbatim (§4).
+                if not parsed["feature"]["children"]:
+                    findings.append(Finding(
+                        self.id, self.severity, str(path), None,
+                        f"{path}: feature has no scenarios or rules — add at "
+                        "least one Rule: block",
+                    ))
+        return CheckResult(self.id, self.stage, tuple(findings))
 
 
 # Trace: DD-0003 §3
@@ -272,8 +374,27 @@ class DodDesignHldPerReq:
     stage: int | None = 4
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """One FAIL per REQ with no incoming hld_fulfills_req (§3)."""
-        raise NotImplementedError("DD-0003i: DodDesignHldPerReq.run (DD-0003 §3)")
+        """One FAIL per REQ with no incoming hld_fulfills_req (§3).
+
+        The Stage-4 mechanical gate (ARCHITECTURE.md §5): design cannot
+        start for a REQ nobody has designed against. Like COV001a, this
+        check only FORMATS findings from the graph's edges (DD-0002).
+        """
+        # Why one covered-set pass: same determinism rule as COV001a —
+        # edges() is sorted and all_artifacts() is path-sorted, so the
+        # finding order never depends on walk order (HLD-0001 §9.2).
+        covered: set[str] = {e.to for e in ctx.graph.edges(type="hld_fulfills_req")}
+        findings: list[Finding] = []
+        for artifact in ctx.ws.all_artifacts():
+            if artifact.type == "REQ" and artifact.id not in covered:
+                # Parallel to §3's COV001 exemplar: what is missing, then
+                # the next step (§9.3). Never fixable (§4).
+                findings.append(Finding(
+                    self.id, self.severity, str(artifact.path), None,
+                    f"{artifact.id} has no HLD fulfilling it (add an HLD "
+                    f"whose front-matter lists req: {artifact.id})",
+                ))
+        return CheckResult(self.id, self.stage, tuple(findings))
 
 
 # Trace: DD-0003 §3
@@ -285,8 +406,27 @@ class DodDesignDdPerHld:
     stage: int | None = 4
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """One FAIL per HLD with no incoming dd_details_hld (§3)."""
-        raise NotImplementedError("DD-0003i: DodDesignDdPerHld.run (DD-0003 §3)")
+        """One FAIL per HLD with no incoming dd_details_hld (§3).
+
+        The Stage-4 mechanical gate's second clause (ARCHITECTURE.md §5):
+        an HLD without a DD cannot be implemented. Formats findings from
+        the graph's edges only (DD-0002).
+        """
+        # Why one covered-set pass: same determinism rule as COV004a —
+        # edges() is sorted and all_artifacts() is path-sorted, so the
+        # finding order never depends on walk order (HLD-0001 §9.2).
+        covered: set[str] = {e.to for e in ctx.graph.edges(type="dd_details_hld")}
+        findings: list[Finding] = []
+        for artifact in ctx.ws.all_artifacts():
+            if artifact.type == "HLD" and artifact.id not in covered:
+                # Parallel to §3's COV001 exemplar: what is missing, then
+                # the next step (§9.3). Never fixable (§4).
+                findings.append(Finding(
+                    self.id, self.severity, str(artifact.path), None,
+                    f"{artifact.id} has no DD detailing it (add a DD whose "
+                    f"front-matter lists hld: {artifact.id})",
+                ))
+        return CheckResult(self.id, self.stage, tuple(findings))
 
 
 # Trace: DD-0003 §3

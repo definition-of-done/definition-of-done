@@ -7,9 +7,12 @@ name = "dod"
 version = "0.0.1"
 description = "Definition of Done — document-driven SDLC toolchain (trace core)"
 requires-python = ">=3.12"
-# Zero runtime dependencies by design (DD-0001 §1). Tests and tooling are
-# dev extras only. Do not add runtime dependencies without an ARCH note.
-dependencies = []
+# One runtime dependency by design (ARCHITECTURE.md §8/§13 — ARCH-0001 v4,
+# human-approved 2026-12-19): gherkin-official is the official Gherkin parser
+# COV003 (dod.spec.parse) runs at check time (§3-pinned import shape). Tests
+# and other tooling remain dev extras only. Do not add runtime dependencies
+# without an ARCH note.
+dependencies = ["gherkin-official>=43"]
 
 [project.scripts]
 dod = "dod.cli:main"
