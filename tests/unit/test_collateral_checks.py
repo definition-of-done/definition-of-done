@@ -2,19 +2,19 @@
 """Red tests for the collateral checks - DD-0006 §2-§8.
 
 Why: these tests are the executable form of the approved DD-0006 contract:
-the two entry edge types (§2), the schema/evidence/tag-resolve/empty checks
-(§3, exact 3-bit texts from §6, load order, (file, index) ordering), and
-the registration entry point (§7). The coverage check's tests arrive with
-slice g. Written before the implementation (tests-first, AGENTS.md §5);
-the stub bodies in ``src/dod/collateral_checks.py`` make every behavioural
+the two entry edge types (§2), the five checks (§3, exact 3-bit texts from
+§6, load order, (file, index) ordering), and the registration entry point
+(§7). Written before the implementation (tests-first, AGENTS.md §5); the
+stub bodies in ``src/dod/collateral_checks.py`` make every behavioural
 test red with ``NotImplementedError`` - never a collection error
 (DD-0002b lesson).
 
-Anchors: UC-0004 S4 (a silent feature is flagged - the coverage check,
-slice g) and UC-0005 S3 (a broken evidence link is named, not lost - the
-evidence check, slice e). Loader-backed sections build their goldens
-inline via ``tmp_path`` (STD-0001 §5/§7 - no ``conftest.py``); the edge
-section is pure (inline ``Entry`` values, no filesystem).
+Anchors: UC-0004 S4 (a silent feature is flagged - the coverage check) and
+UC-0005 S3 (a broken evidence link is named, not lost - the evidence
+check). Loader-backed sections build their goldens inline via ``tmp_path``
+(STD-0001 §5/§7 - no ``conftest.py``); the edge section is pure (inline
+``Entry`` values, no filesystem); coverage builds its graph with the fake
+TraceSource shape DD §8 pins.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ import pytest
 from dod.codescan import CodeIndex
 from dod.collateral import CollateralError, Entry
 from dod.collateral_checks import (
+    DodCollateralCoverage,
     DodCollateralEmpty,
     DodCollateralEvidence,
     DodCollateralSchema,
@@ -513,6 +514,183 @@ def test_empty_sorted_glob_order(tmp_path: Path) -> None:
     a_path = _collateral_file(tmp_path, "a.md", "prose only\n")
     result = DodCollateralEmpty().run(_ctx(tmp_path))
     assert [f.path for f in result.findings] == [str(a_path), str(b_path)]
+
+
+# Trace: DD-0006 §3.4 (UC-0004 S4 anchor: a silent feature is flagged)
+
+
+class _FakeSource:
+    """Structural TraceSource: cited id -> [(file, line)] (DD-0002 §1).
+
+    Why hand-rolled: the TraceSource protocol is structural (a `traces`
+    dict), and DD §8 pins exactly this fixture shape — a fake source
+    injected via ``graph.build(ws, trace_sources=[fake])`` produces the
+    code edges without a CLI and without scanning real code.
+    """
+
+    def __init__(self, traces: dict[str, list[tuple[Path, int]]]) -> None:
+        self.traces = traces
+
+
+def _artifact(tmp_path: Path, name: str, extra_front: str = "") -> Path:
+    """Write one healthy artifact with optional extra front-matter fields."""
+    path = tmp_path / "docs" / f"{name}.md"
+    _write(path, f"---\nid: {name}\n{extra_front}---\nbody text\n")
+    return path
+
+
+def _coverage_ctx(
+    tmp_path: Path,
+    traces: dict[str, list[tuple[Path, int]]],
+    files: list[Path],
+) -> GateContext:
+    """A GateContext whose graph carries the fake source's code edges.
+
+    Why build over seeding: the field edges (DD ``hld:``, HLD ``req:``)
+    come from the artifact walk inside ``build``; only the code edges need
+    the fake source. The graph's kind lookup then classifies each cited id
+    from the artifact table (DD-0001.md present -> kind DD -> legal
+    code_implements_dd pair, trace.py's _trace_source_type).
+    """
+    ws = Workspace(tmp_path)
+    graph = TraceGraph()
+    graph.build(ws, trace_sources=[_FakeSource(traces)])
+    return GateContext(
+        ws=ws,
+        graph=graph,
+        specs=[],
+        code=CodeIndex(files=files),
+        options=RunOptions(),
+    )
+
+
+def _integrated_chain(
+    tmp_path: Path, req_id: str, dd_id: str, hld_id: str
+) -> tuple[list[Path], dict[str, list[tuple[Path, int]]]]:
+    """Write REQ/DD/HLD artifacts for one code->DD->HLD->REQ chain.
+
+    Returns (files, traces): the single code file and the fake source's
+    traces dict citing *dd_id* from it. The chain's edges exist once the
+    graph builds: code_implements_dd (code->DD), dd_details_hld (DD->HLD
+    via ``hld:``), hld_fulfills_req (HLD->REQ via ``req:``).
+    """
+    _artifact(tmp_path, req_id)
+    _artifact(tmp_path, dd_id, extra_front=f"hld: {hld_id}\n")
+    _artifact(tmp_path, hld_id, extra_front=f"req: {req_id}\n")
+    code_file = tmp_path / "src" / "feature.py"
+    return [code_file], {dd_id: [(code_file, 1)]}
+
+
+def test_coverage_integrated_and_covered_no_findings(tmp_path: Path) -> None:
+    """A covered integrated REQ is silent (DD §3.4's pass case)."""
+    files, traces = _integrated_chain(tmp_path, "REQ-0002", "DD-0001", "HLD-0001")
+    _collateral_file(
+        tmp_path, "a.md", _entry_block("COL-0001", tags="[REQ-0002]")
+    )
+    result = DodCollateralCoverage().run(
+        _coverage_ctx(tmp_path, traces, files)
+    )
+    assert result.check_id == "dod.collateral.coverage"
+    assert result.stage == 7
+    assert result.findings == ()
+
+
+def test_coverage_integrated_uncovered_exact_warn(tmp_path: Path) -> None:
+    """An integrated REQ with no entry yields the exact §6 WARN (UC-0004 S4).
+
+    Why a collateral dir WITH an entry for another REQ: the check must not
+    confuse "entries exist" with "this REQ is covered" — only the tag set
+    counts. path is the REQ artifact's path, line=None (§6).
+    """
+    files, traces = _integrated_chain(tmp_path, "REQ-0002", "DD-0001", "HLD-0001")
+    _collateral_file(
+        tmp_path, "a.md", _entry_block("COL-0001", tags="[REQ-0001]")
+    )
+    req_path = tmp_path / "docs" / "REQ-0002.md"  # the chain wrote it already
+    docs_dir = tmp_path / "docs"
+    result = DodCollateralCoverage().run(
+        _coverage_ctx(tmp_path, traces, files)
+    )
+    expected = Finding(
+        check="dod.collateral.coverage",
+        severity="WARN",
+        path=str(req_path),
+        line=None,
+        message=(
+            f"REQ-0002 has no collateral entries — the feature is integrated "
+            f"but no value signal was captured; add an entry to "
+            f"{docs_dir}/collateral/ tagging REQ-0002"
+        ),
+        fixable=False,
+    )
+    assert result.findings == (expected,)
+
+
+def test_coverage_missing_dir_flags_every_integrated_req(tmp_path: Path) -> None:
+    """No collateral dir at all: every integrated REQ is flagged, no crash.
+
+    Why this matters (HLD-0002 §8.3): absence of evidence is a finding, not
+    an exception — a fresh repo with integrated code and zero collateral
+    files gets the full list, not a silent pass.
+    """
+    files, traces = _integrated_chain(tmp_path, "REQ-0003", "DD-0002", "HLD-0002")
+    files2, traces2 = _integrated_chain(tmp_path, "REQ-0002", "DD-0001", "HLD-0001")
+    # Both chains cite from the SAME code file path — merge traces and files.
+    merged_traces = {**traces, **traces2}
+    merged_files = sorted(set(files + files2))
+    result = DodCollateralCoverage().run(
+        _coverage_ctx(tmp_path, merged_traces, merged_files)
+    )
+    assert [f.message.split(" ")[0] for f in result.findings] == [
+        "REQ-0002",
+        "REQ-0003",
+    ]  # sorted by REQ id (HLD-0001 §9.2)
+    assert all(f.severity == "WARN" for f in result.findings)
+
+
+def test_coverage_no_code_edges_vacuous_pass(tmp_path: Path) -> None:
+    """No source files at all: integrated is empty, so no findings (DD §3.4).
+
+    Why vacuous rather than "everything uncovered": the pinned query walks
+    ctx.code.files() — with no code files there are no seeds, and the
+    current DD-0004 CLI state injects no TraceSource either. That wiring is
+    DD-0004's call site (recorded, not blocked).
+    """
+    _artifact(tmp_path, "REQ-0002")
+    result = DodCollateralCoverage().run(_coverage_ctx(tmp_path, {}, []))
+    assert result.findings == ()
+
+
+def test_coverage_dangling_req_mention_excluded(tmp_path: Path) -> None:
+    """A chain reaching a REQ with no artifact is not 'integrated' (DD §4).
+
+    Why the membership filter: the pinned query keeps only ids fully
+    matching REQ-\\d{4} AND present in the REQ-id set — a dangling mention
+    (REQ-9999 cited but no REQ-9999.md) would otherwise invent a finding
+    for a requirement nobody wrote.
+    """
+    _artifact(tmp_path, "DD-0001", extra_front="hld: HLD-0001\n")
+    _artifact(tmp_path, "HLD-0001", extra_front="req: REQ-9999\n")
+    # No REQ-9999.md on purpose.
+    code_file = tmp_path / "src" / "feature.py"
+    result = DodCollateralCoverage().run(
+        _coverage_ctx(tmp_path, {"DD-0001": [(code_file, 1)]}, [code_file])
+    )
+    assert result.findings == ()
+
+
+def test_coverage_findings_sorted_by_req_id(tmp_path: Path) -> None:
+    """Two uncovered integrated REQs: findings sorted by REQ id, not citation order."""
+    files, traces = _integrated_chain(tmp_path, "REQ-0003", "DD-0003", "HLD-0003")
+    files2, traces2 = _integrated_chain(tmp_path, "REQ-0001", "DD-0001", "HLD-0001")
+    merged = {**traces, **traces2}
+    result = DodCollateralCoverage().run(
+        _coverage_ctx(tmp_path, merged, sorted(set(files + files2)))
+    )
+    assert [f.message.split(" ")[0] for f in result.findings] == [
+        "REQ-0001",
+        "REQ-0003",
+    ]
 
 
 # Trace: DD-0006 §7
