@@ -106,6 +106,31 @@ py.typed shipped — no mypy ignores needed). All findings fixable=False
 (§4). Next: i3 (TR/ORP/IX bodies + the IX001 fixable-wording
 reconciliation).
 
+### i3 — DONE 2026-12-23 (`c3aece2`)
+Contract amendment landed FIRST (`5afe43f`, per the contract-gap rule):
+§3's IX001 exemplar dropped the stale `--fix` suggestion (§4's fixable list
+is exhaustive + the h2 test pins fixable=False — the exemplar was the lone
+outlier, so NO genuine fork: the §10 amendment path applied), and IX002's
+"an existing index is expected" trigger was struck (no RunOptions surface;
+§1 pins the fields). Dispatch #10 succeeded: `c3aece2` — checks.py
++132/−12 (six TR/ORP/IX bodies + fnmatch/dod.index imports + verbatim
+sentinel constants), single file, pathspec commit. 11 reds → green
+(31 → 20 failed / 48 passed — exact arithmetic; orchestrator independently
+re-verified all gates; reds = test_checks 20 + parallel test_cli 15,
+attributed; the remaining 20 = 11 TC001 + 9 RL001 = i4 scope). Design:
+TR001 format-only dangling edges (workspace-root fallback for file-less
+spec edges), TR002 recorded self_edges (line pinned by the graph), ORP001
+four artifact kinds + ctx.code.ignore fnmatch exclusions against
+root-relative paths (SPEC nodes out of scope — SpecHeader carries no
+path; degraded never nodes, G8), IX001/2/3 via index_state with no
+overlap (unpaired→IX001, absent→IX002, ok→IX003) and verbatim sentinel
+copies for IX003's byte-for-byte interior comparison (strip() normalizes
+only the sentinel-adjacent newlines sync_index itself writes). Deviation
+recorded: from-import binding — `from fnmatch import fnmatch` binds the
+FUNCTION, so the call is `fnmatch(...)` not `fnmatch.fnmatch(...)`
+(identical function codescan reaches); ruff isort placed `import re`
+before the from-import in this config.
+
 ## Slice-i spec notes (h1a findings, 2026-12-20 — DD-0003.md §10)
 1. **FM001 body** (`DodFmLoad.run`): consume `ws.problems` AND catch
    `InvalidId` locally per file during your own docs walk (catch ONLY

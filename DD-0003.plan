@@ -397,6 +397,13 @@ Observations recorded with the 2026-12-22 ruling (not decision items):
   parallel test_cli 15, attributed). gherkin ships py.typed — mypy strict
   clean with zero ignores. Next: i3 (TR/ORP/IX + IX001 wording
   reconciliation per the h-plan flag).
+- 2026-12-23 (i3 DONE — dispatch #10): `c3aece2`, preceded by the §3
+  IX001/IX002 amendment `5afe43f` (contract-gap rule: doc first; no
+  genuine fork — §4 + the pinned test outvoted the stale exemplar) — six
+  TR/ORP/IX bodies; 11 reds → green (20 failed / 48 passed, exact
+  arithmetic; gates independently re-verified; remaining 20 reds =
+  11 TC001 + 9 RL001 = i4). Next: i4 — TC001 + RL001, the last
+  implementation sub-slice; the red suite hits 0 at i4.
 - 2026-12-22 (OW-06 executed — ruling recorded): human owner approved the
   11-row disposition brief as proposed (ruling 2026-12-22, in session):
   5 scheduled as DD-0003 extensions (batch 1 post-v0: `dod.spec.tags` +
