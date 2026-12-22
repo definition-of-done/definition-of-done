@@ -79,7 +79,7 @@ Decisions (settled — do not relitigate)
 | DD | Covers (HLD-0002) | Code surface | Doc | Plan tree | Issues | State |
 |---|---|---|---|---|---|---|
 | DD-0005 | §2 entry format + schema | `collateral.py`, `collateral_schema.py` | `docs/DD-0005.md` (amended, human-reviewed 2026-12-20) | `DD-0005.plan` + a–i | #23/#24 | in flight (parallel; a–f committed, g–i pending) |
-| DD-0006 | §3 edges + §4 checks (+ §8 errors) | `collateral_checks.py` (G1 ruled) | `docs/DD-0006.md` APPROVED 2026-12-21 (#30) | `DD-0006.plan` index + b (materialized 2026-12-22; slice files as needed) | #32/#33 (G9 amended 2026-12-21) | executing — b–d done (`d9c85d7`/`4f10e00`/`21801fe`); slice e next |
+| DD-0006 | §3 edges + §4 checks (+ §8 errors) | `collateral_checks.py` (G1 ruled) | `docs/DD-0006.md` APPROVED 2026-12-21 (#30) | `DD-0006.plan` index + b (materialized 2026-12-22; slice files as needed) | #32/#33 (G9 amended 2026-12-21) | DONE 2026-12-22 — slices b–i (`d9c85d7`→`6b702f5` + closeout); push held (interleaved parallel commits below ours) |
 | DD-0007 | §5 pack format + `dod pack` | `pack.py` (G2 ruled) + `cli.py` (only after DD-0004-i, G5 ruled) | none — after DD-0006 execution (Order) | none | none — #34/#35 at signoff (G9 amended) | resolver pinned (DD-0006 §5, approved 2026-12-21) |
 
 ## Contract gaps (ALL ruled 2026-12-20 — see Rulings; docs + slice trees may proceed)
@@ -197,6 +197,16 @@ Completed
   gap-4 "TraceSource emits" wording is superseded by approved DD-0006 §2
   (the seam is `entry_edges` + seeding); UC-0004 S4's `dod trace` command
   quote awaits amendment (OW-03 bundle) — the anchor's semantics unchanged.
+- DD-0006 executed to completion 2026-12-22 (slices b–i; `d9c85d7`,
+  `4f10e00`, `21801fe`, `1d5b5fc`, `7f7d090`, `0926b80`, `6b702f5` +
+  closeout `docs:`): `collateral_checks.py` complete — `entry_edges`,
+  `resolve_evidence`, five checks (all stage 7, `fixable=False`,
+  self-load), `register_collateral_checks`. 34/34 module tests green;
+  ruff/mypy/check_specs clean; full-suite reds 54 all parallel-session
+  (DD-0003i checks + DD-0004h CLI stubs), zero ours. #32/#33 closed with
+  audit comments. Push held: local branch interleaves parallel-session
+  commits (`46b821f`/`ca0f195`/`fad8fce`/`8043e7a`) BELOW ours — pushing
+  would publish theirs; their next push publishes ours.
 
 Active (parallel sessions — NOT this plan's to execute)
 - DD-0005 slices g–i (#23/#24); working tree held `tests/unit/test_collateral_schema.py`.
@@ -214,13 +224,17 @@ Next Move
 2. ~~Write `docs/DD-0006.md`… On signoff: create #32/#33 … post the
    breakdown comments~~ DONE: doc approved 2026-12-21; #32/#33 created
    2026-12-22; breakdown posted.
-3. ~~Materialize `DD-0006a–i.plan`…~~ DONE 2026-12-22. Execute per the tree
-   — slice b (skeletons) next; soft gates verified (DD-0005 g–h landed
-   `0e03ad7`/`29db44e`; DD-0003 registry landed); re-check baseline at every
-   slice start (parallel sessions active).
-4. Write `docs/DD-0007.md` after DD-0006 execution (Order section; resolver
-   pinned + approved 2026-12-21); same drill (#30 review, #34/#35,
-   `DD-0007a–i.plan`).
+3. ~~Materialize `DD-0006a–i.plan`…~~ DONE 2026-12-22. ~~Execute per the
+   tree~~ DONE 2026-12-22 — slices b–i complete (see Work state above);
+   #32/#33 closed with audit comments.
+4. Write `docs/DD-0007.md` (Order section; resolver is real code now —
+   `7f7d090`; read parallel-session commit `46b821f` ("OW-06 ruling — 11
+   deferred HLD §5 rows dispositioned") FIRST — it may bear on DD-0007's
+   scope). Same drill: doc → #30-style review issue → on signoff create
+   #34/#35 (G9 amended) + materialize `DD-0007a–i.plan` tree. Its CLI
+   slice (`dod pack`) is HARD-gated on DD-0004 slice i and honors
+   DD-0004 §2's `audit_pack(ws, path) -> int` (G5); DD-0007 slice h
+   replaces the `cli.py` stub.
 5. Never stage parallel-session files; re-check `git status` +
    `git log origin/main..HEAD` before every commit/push.
 

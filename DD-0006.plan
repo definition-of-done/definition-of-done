@@ -2,7 +2,7 @@
 id: DD-0006
 kind: dd
 title: "DD-0006 — Collateral graph edges and checks (index plan)"
-status: in-progress
+status: done
 ---
 
 # DD-0006 — Collateral graph edges and checks: plan index
@@ -93,14 +93,14 @@ or `EDGE_TYPES` edit, no `GateContext` edit.
 | Slice | Plan | Deliverable | Turns green | Commit shape |
 |---|---|---|---|---|
 | a | — | `docs/DD-0006.md` written against HLD §3/§4/§8 + pinned dependency APIs; human reviews (#30) | — (docs) | `docs:` — DONE: draft `9935f7d`; APPROVED as written 2026-12-21 (#30), recorded in DD §9 |
-| b | `DD-0006b.plan` | Skeletons: `collateral_checks.py` — `entry_edges`, `resolve_evidence`, five check classes, `register_collateral_checks`; signatures per DD, `NotImplementedError` bodies | c (via b) | `feat:` |
-| c | — | Failing tests — edges: `entry_supports` from `tags` REQ members; `entry_evidence` from `evidence` paths (anchor stripped); malformed-id entries skipped; UC/slug members ignored; document order | — | `test:` |
-| d | — | Implement `entry_edges` | c | `feat:` |
-| e | — | Failing tests — `schema`/`evidence`/`tag-resolve`/`empty` checks: exact 3-bit texts, `path:line`, (file, index) order; `empty` coexists with schema FAILs (§3.5 pinned reading) | — | `test:` |
-| f | — | Implement the four non-coverage checks | e | `feat:` |
-| g | — | Failing tests — `coverage`: integrated-REQ reachability (pinned query, G10); zero entries → WARN naming the REQ; missing `docs/collateral/` → flag every integrated REQ, no crash; sorted by REQ id | — | `test:` |
-| h | — | Implement coverage | g | `feat:` |
-| i | — | Closeout: flip statuses, close #32/#33 with audit comments, update plans, push | — | `docs:` |
+| b | `DD-0006b.plan` | Skeletons: `collateral_checks.py` — `entry_edges`, `resolve_evidence`, five check classes, `register_collateral_checks`; signatures per DD, `NotImplementedError` bodies | c (via b) | `feat:` — DONE `d9c85d7` |
+| c | — | Failing tests — edges: `entry_supports` from `tags` REQ members; `entry_evidence` from `evidence` paths (anchor stripped); malformed-id entries skipped; UC/slug members ignored; document order | — | `test:` — DONE `4f10e00` |
+| d | — | Implement `entry_edges` | c | `feat:` — DONE `21801fe` |
+| e | — | Failing tests — `schema`/`evidence`/`tag-resolve`/`empty` checks: exact 3-bit texts, `path:line`, (file, index) order; `empty` coexists with schema FAILs (§3.5 pinned reading) | — | `test:` — DONE `1d5b5fc` |
+| f | — | Implement the four non-coverage checks | e | `feat:` — DONE `7f7d090` |
+| g | — | Failing tests — `coverage`: integrated-REQ reachability (pinned query, G10); zero entries → WARN naming the REQ; missing `docs/collateral/` → flag every integrated REQ, no crash; sorted by REQ id | — | `test:` — DONE `0926b80` |
+| h | — | Implement coverage | g | `feat:` — DONE `6b702f5` |
+| i | — | Closeout: flip statuses, close #32/#33 with audit comments, update plans, push when safe | — | `docs:` — DONE (this commit) |
 
 Order: b → c → d → e → f → g → h → i. One commit per slice. Per-slice plan
 files materialize as needed (DD-0004/DD-0005 precedent: only where
@@ -185,18 +185,48 @@ slices pin their fixture geometry in the issue comments instead).
   parallel-session commits (`ca0f195`, `46b821f`, REQ-0003/OW-06) sit BELOW
   them on main, so pushing would publish theirs (prohibited); their next
   push publishes ours (established pattern). Re-check before any push.
+- 2026-12-22: **slice e done** — `1d5b5fc`: 20 red tests (schema verbatim +
+  loc-split + `loc=None` defensive row via `_schema_finding`; evidence
+  exact WARN incl. empty-value + anchor-only; tag-resolve exact FAIL per
+  member in tag order + degraded-REQ-absent; empty exact WARN + sorted glob
+  + malformed-coexistence; registration five-ids + duplicate crash;
+  determinism). 28 collected: 8 green (edges) + 20 behavioural reds, 0
+  collection errors.
+- 2026-12-22: **slice f done** — `7f7d090`: `resolve_evidence` (strip at
+  first `#`, empty → False, join to root), `_schema_finding` (rpartition at
+  last `:`, `loc=None` → `path=""`/`line=None`), schema/evidence/tag-resolve/
+  empty `run()` bodies, `register_collateral_checks` (all five; coverage's
+  run stays stub until h). 28/28 green; ruff/mypy/check_specs clean.
+- 2026-12-22: **slice g done** — `0926b80`: 6 red coverage tests using the
+  DD §8 fixture shape (fake `TraceSource` via `graph.build(ws,
+  trace_sources=[fake])`; `_integrated_chain` writes REQ/DD/HLD artifacts +
+  one code file; `dd_fulfills_req` excluded per the approved reviewer flag).
+  Rows: covered → none; uncovered → exact WARN (REQ artifact path, line=None);
+  missing dir → every integrated REQ; no code files → vacuous pass; dangling
+  REQ mention excluded; sorted by REQ id. 34 collected: 28 green + 6 reds.
+- 2026-12-22: **slice h done** — `6b702f5`: coverage `run()` implemented
+  (`_INTEGRATED_CHAIN_TYPES` constant; id→path map from `all_artifacts`;
+  reachable per `ctx.code.files()` seed; grammar + membership filter;
+  covered from tag sets; `sorted(integrated - covered)`). 34/34 green;
+  ruff/mypy/check_specs clean; full-suite reds 54 — all parallel-session
+  (DD-0003i checks + DD-0004h CLI stubs), zero attributable to this tree.
+- 2026-12-22: **slice i (closeout)** — index status flipped to done; #32/#33
+  closed with audit comments; `REQ-0002.plan` DD-0006 row → done. Push
+  still held: local branch interleaves parallel-session commits
+  (`46b821f`/`ca0f195`/`fad8fce`/`8043e7a`) BELOW ours — pushing would
+  publish theirs (prohibited); their next push publishes ours.
 
 ## Next move
 
-1. Execute slice e: failing tests — `schema`/`evidence`/`tag-resolve`/
-   `empty` checks (exact 3-bit texts, `path:line`, load order; `empty`
-   coexists with schema FAILs).
-2. Then f (implement the four non-coverage checks + resolver + register),
-   g → h (coverage), i closeout (flip statuses, close #32/#33 with audit
-   comments, update `REQ-0002.plan`, push when safe).
-3. After DD-0006 execution: `docs/DD-0007.md` (REQ-0002.plan Order — the
-   resolver is pinned + approved, so DD-0007 may be written once DD-0006's
-   resolver lands in code; the resolver pin itself is approved). Note:
-   parallel-session commit `46b821f` ("OW-06 ruling — 11 deferred HLD §5
-   rows dispositioned") may bear on DD-0007's scope — read it before
-   writing the DD-0007 doc.
+1. DD-0006 tree is DONE. Next phase per `REQ-0002.plan` Order: write
+   `docs/DD-0007.md` (pack + `dod pack`) against the LANDED resolver —
+   `resolve_evidence` is real code now (`7f7d090`), so the gap-first
+   precondition holds. Read `46b821f` ("OW-06 ruling — 11 deferred HLD §5
+   rows dispositioned") before writing: it may bear on DD-0007's scope.
+2. DD-0007 drill: doc → #30-style review issue → tests/impl pair (G9: the
+   reserved pair is #34/#35) → `DD-0007a–i.plan` tree after doc signoff.
+   Its CLI slice (`dod pack`) is HARD-gated on DD-0004 slice i and honors
+   DD-0004 §2's `audit_pack(ws, path) -> int` dispatch contract (G5).
+3. When the parallel session next pushes, our commits publish with theirs —
+   re-check `git log origin/main..HEAD` at that point; no action needed
+   from us beyond verification.
