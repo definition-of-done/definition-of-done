@@ -59,6 +59,17 @@ _COL_ID = re.compile(r"COL-\d{4}")
 # all rejected - they are not REQ members and yield no support edge.
 _REQ_ID = re.compile(r"REQ-\d{4}")
 
+# Why a named constant: the integrated-chain edge set is the pinned query
+# (DD §4, ruling G10) — one place, so the coverage check and any future
+# reader of "what counts as integrated" cannot drift apart. Plain language:
+# these three edge types are the code->DD, DD->HLD, and HLD->REQ legs of
+# HLD-0001 §3.1's edges 4/5/7, read child->parent. dd_fulfills_req is
+# EXCLUDED on purpose: a DD tracing a REQ directly (no HLD) does not count
+# as integration — the reviewer flag, approved as written 2026-12-21 (#30).
+_INTEGRATED_CHAIN_TYPES = frozenset(
+    {"code_implements_dd", "dd_details_hld", "hld_fulfills_req"}
+)
+
 
 # Trace: DD-0006 §2
 def entry_edges(entries: list[Entry]) -> list[Edge]:
@@ -320,7 +331,61 @@ class DodCollateralCoverage:
 
     def run(self, ctx: GateContext) -> CheckResult:
         """One WARN per uncovered integrated REQ, sorted by id (DD §3.4)."""
-        raise NotImplementedError("DD-0006h: DodCollateralCoverage.run (DD-0006 §3)")
+        # Why the id->path map AND the id set from one walk: the pinned
+        # query (DD §4) keeps integrated ids that are fully REQ-shaped AND
+        # present in the REQ-id set (drops dangling mentions), and every
+        # finding's path is the REQ artifact's own path (§6).
+        req_paths = {a.id: a.path for a in ctx.ws.all_artifacts() if a.type == "REQ"}
+        # Why per-code-file seeds: "integrated" is HLD-0002 §4's definition —
+        # a REQ reachable from >=1 source file. No code files (the current
+        # DD-0004 CLI state injects no TraceSource) -> no seeds -> integrated
+        # is empty -> vacuous pass; that wiring is DD-0004's call site
+        # (recorded, not blocked).
+        integrated: set[str] = set()
+        for code_file in ctx.code.files():
+            integrated |= ctx.graph.reachable(
+                str(code_file), direction="out", types=set(_INTEGRATED_CHAIN_TYPES)
+            )
+        integrated = {i for i in integrated if _REQ_ID.fullmatch(i) and i in req_paths}
+        # Why covered is a direct set computation: entries' tags are the
+        # coverage contract (DD §4), not a graph walk — entry edges seed the
+        # graph for `dod trace`, but this check reads the entries themselves.
+        # Zero entries (including a missing dir, HLD-0002 §8.3) leaves covered
+        # empty, so EVERY integrated REQ is flagged: absence of evidence is a
+        # finding, not a crash.
+        entries, _ = load_collateral(ctx.ws.docs_dir / "collateral")
+        covered: set[str] = set()
+        for entry in entries:
+            tags = entry.fields.get("tags")
+            if isinstance(tags, list):
+                covered |= {
+                    tag
+                    for tag in tags
+                    if isinstance(tag, str) and _REQ_ID.fullmatch(tag)
+                }
+        findings: list[Finding] = []
+        # Why sorted(): set iteration order never leaks into output order
+        # (HLD-0001 §9.2); REQ ids sort lexicographically, which is the
+        # canonical order.
+        for req_id in sorted(integrated - covered):
+            findings.append(
+                Finding(
+                    check=self.id,
+                    severity="WARN",
+                    path=str(req_paths[req_id]),
+                    line=None,
+                    message=(
+                        f"{req_id} has no collateral entries — the feature is "
+                        "integrated but no value signal was captured; add an "
+                        f"entry to {ctx.ws.docs_dir}/collateral/ tagging "
+                        f"{req_id}"
+                    ),
+                    fixable=False,
+                )
+            )
+        return CheckResult(
+            check_id=self.id, stage=self.stage, findings=tuple(findings)
+        )
 
 
 # Trace: DD-0006 §3
