@@ -33,6 +33,40 @@ then close out issues #19/#20 and record outcomes.
 - Contract-gap rule as in slices e/f: amend the doc first (+ §10 row), then
   code; never touch a green test.
 
+## Decomposition (2026-12-22 — orchestrator, context-economy)
+Slice i as one monolithic task repeats the mega-task failure mode the
+h-plan decomposed twice (2026-12-20). Split into five SEQUENTIAL
+sub-slices, each one commit, each leaving the suite in a known state
+(reds shrink by exactly its checks' count; no new reds):
+- **i1** — FM001/FM002/ID001 bodies (artifact layer; 10 reds → green).
+  Spec notes 1+2 govern. Commit: `feat: implement frontmatter and
+  id-integrity checks (REQ-0001)`.
+- **i2** — COV001–COV004 bodies (graph + specs; 8 reds → green; COV003
+  imports gherkin — its first consumer — so the `gherkin-official>=43`
+  pyproject line lands HERE, per ARCH-0001 v4 §8's approved rationale).
+  Commit: `feat: implement coverage checks (REQ-0001)`.
+- **i3** — TR001/TR002, ORP001, IX001–IX003 bodies (graph + index; 11
+  reds → green; fixable flags per §4; IX001 wording reconciliation —
+  §3's exemplar "re-run with `--fix`" vs §4's exhaustive fixable list —
+  resolves via a human question if genuinely forked, else a §10
+  amendment). Commit: `feat: implement trace, orphan, and index checks
+  (REQ-0001)`.
+- **i4** — TC001 + RL001 bodies (code-scan + roles; 20 reds → green;
+  TC001 check-local def pass per G11, one named severity constant;
+  RL001 two graduated classes + the unpinned glob guard per spec note
+  3). Commit: `feat: implement code-trace and role-manifest checks
+  (REQ-0001)`.
+- **i5** — closeout: register_all() verified (G10), the registry smoke
+  test (this plan's only new test; cites UC-0001/2/3 anchors), full
+  gates, #19/#20 closed with evidence, work states + §10 updated.
+  Commits: `test: registry smoke over the full check suite (REQ-0001)`
+  then `docs: close DD-0003 — record outcomes, close #19/#20 (REQ-0001)`.
+Decision rule (extended from the h-plan): each sub-slice gets ONE bounded
+dispatch with every fact inlined; on failure or restart-orphaning the
+orchestrator implements it directly and records the takeover. Red-count
+arithmetic: 49 → 39 (i1) → 31 (i2) → 20 (i3) → 0 (i4); i5 adds the smoke
+test only.
+
 ## Slice-i spec notes (h1a findings, 2026-12-20 — DD-0003.md §10)
 1. **FM001 body** (`DodFmLoad.run`): consume `ws.problems` AND catch
    `InvalidId` locally per file during your own docs walk (catch ONLY
@@ -55,7 +89,7 @@ then close out issues #19/#20 and record outcomes.
 3. Work-state updates: DD-0003.plan (this tree), REQ-0001.plan (M4 row),
    docs/DD-0003.md §10 if any late amendment.
 
-## DoD
+## DoD (commit lines superseded by the Decomposition note)
 - [ ] `tests/unit/test_checks.py` + `test_gates.py` + `test_codescan.py` all
       green; full suite green; ruff, mypy --strict, check_specs green.
 - [ ] No skips/xfails; #19/#20 closed with evidence.
