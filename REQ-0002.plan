@@ -80,7 +80,7 @@ Decisions (settled — do not relitigate)
 |---|---|---|---|---|---|---|
 | DD-0005 | §2 entry format + schema | `collateral.py`, `collateral_schema.py` | `docs/DD-0005.md` (amended, human-reviewed 2026-12-20) | `DD-0005.plan` + a–i | #23/#24 | in flight (parallel; a–f committed, g–i pending) |
 | DD-0006 | §3 edges + §4 checks (+ §8 errors) | `collateral_checks.py` (G1 ruled) | `docs/DD-0006.md` APPROVED 2026-12-21 (#30) | `DD-0006.plan` index + b (materialized 2026-12-22; slice files as needed) | #32/#33 (G9 amended 2026-12-21) | DONE 2026-12-22 — slices b–i (`d9c85d7`→`6b702f5` + closeout); push held (interleaved parallel commits below ours) |
-| DD-0007 | §5 pack format + `dod pack` | `pack.py` (G2 ruled) + `cli.py` (only after DD-0004-i, G5 ruled) | none — after DD-0006 execution (Order) | none | none — #34/#35 at signoff (G9 amended) | resolver pinned (DD-0006 §5, approved 2026-12-21) |
+| DD-0007 | §5 pack format + `dod pack` | `pack.py` (G2 ruled) + `cli.py` (only after DD-0004-i, G5 ruled) | none — after DD-0006 execution (Order) | none | none — pair renumbered at signoff (#34 taken by OW-07 planner role, `c2baad3`; G9 amended pair stale) | doc DRAFTED 2026-12-22 (`docs/DD-0007.md`) — pending Stage-4 signoff (#30 batch); resolver is real code (`7f7d090`); OW-06 (`46b821f`) read — DD-0003 check-catalog scope, pack scope unaffected |
 
 ## Contract gaps (ALL ruled 2026-12-20 — see Rulings; docs + slice trees may proceed)
 
@@ -155,7 +155,7 @@ DD-0007 (pack + `dod pack`; test anchor UC-0005 S4):
 | f | Implement audit | `feat:` |
 | g | Failing tests — CLI: `dod pack <file>` exit codes + §9.3 messages | `test:` |
 | h | Implement CLI wiring — ONLY after DD-0004 slice i (G5); replaces the exit-2 placeholder | `feat:` |
-| i | Closeout: flip statuses, close #34/#35, update plans, push | `docs:` |
+| i | Closeout: flip statuses, close the tests/impl pair (RENUMBERED at signoff — #34 taken by OW-07 planner role `c2baad3`; G9's #34/#35 stale), update plans, push | `docs:` |
 
 Order: DD-0006 doc → human review → DD-0006 issues + slice tree → DD-0006
 execution (soft-gated: DD-0003 slice i + DD-0005 slices g–h landed; re-check
@@ -207,6 +207,18 @@ Completed
   audit comments. Push held: local branch interleaves parallel-session
   commits (`46b821f`/`ca0f195`/`fad8fce`/`8043e7a`) BELOW ours — pushing
   would publish theirs; their next push publishes ours.
+- DD-0007 doc drafted 2026-12-22 (`docs/DD-0007.md`, DRAFT — pending
+  Stage-4 signoff, #30 batch): `pack.py` per G2; `audit_pack(ws, path)
+  -> int` (Workspace type proposed — flag 6); receipt-zone parse pinned
+  against the HLD's own example (flag 1); staleness resolves the ENTRY's
+  evidence field (flags 4/8 proposed); section rules not audited (flag
+  5); CLI slice h hard-gated on DD-0004-i per G5. Prereqs verified
+  before writing: OW-06 ruling (`46b821f`) read — it dispositioned the
+  11 deferred HLD-0001 §5 CHECK rows (DD-0003's catalog), NOT
+  HLD-0002 §5's pack scope; DD-0004 pack-pointer amendment (`68865f0` +
+  `3feab96`, ruling #30) landed — marker "pack audit lands with DD-0007",
+  dispatch contract honored. G9 pair mapping STALE: #34 taken by OW-07
+  planner role (`c2baad3`) — pair renumbered at signoff.
 
 Active (parallel sessions — NOT this plan's to execute)
 - DD-0005 slices g–i (#23/#24); working tree held `tests/unit/test_collateral_schema.py`.
@@ -216,7 +228,10 @@ Active (parallel sessions — NOT this plan's to execute)
   local commit `71e013f` unpushed at plan time.
 
 Blocked
-- (none — G1–G9 ruled 2026-12-20; execution unblocked.)
+- DD-0007 execution is gated on the human's Stage-4 signoff of
+  `docs/DD-0007.md` (#30 batch, G9) — 8 reviewer flags stand proposed
+  (doc §6); nothing executes before that ruling. Its CLI slice (h) is
+  additionally hard-gated on DD-0004 slice i (G5).
 
 Next Move
 1. ~~Human rules on G1–G5, G8, G9~~ DONE 2026-12-20 — all as recommended;
@@ -227,14 +242,15 @@ Next Move
 3. ~~Materialize `DD-0006a–i.plan`…~~ DONE 2026-12-22. ~~Execute per the
    tree~~ DONE 2026-12-22 — slices b–i complete (see Work state above);
    #32/#33 closed with audit comments.
-4. Write `docs/DD-0007.md` (Order section; resolver is real code now —
-   `7f7d090`; read parallel-session commit `46b821f` ("OW-06 ruling — 11
-   deferred HLD §5 rows dispositioned") FIRST — it may bear on DD-0007's
-   scope). Same drill: doc → #30-style review issue → on signoff create
-   #34/#35 (G9 amended) + materialize `DD-0007a–i.plan` tree. Its CLI
-   slice (`dod pack`) is HARD-gated on DD-0004 slice i and honors
-   DD-0004 §2's `audit_pack(ws, path) -> int` (G5); DD-0007 slice h
-   replaces the `cli.py` stub.
+4. ~~Write `docs/DD-0007.md`…~~ DONE 2026-12-22 (draft; prereqs verified —
+   OW-06 read, pack-pointer amendment landed, resolver real). Next: post
+   the review request on #30 (batch issue, still open) naming the 8
+   reviewer flags (doc §6). On signoff: create the tests/impl pair with
+   the NEXT FREE numbers (#34 taken by OW-07 — G9 mapping stale) +
+   materialize the `DD-0007a–i.plan` tree. Its CLI slice (`dod pack`) is
+   HARD-gated on DD-0004 slice i and honors DD-0004 §1/§8's
+   `audit_pack(ws, path) -> int` (G5); DD-0007 slice h replaces the
+   `cli.py` stub + amends the interim refusal test test-first.
 5. Never stage parallel-session files; re-check `git status` +
    `git log origin/main..HEAD` before every commit/push.
 
