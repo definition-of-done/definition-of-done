@@ -64,10 +64,18 @@ section (slice g) is green. Replace the slice-d
    `coverage(req_id)` / DD-0002 §1 `reachable`), render per DD-0002 §3;
    `TraceNotFound` → exit 2 with the DD-0002 §3 exact text; orphan/missing →
    exit 1 (G2); `--json` → the DD-0002 §3 JSON shape (keys sorted).
-   **Gap for human (carried from slice g):** plain `dod trace` (no
-   `--require`) output shape is pinned nowhere — until the human pins it, the
-   handler implements ONLY the pinned `--require`/TraceNotFound surface; the
-   unpinned case is recorded in work state, not invented.
+   Plain `dod trace` (no `--require`): shape PINNED 2026-12-18 (`190c938`;
+   DD-0004 §8 record + HLD §3.3/§4, human approved as-is): forward trace
+   forest rooted at every discovered REQ, sorted by REQ id; one node per
+   line `ID (kind)`, 2-space indent per level, siblings sorted by id; a node
+   already printed under an earlier REQ shows `ID (see <req-id>)`;
+   `unattached:` tail; isolated nodes JSON-only; `--json` =
+   `{schema_version: 1, nodes, edges, orphans}`, keys sorted. Exit per the
+   §4 row (G15's §4-wins reading): 0 = no forward orphans; 1 = orphan/missing
+   in the forest; 2 = env. The "gap for human" note that stood here was
+   OBSOLETE (the pin predates dispatch) — and the rendering tests do not
+   exist yet (g shipped dispatch-only): a g-extension test-first increment
+   lands BEFORE this slice (h never writes tests — DoD).
 4. **`cmd_pack(args, ws) -> int` (G4):** exit 2 with the §9.3 refusal message
    ("pack audit lands with DD-0006" + next step) until DD-0006 exists —
    honest refusal, never fake success.
@@ -137,3 +145,21 @@ section (slice g) is green. Replace the slice-d
   (DD-0003i ahead of the parallel session's h1a `5c4d76f` /
   decomposition `ad12dc9`); G12 hand-off not landed. h dispatch waits
   for those landings.
+- 2026-12-22: pre-dispatch audit — TWO corrections + one re-measure.
+  (1) Step 3's "gap for human" on plain `dod trace` was OBSOLETE: the shape
+  was pinned 2026-12-18 (`190c938`; DD-0004 §8 + HLD §3.3/§4). Step 3
+  rewritten to the pinned contract (forest; `ID (kind)`; `(see <req-id>)`;
+  `unattached:` tail; isolated nodes JSON-only; sorted-keys
+  `{schema_version, nodes, edges, orphans}`; exit 0/1/2 by orphans per
+  G15's §4-wins reading). (2) Consequence found: the pinned rendering has
+  NO committed tests — g shipped dispatch-only (its gap note 5). h never
+  writes tests (DoD), so a g-extension test-first increment (declared reds
+  on the DD-0004h stub, mirroring the e-extension precedent) lands BEFORE
+  this slice. (3) register_all placement: §1's pin STANDS as written —
+  register_all runs in main's path before dispatch for ALL commands
+  (init/version/pack included); harmless registry population, and the
+  stub-raise window is exactly why this slice is gated on DD-0003i. No
+  deviation, no contract change — do not special-case. Gate status
+  re-measured 2026-12-22: register_all still a stub; G12 hand-off not
+  landed; parallel session on DD-0003 h1a findings (`54239f5`) + REQ-0002
+  numbering fix (`20e9e36`).

@@ -167,3 +167,12 @@ goldens on fixture workspaces. Tests only; green comes with slice h.
   clean for data; this slice's combined-stream WS001 tests stay green
   under the ruling). Recorded in DD-0004 §8 + gaps table; pins ride
   DD-0004h.plan.
+- 2026-12-22: gap note 5 disposition CORRECTED — the full plain-trace
+  rendering tests do NOT ride h (h never writes tests; its DoD forbids
+  test edits). They ride a g-extension test-first increment (queued behind
+  this record), against the pinned shape (DD-0004 §8 + HLD §3.3/§4: forest
+  rooted at every REQ; `ID (kind)`; 2-space indent; siblings sorted by id;
+  `(see <req-id>)` back-refs; `unattached:` tail; isolated nodes JSON-only;
+  `{schema_version: 1, nodes, edges, orphans}` sorted keys; exit 0/1/2 by
+  orphans per G15). h.plan step 3's obsolete "gap for human" note fixed
+  the same day.

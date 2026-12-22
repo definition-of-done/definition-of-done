@@ -254,6 +254,16 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   DD-0003 h1a red suite landed `5c4d76f`, further decomposition
   `ad12dc9`; DD-0003i ahead). Next: h dispatch when their landings
   allow.
+- 2026-12-22: pre-h audit found h.plan step 3 carrying an OBSOLETE
+  "gap for human" on plain `dod trace` (the shape was pinned 2026-12-18,
+  `190c938`; §8 + HLD §3.3/§4) — fixed. Consequence: the pinned rendering
+  has NO committed tests (g shipped dispatch-only) → a g-extension
+  test-first increment lands before h (h never writes tests; mirrors the
+  e-extension precedent). register_all placement confirmed: §1's pin stands
+  as written (all commands, main's path, before dispatch; harmless once
+  DD-0003i lands — the gate covers the stub window). Gate re-measured:
+  register_all stub + G12 unlanded; parallel on h1a findings (`54239f5`) /
+  REQ-0002 numbering (`20e9e36`). Next: g-extension → h (gated) → i.
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
@@ -268,9 +278,11 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    309/32). ~~e-extension~~ — done 2026-12-21 (`636a85b`; +9 reds, G13/G14
    pinned). ~~f~~ — done 2026-12-21 (`65fc205`; 27/27 report green).
    ~~g's gap notes 1+2~~ — ruled 2026-12-21 (G15: `--require` trigger →
-   HLD §4 wins; G16: WS001 → stderr). Next: h — still gated on the G12
-   hand-off + register_all (their DD-0003i — h1a red suite landed
-   `5c4d76f`, further decomposition `ad12dc9`), then i closeout
+   HLD §4 wins; G16: WS001 → stderr). Next: g-extension (plain-trace
+   rendering test-first increment — the 2026-12-18-pinned shape has no
+   committed tests; h never writes tests), then h — still gated on the
+   G12 hand-off + register_all (their DD-0003i; h1a findings `54239f5` /
+   `20e9e36` landed), then i closeout
    (push step re-measures — origin/main already carries this tree's
    commits).
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
