@@ -264,6 +264,17 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   DD-0003i lands — the gate covers the stub window). Gate re-measured:
   register_all stub + G12 unlanded; parallel on h1a findings (`54239f5`) /
   REQ-0002 numbering (`20e9e36`). Next: g-extension → h (gated) → i.
+- 2026-12-22: g-extension done — `fad8fce`: 7 declared reds for the
+  pinned plain-trace surface (`test_cli.py` +328/0; suite 361/57 →
+  361/64; parallel session's collateral red suites pushed the suite to
+  72 failed by record time — accounted, not chased). Five gap notes in
+  the test section-3 banner: 1-3 (layout cosmetics + JSON element
+  shapes) → f-precedent disposition pending the human batch; 4-5
+  (isolated-vs-orphan exit reading — tests pin it; mid-chain break —
+  unpinned) → human rulings requested before h dispatch. h gate
+  unchanged: register_all stub + G12 unlanded (parallel on REQ-0002
+  collateral + REQ-0003 trees). Next: h-surface question batch → h
+  dispatch when their landings allow.
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
@@ -278,11 +289,11 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    309/32). ~~e-extension~~ — done 2026-12-21 (`636a85b`; +9 reds, G13/G14
    pinned). ~~f~~ — done 2026-12-21 (`65fc205`; 27/27 report green).
    ~~g's gap notes 1+2~~ — ruled 2026-12-21 (G15: `--require` trigger →
-   HLD §4 wins; G16: WS001 → stderr). Next: g-extension (plain-trace
-   rendering test-first increment — the 2026-12-18-pinned shape has no
-   committed tests; h never writes tests), then h — still gated on the
-   G12 hand-off + register_all (their DD-0003i; h1a findings `54239f5` /
-   `20e9e36` landed), then i closeout
+   HLD §4 wins; G16: WS001 → stderr). ~~g-extension~~ — done 2026-12-22
+   (`fad8fce`; 7 plain-trace rendering reds). Next: h-surface gap batch
+   (g-extension notes 4-5 + layout/JSON disposition), then h — still
+   gated on the G12 hand-off + register_all (their DD-0003i; parallel
+   now on REQ-0002 collateral + REQ-0003 trees), then i closeout
    (push step re-measures — origin/main already carries this tree's
    commits).
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:

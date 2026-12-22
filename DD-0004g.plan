@@ -176,3 +176,27 @@ goldens on fixture workspaces. Tests only; green comes with slice h.
   `{schema_version: 1, nodes, edges, orphans}` sorted keys; exit 0/1/2 by
   orphans per G15). h.plan step 3's obsolete "gap for human" note fixed
   the same day.
+- 2026-12-22: g-extension executed — `fad8fce`: +328 lines appended to
+  `test_cli.py` (byte-identical, numstat 328/0): 7 declared reds pinning
+  the 2026-12-18-pinned plain-trace surface (forest rooted at each REQ,
+  sorted siblings, `ID (kind)` + 2-space indent, `(see <req-id>)`
+  back-refs, `unattached:` tail, forward orphan → exit 1, isolated nodes
+  JSON-only + text-absent, sorted-keys `{schema_version: 1, nodes, edges,
+  orphans}`). All 7 red via the DD-0004h cmd_trace stub; no registry
+  dependency; suite 361/57 → 361/64. Kind spelling = uppercase graph
+  vocabulary (REQ/UC/HLD/DD/SPEC per DD-0002 §1 EDGE_TYPES) — recorded
+  reading, not a gap. FIVE gap notes in the section-3 banner: (1) blank
+  lines / separators between trees + empty-tail header unpinned →
+  structural subsequence assertions; (2) `unattached:` entry grammar
+  unpinned → header + id-substring assertions; (3) JSON nodes/edges/
+  orphans element shapes unpinned → top-level-key-set + schema +
+  sorted-serialization assertions; (4) isolated-vs-orphan exit reading
+  pinned IN the tests (isolated = cites nothing, JSON-only, exit-neutral;
+  orphan = dangling parent citation → exit 1) — flip point for tests 6-7
+  if the human intended otherwise; (5) mid-chain break (parent exists but
+  hangs below no REQ) unpinned → no fixture built; h needs a ruling.
+  Dispositions: 1-3 → slice-f precedent (h chooses minimally, records)
+  unless the human pins them; 4-5 → h-surface rulings requested in a
+  batch (gated-wait window). Scoped + full ruff green at landing (the
+  parallel session's transient F401s in test_checks.py had cleared);
+  mypy 18 files green; check_specs green.
