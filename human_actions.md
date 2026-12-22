@@ -8,7 +8,7 @@ the agent records it. This file is kept current; delete rows as they land.
 | --- | --- | --- | --- |
 | 2 | Run the remaining 4 market-validation conversations — **1 done** (steve, 3/5 signals; see `market-surveys/steve survey`) | [issue #7](https://github.com/definition-of-done/definition-of-done/issues/7) | Before Stage 5 investment |
 | 3 | Signoff at every later stage gate | Each stage issue | Recurring |
-| 5 | Disposition the 11 deferred HLD §5 check rows (§8; brief: OW-06 in `OUTSTANDING-WORK.plan`) | `DD-0003.plan` "Deferred steps" table | Before DD-0006/7 scoping + closeout |
+
 | 6 | Close the AR003 loader channel gap — `InvalidId` propagates through `Workspace.all_artifacts()` instead of being recorded in `problems` (the walk catches only sibling `InvalidArtifact`); DD-0003's FM001 catches it locally as defense-in-depth, but the surfacing channel belongs to DD-0001/DD-0002 | `src/dod/collection.py` walk catch site; `src/dod/errors.py` (`InvalidId`) | Non-blocking — FM001 workaround lands at slice i; fix belongs to the DD-0001/DD-0002 owner |
 
 ---
@@ -111,14 +111,16 @@ stable public surface from first release; slice g (`e9708a4`) and h1a's red
 suite (`5c4d76f`) already pin five of them — the ruling confirms, never
 changes, landed tests. Nothing pending on this item.
 
-## 8. 11 deferred HLD §5 check rows — disposition (DD-0003)
+## 8. 11 deferred HLD §5 check rows — DISPOSITIONED (2026-12-22)
 
-`DD-0003.plan`'s "Deferred steps" table lists 11 HLD-0001 §5 check rows that
-DD-0003 §3 does not implement, each unowned ("Unowned — flagged to human" or
-"Near-miss — flagged"). Leaving a row silently unowned violates the G1-b rule.
-
-**Ask:** for each row, pick (a) an owning future DD or (b) explicit deferral
-past v0 with a one-line reason. **Deadline:** before DD-0006/7 scoping (OW-13)
-and closeout (OW-16) — the backlog must be honest at Stage 8. Recorded in the
-plan's Deferred table (owner column). Decision brief: OW-06 in
-`OUTSTANDING-WORK.plan`.
+You ruled on all 11 rows — approved as proposed (human ruling 2026-12-22;
+OW-06): 5 scheduled as DD-0003 extensions (batch 1 post-v0: `dod.spec.tags` +
+`dod.spec.coverage`, prereq scenario enumeration; batch 2: `dod.code.orphans`,
+`dod.test.trace`, `dod.test.orphan`), 2 closed as subsumed (`dod.code.trace` ←
+TC001+TR001; `dod.schema.legacy` ← FM002/DD-0001 §4), 4 deferred past v0
+(`dod.req.structure`, `dod.req.status`, `dod.design.sections`,
+`dod.docs.resolve`). Full dispositions with reasons are in `DD-0003.plan`'s
+Deferred steps table (G1-b satisfied — no row silently unowned); `docs/DD-0003.md`
+§10 carries the ruling bullet + updated table. One observation flagged for the
+OW-16 closeout: §2.2 field rules for UC/HLD/DD beyond `id` have no HLD §5 row.
+Nothing pending on this item.

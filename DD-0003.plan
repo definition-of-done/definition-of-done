@@ -151,20 +151,31 @@ REQ side; `dod.spec.parse` ← COV003, runtime per G2-c; `dod.design.hld-per-req
 and `dod.design.dd-per-hld` ← COV004; `dod.uc.trace` ← an instance of the
 graph-wide dangling-edge check, mapping-table note).
 
+2026-12-22 (OW-06): human ruling dispositioned every row — 5 scheduled,
+2 closed as subsumed, 4 deferred past v0 (source: product owner, in session).
+
 | HLD §5 row | Stage | Sev | Disposition |
 |---|---|---|---|
-| `dod.req.structure` | 0 | F | Unowned — flagged to human (no DD names it) |
-| `dod.req.status` | 0 | W | Unowned — flagged to human |
-| `dod.spec.tags` | 3 | F | Unowned — flagged: needs scenario-level tag reading; DD-0002's `all_specs()` is header-level only |
-| `dod.spec.coverage` | 3 | F | Near-miss of §3 COV002 (scenario-tag coverage ≠ UC-has-spec-file) — flagged |
-| `dod.design.sections` | 4 | F | Unowned — flagged to human |
-| `dod.code.trace` | 6 | F | Near-miss of §3 TC001 (file-level ≥1 trace ≠ def-level per public def) — flagged |
-| `dod.code.orphans` | 6 | W | Unowned — flagged: reverse detection needs DD↔code edge data |
-| `dod.test.trace` | 5 | F | Unowned — flagged to human |
-| `dod.test.orphan` | 5 | W | Unowned — flagged to human |
-| `dod.docs.resolve` | 8 | W | Unowned — flagged to human |
-| `dod.schema.legacy` | — | W | Near-miss of FM0xx (legacy bold-header detection) — flagged |
+| `dod.req.structure` | 0 | F | Deferred past v0 — human ruling 2026-12-22 (OW-06): fuzzy prose-section detection; stage-0 gate is human signoff. Future home if adopted: a DD-0003 extension. |
+| `dod.req.status` | 0 | W | Deferred past v0 — human ruling 2026-12-22 (OW-06): §2.2 field rules beyond `id` (load-time AR002) are unowned today; stage-0 is a human gate. Future home: a DD-0003 extension. |
+| `dod.spec.tags` | 3 | F | Scheduled — DD-0003 extension, batch 1 (post-v0) — human ruling 2026-12-22 (OW-06). Prereq: scenario-level enumeration (DD-0002 extension, or reuse COV003's runtime parse path per G2-c — implementer's choice at slice time). |
+| `dod.spec.coverage` | 3 | F | Scheduled — with `dod.spec.tags`, batch 1 — human ruling 2026-12-22 (OW-06): one parse pass yields both. Near-miss of §3 COV002 stands (scenario-tag coverage ≠ UC-has-spec-file). |
+| `dod.design.sections` | 4 | F | Deferred past v0 — human ruling 2026-12-22 (OW-06): "non-empty Interfaces-equivalent" is fuzzy prose detection; stage-4 gate is peer review. |
+| `dod.code.trace` | 6 | F | Closed — subsumed by §3 TC001 (`dod.code.trace-public`, def-level) + TR001 (`dod.trace.dangling`, resolves clause) — human ruling 2026-12-22 (OW-06); §10 mapping note. Residual (private-only files) carries no AGENTS trace obligation. Precedent: `dod.uc.trace` ← dangling instance. |
+| `dod.code.orphans` | 6 | W | Scheduled — DD-0003 extension, batch 2 — human ruling 2026-12-22 (OW-06): reverse graph query over shipped codescan + DD-0002 §3.3 query surface. |
+| `dod.test.trace` | 5 | F | Scheduled — DD-0003 extension, batch 2 — human ruling 2026-12-22 (OW-06). Note: no CLI group for stage 5 (G10's closed table) → runs via `all` only. |
+| `dod.test.orphan` | 5 | W | Scheduled — with `dod.test.trace`, batch 2 — human ruling 2026-12-22 (OW-06). |
+| `dod.docs.resolve` | 8 | W | Deferred past v0 — human ruling 2026-12-22 (OW-06): citation extraction from changelog/README is new machinery; stage-8 gate is the docs agent; no CLI group for stage 8 (`all` only). |
+| `dod.schema.legacy` | — | W | Closed — subsumed by FM002 (`dod.fm.degraded`) — human ruling 2026-12-22 (OW-06); §10 mapping note. Legacy bold-header artifacts are degraded artifacts (DD-0001 §4); FM002's WARN net is a strict superset. Implementation path: DD-0001 §4 (specified, deferred with check layer) + slice i. |
 | `dod.collateral.*` | 7 | — | DD-0005/6/7 (registered through this framework, specified there) |
+
+Observations recorded with the 2026-12-22 ruling (not decision items):
+- §2.2 completeness: field rules for UC/HLD/DD beyond `id` (status/priority
+  enums, DD's "exactly one `hld`") have no HLD §5 row at all — flagged for
+  OW-16 closeout honesty; expanding §5 is out of OW-06 scope.
+- Group coverage: stages 1/5/8/— have no CLI group name (G10's closed seven);
+  role checks and any future test/docs/schema rows run via `all` only.
+  G10 stands as ruled; noted, not reopened.
 
 ## Binding API summary (as amended by slice a)
 - `gates/__init__.py`: `SEVERITY_RANK`; `Finding` (frozen: check, severity,
@@ -371,6 +382,20 @@ graph-wide dangling-edge check, mapping-table note).
   slice i — implement the bodies per `DD-0003i.plan` (incl. its spec notes:
   FM001 ws.problems + local InvalidId catch; ID001 collision-only; RL001 glob
   guard unpinned) + reconcile the IX001 fixable wording flagged in the h-plan.
+- 2026-12-22 (OW-06 executed — ruling recorded): human owner approved the
+  11-row disposition brief as proposed (ruling 2026-12-22, in session):
+  5 scheduled as DD-0003 extensions (batch 1 post-v0: `dod.spec.tags` +
+  `dod.spec.coverage`, prereq scenario enumeration; batch 2:
+  `dod.code.orphans`, `dod.test.trace`, `dod.test.orphan`), 2 closed as
+  subsumed (`dod.code.trace` ← TC001+TR001; `dod.schema.legacy` ← FM002,
+  implementation path DD-0001 §4 + slice i), 4 deferred past v0
+  (`dod.req.structure`, `dod.req.status`, `dod.design.sections`,
+  `dod.docs.resolve`). Deferred table Disposition column filled (G1-b
+  satisfied — no row silently unowned); §10 table + ruling bullet in
+  `docs/DD-0003.md`; `human_actions.md` row 5 retired, §8 DISPOSITIONED.
+  Slice impact: none — batches are post-v0; closures need no new code
+  (FM002's run() lands at slice i as planned). Observation flagged for
+  OW-16: §2.2 field rules for UC/HLD/DD beyond `id` have no §5 row.
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment

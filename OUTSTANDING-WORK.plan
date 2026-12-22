@@ -719,9 +719,20 @@ OW-13's REQ-0002 chain becomes the next campaign.
   OW-22 scope extended to capture REQ-0003's FRs (gated on Stage 0 signoff per
   REQ-0002 FR-2); OW-07 given a numbering note (role catalog → REQ-0004, not
   the now-taken REQ-0003). No OW step executed.
+- 2026-12-22 (OW-06 executed — ruling recorded): human owner approved the
+  disposition brief as proposed (ruling 2026-12-22, in session): 5 scheduled
+  as DD-0003 extensions (batch 1 post-v0: `dod.spec.tags` + `dod.spec.coverage`,
+  prereq scenario enumeration; batch 2: `dod.code.orphans`, `dod.test.trace`,
+  `dod.test.orphan`), 2 closed as subsumed (`dod.code.trace` ← TC001+TR001;
+  `dod.schema.legacy` ← FM002/DD-0001 §4), 4 deferred past v0
+  (`dod.req.structure`, `dod.req.status`, `dod.design.sections`,
+  `dod.docs.resolve`). Recorded in `DD-0003.plan`'s Deferred table (Disposition
+  column, G1-b satisfied) + work state, `docs/DD-0003.md` §10 ruling bullet +
+  updated mirror table, `human_actions.md` row 5 retired + §8 DISPOSITIONED.
+  Observation flagged for OW-16: §2.2 field rules for UC/HLD/DD beyond `id`
+  have no HLD §5 row at all.
 
 ## Next move
 
-1. OW-06 disposition table next (soft deadline: OW-13/OW-16) — the 11
-   deferred HLD §5 rows each need an owner or an explicit deferral.
-2. OW-07/OW-08/OW-09 briefs before closeout (OW-16).
+1. OW-07/OW-08/OW-09 briefs before closeout (OW-16); carry the §2.2
+   completeness observation into the OW-16 closeout brief.
