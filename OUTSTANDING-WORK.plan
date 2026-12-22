@@ -731,6 +731,13 @@ OW-13's REQ-0002 chain becomes the next campaign.
   updated mirror table, `human_actions.md` row 5 retired + §8 DISPOSITIONED.
   Observation flagged for OW-16: §2.2 field rules for UC/HLD/DD beyond `id`
   have no HLD §5 row at all.
+- 2026-12-22 (OW-24 executed — Stage 0 approved): owner approved REQ-0003 Stage 0
+  (signoff pappes, 2026-12-22). `docs/REQ-0003.md` status flipped to approved,
+  `stage: stage-0` added (owner direction); Stage 0 gate boxes checked — GitHub
+  issue creation pending, filed via the OW-24 flow-down chain. Flow-down chain
+  unblocked: Stage 1 command-surface decision (opencode skills vs new `dod`
+  subcommands vs both) under active analysis — pros/cons being prepared for the
+  owner.
 
 ## Next move
 
