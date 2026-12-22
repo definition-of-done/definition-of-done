@@ -155,7 +155,9 @@ def test_flag_outside_table_is_usage_error_and_runs_nothing(
 # the WS001 test below cites, test_workspace.py's mapping precedent).
 #
 # Red state (declared, tests-first): `cmd_check`/`cmd_trace`/`cmd_pack`
-# are slice-d stubs raising `NotImplementedError("DD-0004h: ...")` — every
+# are slice-d stubs raising `NotImplementedError` (cmd_check/cmd_trace:
+# "DD-0004h: ..."; cmd_pack: "DD-0006: ..." — stale attribution per
+# ruling #30) — every
 # behavioural test (WS001 rendering, TraceNotFound, trace exit codes,
 # BrokenPipe, pack refusal, unknown-stage rejection) goes red through
 # those stubs or their assertion paths; green arrives with slice h. The
@@ -742,33 +744,38 @@ def test_json_flag_on_commands_without_it_is_usage_error(
 
 
 # Trace: DD-0004 §1 (G4)
-def test_pack_refuses_until_dd0006_lands(
+def test_pack_refuses_until_dd0007_lands(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """`dod pack <file>` exits 2 with the §9.3 refusal message until
-    DD-0006 exists — honest refusal, never fake success (G4; DD-0004
-    §1: "returns exit 2 with a §9.3 message ('pack audit lands with
-    DD-0006' + next step) until DD-0006 exists").
+    """`dod pack <file>` exits 2 with the §9.3 refusal message until the
+    pack audit lands — honest refusal, never fake success (G4; DD-0004
+    §1, amended 2026-12-22 per ruling #30: the marker is "pack audit
+    lands with DD-0007" + next step; the §8 amendment record — ruling
+    #30 in DD-0006.md §9 — rules DD-0007 owns the audit and the
+    `audit_pack(ws, path) -> int` contract).
 
     Why marker-substring assertion: the plan pins the message by marker
     ("asserted by marker substrings per house style"); the next-step
-    wording beyond the marker is pinned nowhere, so it is NOT asserted
-    (recorded as a gap for human, never invented).
+    wording beyond the marker is unpinned, so it is NOT asserted
+    (f-precedent: h picks minimal and records; never invented).
 
     Why a workspace fixture + a real file: §1's discovery runs once per
     command, so pack must find a workspace to refuse IN; the file exists
     so the refusal cannot be confused with HLD §4's "2 bad path" row
-    (unpinned interaction — the refusal is unconditional until DD-0006).
+    (unpinned interaction — the refusal is unconditional until DD-0007).
 
     Red state: cmd_pack is a stub raising `NotImplementedError("DD-0006:
-    ...")` — declared red; h lands the §9.3 refusal text."""
+    cmd_pack (DD-0004 §1, G4)")` — a stale-attribution declared stub
+    (ruling #30 moved the audit to DD-0007); the stub's message text is
+    NOT asserted, so the test stays behaviourally red through it, and h
+    replaces the stub body with the amended §9.3 refusal."""
     ws = _make_workspace(tmp_path)
     _write(ws, "collateral.md", "# Collateral pack\n")
     code = main(["pack", str(ws / "collateral.md"), "--cwd", str(ws)])
     captured = capsys.readouterr()
 
     assert code == 2
-    assert "pack audit lands with DD-0006" in captured.out + captured.err
+    assert "pack audit lands with DD-0007" in captured.out + captured.err
 
 
 # ---- section 3 — plain `dod trace` rendering (DD-0004 g-extension) ----
