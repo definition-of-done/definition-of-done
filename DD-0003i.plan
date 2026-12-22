@@ -90,6 +90,22 @@ use docs/ARCHITECTURE.md. (2) parallel session committed `requires-python
 tree cleanliness immediately before its pathspec commit (parallel WIP in that
 file would ride along).
 
+### i2 — DONE 2026-12-23 (`76dde93`)
+Dispatch #9 succeeded: `76dde93` — checks.py +164/−15 (six COV bodies) +
+pyproject.toml (+9/−3: `gherkin-official>=43` landed — COV003's first
+consumer, ARCHITECTURE.md §8/§13 rationale in the comment; pre-commit
+pyproject guard verified clean). 8 reds → green (39 → 31 failed / 37
+passed — exact arithmetic; orchestrator independently re-verified all
+gates; reds = test_checks 31 + parallel test_cli 15, attributed). Design:
+format-only graph checks (covered/covering sets from `edges()`, dangling
+incoming edges still count as coverage — TR001 owns dangling truth),
+COV002 id↔filename pairing with root-relative message paths, COV003
+sole-oracle gherkin parse (CompositeParserException → FAIL; zero
+`feature.children` → empty-feature FAIL with §3's pinned fix text;
+py.typed shipped — no mypy ignores needed). All findings fixable=False
+(§4). Next: i3 (TR/ORP/IX bodies + the IX001 fixable-wording
+reconciliation).
+
 ## Slice-i spec notes (h1a findings, 2026-12-20 — DD-0003.md §10)
 1. **FM001 body** (`DodFmLoad.run`): consume `ws.problems` AND catch
    `InvalidId` locally per file during your own docs walk (catch ONLY

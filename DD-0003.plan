@@ -390,6 +390,13 @@ Observations recorded with the 2026-12-22 ruling (not decision items):
   execution log carries the record + two coordination notes (ARCH rename;
   pyproject shared-file caution for i2). Next: i2 (COV001–004 bodies + the
   gherkin-official>=43 pyproject line — COV003's first consumer).
+- 2026-12-23 (i2 DONE — dispatch #9): `76dde93` — six COV bodies +
+  `gherkin-official>=43` in pyproject.toml (first runtime dep, ARCH v4
+  rationale in comment); 8 reds → green (31 failed / 37 passed, exact
+  arithmetic; gates independently re-verified; reds = test_checks 31 +
+  parallel test_cli 15, attributed). gherkin ships py.typed — mypy strict
+  clean with zero ignores. Next: i3 (TR/ORP/IX + IX001 wording
+  reconciliation per the h-plan flag).
 - 2026-12-22 (OW-06 executed — ruling recorded): human owner approved the
   11-row disposition brief as proposed (ruling 2026-12-22, in session):
   5 scheduled as DD-0003 extensions (batch 1 post-v0: `dod.spec.tags` +
