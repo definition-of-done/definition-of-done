@@ -35,14 +35,21 @@ from dod.gates.checks import (
     DodDesignHldPerReq,
     DodFmDegraded,
     DodFmLoad,
+    DodGraphOrphan,
     DodIdIntegrity,
+    DodIndexDrift,
+    DodIndexExpected,
+    DodIndexSentinel,
     DodRoleManifest,
     DodRoleSchema,
     DodSpecFilePerUc,
     DodSpecParse,
+    DodTraceDangling,
+    DodTraceSelfEdge,
     DodUcCoverage,
     DodUcNoReq,
 )
+from dod.index import sync_index
 from dod.trace import TraceGraph
 
 
@@ -378,7 +385,10 @@ def test_role_no_roles_dir_has_no_findings(tmp_path: Path) -> None:
     assert DodRoleManifest().run(ctx).findings == ()
 
 
-def _h1_ctx(tmp_path: Path, *, build: bool = True) -> GateContext:
+def _h1_ctx(
+    tmp_path: Path, *, build: bool = True,
+    ignore: tuple[str, ...] = (), fix: bool = False,
+) -> GateContext:
     """A GateContext whose Workspace scans real artifacts under tmp_path/docs.
 
     Why separate from _ctx: the h1a checks (FM001/FM002/ID001) read the
@@ -387,13 +397,18 @@ def _h1_ctx(tmp_path: Path, *, build: bool = True) -> GateContext:
     (DD-0003 §1's shape); build=False skips it for fixtures the build would
     reject before any check runs, so the finding can only come from the check
     — never from the fixture (DD-0003 §5's crash channel is not the contract).
+
+    ignore/fix extend for h2: ORP001's exclusions consume
+    ctx.code.ignore (G12 single reader); IX002's WARN trigger is
+    RunOptions.fix (§3).
     """
     ws = Workspace(tmp_path)
     graph = TraceGraph()
     if build:
         graph.build(ws)
     return GateContext(ws=ws, graph=graph, specs=ws.all_specs(),
-                       code=CodeIndex(), options=RunOptions())
+                       code=CodeIndex(ignore=ignore),
+                       options=RunOptions(fix=fix))
 
 
 # ------------------------------------------------- h1a pins: FM001/FM002/ID001 id/severity/stage (§3)
@@ -750,3 +765,208 @@ def test_design_dd_per_hld_missing_dd_is_one_fail(tmp_path: Path) -> None:
     assert finding.path.endswith("HLD-0001.md")
     assert "HLD-0001" in finding.message
     assert finding.fixable is False
+
+
+# ------------------------------------------------- h2 pins: TR/ORP/IX id/severity/stage (§3)
+
+
+def test_trace_dangling_pins_id_severity_stage() -> None:
+    # Why: §3 pins dod.trace.dangling (TR001) at every stage (stage None),
+    # FAIL — a trace that resolves to nothing is a lie (ARCH §4.2).
+    assert DodTraceDangling.id == "dod.trace.dangling"
+    assert DodTraceDangling.severity == "FAIL"
+    assert DodTraceDangling.stage is None
+
+
+def test_trace_self_edge_pins_id_severity_stage() -> None:
+    # Why: §3 pins dod.trace.self-edge (TR002) at every stage, WARN.
+    assert DodTraceSelfEdge.id == "dod.trace.self-edge"
+    assert DodTraceSelfEdge.severity == "WARN"
+    assert DodTraceSelfEdge.stage is None
+
+
+def test_graph_orphan_pins_id_severity_stage() -> None:
+    # Why: §3 pins dod.graph.orphan (ORP001) at every stage — §3 names no
+    # stage, so it runs at all of them — WARN.
+    assert DodGraphOrphan.id == "dod.graph.orphan"
+    assert DodGraphOrphan.severity == "WARN"
+    assert DodGraphOrphan.stage is None
+
+
+def test_index_sentinel_pins_id_severity_stage() -> None:
+    # Why: §3 pins dod.index.sentinel (IX001) at stage 8, FAIL.
+    assert DodIndexSentinel.id == "dod.index.sentinel"
+    assert DodIndexSentinel.severity == "FAIL"
+    assert DodIndexSentinel.stage == 8
+
+
+def test_index_expected_pins_id_severity_stage() -> None:
+    # Why: §3 pins dod.index.expected (IX002) at stage 8, WARN.
+    assert DodIndexExpected.id == "dod.index.expected"
+    assert DodIndexExpected.severity == "WARN"
+    assert DodIndexExpected.stage == 8
+
+
+def test_index_drift_pins_id_severity_stage() -> None:
+    # Why: §3 pins dod.index.drift (IX003) at stage 8, FAIL.
+    assert DodIndexDrift.id == "dod.index.drift"
+    assert DodIndexDrift.severity == "FAIL"
+    assert DodIndexDrift.stage == 8
+
+
+# --- slice h2: trace, orphan, and index checks (TR001/2, ORP001, IX001-3) ---
+
+# Why verbatim sentinels: DD-0002 §2 pins the two sentinel lines as the
+# public file format; index.py's own comment says the tests hold the same
+# strings and read them from the file, never from the module's private
+# constants — fixtures write them literally.
+_IDX_BEGIN = "<!-- dod:index:begin -->"
+_IDX_END = "<!-- dod:index:end -->"
+
+
+def test_trace_dangling_unresolved_target_is_one_fail(tmp_path: Path) -> None:
+    # Why: §3 TR001 — a front-matter target with no node stays a dangling
+    # edge (kept, never dropped); DD-0003 FORMATS it as one FAIL naming the
+    # citing file and the unresolved id (§9.3), never re-detecting (G6).
+    _write(tmp_path / "docs" / "UC-0001.md",
+           "---\nid: UC-0001\nreq: REQ-9999\n---\nbody text\n")
+    result = DodTraceDangling().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.trace.dangling"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("UC-0001.md")
+    assert "REQ-9999" in finding.message
+    # Why: dangling is never fixable — --fix cannot invent the missing
+    # target; it may only reformat (§4: fixes never change semantics).
+    assert finding.fixable is False
+
+
+def test_trace_self_edge_citation_is_one_warn(tmp_path: Path) -> None:
+    # Why: §3 TR002 — a body-prose citation of the artifact's own id is
+    # dropped at build and recorded as (path, line, id); the check surfaces
+    # one WARN naming file + line for the human who must delete or correct
+    # the mention. Line 4: three front-matter lines precede the body, and
+    # the citation is the body's first line. Not fixable (§4's list is
+    # exhaustive: IX003, degraded front matter, missing index).
+    _write(tmp_path / "docs" / "UC-0001.md",
+           "---\nid: UC-0001\n---\nThis spec mentions UC-0001 again.\n")
+    result = DodTraceSelfEdge().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.trace.self-edge"
+    assert finding.severity == "WARN"
+    assert finding.path.endswith("UC-0001.md")
+    assert finding.line == 4
+    assert "UC-0001" in finding.message
+    assert finding.fixable is False
+
+
+def test_graph_orphan_unconnected_node_is_one_warn(tmp_path: Path) -> None:
+    # Why: §3 ORP001 — a node with zero edges of any type is an orphan:
+    # one WARN. UC-0002 carries no req: field and nothing cites it.
+    _write(tmp_path / "docs" / "UC-0002.md",
+           "---\nid: UC-0002\n---\nbody text\n")
+    result = DodGraphOrphan().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.graph.orphan"
+    assert finding.severity == "WARN"
+    assert finding.path.endswith("UC-0002.md")
+    assert "UC-0002" in finding.message
+    assert finding.fixable is False
+
+
+def test_graph_orphan_ignore_exclusion_has_no_findings(tmp_path: Path) -> None:
+    # Why: §3 ORP001 — exclusions consume ctx.code.ignore (G12 single
+    # reader, never a re-read of .dodignore): a node whose path matches an
+    # ignore pattern never orphans, even with zero edges.
+    _write(tmp_path / "docs" / "REQ-0009.md",
+           "---\nid: REQ-0009\n---\nbody text\n")
+    ctx = _h1_ctx(tmp_path, ignore=("docs/REQ-0009.md",))
+    assert DodGraphOrphan().run(ctx).findings == ()
+
+
+def test_graph_orphan_full_chain_has_no_findings(tmp_path: Path) -> None:
+    # Why: §3 ORP001 — the full chain connects every node (uc_covers_req,
+    # hld_fulfills_req, dd_details_hld); no orphans remain in any kind.
+    _write(tmp_path / "docs" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
+    _write(tmp_path / "docs" / "UC-0001.md",
+           "---\nid: UC-0001\nreq: REQ-0001\n---\nbody text\n")
+    _write(tmp_path / "docs" / "HLD-0001.md",
+           "---\nid: HLD-0001\nreq: REQ-0001\n---\nbody text\n")
+    _write(tmp_path / "docs" / "DD-0001.md",
+           "---\nid: DD-0001\nhld: HLD-0001\n---\nbody text\n")
+    assert DodGraphOrphan().run(_h1_ctx(tmp_path)).findings == ()
+
+
+def test_index_sentinel_unpaired_is_one_fail(tmp_path: Path) -> None:
+    # Why: §3 IX001 — begin without end: index_state 'unpaired', one FAIL
+    # carrying §3's exemplar wording ("index block start without end
+    # marker"). Not fixable: §4's fixable list is exhaustive (IX003,
+    # degraded front matter, missing index).
+    _write(tmp_path / "docs" / "index.md", f"{_IDX_BEGIN}\nbroken, no end\n")
+    result = DodIndexSentinel().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.index.sentinel"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("index.md")
+    assert "end marker" in finding.message
+    assert finding.fixable is False
+
+
+def test_index_sentinel_synced_is_none(tmp_path: Path) -> None:
+    # Why: §3 IX001 — a paired block (as sync_index writes it) is 'ok':
+    # no sentinel findings.
+    _write(tmp_path / "docs" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
+    ctx = _h1_ctx(tmp_path)
+    sync_index(ctx.ws, ctx.graph)
+    assert DodIndexSentinel().run(ctx).findings == ()
+
+
+def test_index_expected_plain_check_passes(tmp_path: Path) -> None:
+    # Why: §3 IX002 — a missing index only WARNs when --fix was requested
+    # (the "existing index is expected" trigger has no RunOptions surface
+    # today); a plain check passes.
+    assert DodIndexExpected().run(_h1_ctx(tmp_path)).findings == ()
+
+
+def test_index_expected_missing_under_fix_is_one_warn(tmp_path: Path) -> None:
+    # Why: §3 IX002 + §4 — with --fix requested, a missing index WARNs and
+    # is fixable: §4's fixable list includes "missing index (create)".
+    ctx = _h1_ctx(tmp_path, fix=True)
+    result = DodIndexExpected().run(ctx)
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.index.expected"
+    assert finding.severity == "WARN"
+    assert finding.path.endswith("index.md")
+    assert "index.md" in finding.message
+    assert finding.fixable is True
+
+
+def test_index_drift_wrong_table_is_one_fail(tmp_path: Path) -> None:
+    # Why: §3 IX003 — paired sentinels whose table content differs from
+    # render_table(graph) byte-for-byte: one FAIL. Fixable: §4 lists IX003
+    # (rewrite table). The wrong table needs no REQ rows to be wrong —
+    # any interior text that is not render_table's output drifts.
+    _write(tmp_path / "docs" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
+    _write(tmp_path / "docs" / "index.md",
+           f"{_IDX_BEGIN}\n| WRONG | table |\n{_IDX_END}\n")
+    result = DodIndexDrift().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.index.drift"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("index.md")
+    assert finding.fixable is True
+
+
+def test_index_drift_synced_is_none(tmp_path: Path) -> None:
+    # Why: §3 IX003 — the table sync_index just wrote matches
+    # render_table(graph) byte-for-byte: no drift.
+    _write(tmp_path / "docs" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
+    ctx = _h1_ctx(tmp_path)
+    sync_index(ctx.ws, ctx.graph)
+    assert DodIndexDrift().run(ctx).findings == ()
