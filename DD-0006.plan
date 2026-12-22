@@ -218,15 +218,19 @@ slices pin their fixture geometry in the issue comments instead).
 
 ## Next move
 
-1. DD-0006 tree is DONE. Next phase per `REQ-0002.plan` Order: write
-   `docs/DD-0007.md` (pack + `dod pack`) against the LANDED resolver —
-   `resolve_evidence` is real code now (`7f7d090`), so the gap-first
-   precondition holds. Read `46b821f` ("OW-06 ruling — 11 deferred HLD §5
-   rows dispositioned") before writing: it may bear on DD-0007's scope.
-2. DD-0007 drill: doc → #30-style review issue → tests/impl pair (G9: the
-   reserved pair is #34/#35) → `DD-0007a–i.plan` tree after doc signoff.
-   Its CLI slice (`dod pack`) is HARD-gated on DD-0004 slice i and honors
-   DD-0004 §2's `audit_pack(ws, path) -> int` dispatch contract (G5).
+1. DD-0006 tree is DONE and closed (#32/#33 closed with audit comments;
+   index status flipped). The handoff phase it pointed at has happened:
+   `docs/DD-0007.md` drafted 2026-12-22 (`e4bca61`) after reading
+   `46b821f` (OW-06 — DD-0003 check-catalog scope, pack scope unaffected)
+   and the DD-0004 pack-pointer amendment (`68865f0` + `3feab96`, ruling
+   #30). Review request posted on #30 (batch issue) with the doc's 8
+   reviewer flags.
+2. DD-0007 execution is BLOCKED on the human's Stage-4 signoff (#30).
+   On signoff: create the tests/impl pair with the NEXT FREE numbers
+   (G9's #34/#35 stale — #34 taken by the OW-07 planner-role ruling
+   `c2baad3`), materialize the `DD-0007a–i.plan` tree. Its CLI slice
+   (`dod pack`, slice h) is HARD-gated on DD-0004 slice i and honors
+   DD-0004 §1/§8's `audit_pack(ws, path) -> int` dispatch contract (G5).
 3. When the parallel session next pushes, our commits publish with theirs —
    re-check `git log origin/main..HEAD` at that point; no action needed
    from us beyond verification.
