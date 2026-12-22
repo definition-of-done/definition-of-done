@@ -362,6 +362,15 @@ graph-wide dangling-edge check, mapping-table note).
   review" flag (slice a work state) is resolved. No slice impact: g landed
   (`e9708a4`), h1a's red suite (`5c4d76f`) confirms the approved names;
   h1b/i inherit them as canonical. OW-10's name gate closed.
+- 2026-12-22 (h2 DONE — orchestrator takeover; SLICE H COMPLETE): `81c029a`
+  — test_checks.py +222/−2 (17 tests: 6 pins green, 11 behavioural red, all
+  NIE-traced; 49 failed / 19 passed, 0 skips; gates green; reds = test_checks
+  49 + parallel test_cli 8, attributed). `_h1_ctx` extended (ignore/fix,
+  backward-compatible). h-plan closed (status done, DoD checked). Full red
+  suite now covers all 18 check classes (part 1 + h1a + h1b + h2). Next:
+  slice i — implement the bodies per `DD-0003i.plan` (incl. its spec notes:
+  FM001 ws.problems + local InvalidId catch; ID001 collision-only; RL001 glob
+  guard unpinned) + reconcile the IX001 fixable wording flagged in the h-plan.
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
@@ -376,8 +385,9 @@ graph-wide dangling-edge check, mapping-table note).
    checks.py constants settled `b958fc6`. Graduated ruling 2026-12-20
    recorded (§3 two-class split + §10 bullet + mapping row). ~~g~~ DONE
    `e9708a4` (glob-class omitted per human ruling; §3/§10 amended).
-   Next:
-   slice h → i.
+   ~~slice h~~ DONE (`5c4d76f` + `466349c` + `81c029a`; h-plan
+   closed).
+   Next: slice i.
    DD-0002's index landed (`77d8ca9`) — slice h's precondition met; nothing
    else re-check needed before i.
 3. The `gherkin-official` dep lands in pyproject at slice i — ARCH signoff DONE

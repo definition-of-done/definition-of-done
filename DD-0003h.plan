@@ -2,7 +2,7 @@
 id: DD-0003h
 kind: dd
 title: "DD-0003h — Failing tests: workspace and graph checks"
-status: planned
+status: done
 ---
 
 # DD-0003h — Failing tests: `src/dod/gates/checks.py` part 2 (issue #19)
@@ -74,6 +74,25 @@ DodUcCoverage 2, DodUcNoReq 1, DodSpecFilePerUc 2, DodSpecParse 1,
 DodDesignHldPerReq 1, DodDesignDdPerHld 1. Imports extended with the 6 COV
 classes + pytest/gherkin (ruff-clean). **h1 complete (h1a + h1b).**
 
+### h2 — DONE 2026-12-22 (`81c029a`)
+Orchestrator takeover landed `81c029a` (test_checks.py +222/−2, one file):
+17 new tests — 6 id/severity/stage pins green (TR001 FAIL/None, TR002
+WARN/None, ORP001 WARN/None, IX001 FAIL/8, IX002 WARN/8, IX003 FAIL/8),
+11 behavioural red, every red a `NotImplementedError` at a `run()` call
+site (verified: 49 failed / 19 passed, 0 skips, NIE-only across all 49;
+red distribution TR001 1, TR002 1, ORP001 3, IX001 2, IX002 2, IX003 2 +
+prior 38). `_h1_ctx` extended with backward-compatible `ignore`/`fix`
+params (ORP001 exclusion + IX002 --fix trigger fixtures); sentinel strings
+held verbatim per DD-0002 §2 (public file format — never imported from the
+private constants). Fixable flags per §4: IX003 True, IX002-under-fix
+True, everything else False. Slice-i reconciliation flags: IX001 asserted
+fixable=False (§4's list is exhaustive) while §3's exemplar says "re-run
+with `--fix`" — reconcile at slice i (amend §3 wording or implement
+unpaired repair); IX002's "existing index is expected" trigger has no
+RunOptions surface today — fix-triggered WARN only. Gates green (ruff /
+mypy 17 files / collect / specs). **Slice h complete: the full red suite
+covers all 18 check classes.**
+
 ## Preconditions (verify before starting; record in work state)
 - Slice a landed — codes/severities are pinned by the G1 mapping table (FM001/2
   and ID001 severities are proposals there; tests follow the amended contract,
@@ -137,10 +156,10 @@ classes + pytest/gherkin (ruff-clean). **h1 complete (h1a + h1b).**
   findings are never fixable (§4: the tool cannot invent intent).
 
 ## DoD (per sub-slice; commit lines superseded by the Decomposition note)
-- [ ] Suite red for the right reason (stub `run()` bodies); no import errors,
+- [x] Suite red for the right reason (stub `run()` bodies); no import errors,
       nothing skipped.
-- [ ] ruff, mypy, check_specs green; no regressions.
-- [ ] h1a commit `test: red suite for frontmatter and id-integrity checks
+- [x] ruff, mypy, check_specs green; no regressions.
+- [x] h1a commit `test: red suite for frontmatter and id-integrity checks
       (REQ-0001)`; h1b commit `test: red suite for coverage checks
       (REQ-0001)`; h2 commit `test: red suite for trace, orphan, and index
       checks (REQ-0001)` (strictly sequential).
