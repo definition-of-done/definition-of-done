@@ -769,3 +769,331 @@ def test_pack_refuses_until_dd0006_lands(
 
     assert code == 2
     assert "pack audit lands with DD-0006" in captured.out + captured.err
+
+
+# ---- section 3 — plain `dod trace` rendering (DD-0004 g-extension) ----
+#
+# Why this section: the plain-trace shape was pinned and human-approved
+# as-is 2026-12-18 (`190c938`; HLD-0001 §3.3/§4 + DD-0004 §8's record), but
+# slice g shipped its plain-trace coverage DISPATCH-ONLY (g's gap note 5 —
+# the rendering "waits on a human pin"; the pin landed, the tests never
+# did). Slice h never writes tests (its DoD), so this test-first increment
+# lands BEFORE h implements — the e-extension precedent; DD-0004.plan's
+# work state (2026-12-22) queues exactly this. Pinned here, every assertion
+# tracing to a contract line: the forward trace forest rooted at every
+# discovered REQ, trees sorted by REQ id (§3.3); `ID (kind)` node lines,
+# 2-space indent per level, siblings sorted by id (§3.3); `ID (see <req-id>)`
+# back-references with no duplicated subtrees (§3.3); the `unattached:` tail
+# listing forward orphans and naming each missing parent (§3.3); isolated
+# nodes JSON-only and exit-neutral (§3.3); exit 0/1/2 by orphans (§4 row +
+# G15's §4-wins reading: exit 1 = orphan/missing, exit 2 = env); `--json` =
+# {schema_version: 1, nodes, edges, orphans} with sorted keys (§3.3 +
+# DD-0004 §8's record + §1).
+#
+# Red state (declared, tests-first): every test dispatches the REAL
+# `dod trace` against a fixture workspace, so each fails behaviourally on
+# the slice-d stub's `NotImplementedError("DD-0004h: cmd_trace (DD-0004 §1)")`
+# raised inside `main` — red via the stub, never a collection error, never a
+# fixture error (the fixtures reuse section 2's builders: `_make_workspace`,
+# `_write`, `_md`, `_resolved_trace_tree`). Green arrives with slice h.
+#
+# Scope note: trace builds over DD-0002 §1's read-only graph API only — none
+# of these tests touch the gate registry or `register_all` (a stub until
+# DD-0003i; h's plan step 3 keeps trace off it entirely).
+#
+# Gaps for human (declared, never invented — the fixtures stay off all of
+# them): (1) blank lines / separators between trees, and whether an EMPTY
+# orphan tail prints its header, are pinned nowhere — the forest assertions
+# below are ordered subsequences of the exact pinned lines, never
+# full-output equality; (2) the `unattached:` entry grammar (how an orphan
+# and its missing parent share a line) is unpinned — asserted as the
+# `unattached:` header plus the id substrings §3.3 names ("lists the forward
+# orphans … naming each missing parent"); (3) the element shape inside the
+# JSON `nodes`/`edges`/`orphans` arrays is unpinned (DD-0004 §8 freezes the
+# top-level keys only) — asserted as key set + schema_version + sortedness +
+# array-ness, with the isolated node pinned as an id substring; (4) a
+# zero-edge (isolated) node read against §3.3's forward-orphan definition
+# ("nodes missing a required parent edge") is textually ambiguous — but
+# §3.3's isolated-node carve-out ("never affect the exit code") and DD-0002
+# §1's orphan definition ("zero edges of any type") support the reading
+# pinned here: a forward orphan cites a parent that is MISSING (a dangling
+# edge), an isolated node cites nothing and is JSON-only/exit-neutral; the
+# isolated-node tests below pin that reading; (5) a mid-chain break (an edge
+# whose target exists but hangs below no REQ) has no missing parent to name —
+# §3.3 does not say whether such a node joins the tail; no fixture builds
+# one.
+
+
+# Trace: HLD-0001 §3.3
+def _assert_lines_in_order(rendered: str, expected: list[str]) -> None:
+    """Assert *expected*'s exact lines appear in *rendered* in order.
+
+    Why a subsequence and not full-output equality: §3.3 pins the node line
+    (`ID (kind)`), the 2-space indent per level, the sibling and tree
+    ordering, and the `unattached:` tail — but it pins nothing about blank
+    lines, separators, or an empty tail's header (gap note 1 above).
+    Equality would pin those unpinned details; the subsequence pins exactly
+    what the contract pins.
+    """
+    lines = rendered.splitlines()
+    cursor = 0
+    for line in expected:
+        assert line in lines, f"expected forest line {line!r} never rendered"
+        cursor = lines.index(line, cursor) + 1
+
+
+# Trace: DD-0004 §1 (G2), HLD-0001 §3.3/§4
+def test_plain_trace_renders_forest_rooted_at_req_with_sorted_siblings(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Plain `dod trace` on the resolved fixture renders one tree per REQ:
+    the REQ root, then its UC children as `ID (kind)` lines at 2-space
+    indent, siblings sorted by id — and exits 0 (§4's trace row: "0 no
+    forward orphans (subtree resolves)"; §3.3: "Exit 0 = no forward
+    orphans").
+
+    Why extend `_resolved_trace_tree` with UC-0002: one child cannot
+    observe sibling sorting; two UCs under the same REQ pin "siblings sorted
+    by id" (§3.3) — UC-0001 renders before UC-0002.
+
+    Red state: the cmd_trace stub raises before rendering — declared red; h
+    lands the forest.
+    """
+    ws = _resolved_trace_tree(tmp_path)
+    _write(
+        ws, ".dod/docs/UC-0002.md",
+        _md("UC-0002", {"req": "REQ-0001"}, "body text\n"),
+    )
+
+    code = main(["trace", "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert code == 0
+    _assert_lines_in_order(
+        captured.out,
+        ["REQ-0001 (REQ)", "  UC-0001 (UC)", "  UC-0002 (UC)"],
+    )
+
+
+# Trace: HLD-0001 §3.3/§4
+def test_plain_trace_one_tree_per_req_ordered_by_req_id(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Multiple REQs render one tree each, trees ordered by REQ id (§3.3:
+    "rooted at every discovered REQ, sorted by REQ id: one tree per REQ"),
+    all resolving → exit 0 (§4 row).
+
+    Why three REQs with one UC each: the ordering pin is only meaningful
+    with more than one tree, and each UC's exclusive parent edge
+    (`req: REQ-000N`) keeps every node in exactly one tree — no
+    back-reference can mask a mis-ordered root.
+
+    Red state: stub — declared red.
+    """
+    _make_workspace(tmp_path)
+    for n in ("0001", "0002", "0003"):
+        _write(tmp_path, f".dod/docs/REQ-{n}.md", _md(f"REQ-{n}", {}, "body text\n"))
+        _write(
+            tmp_path, f".dod/docs/UC-{n}.md",
+            _md(f"UC-{n}", {"req": f"REQ-{n}"}, "body text\n"),
+        )
+
+    code = main(["trace", "--cwd", str(tmp_path)])
+    captured = capsys.readouterr()
+
+    assert code == 0
+    _assert_lines_in_order(
+        captured.out,
+        [
+            "REQ-0001 (REQ)",
+            "  UC-0001 (UC)",
+            "REQ-0002 (REQ)",
+            "  UC-0002 (UC)",
+            "REQ-0003 (REQ)",
+            "  UC-0003 (UC)",
+        ],
+    )
+
+
+# Trace: HLD-0001 §3.3
+def test_plain_trace_shared_node_back_reference_no_duplicated_subtree(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A node already printed under an earlier REQ shows `ID (see <req-id>)`
+    on its later tree (§3.3, format verbatim), and its subtree is NOT
+    re-rendered ("no duplicated subtrees"): SPEC-0001 — UC-0001's only
+    child — renders exactly once in the whole output, under the first tree.
+    Every edge resolves (two prose uc_covers_req edges + one
+    spec_implements_uc edge) → exit 0 (§4 row).
+
+    Why the fixture shape: UC-0001 carries NO `req:` field — its two parent
+    edges come from its body prose citing both REQs (DD-0002 §1: prose
+    citations are legality-filtered, UC → REQ is legal), so the node truly
+    sits under two trees and the second occurrence is the pinned
+    back-reference. SPEC-0001 (`# id:`/`# uc:` header per DD-0002 §2) gives
+    the shared node a child — what makes "no duplicated subtrees"
+    observable at all.
+
+    Red state: stub — declared red.
+    """
+    _make_workspace(tmp_path)
+    _write(tmp_path, ".dod/docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
+    _write(tmp_path, ".dod/docs/REQ-0002.md", _md("REQ-0002", {}, "body text\n"))
+    _write(
+        tmp_path, ".dod/docs/UC-0001.md",
+        _md("UC-0001", {}, "covers REQ-0001 and REQ-0002\n"),
+    )
+    _write(
+        tmp_path, ".dod/specs/UC-0001.feature",
+        "# ---\n# id: SPEC-0001\n# uc: UC-0001\n# ---\n\nFeature: shared\n",
+    )
+
+    code = main(["trace", "--cwd", str(tmp_path)])
+    captured = capsys.readouterr()
+
+    assert code == 0
+    _assert_lines_in_order(
+        captured.out,
+        [
+            "REQ-0001 (REQ)",
+            "  UC-0001 (UC)",
+            "    SPEC-0001 (SPEC)",
+            "REQ-0002 (REQ)",
+            "  UC-0001 (see REQ-0001)",
+        ],
+    )
+    lines = captured.out.splitlines()
+    assert lines.count("    SPEC-0001 (SPEC)") == 1  # no duplicated subtree
+
+
+# Trace: HLD-0001 §3.3/§4
+def test_plain_trace_unattached_tail_lists_orphan_and_missing_parent(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A UC citing a missing REQ (`req: REQ-9999` — a dangling parent edge,
+    DD-0002 §4: kept and flagged) is a forward orphan: §3.3's tail rule
+    renders it in an `unattached:` section — verbatim header — that "lists
+    the forward orphans above, naming each missing parent", so both the
+    orphan id (UC-0002) and the missing parent (REQ-9999) appear, while the
+    resolvable part of the forest still renders.
+
+    Why substrings and not the entry line: §3.3 pins the `unattached:`
+    header and WHAT the section must name (each missing parent) but not the
+    entry grammar (gap note 2 above) — header + the two ids are the pinned
+    surface; the line shape is h's free choice.
+
+    Red state: stub — declared red. (The exit-1 companion pin lives in the
+    next test — one behavior per test.)
+    """
+    ws = _resolved_trace_tree(tmp_path)
+    _write(
+        ws, ".dod/docs/UC-0002.md",
+        _md("UC-0002", {"req": "REQ-9999"}, "body text\n"),
+    )
+
+    main(["trace", "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert "unattached:" in captured.out
+    assert "UC-0002" in captured.out   # the forward orphan is listed
+    assert "REQ-9999" in captured.out  # its missing parent is named
+    _assert_lines_in_order(
+        captured.out, ["REQ-0001 (REQ)", "  UC-0001 (UC)"]
+    )
+
+
+# Trace: HLD-0001 §4, DD-0004 §1 (G2/G15)
+def test_plain_trace_forward_orphan_exits_1(tmp_path: Path) -> None:
+    """A forward orphan in the forest exits 1: HLD-0001 §4's trace row
+    ("1 orphan/missing") read through G15's §4-wins ruling (exit 1 =
+    orphan/missing; DD-0004 §8). The fixture's defect is a DD whose `hld:`
+    cites a missing HLD-9999 — §3.3's own forward-orphan example ("a DD
+    with no resolvable hld:"), a dangling edge per DD-0002 §4 — alongside a
+    fully resolving REQ→UC chain, so the exit cannot be credited to the
+    resolvable part.
+
+    Why a DD/HLD orphan and not the UC/REQ shape above: the exit rule is
+    kind-agnostic (§3.3: "1 = ≥1 forward orphan"); a second kind proves the
+    trigger is the defect, not the fixture's particular ids.
+
+    Red state: stub — declared red; h returns 1 on forest orphans.
+    """
+    ws = _resolved_trace_tree(tmp_path)
+    _write(
+        ws, ".dod/docs/DD-0001.md",
+        _md("DD-0001", {"hld": "HLD-9999"}, "body text\n"),
+    )
+
+    assert main(["trace", "--cwd", str(ws)]) == 1
+
+
+# Trace: HLD-0001 §3.2/§3.3
+def test_plain_trace_omits_isolated_nodes_from_text(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A UC with no edges at all (no `req:` field, no id cited in its body —
+    §3.2's "a file with no extractable IDs is a node with no edges") is an
+    ISOLATED node: it appears only in `--json` and never affects the exit
+    code (§3.3) — so plain text omits it entirely, and the command still
+    exits 0 (no forward orphans; per the banner's gap note 4 reading, an
+    isolated node is not one).
+
+    Why the assertion is an absence + an exit: both halves of §3.3's
+    isolated-node sentence are pinned ("appear only in --json" / "never
+    affect the exit code"); the resolvable tree still renders around them.
+
+    Red state: stub — declared red.
+    """
+    ws = _resolved_trace_tree(tmp_path)
+    _write(ws, ".dod/docs/UC-0002.md", _md("UC-0002", {}, "body text\n"))
+
+    code = main(["trace", "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert code == 0
+    assert "UC-0002" not in captured.out
+    _assert_lines_in_order(captured.out, ["REQ-0001 (REQ)", "  UC-0001 (UC)"])
+
+
+# Trace: DD-0004 §1/§8, HLD-0001 §3.3
+def test_plain_trace_json_sorted_keys_schema_and_isolated_nodes(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`dod trace --json` emits {"schema_version": 1, "nodes": [...],
+    "edges": [...], "orphans": [...]} — exactly those four top-level keys
+    (DD-0004 §8's record + §1), schema_version frozen at 1, keys SORTED in
+    the serialized text (§3.3 + HLD-0001 §9.2), the three payload keys
+    arrays, and the isolated node present (id substring — the element shape
+    inside nodes/edges/orphans is unpinned, banner gap note 3) — and exits
+    0 (the isolated node never affects the exit; no forward orphans).
+
+    Why parse rather than golden: the top-level shape is the frozen public
+    surface (additive-only), the element shape is not — parsing pins the
+    former exactly and the substring the latter's presence without
+    inventing a schema. G16 puts data on stdout ("stdout stays clean for
+    data"), so the JSON is read from captured.out alone.
+
+    Red state: stub — declared red; h emits the shape.
+    """
+    # Local import: keeps this slice's diff append-only (section 1's import
+    # block stays byte-identical) — the in-test-import precedent is the
+    # `import sys` in the BrokenPipe test above.
+    import json
+
+    ws = _resolved_trace_tree(tmp_path)
+    _write(ws, ".dod/docs/UC-0002.md", _md("UC-0002", {}, "body text\n"))
+
+    code = main(["trace", "--json", "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert code == 0
+    payload = json.loads(captured.out)
+    assert set(payload) == {"schema_version", "nodes", "edges", "orphans"}
+    assert payload["schema_version"] == 1
+    for key in ("nodes", "edges", "orphans"):
+        assert isinstance(payload[key], list)
+    ordered = json.loads(captured.out, object_pairs_hook=lambda pairs: pairs)
+    assert [key for key, _ in ordered] == [
+        "edges", "nodes", "orphans", "schema_version",
+    ]
+    assert "UC-0002" in captured.out  # isolated node: JSON-only surface
