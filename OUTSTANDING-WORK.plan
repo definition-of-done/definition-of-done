@@ -749,9 +749,25 @@ OW-13's REQ-0002 chain becomes the next campaign.
   blocking in-flight stages. Still open on OW-07: the catalog question itself
   (a: new REQ-0004 vs b: extend REQ-0001 — agent recommendation (a) stands,
   unruled) and the fix-loop-role finding (brief finding 2).
+- 2026-12-22 (OW-07 fully ruled — closed): owner ruled the remaining items:
+  (1) catalog route = **(b) extend REQ-0001** — no REQ-0004, the number stays
+  free; the extension requires an explicit Stage-0 gate re-run for the added
+  scope (agent recommendation (a) superseded). (2) Fix-loop role = **include +
+  fix the record** — the Compiler-Triage split's fix-loop agent role (triage +
+  context distillation) enters catalog scope via the REQ-0001 extension, and
+  #12's acceptance criterion 1 is amended to account for it, resolving the
+  unaccounted-role contradiction. (3) Timing: the combined REQ-0001 scope delta
+  (catalog + planner + fix-loop) **rides the deferred flow with #34** until
+  other stages complete. Executed: #12 body amended (fix-loop added to
+  criterion 1; ruling note added; stale `ARCHITECTURE.md` reference fixed to
+  `ARCH-0001.md`, section numbers verified), `ready-for-agent` removed (nothing
+  dispatchable until the delta's Stage-0 re-run is approved), ruling comment
+  posted; #34 linked in Related. OW-07 Done criteria met: decision recorded,
+  issue relabeled/linked; no REQ drafted (route is (b)).
 
 ## Next move
 
-1. OW-07 completion — awaiting owner ruling: catalog a/b + fix-loop role
-   (planner gap done via #34, deferred). OW-08/OW-09 briefs next; carry the
-   §2.2 completeness observation into the OW-16 closeout brief.
+1. OW-08/OW-09 briefs before OW-16 closeout. The OW-16 closeout brief must
+   carry: the §2.2 completeness observation, the role catalog as a tracked
+   deferred extension of REQ-0001 (#12 umbrella, rides #34's deferred flow),
+   and the planner role (#34, deferred).
