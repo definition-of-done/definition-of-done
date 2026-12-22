@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "dod"
 version = "0.0.1"
 description = "Definition of Done — document-driven SDLC toolchain (trace core)"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 # Zero runtime dependencies by design (DD-0001 §1). Tests and tooling are
 # dev extras only. Do not add runtime dependencies without an ARCH note.
 dependencies = []
