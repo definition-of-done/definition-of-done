@@ -67,6 +67,29 @@ orchestrator implements it directly and records the takeover. Red-count
 arithmetic: 49 → 39 (i1) → 31 (i2) → 20 (i3) → 0 (i4); i5 adds the smoke
 test only.
 
+## Execution log
+
+### i1 — DONE 2026-12-23 (`a0ab58c`)
+Dispatch #8 succeeded (first success since h1a): the implementer landed
+`a0ab58c` — checks.py +118/−7, single file, pathspec commit. 10 reds → green
+(49 → 39 failed / 29 passed — exactly the decomposition arithmetic; zero
+skips; orchestrator independently re-verified all gates: ruff / mypy 18
+files / collect / specs green; reds = test_checks 39 + parallel test_cli 15,
+attributed). Design landed per spec notes: FM001 dual channel (ws.problems
+verbatim + local InvalidId walk; InvalidArtifact swallowed, never
+double-counted; all_artifacts() deliberately not called), FM002 fixable WA001
+WARN via all_artifacts(), ID001 three rules (collision = one FAIL per id,
+stem match, 4-digit padding). Deviations recorded: `defect_path` rename
+(mypy strict str/Path shadowing); push carried parallel local commits
+(shared-checkout fast-forward — the commit itself contains only checks.py).
+Coordination notes for later sub-slices: (1) `docs/ARCH-0001.md` renamed to
+`docs/ARCHITECTURE.md` (parallel/human, in flight) — historical ARCH
+references in these plans are section anchors, still valid; new citations
+use docs/ARCHITECTURE.md. (2) parallel session committed `requires-python
+>=3.12` (`84d2dbe`) — slice i2 must re-read pyproject.toml state and verify
+tree cleanliness immediately before its pathspec commit (parallel WIP in that
+file would ride along).
+
 ## Slice-i spec notes (h1a findings, 2026-12-20 — DD-0003.md §10)
 1. **FM001 body** (`DodFmLoad.run`): consume `ws.problems` AND catch
    `InvalidId` locally per file during your own docs walk (catch ONLY

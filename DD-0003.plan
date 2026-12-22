@@ -382,6 +382,14 @@ Observations recorded with the 2026-12-22 ruling (not decision items):
   slice i — implement the bodies per `DD-0003i.plan` (incl. its spec notes:
   FM001 ws.problems + local InvalidId catch; ID001 collision-only; RL001 glob
   guard unpinned) + reconcile the IX001 fixable wording flagged in the h-plan.
+- 2026-12-23 (i1 DONE — dispatch #8, first success since h1a): `a0ab58c` —
+  checks.py +118/−7 (FM001 dual channel, FM002 fixable WA001, ID001 three
+  rules; 10 reds → green: 39 failed / 29 passed, exact decomposition
+  arithmetic; gates green, independently re-verified; mypy now 18 files —
+  parallel collateral_checks.py; test_cli reds 15, attributed). i-plan
+  execution log carries the record + two coordination notes (ARCH rename;
+  pyproject shared-file caution for i2). Next: i2 (COV001–004 bodies + the
+  gherkin-official>=43 pyproject line — COV003's first consumer).
 - 2026-12-22 (OW-06 executed — ruling recorded): human owner approved the
   11-row disposition brief as proposed (ruling 2026-12-22, in session):
   5 scheduled as DD-0003 extensions (batch 1 post-v0: `dod.spec.tags` +
