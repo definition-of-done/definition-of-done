@@ -33,7 +33,7 @@ Next Move
 Relevant Files
 - docs/STD-0001.md: coding standards (binding on all src/ and tests/ code from first Stage-5 commit).
 - docs/HLD-0001.md: §9.3 message standard (normative), §9.1 exit mapping, §4 CLI table, §5 check registry, §1 layout, §10 test workspaces.
-- docs/DD-0001.md … DD-0005.md, docs/HLD-0002.md, docs/ARCH-0001.md: all §9.3-aligned as of d8e6139.
+- docs/DD-0001.md … DD-0005.md, docs/HLD-0002.md, docs/ARCHITECTURE.md: all §9.3-aligned as of d8e6139.
 - human_actions.md: human task list (tracked, current).
 - scripts/check_specs.py: spec gate runner.
 - specs/UC-0001.feature … UC-0006.feature: approved specs, §9.3-consistent.

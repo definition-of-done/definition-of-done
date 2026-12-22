@@ -85,7 +85,7 @@ machine-parseable without a Markdown AST dependency.
 | Artifact | Path | Key fields | Written by |
 | --- | --- | --- | --- |
 | Requirement | `docs/REQ-xxxx.md` | id, status, jtbd, value, non_goals | Product Analyst |
-| Architecture | `docs/ARCH-0001.md` | id, status, boundaries, deps | Architect |
+| Architecture | `docs/ARCHITECTURE.md` | id, status, boundaries, deps | Architect |
 | Use case | `docs/UC-xxxx.md` | id, req (parent), scenarios | Spec Writer |
 | Behavior contract | `specs/UC-xxxx.feature` | Gherkin, 1:1 with UC | Spec Writer |
 | Design | `docs/HLD-xxxx.md`, `docs/DD-xxxx.md` | id, parent (HLD → one REQ; DD → exactly one HLD), interfaces | Architect |

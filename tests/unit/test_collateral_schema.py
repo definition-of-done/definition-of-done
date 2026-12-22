@@ -400,7 +400,7 @@ def test_validate_verified_true_without_evidence_yields_pinned_error() -> None:
     # Why each: §3 — repo-relative path, optionally "#anchor"; both
     # forms satisfy the honesty rule's presence requirement, so
     # verified-true + either is clean.
-    ["docs/ARCH-0001.md", "docs/ARCH-0001.md#5-gates"],
+    ["docs/ARCHITECTURE.md", "docs/ARCHITECTURE.md#5-gates"],
 )
 def test_validate_verified_true_with_evidence_is_clean(evidence: str) -> None:
     errors = validate([_valid({"verified": "true", "evidence": evidence})])
@@ -413,8 +413,8 @@ def test_validate_verified_true_with_evidence_is_clean(evidence: str) -> None:
     # (recorded, not yet checked)"; verified absent defaults to false.
     # No evidence is present, so the honesty rule never fires.
     [
-        {"evidence": "docs/ARCH-0001.md"},
-        {"evidence": "docs/ARCH-0001.md", "verified": "false"},
+        {"evidence": "docs/ARCHITECTURE.md"},
+        {"evidence": "docs/ARCHITECTURE.md", "verified": "false"},
         {"verified": "false"},
     ],
 )
@@ -457,7 +457,7 @@ def test_validate_valid_optional_fields_are_clean() -> None:
                 {
                     "id": "COL-0002",
                     "date": "2026-11-07",
-                    "evidence": "docs/ARCH-0001.md#5-gates",
+                    "evidence": "docs/ARCHITECTURE.md#5-gates",
                     "verified": "true",
                     "supersedes": "COL-0001",
                 }

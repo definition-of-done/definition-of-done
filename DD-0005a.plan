@@ -25,7 +25,7 @@ slice is the natural review point).
 - `docs/DD-0005.md` §1–§8 (the doc being amended).
 - `docs/HLD-0002.md` §2.1/§2.2 (entry format + schema — the governing
   content), §3 (edges), §8 (errors), §9 (DD split).
-- `docs/ARCH-0001.md` §7; `docs/REQ-0002.md` FR-1..4; `docs/UC-0004.md`
+- `docs/ARCHITECTURE.md` §7; `docs/REQ-0002.md` FR-1..4; `docs/UC-0004.md`
   (anchor context only — specs untouched).
 - `docs/DD-0001.md` §1 (subset grammar), §2 (discover); `src/dod/front_matter.py`
   `parse_block` (read-only reference for the G7 wrapper note).

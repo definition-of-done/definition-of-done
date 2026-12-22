@@ -76,7 +76,7 @@ def test_parse_entries_happy_path_returns_entries_in_document_order() -> None:
         "kind: selling-point",  # 11
         "claim: Gate checks run fully offline — no data leaves the machine.",  # 12
         "tags: [REQ-0001, UC-0003]",  # 13
-        "evidence: docs/ARCH-0001.md#5-gates",  # 14
+        "evidence: docs/ARCHITECTURE.md#5-gates",  # 14
         "verified: true",  # 15
         "date: 2026-11-07",  # 16
         "+++",  # 17
@@ -122,7 +122,7 @@ def test_parse_entries_happy_path_returns_entries_in_document_order() -> None:
         "kind": "selling-point",
         "claim": "Gate checks run fully offline — no data leaves the machine.",
         "tags": ["REQ-0001", "UC-0003"],
-        "evidence": "docs/ARCH-0001.md#5-gates",
+        "evidence": "docs/ARCHITECTURE.md#5-gates",
         "verified": "true",
         "date": "2026-11-07",
     }
@@ -337,7 +337,7 @@ def test_parse_entries_ignores_comments_and_blank_lines_in_blocks() -> None:
         (["tags: [REQ-0001, , UC-0003]"], {"tags": ["REQ-0001", "UC-0003"]}),
         (["tags: []"], {"tags": []}),
         (['claim: "fully offline"'], {"claim": "fully offline"}),
-        (["evidence: 'docs/ARCH-0001.md'"], {"evidence": "docs/ARCH-0001.md"}),
+        (["evidence: 'docs/ARCHITECTURE.md'"], {"evidence": "docs/ARCHITECTURE.md"}),
         (['note: "line\\nbreak"'], {"note": "line\nbreak"}),
         (["tags:", "- REQ-0001", "- UC-0003"], {"tags": ["REQ-0001", "UC-0003"]}),
         (
@@ -350,8 +350,8 @@ def test_parse_entries_ignores_comments_and_blank_lines_in_blocks() -> None:
         ),
         (["id: COL-0001 # trailing note"], {"id": "COL-0001"}),
         (
-            ["evidence: docs/ARCH-0001.md#5-gates"],
-            {"evidence": "docs/ARCH-0001.md#5-gates"},
+            ["evidence: docs/ARCHITECTURE.md#5-gates"],
+            {"evidence": "docs/ARCHITECTURE.md#5-gates"},
         ),
         (["note: #leading"], {"note": "#leading"}),
         (["id: COL-0001", "", "# c", "kind: pro"], {"id": "COL-0001", "kind": "pro"}),
@@ -761,7 +761,7 @@ def test_load_collateral_happy_path_returns_entries_in_file_index_order(
             "kind: selling-point",  # 5
             "claim: Gate checks run fully offline — no data leaves the machine.",  # 6
             "tags: [REQ-0001, UC-0003]",  # 7
-            "evidence: docs/ARCH-0001.md#5-gates",  # 8
+            "evidence: docs/ARCHITECTURE.md#5-gates",  # 8
             "verified: true",  # 9
             "date: 2026-11-07",  # 10
             "+++",  # 11

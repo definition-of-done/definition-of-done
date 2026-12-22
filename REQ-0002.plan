@@ -285,7 +285,7 @@ Relevant Files
 - docs/DD-0004.md / src/dod/cli.py — closed command tree; `dod pack`
   placeholder; in flight, read-only until their slice i.
 - docs/HLD-0001.md §4 (command table incl. the `dod pack` row), §9.3 (messages);
-  docs/ARCH-0001.md §7 ("claims carry receipts"); REQ-0002.md FR-1..4.
+  docs/ARCHITECTURE.md §7 ("claims carry receipts"); REQ-0002.md FR-1..4.
 - human_actions.md — parallel-session-owned human task list (NOT edited here).
 
 Important Context

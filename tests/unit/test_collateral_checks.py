@@ -135,12 +135,12 @@ def test_entry_supports_one_edge_per_req_tag_in_tag_order() -> None:
 # Trace: DD-0006 §2
 def test_entry_evidence_edge_strips_anchor_from_target() -> None:
     """Evidence 'docs/X.md#anchor' yields one edge whose 'to' drops the anchor."""
-    entries = [_entry("COL-0002", evidence="docs/ARCH-0001.md#5-gates")]
+    entries = [_entry("COL-0002", evidence="docs/ARCHITECTURE.md#5-gates")]
     edges = entry_edges(entries)
     evidence_edges = [e for e in edges if e.type == "entry_evidence"]
     assert len(evidence_edges) == 1
     e = evidence_edges[0]
-    assert (e.frm, e.to) == ("COL-0002", "docs/ARCH-0001.md")
+    assert (e.frm, e.to) == ("COL-0002", "docs/ARCHITECTURE.md")
     assert e.file == Path("docs/collateral/value-signals.md")
     assert e.line == 1
     assert e.dangling is False
