@@ -764,6 +764,20 @@ OW-13's REQ-0002 chain becomes the next campaign.
   dispatchable until the delta's Stage-0 re-run is approved), ruling comment
   posted; #34 linked in Related. OW-07 Done criteria met: decision recorded,
   issue relabeled/linked; no REQ drafted (route is (b)).
+- 2026-12-23 (naming ruling — ARCHITECTURE.md): owner prefers `ARCHITECTURE.md`
+  over `ARCH-0001.md` (product owner, in session) — reverses the retrofit
+  rename of `3ee9566`. Executed: `git mv docs/ARCH-0001.md
+  docs/ARCHITECTURE.md` (the staged rename was picked up by parallel commit
+  `cc4a792`; reference updates landed in `3162742`). Artifact ID `ARCH-0001`
+  unchanged — the ruling named the filename only; the ID stays the
+  traceability anchor. Filename references updated in AGENTS.md,
+  docs/index.md, HLD-0001/0002, DD-0005, DD-0007, REQ-0001/0002.plan,
+  DD-0005a.plan, the check_specs.py docstring, and collateral test fixtures;
+  evidence paths now read `docs/ARCHITECTURE.md#5-gates`, so DD-0006's
+  `resolve_evidence` (dormant, unwired) resolves post-rename. #12's Related
+  reference reverted to ARCHITECTURE.md. Historical log lines naming the old
+  filename left untouched (log integrity). Gate PASS; collateral unit tests
+  green.
 
 ## Next move
 
