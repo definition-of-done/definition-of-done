@@ -404,6 +404,13 @@ Observations recorded with the 2026-12-22 ruling (not decision items):
   arithmetic; gates independently re-verified; remaining 20 reds =
   11 TC001 + 9 RL001 = i4). Next: i4 — TC001 + RL001, the last
   implementation sub-slice; the red suite hits 0 at i4.
+- 2026-12-23 (i4 DONE — dispatch #11): `964e35e` — TC001 + RL001
+  bodies; 20 reds → green; **test_checks.py 0 failed / 68 passed** (the
+  red suite is fully green; gates independently re-verified; full-suite
+  reds = 15 test_cli, parallel stubs, attributed). Next: i5 — the close
+  slice: register_all body (G10) + registry smoke test (the plan's only
+  new test), module-docstring reconciliation, issues #19/#20 evidence,
+  work-state + §10 updates, Stage-5 signoff.
 - 2026-12-22 (OW-06 executed — ruling recorded): human owner approved the
   11-row disposition brief as proposed (ruling 2026-12-22, in session):
   5 scheduled as DD-0003 extensions (batch 1 post-v0: `dod.spec.tags` +

@@ -131,6 +131,28 @@ FUNCTION, so the call is `fnmatch(...)` not `fnmatch.fnmatch(...)`
 (identical function codescan reaches); ruff isort placed `import re`
 before the from-import in this config.
 
+### i4 — DONE 2026-12-23 (`964e35e`)
+Dispatch #11 succeeded: checks.py +278/−10, single file, pathspec commit.
+20 reds → green; test_checks.py at **0 failed / 68 passed** — the red suite
+hits zero (exact arithmetic 49→39→31→20→0). Orchestrator independently
+re-verified all gates; full-suite reds = 15 test_cli (parallel stubs,
+attributed). TC001: check-local def pass over files() (G11), `__init__.py`
+exclusion, `_`-prefix rule on the python clause only (§3 attaches it to
+python), ts/js function/class + export variants, literal 3-line window
+`lines[lineno-4:lineno-1]`, TRACE_RE reuse (never a second comment regex),
+severity via self.severity (the constant flip stays one-line). RL001:
+_read_role_block (minimal line parser — zero-dep rule), _parse_flow_list,
+_manifest_violation (first broken rule wins — §3's "One FAIL per malformed
+manifest" vs the schema class's per-key WARNs); required = allowed = the
+four HLD §6 keys; no-dod-block files skipped (unpinned, documented);
+unreachable glob guard via fnmatch.translate as defense-in-depth (§3/§10).
+Deviations recorded: (1) `from pathlib import Path` added — forced by ruff
+F821 + mypy on the helper annotations; (2) cosmetic blank line for isort I001;
+(3) `_manifest_violation` takes 3 params (the skeleton's call passed 3);
+(4) **module docstring still describes the slice-b skeleton** — flagged for
+i5, which completes the module (register_all); (5) `-q` addopts quirk noted
+(verified with `--tb=no`).
+
 ## Slice-i spec notes (h1a findings, 2026-12-20 — DD-0003.md §10)
 1. **FM001 body** (`DodFmLoad.run`): consume `ws.problems` AND catch
    `InvalidId` locally per file during your own docs walk (catch ONLY
