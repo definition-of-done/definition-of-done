@@ -23,6 +23,7 @@ DD-0006 §3).
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from dod.collateral import Entry
@@ -41,6 +42,24 @@ __all__ = [
 ]
 
 
+# Why two compiled grammars: the id/tag rules (DD-0005 §3, DD-0006 §4) are
+# used in more than one place (edges here, tag-resolve later); one constant
+# each keeps the wording from drifting between call sites.
+# Trace: DD-0006 §4
+# Plain language: matches the literal text "COL-" followed by exactly four
+# digits (a collateral entry id, e.g. "COL-0001"). Used with fullmatch(), so
+# anything longer, shorter, differently cased, or carrying extra text is
+# rejected - "COL-1", "col-0001" and "COL-00001" all fail.
+_COL_ID = re.compile(r"COL-\d{4}")
+
+# Trace: DD-0006 §4
+# Plain language: matches the literal text "REQ-" followed by exactly four
+# digits (a requirement id, e.g. "REQ-0002"). Used with fullmatch(), so UC
+# ids ("UC-0003"), feature slugs ("trace-graph") and malformed serials are
+# all rejected - they are not REQ members and yield no support edge.
+_REQ_ID = re.compile(r"REQ-\d{4}")
+
+
 # Trace: DD-0006 §2
 def entry_edges(entries: list[Entry]) -> list[Edge]:
     """The graph edges collateral entries carry (HLD-0002 §3, DD-0006 §2).
@@ -56,7 +75,46 @@ def entry_edges(entries: list[Entry]) -> list[Edge]:
     seeding seam takes edges as given (DD-0002 §1, G10), and resolution is
     `dod.collateral.evidence`'s finding, not the edge flag.
     """
-    raise NotImplementedError("DD-0006d: entry_edges (DD-0006 §2)")
+    # Why skip malformed ids instead of emitting edges: a junk id would put
+    # unresolvable nodes in the graph that no check could name (DD §2 -
+    # `dod.collateral.schema` already FAILs the entry; silence here avoids
+    # double jeopardy). Why `isinstance` guards on tags/evidence: the schema
+    # layer (DD-0005) owns malformed field shapes; this function reads only
+    # well-formed values and stays out of that business.
+    edges: list[Edge] = []
+    for entry in entries:
+        entry_id = entry.fields.get("id")
+        if not isinstance(entry_id, str) or not _COL_ID.fullmatch(entry_id):
+            continue
+        file = Path(entry.path)
+        tags = entry.fields.get("tags")
+        if isinstance(tags, list):
+            for tag in tags:
+                if isinstance(tag, str) and _REQ_ID.fullmatch(tag):
+                    edges.append(
+                        Edge(
+                            type="entry_supports",
+                            frm=entry_id,
+                            to=tag,
+                            file=file,
+                            line=entry.line,
+                        )
+                    )
+        evidence = entry.fields.get("evidence")
+        if isinstance(evidence, str):
+            # Why strip at the FIRST '#': anchors are not graph surface
+            # (HLD-0002 §4); the path part is what the graph can resolve.
+            target = evidence.split("#", 1)[0]
+            edges.append(
+                Edge(
+                    type="entry_evidence",
+                    frm=entry_id,
+                    to=target,
+                    file=file,
+                    line=entry.line,
+                )
+            )
+    return edges
 
 
 # Trace: DD-0006 §5
