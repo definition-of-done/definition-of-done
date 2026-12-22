@@ -19,7 +19,11 @@ never at import.
 
 from __future__ import annotations
 
-from dod.gates import CheckResult, GateContext
+import re
+
+from dod.artifact import Artifact, load_artifact
+from dod.errors import InvalidArtifact, InvalidId
+from dod.gates import CheckResult, Finding, GateContext
 
 __all__ = [
     "DodCodeTracePublic",
@@ -58,8 +62,43 @@ class DodFmLoad:
     stage: int | None = None
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """One FAIL finding per artifact that raises FrontMatterError (§3)."""
-        raise NotImplementedError("DD-0003i: DodFmLoad.run (DD-0003 §3)")
+        """One FAIL per load defect, from two channels that never double-count (§3, G6).
+
+        AR002 defects (missing/empty/non-scalar id) arrive verbatim through
+        ws.problems — the loader walk records them there. AR003 defects (an id
+        outside the clean-token grammar) are re-detected by a direct per-file
+        walk, because the loader propagates InvalidId out of all_artifacts()
+        instead of recording it; the direct walk skips InvalidArtifact files,
+        since the problems channel already reported them.
+        """
+        findings: list[Finding] = []
+        # Why consume ws.problems verbatim (G6): problems carries DD-0001's
+        # AR002 messages as-is, and DD-0001 §3 pins their format, so the path
+        # is the only structured datum the channel exposes — recover it by
+        # format, never re-detect the defect (one channel, one finding).
+        for problem in ctx.ws.problems:
+            head, _, _ = problem.partition(": ")
+            defect_path = head.removeprefix("Invalid artifact ")
+            findings.append(Finding(self.id, self.severity, defect_path, None, problem))
+        # Why a second, direct walk: InvalidId propagates out of
+        # all_artifacts() (a DD-0001 loader-channel gap), so AR003 files never
+        # reach ws.problems — re-loading each file is the only way to surface
+        # them. The is_dir guard mirrors the loader's "missing docs/ is empty,
+        # not an error" rule (DD-0002 §2).
+        if ctx.ws.docs_dir.is_dir():
+            for path in sorted(ctx.ws.docs_dir.rglob("*.md")):
+                try:
+                    load_artifact(path)
+                except InvalidId as exc:
+                    findings.append(
+                        Finding(self.id, self.severity, str(path), None, str(exc)))
+                except InvalidArtifact:
+                    # Why pass: an AR002 defect is already recorded in
+                    # ws.problems by the loader walk — emitting a second
+                    # finding here would double-count one file (G6
+                    # single-channel rule).
+                    pass
+        return CheckResult(self.id, self.stage, tuple(findings))
 
 
 # Trace: DD-0003 §3
@@ -71,8 +110,28 @@ class DodFmDegraded:
     stage: int | None = None
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """One WARN per Artifact.warnings/degraded (WA001) naming file + fix (§3)."""
-        raise NotImplementedError("DD-0003i: DodFmDegraded.run (DD-0003 §3)")
+        """One fixable WARN per degraded artifact (WA001), naming file + fix (§3, §4).
+
+        `degraded` is the loader's WA001 recovery flag: a malformed-but-present
+        '---' block never raises — load_artifact returns the file with
+        degraded=True and one warning attached — so this is the loader's own
+        channel, not a re-detection. §4 makes degraded front matter fixable
+        ("synthesize block"), so the finding carries fixable=True and names
+        the --fix remedy (§9.3: what, where, why, next).
+        """
+        findings: list[Finding] = []
+        # Why all_artifacts(): it is the single door that returns degraded
+        # artifacts as-is (the loader never raises on WA001 files), sorted by
+        # path — so findings are deterministic and one per degraded file.
+        for artifact in ctx.ws.all_artifacts():
+            if artifact.degraded:
+                findings.append(Finding(
+                    self.id, self.severity, str(artifact.path), None,
+                    f"{artifact.path}: malformed front matter (WA001); repair the "
+                    "'---' block or re-run with --fix to synthesize a clean block.",
+                    fixable=True,
+                ))
+        return CheckResult(self.id, self.stage, tuple(findings))
 
 
 # Trace: DD-0003 §3
@@ -87,8 +146,60 @@ class DodIdIntegrity:
     stage: int | None = None
 
     def run(self, ctx: GateContext) -> CheckResult:
-        """One FAIL finding per id rule broken (uniqueness, filename, padding) (§3)."""
-        raise NotImplementedError("DD-0003i: DodIdIntegrity.run (DD-0003 §3)")
+        """One FAIL per id rule broken — uniqueness, filename↔id, padding (§3).
+
+        Three rules, each broken rule yielding its own finding (a file may
+        break more than one): id uniqueness across the workspace (one FAIL per
+        colliding id, not one per file), stem↔id match per file, and 4-digit
+        zero-padding per id. All findings are unfixable — an id collision or a
+        misnamed file needs a human decision about which side to change.
+        """
+        # Why one walk: all_artifacts() is path-sorted, so every pass below
+        # inherits a deterministic order (HLD-0001 §9.2 — directory order
+        # never leaks into the report).
+        artifacts = ctx.ws.all_artifacts()
+        findings: list[Finding] = []
+        # Rule 1 — uniqueness: a collision is one defect shared by the
+        # claimants, so it is reported once per id (not per file), iterating
+        # sorted ids so report order never depends on walk order; the finding
+        # names the first claimant in path order and lists every colliding
+        # path (§9.3: what, where, why, next).
+        by_id: dict[str, list[Artifact]] = {}
+        for artifact in artifacts:
+            by_id.setdefault(artifact.id, []).append(artifact)
+        for artifact_id in sorted(by_id):
+            claimants = by_id[artifact_id]
+            if len(claimants) > 1:
+                paths = ", ".join(str(a.path) for a in claimants)
+                findings.append(Finding(
+                    self.id, self.severity, str(claimants[0].path), None,
+                    f"{artifact_id} is claimed by {len(claimants)} artifacts "
+                    f"({paths}); ids must be unique across the workspace",
+                ))
+        # Rule 2 — stem match: §3's filename↔id rule — the artifact stem must
+        # equal the front-matter id; one FAIL per mismatched file, naming both
+        # sides so a human can pick which one to change.
+        for artifact in artifacts:
+            if artifact.path.stem != artifact.id:
+                findings.append(Finding(
+                    self.id, self.severity, str(artifact.path), None,
+                    f"{artifact.path.stem}: front-matter id '{artifact.id}' does "
+                    "not match the filename stem; rename the file or fix the id "
+                    "so stem == id",
+                ))
+        # Rule 3 — zero-padding: §3's zero-padded-format rule — serials are
+        # 4-digit zero-padded (REQ-0001, not REQ-1); an id whose trailing
+        # digit run is not exactly 4 digits fails. Ids without a trailing
+        # serial (e.g. ARCH) are not subject to the rule.
+        for artifact in artifacts:
+            serial = re.search(r"\d+$", artifact.id)
+            if serial is not None and len(serial.group()) != 4:
+                findings.append(Finding(
+                    self.id, self.severity, str(artifact.path), None,
+                    f"id '{artifact.id}' is not zero-padded to 4 digits; serials "
+                    "are 4-digit zero-padded (REQ-0001, not REQ-1)",
+                ))
+        return CheckResult(self.id, self.stage, tuple(findings))
 
 
 # Trace: DD-0003 §3
