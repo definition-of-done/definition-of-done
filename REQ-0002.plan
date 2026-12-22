@@ -79,7 +79,7 @@ Decisions (settled — do not relitigate)
 | DD | Covers (HLD-0002) | Code surface | Doc | Plan tree | Issues | State |
 |---|---|---|---|---|---|---|
 | DD-0005 | §2 entry format + schema | `collateral.py`, `collateral_schema.py` | `docs/DD-0005.md` (amended, human-reviewed 2026-12-20) | `DD-0005.plan` + a–i | #23/#24 | in flight (parallel; a–f committed, g–i pending) |
-| DD-0006 | §3 edges + §4 checks (+ §8 errors) | `collateral_checks.py` (G1 ruled) | `docs/DD-0006.md` APPROVED 2026-12-21 (#30) | `DD-0006.plan` index + b (materialized 2026-12-22; slice files as needed) | #32/#33 (G9 amended 2026-12-21) | executing — slice b next |
+| DD-0006 | §3 edges + §4 checks (+ §8 errors) | `collateral_checks.py` (G1 ruled) | `docs/DD-0006.md` APPROVED 2026-12-21 (#30) | `DD-0006.plan` index + b (materialized 2026-12-22; slice files as needed) | #32/#33 (G9 amended 2026-12-21) | executing — b–d done (`d9c85d7`/`4f10e00`/`21801fe`); slice e next |
 | DD-0007 | §5 pack format + `dod pack` | `pack.py` (G2 ruled) + `cli.py` (only after DD-0004-i, G5 ruled) | none — after DD-0006 execution (Order) | none | none — #34/#35 at signoff (G9 amended) | resolver pinned (DD-0006 §5, approved 2026-12-21) |
 
 ## Contract gaps (ALL ruled 2026-12-20 — see Rulings; docs + slice trees may proceed)

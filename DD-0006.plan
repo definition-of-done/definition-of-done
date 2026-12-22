@@ -168,14 +168,35 @@ slices pin their fixture geometry in the issue comments instead).
   slice start.
 - Working tree holds other sessions' files — this tree's commits touch only
   `DD-0006*.plan`, `REQ-0002.plan`, `docs/DD-0006.md`.
+- 2026-12-22: **slice b done** — `d9c85d7`: `collateral_checks.py`
+  skeletons (entry_edges, resolve_evidence, five classes, register);
+  imports limited to referenced names (recorded deviation in DD-0006b.plan).
+- 2026-12-22: **slice c done** — `4f10e00`: 8 red tests in
+  `tests/unit/test_collateral_checks.py` (edge shape per type, malformed-id
+  skip, UC/slug ignore, anchor strip, document order, entry loc); all red
+  behavioural (`DD-0006d` stub), 0 collection errors.
+- 2026-12-22: **slice d done** — `21801fe`: `entry_edges` implemented
+  (`COL-\d{4}`/`REQ-\d{4}` fullmatch grammars with plain-language comments;
+  isinstance guards keep schema business out of the edge layer). 8/8 green;
+  suite back to the parallel-session baseline (64). Gate note: 6 pre-existing
+  ruff errors in the parallel session's in-flight `gates/checks.py` —
+  not ours; this slice's files pass ruff clean.
+- Push status: `43610a2` pushed; `d9c85d7`/`4f10e00`/`21801fe` local —
+  parallel-session commits (`ca0f195`, `46b821f`, REQ-0003/OW-06) sit BELOW
+  them on main, so pushing would publish theirs (prohibited); their next
+  push publishes ours (established pattern). Re-check before any push.
 
 ## Next move
 
-1. Execute slice b (`DD-0006b.plan`): skeletons — re-check the baseline
-   first.
-2. Then c → d (edges), e → f (schema/evidence/tag-resolve/empty), g → h
-   (coverage), i closeout (flip statuses, close #32/#33 with audit
-   comments, update `REQ-0002.plan`, push).
+1. Execute slice e: failing tests — `schema`/`evidence`/`tag-resolve`/
+   `empty` checks (exact 3-bit texts, `path:line`, load order; `empty`
+   coexists with schema FAILs).
+2. Then f (implement the four non-coverage checks + resolver + register),
+   g → h (coverage), i closeout (flip statuses, close #32/#33 with audit
+   comments, update `REQ-0002.plan`, push when safe).
 3. After DD-0006 execution: `docs/DD-0007.md` (REQ-0002.plan Order — the
    resolver is pinned + approved, so DD-0007 may be written once DD-0006's
-   resolver lands in code; the resolver pin itself is approved).
+   resolver lands in code; the resolver pin itself is approved). Note:
+   parallel-session commit `46b821f` ("OW-06 ruling — 11 deferred HLD §5
+   rows dispositioned") may bear on DD-0007's scope — read it before
+   writing the DD-0007 doc.
