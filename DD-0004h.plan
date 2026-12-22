@@ -163,3 +163,21 @@ section (slice g) is green. Replace the slice-d
   re-measured 2026-12-22: register_all still a stub; G12 hand-off not
   landed; parallel session on DD-0003 h1a findings (`54239f5`) + REQ-0002
   numbering fix (`20e9e36`).
+- 2026-12-22: **G17 + G18 + G19 ruled (human)** — pins for this slice's
+  trace JSON/exit surface (recorded in DD-0004 §8 + gaps table):
+  (G17) plain `dod trace --json` element shapes mirror trace.py records
+  verbatim (G13 precedent): nodes `{id, kind}` sorted by id; edges
+  `{type, frm, to, file, line, dangling}` with `file` = `str(path) | null`,
+  `line` = `int | null`; orphans = id strings. The JSON `orphans` key keeps
+  trace.py's vocabulary (zero-edge/isolated nodes); the exit-1 trigger is a
+  DIFFERENT set (G15 dangling/missing + G19 mid-chain breaks) — do not
+  conflate the two. (G18) committed tests' reading confirmed: isolated =
+  JSON-only, absent from text, exit-neutral; forward orphan = exit 1.
+  (G19) mid-chain break (parent exists, below no REQ, non-isolated) →
+  `unattached:` tail + exit 1 — add a fixture for it (gap note 5 left no
+  test; the rendering test suite stays h's read-only surface, but the
+  BEHAVIOR is now pinned: if the committed tests do not cover it, note the
+  coverage gap in the slice report, never edit tests). Gap notes 1-2
+  (blank lines / separators between trees, empty-tail header, `unattached:`
+  entry grammar) remain f-precedent: pick minimal, record, review at the
+  slice report.

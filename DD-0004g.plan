@@ -200,3 +200,12 @@ goldens on fixture workspaces. Tests only; green comes with slice h.
   batch (gated-wait window). Scoped + full ruff green at landing (the
   parallel session's transient F401s in test_checks.py had cleared);
   mypy 18 files green; check_specs green.
+- 2026-12-22: gap notes 3/4/5 ruled (human batch): G17 (JSON element
+  shapes mirror trace.py records verbatim — nodes `{id, kind}`, edges
+  `{type, frm, to, file, line, dangling}` with JSON-native file/line
+  projection, orphans = id strings; JSON `orphans` ≠ the exit-1 set),
+  G18 (the tests' isolated/orphan exit reading confirmed — tests 6-7 stand
+  as committed), G19 (mid-chain break → `unattached:` tail + exit 1).
+  Notes 1-2 (text-layout cosmetics) stay f-precedent — h picks minimal,
+  records, human reviews at the slice report. Recorded in DD-0004 §8 +
+  gaps table + h.plan pins.

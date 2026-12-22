@@ -118,6 +118,9 @@ is mechanical: slice a rewrites the row to scaffold `.dod/docs/index.md` +
 | G14 | None rendering of `Finding.line` / `CheckResult.stage` + sort placement (found writing slice e): both `int | None`; text/JSON/sort behavior unpinned. | **[human ruling 2026-12-20]** `line=None` → text omits the line component, JSON `line: null`; `stage=None` → JSON `stage: null`; sort: None ranks FIRST (before `1` / before `0`). Recorded in DD-0004 §8 + §3; test-first extension lands before f implements. |
 | G15 | `--require` exit-1 trigger (g's gap note 1): HLD §3.3 ("exit 0 only if the chain REQ→…→code resolves") vs §4 trace row ("0 no forward orphans (subtree resolves); 1 orphan/missing") — a subtree short of code but orphan-free exits 0 under §4, non-zero under §3.3. | **[human ruling 2026-12-21]** HLD §4 wins: exit 0 iff no forward orphans AND no dangling/missing targets; §3.3's "chain resolves" = process language → "subtree resolves". Recorded in DD-0004 §8; h conforms. |
 | G16 | WS001 render stream (g's gap note 2): WS001 + init hint (G6 verbatim, exit 2) unpinned as to stream. | **[human ruling 2026-12-21]** stderr carries WS001 + hint; stdout stays clean for data. Recorded in DD-0004 §8; h conforms; g's combined-stream tests stay green. |
+| G17 | Trace JSON element shapes (g-extension gap note 3): `nodes`/`edges`/`orphans` element shapes unpinned inside the pinned top-level `{schema_version: 1, nodes, edges, orphans}`. | **[human ruling 2026-12-22]** Mirror `trace.py` records verbatim (G13 precedent): nodes `{id, kind}` sorted by id; edges `{type, frm, to, file, line, dangling}` with `file: str \| null` / `line: int \| null` projection; orphans = id strings. JSON `orphans` = trace.py vocabulary (isolated); the exit-1 set is different (G15+G19) — do not conflate. Recorded in DD-0004 §8. |
+| G18 | Isolated-vs-orphan exit reading (g-extension gap note 4): tests pin isolated = JSON-only/exit-neutral, forward orphan = exit 1; HLD §4 wording ambiguous. | **[human ruling 2026-12-22]** Tests' reading CONFIRMED: isolated never drives exit, never renders in text; exit 1 = dangling/missing (G15) + mid-chain breaks (G19). Recorded in DD-0004 §8. |
+| G19 | Mid-chain break (g-extension gap note 5): node with an existing parent, below no REQ, not isolated — rendering/exit unpinned, no fixture. | **[human ruling 2026-12-22]** Renders under `unattached:` tail AND drives exit 1. Recorded in DD-0004 §8. |
 
 Also recorded in slice a (record-only, no DD-0004 action): DD-0005 §5's
 `dod validate` (DD-0004 §4) citation is a stale/invented surface — its fix is
@@ -275,6 +278,16 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   unchanged: register_all stub + G12 unlanded (parallel on REQ-0002
   collateral + REQ-0003 trees). Next: h-surface question batch → h
   dispatch when their landings allow.
+- 2026-12-22: **G17 + G18 + G19 ruled (human)** — the h-surface batch is
+  closed: trace JSON element shapes mirror trace.py records verbatim (G13
+  precedent; the JSON `orphans` key keeps trace.py's isolated-node
+  vocabulary while the exit-1 set is G15+G19's — recorded so h cannot
+  conflate); the committed tests' isolated/orphan exit reading is
+  confirmed (tests 6-7 stand); mid-chain breaks render under `unattached:`
+  and drive exit 1. Gap notes 1-2 (text-layout cosmetics) stay f-precedent
+  (h picks minimal, records). Recorded in DD-0004 §8 + gaps table +
+  DD-0004h.plan pins. h gate unchanged: register_all stub + G12 unlanded.
+  Next: h dispatch when their landings allow.
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
@@ -290,10 +303,11 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    pinned). ~~f~~ — done 2026-12-21 (`65fc205`; 27/27 report green).
    ~~g's gap notes 1+2~~ — ruled 2026-12-21 (G15: `--require` trigger →
    HLD §4 wins; G16: WS001 → stderr). ~~g-extension~~ — done 2026-12-22
-   (`fad8fce`; 7 plain-trace rendering reds). Next: h-surface gap batch
-   (g-extension notes 4-5 + layout/JSON disposition), then h — still
-   gated on the G12 hand-off + register_all (their DD-0003i; parallel
-   now on REQ-0002 collateral + REQ-0003 trees), then i closeout
+   (`fad8fce`; 7 plain-trace rendering reds). ~~h-surface gap batch~~ —
+   ruled 2026-12-22 (G17: JSON elements mirror trace.py; G18: tests'
+   exit reading confirmed; G19: mid-chain break → tail + exit 1). Next: h
+   — still gated on the G12 hand-off + register_all (their DD-0003i;
+   parallel now on REQ-0002 collateral + REQ-0003 trees), then i closeout
    (push step re-measures — origin/main already carries this tree's
    commits).
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
