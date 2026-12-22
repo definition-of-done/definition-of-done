@@ -76,9 +76,17 @@ section (slice g) is green. Replace the slice-d
    OBSOLETE (the pin predates dispatch) — and the rendering tests do not
    exist yet (g shipped dispatch-only): a g-extension test-first increment
    lands BEFORE this slice (h never writes tests — DoD).
-4. **`cmd_pack(args, ws) -> int` (G4):** exit 2 with the §9.3 refusal message
-   ("pack audit lands with DD-0006" + next step) until DD-0006 exists —
-   honest refusal, never fake success.
+4. **`cmd_pack(args, ws) -> int` (G4 + #30 amendment):** exit 2 with the §9.3
+   refusal message ("pack audit lands with DD-0007" + next step) until the
+   pack audit lands — honest refusal, never fake success. Pointer amended
+   2026-12-22 per ruling #30 (DD-0006.md §9: DD-0007 owns the audit + the
+   `audit_pack(ws, path) -> int` contract); the stub's "DD-0006" attribution
+   is stale history — your implementation REPLACES the stub body with the
+   amended refusal. The committed pack test pins the OLD marker — a
+   test-first amendment increment lands before this slice (contract → test
+   → code); conform to the amended test, never edit tests. The next-step
+   wording beyond the marker is pinned nowhere: f-precedent — pick minimal,
+   record, review at the slice report.
 5. **BrokenPipeError (§6):** caught in the output path — exit 0 quietly, no
    message (standard CLI courtesy; REQ-0001 decision).
 6. Discipline: `sys.exit` remains ONLY in `cli.py`'s `__main__` guard;
@@ -181,3 +189,13 @@ section (slice g) is green. Replace the slice-d
   (blank lines / separators between trees, empty-tail header, `unattached:`
   entry grammar) remain f-precedent: pick minimal, record, review at the
   slice report.
+- 2026-12-22: **pack pointer amendment (ruling #30) — step 4 superseded.**
+  DD-0006's Stage-4 signoff (DD-0006.md §9) ruled DD-0007 owns the pack
+  audit + `audit_pack(ws, path) -> int`; step 4 rewritten: the refusal
+  marker is now "pack audit lands with DD-0007" (+ unpinned next-step
+  wording — f-precedent). The committed pack test pins the OLD marker — a
+  test-first amendment increment lands before this slice; conform to the
+  amended test, never edit tests. The stub's "DD-0006: cmd_pack"
+  attribution is stale history — replaced by your refusal body. DD-0007's
+  real dispatch slice is hard-gated on slice i (DD-0006.plan Next move 2) —
+  not this slice's concern. Recorded in DD-0004 §8 + §1.

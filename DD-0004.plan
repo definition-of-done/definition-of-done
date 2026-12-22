@@ -105,7 +105,7 @@ directory). The HLD §4 `dod init` row amendment (deferred here by DD-0001 §9)
 is mechanical: slice a rewrites the row to scaffold `.dod/docs/index.md` +
 `.dod/specs/.gitkeep` + root `marketing/claims.md` placeholder + root
 `.dodignore`. |
-| G4 | `dod pack` has no owner. §1 dispatches to "DD-0006's `audit_pack(ws, path)`"; no DD-0006 exists in `docs/`; HLD §4 lists `pack` (0 deliverable, 1 refuse, 2 bad path). | **[human decision]** include `pack` in the tree (HLD §4 binds); handler returns exit 2 with a §9.3 message ("pack audit lands with DD-0006") until that DD exists — honest refusal, never fake success. Alternative: omit the row until then (weakens "mirror §4 exactly"). **Resolved 2026-12-18 (human):** approved — `pack` stays in the tree; handler returns exit 2 with a §9.3 message until DD-0006 exists. |
+| G4 | `dod pack` has no owner. §1 dispatches to "DD-0006's `audit_pack(ws, path)`"; no DD-0006 exists in `docs/`; HLD §4 lists `pack` (0 deliverable, 1 refuse, 2 bad path). | **[human decision]** include `pack` in the tree (HLD §4 binds); handler returns exit 2 with a §9.3 message ("pack audit lands with DD-0006") until that DD exists — honest refusal, never fake success. Alternative: omit the row until then (weakens "mirror §4 exactly"). **Resolved 2026-12-18 (human):** approved — `pack` stays in the tree; handler returns exit 2 with a §9.3 message until DD-0006 exists. **Pointer amendment 2026-12-22 (ruling #30, DD-0006.md §9):** DD-0007 owns the audit + `audit_pack(ws, path) -> int`; marker now "pack audit lands with DD-0007"; §1 amended; test-first amendment queued before h (the committed pack test pins the old marker). See §8. |
 | G5 | UC-0001 S3/S4 cite `dod gate` / `dod gate --stage N`, absent from HLD §4; §7 anchors every UC-0001 scenario as a test hook. | Treat "gate" as process language in the spec; honour its semantics (missing/unapproved artifact → non-zero exit + plain-language name of the missing artifact and the producing role) through `dod check --stage`; no `gate` command; record the interpretation in §8. Locked Gherkin stays untouched. **[human confirm]** **Resolved 2026-12-18 (human):** approved — "gate" is process language honoured through `dod check --stage`; interpretation recorded in §8; locked Gherkin untouched. |
 | G6 | §6 workspace-not-found text is stale ("looked for docs/index.md"). DD-0001 §2 pins WS001 (test-pinned): `No workspace found: no .dod/ or .git/ in this or any parent directory.`; HLD §4 requires a `dod init` hint. | Mechanical: render WS001 verbatim plus the next-step line `Run 'dod init' to start one.`; pin the exact rendered form in §6 in slice a. The alignment is already recorded in DD-0001 §9 — no signoff needed. |
 | G7 | `--json` vs `--format`. HLD §4 pins `--json` on check/trace and makes out-of-table flags usage errors (exit 2); DD-0004 §2/§3 use `args.format`/`--format`; DD-0002 §3/§10 cite "the CLI's --format flag passes through (DD-0004 §5)" — stale (§5 does not cover format). | `--json` boolean flag everywhere per HLD §4; `explain`'s `fmt='json'` (DD-0002 §3) maps from `--json` if that command lands (G1). The stale DD-0002.md citations: record-only, handed to the human / DD-0002 closeout (DD-0002 docs are read-only to us). |
@@ -134,7 +134,7 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   argv). Tree (G1 resolved 2026-12-18): `check`, `trace`, `init`, `pack`,
   `version` — nothing else. Handlers: `cmd_check(args, ws) -> int`,
   `cmd_trace(args, ws) -> int`, `cmd_init(args, ws_dir: Path) -> int`,
-  `cmd_pack(args, ws) -> int` (exit 2 + §9.3 message until DD-0006 — G4),
+  `cmd_pack(args, ws) -> int` (exit 2 + §9.3 message until the DD-0007 audit lands — G4 + #30 amendment),
   `cmd_version() -> int`. Exit mapping per G2 (resolved). `--cwd` overrides
   the discovery start directory (§1).
 - `report.py`: `render_text(results: list[CheckResult], *, color: bool) -> str`,
@@ -288,6 +288,18 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
   (h picks minimal, records). Recorded in DD-0004 §8 + gaps table +
   DD-0004h.plan pins. h gate unchanged: register_all stub + G12 unlanded.
   Next: h dispatch when their landings allow.
+- 2026-12-22: **pack pointer amendment executed (ruling #30).** DD-0006's
+  Stage-4 signoff (DD-0006.md §9, human #30, 2026-12-21) ruled: DD-0006
+  shipped collateral checks; DD-0007 owns the pack audit + the
+  `audit_pack(ws, path) -> int` contract; DD-0004's stale pointers are
+  amended by this file owner "when next touched." §1 amended (marker →
+  "pack audit lands with DD-0007"; dispatch target → DD-0007); §8 record
+  added; G4 row + binding API summary carry forward pointers; h.plan step 4
+  rewritten. Consequence: g's committed pack test pins the OLD marker (name
+  + assertion) — a test-first amendment increment lands before h (Golden
+  Rule: contract → test → code). DD-0007's real CLI slice is hard-gated on
+  our slice i (DD-0006.plan Next move 2) — noted for closeout. Next-step
+  wording stays unpinned (f-precedent).
 
 ## Next move
 1. ~~Human: G3~~ — resolved 2026-12-18 (all nine gaps closed).
@@ -305,11 +317,13 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    HLD §4 wins; G16: WS001 → stderr). ~~g-extension~~ — done 2026-12-22
    (`fad8fce`; 7 plain-trace rendering reds). ~~h-surface gap batch~~ —
    ruled 2026-12-22 (G17: JSON elements mirror trace.py; G18: tests'
-   exit reading confirmed; G19: mid-chain break → tail + exit 1). Next: h
-   — still gated on the G12 hand-off + register_all (their DD-0003i;
-   parallel now on REQ-0002 collateral + REQ-0003 trees), then i closeout
-   (push step re-measures — origin/main already carries this tree's
-   commits).
+   exit reading confirmed; G19: mid-chain break → tail + exit 1).
+   ~~pack pointer amendment~~ — executed 2026-12-22 (ruling #30; §1 + §8
+   amended; h.plan step 4 rewritten). Next: pack-test-first amendment
+   increment (old marker → DD-0007), then h — still gated on the G12
+   hand-off + register_all (their DD-0003i; parallel now on REQ-0002
+   collateral + REQ-0003 trees), then i closeout (push step re-measures —
+   origin/main already carries this tree's commits).
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
    plain `dod trace` output shape approved as-is and pinned in HLD-0001
    §3.3/§4 (amendment note in the doc). Slice a records it in DD-0004 §8;
