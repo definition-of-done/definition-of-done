@@ -230,3 +230,14 @@ the behavioral red is committed in `test_gates.py` BEFORE this slice
   stays literally intact; never re-scope it. Green target at h's exit: 15
   `test_cli.py` reds + 1 `test_gates.py` red, plus full-suite green once
   slice d has landed. Baseline re-measures at execution.
+- 2026-12-24: **G19 ruled — extension test first (human).** Pre-h audit
+  found G19 (mid-chain break → `unattached:` tail + exit 1) behaviorally
+  pinned (DD-0004 §8, `bfa98a5`) but with NO committed test. Ruling: a
+  small test-first extension — mirroring the g-extension precedent — lands
+  the fixture + red in `test_cli.py`'s plain-trace section BEFORE this
+  slice; this supersedes the 2026-12-22 "note the coverage gap in the
+  slice report" default. h's test surface stays read-only: conform to the
+  committed red, never edit it. Slice-d wait-condition met (`9934b11`);
+  parallel session mid-slice-e (uncommitted `test_pack.py` reds — foreign,
+  never touch/stage/fix; h's exit-gate measurement hands any committed
+  foreign red per lines 103-105, never works around).
