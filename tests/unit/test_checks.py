@@ -1,4 +1,4 @@
-# Trace: UC-0001, UC-0002
+# Trace: UC-0001, UC-0002, UC-0003
 """Failing tests for the root-only substrate checks — DD-0003 §3, §5, §6.
 
 Why: TC001 (`dod.code.trace-public`) and RL001's two graduated classes
@@ -13,12 +13,14 @@ The id/severity/stage pins are green by design: slice b made those attributes
 REAL (§3: "the id/severity/stage attributes are REAL"), and §6 makes the exact
 canonical ids/severities the public contract to assert.
 
-Scenario coverage: @UC-0001 (gate pass/fail) and @UC-0002 (trace checks) —
-DD-0003 §6 names these as the spec anchors for the check suite.
+Scenario coverage: @UC-0001 (gate pass/fail), @UC-0002 (trace checks), and
+@UC-0003 (registry smoke) — DD-0003 §6 names these as the spec anchors for
+the check suite.
 """
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -27,7 +29,7 @@ from gherkin.parser import Parser
 
 from dod.codescan import CodeIndex
 from dod.collection import Workspace
-from dod.gates import GateContext, RunOptions
+from dod.gates import _REGISTRY, GateContext, RunOptions, registry
 from dod.gates.checks import (
     _TRACE_PUBLIC_SEVERITY,
     DodCodeTracePublic,
@@ -48,6 +50,7 @@ from dod.gates.checks import (
     DodTraceSelfEdge,
     DodUcCoverage,
     DodUcNoReq,
+    register_all,
 )
 from dod.index import sync_index
 from dod.trace import TraceGraph
@@ -970,3 +973,66 @@ def test_index_drift_synced_is_none(tmp_path: Path) -> None:
     ctx = _h1_ctx(tmp_path)
     sync_index(ctx.ws, ctx.graph)
     assert DodIndexDrift().run(ctx).findings == ()
+
+
+# ------------------------------------------------- i5: the registry smoke test (full-registry path)
+
+
+@pytest.fixture()
+def _registry_restored() -> Iterator[None]:
+    """Snapshot dod.gates._REGISTRY before the smoke test; restore after.
+
+    Why file-local (and no conftest — STD-0001 §7): the smoke test is the
+    only test in this file that touches the global registry; without
+    snapshot/restore its 18 registrations would leak into later files
+    (test_gates.py's registry assertions expect a clean start). Mirrors
+    test_gates.py's _restore_registry: in-place restore keeps the
+    module-level list's identity.
+    """
+    saved = list(_REGISTRY)
+    yield
+    _REGISTRY[:] = saved
+
+
+# Trace: UC-0001, UC-0002, UC-0003
+def test_registry_smoke_covers_all_eighteen_checks(
+    _registry_restored: None,
+) -> None:
+    # Why: UC-0001 (gate pass/fail) — `dod check` only runs what the
+    # registry holds, so a check missing from register_all() silently never
+    # runs; UC-0002 (trace checks) — the 18 substrate checks are the
+    # trace-contract enforcement surface; UC-0003 (approve, don't redo) —
+    # this one test is the approval evidence: one call proves the whole
+    # suite is wired, sorted, and canonical.
+    # G10 pre-state: importing this module registered NOTHING — the global
+    # registry stays empty until the CLI (or this test) calls register_all().
+    assert registry() == ()
+    register_all()
+    registered = registry()
+    ids = [check.id for check in registered]
+    # The §10 mapping table is the public contract (DD-0003 §6): exactly
+    # these 18 canonical ids — transcribed from the approved table, never
+    # guessed; registration order must never leak (HLD-0001 §9.2 rule 5).
+    assert set(ids) == {
+        "dod.fm.load",
+        "dod.fm.degraded",
+        "dod.id.integrity",
+        "dod.uc.coverage",
+        "dod.uc.no-req",
+        "dod.spec.file-per-uc",
+        "dod.spec.parse",
+        "dod.design.hld-per-req",
+        "dod.design.dd-per-hld",
+        "dod.trace.dangling",
+        "dod.trace.self-edge",
+        "dod.graph.orphan",
+        "dod.index.sentinel",
+        "dod.index.expected",
+        "dod.index.drift",
+        "dod.code.trace-public",
+        "dod.role.manifest",
+        "dod.role.schema",
+    }
+    assert len(ids) == 18
+    assert ids == sorted(ids)
+    assert all(check_id.startswith("dod.") for check_id in ids)

@@ -10,11 +10,13 @@ appear, as DD-0003-internal aliases.
 
 Why explicit `register_all()` (gap G10): no import-time side effects — the
 CLI (DD-0004) calls it at startup, so pytest's collection never touches the
-global registry. This file is the slice-b skeleton: the `id`/`severity`/
-`stage` attributes are REAL (pure data, pinned by the §3 table and the §10
-mapping table); every `run()` body and `register_all()` raise
-NotImplementedError until slice DD-0003i — red tests must fail behaviourally,
-never at import.
+global registry; the registry smoke test (tests/unit/test_checks.py) is the
+only test exercising it. Slice DD-0003i made this file REAL: every `run()`
+body landed across i1-i4 (front matter, ids, coverage, trace, orphans,
+index, code, roles) and `register_all` at i5; the `id`/`severity`/`stage`
+attributes are the public contract (§3/§6/§10) — pure data, pinned per
+class. Collateral checks (DD-0005/6/7) register through
+collateral_checks' own startup wiring, never here.
 """
 
 from __future__ import annotations
@@ -32,7 +34,7 @@ from gherkin.parser import Parser
 from dod.artifact import Artifact, load_artifact
 from dod.codescan import TRACE_RE
 from dod.errors import InvalidArtifact, InvalidId
-from dod.gates import CheckResult, Finding, GateContext
+from dod.gates import CheckResult, Finding, GateContext, register
 from dod.index import index_state, render_table
 
 __all__ = [
@@ -965,6 +967,32 @@ def register_all() -> None:
     Why explicit (G10): import-time registration would pollute the global
     registry during pytest collection; this repo keeps a conftest-free tree
     (file-local fixtures — STD-0001 §7), so nothing can undo the pollution
-    between tests. Stub: lands with slice DD-0003i.
+    between tests.
+    Why this module's 18 only: collateral checks (DD-0005/6/7) register
+    through collateral_checks' own startup wiring; the CLI calls both.
     """
-    raise NotImplementedError("DD-0003i: register_all (DD-0003 §3)")
+    # Why an explicit tuple: G10's point — adding a check is a conscious
+    # edit HERE, so a new check that is not listed silently never runs
+    # (the registry smoke test is the tripwire). Tuple order is irrelevant:
+    # registry() sorts by id at call time (HLD-0001 §9.2 rule 5).
+    for cls in (
+        DodFmLoad,
+        DodFmDegraded,
+        DodIdIntegrity,
+        DodUcCoverage,
+        DodUcNoReq,
+        DodSpecFilePerUc,
+        DodSpecParse,
+        DodDesignHldPerReq,
+        DodDesignDdPerHld,
+        DodTraceDangling,
+        DodTraceSelfEdge,
+        DodGraphOrphan,
+        DodIndexSentinel,
+        DodIndexExpected,
+        DodIndexDrift,
+        DodCodeTracePublic,
+        DodRoleManifest,
+        DodRoleSchema,
+    ):
+        register(cls())
