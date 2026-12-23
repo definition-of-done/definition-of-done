@@ -1,31 +1,40 @@
 # Trace: UC-0005
-"""Red tests for pack parsing — DD-0007 §2 (the parse half of the audit).
+"""Red tests for the pack module — DD-0007 §2 (parse) + §3-§4 (audit).
 
-Why: these tests are the executable form of the approved DD-0007 §2 parse
-contract (approved as written 2026-12-22, #30 — all 8 flags as proposed):
-the H1 gate (flag 2), bullet claims, the receipt zone (flag 1), the four
-receipt states and their precedence (flags 2/3), and the citation grammar
-(§2.2). Written before the implementation (tests-first, AGENTS.md §5);
-the stub bodies in ``src/dod/pack.py`` (slice b, ``ff6f30b``) make every
-behavioural test red with ``NotImplementedError("DD-0007d: ...")`` —
-never a collection error (DD-0002b lesson).
+Why: these tests are the executable form of the approved DD-0007 contract
+(approved as written 2026-12-22, #30 — all 8 flags as proposed). The §2
+section pins the parse: the H1 gate (flag 2), bullet claims, the receipt
+zone (flag 1), the four receipt states and their precedence (flags 2/3),
+and the citation grammar (§2.2). The §3-§4 section pins the audit:
+``audit_pack``'s exit codes (0/1/2), the exact §4 message texts, the
+staleness verdict on the SOURCE entry's evidence (flag 4), stdout
+one-line-per-claim with no summary (flag 7), and the missing-dir /
+duplicate-id edge rules.
+
+Written before the implementation (tests-first, AGENTS.md §5). The §2
+behavioural tests are GREEN (parsing landed, ``9934b11``); the §3-§4
+audit tests are RED through the ``audit_pack`` stub with
+``NotImplementedError("DD-0007f: ...")`` — never a collection error
+(DD-0002b lesson).
 
 Declared exception: the citation-grammar tests pin the ``_CITATION_RE``
-constant slice b landed verbatim from §2.2 — they are GREEN at commit by
-design (the DD §1 surface row: "tests pin the grammar directly"). They
-are grammar pins, not false reds.
+constant verbatim from §2.2 — GREEN by design (the DD §1 surface row:
+"tests pin the grammar directly"); they are grammar pins, not false reds.
 
 Anchors: UC-0005 S3 (a broken evidence link downgrades, not disappears —
-the marked/malformed states) and S4 (an unverified claim is caught — the
-ungrounded refusal). Filesystem fixtures use ``tmp_path`` (STD-0001 §5/§7
-— no ``conftest.py``).
+the marked/malformed states + the no-evidence/stale refusals) and S4 (an
+unverified claim is caught — the ungrounded refusal). Filesystem fixtures
+use ``tmp_path`` (STD-0001 §5/§7 — no ``conftest.py``).
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from dod.pack import _CITATION_RE, parse_pack
+import pytest
+
+from dod.collection import Workspace
+from dod.pack import _CITATION_RE, audit_pack, parse_pack
 
 # Trace: DD-0007 §2 (file-level anchor UC-0005; restated on each pin).
 
@@ -584,3 +593,376 @@ def test_grammar_captures_evidence_verbatim() -> None:
     )
     assert match is not None
     assert match.group(2) == "docs/ARCHITECTURE.md#5-gates"
+
+
+# ---------------------------------------------------------------------------
+# §3-§4 — the audit: audit_pack exit codes + the exact §4 message texts
+# ---------------------------------------------------------------------------
+# Trace: DD-0007 §3, §4 (file-level anchor UC-0005; restated per test).
+
+
+# The seven §4 findings, verbatim (placeholders filled per test). Plain
+# language: each template is one row of the §4 table — what happened /
+# where+why / what to do next — with claims named path:line and source
+# entries by their own loc. Pinned once here so every test asserts against
+# the exact string the implementation must emit (DD §4 forbids rewording;
+# the em dashes and § are part of the contract, not decoration).
+MSG_NOT_FOUND = "{path}: pack file not found — no such file; check the path, or build the pack first"
+MSG_NO_H1 = "{path}: not a collateral pack — a pack's first line is '# <title>' (HLD-0002 §5); fix the file or point 'dod pack' at a real pack"
+MSG_UNGROUNDED = "{path}:{line}: claim is ungrounded — it carries neither a Collateral citation nor '[unverified]'; add '<!-- Collateral: COL-xxxx; Evidence: <path> -->' under it or append '[unverified]' to it"
+MSG_MALFORMED = "{path}:{line}: claim's Collateral comment is malformed — expected '<!-- Collateral: COL-xxxx; Evidence: <path> -->'; fix the comment or replace it with '[unverified]'"
+MSG_NONEXISTENT = "{path}:{line}: claim cites '{col}' — no such collateral entry — create an entry with that id in {docs_dir}/collateral/ or correct the citation"
+MSG_NO_EVIDENCE = "{path}:{line}: claim cites '{col}' — its entry carries no evidence path — add 'evidence: <path>' at {entry_loc} or re-mark the claim '[unverified]'"
+MSG_STALE = "{path}:{line}: claim cites '{col}' — its evidence does not resolve: '{evidence}' does not exist in the repo — fix the evidence path at {entry_loc} or re-mark the claim '[unverified]'"
+
+
+def _entry_block(entry_id: str, evidence: str | None = None) -> str:
+    """One collateral entry as a ``+++`` fence block (DD-0005 §2 format).
+
+    Why minimal (id + optional evidence): the audit reads only the entry's
+    id (the map key) and its evidence field (§3.2); the other fields
+    (kind, claim, tags) are irrelevant to the pack audit and would only add
+    fixture noise. Omitting ``evidence`` models the §3.2 "no evidence" case
+    (field absent) faithfully — a non-string or empty value behaves the same
+    way (§4: "absent, empty, or non-string").
+    """
+    lines = ["+++", f"id: {entry_id}"]
+    if evidence is not None:
+        lines.append(f"evidence: {evidence}")
+    lines.append("+++")
+    return "\n".join(lines) + "\n"
+
+
+def _audit_setup(
+    tmp_path: Path,
+    *,
+    pack_text: str,
+    entries: str = "",
+    evidence_files: tuple[str, ...] = (),
+) -> tuple[Workspace, Path]:
+    """Build a Workspace + collateral entries + evidence files + a pack.
+
+    Returns ``(ws, pack_path)``. The collateral dir is
+    ``ws.docs_dir / "collateral"`` (tmp_path/docs/collateral — no ``.dod/``,
+    so Workspace resolves the root layout, DD-0002 §2); ``entries`` is
+    written to ``entries.md`` there ONLY when non-empty, so a test can
+    exercise the missing-dir rule by passing nothing. Each name in
+    ``evidence_files`` is created under ``ws.root`` (tmp_path) so
+    ``resolve_evidence`` — which joins evidence to ws.root — can find it.
+    The pack lives at ``tmp_path/pack.md``; its path is what §4's ``{path}``
+    renders (audit_pack uses *path* as given, no containment check).
+    """
+    ws = Workspace(tmp_path)
+    collateral_dir = ws.docs_dir / "collateral"
+    if entries:
+        collateral_dir.mkdir(parents=True, exist_ok=True)
+        (collateral_dir / "entries.md").write_text(entries, encoding="utf-8")
+    for rel in evidence_files:
+        target = tmp_path / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("evidence\n", encoding="utf-8")
+    pack_path = tmp_path / "pack.md"
+    pack_path.write_text(pack_text, encoding="utf-8")
+    return ws, pack_path
+
+
+# Trace: DD-0007 §3.1 (exit 0 — the deliverable verdict).
+
+
+def test_audit_all_grounded_and_resolved_passes(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A grounded claim whose ENTRY evidence resolves → exit 0, no output.
+
+    Why: the verdict table's pass condition (HLD-0002 §5) — "every claim
+    cites a resolvable COL-xxxx whose evidence resolves". The evidence that
+    resolves is the ENTRY's field (docs/real.md, created under ws.root); the
+    pack comment's ``Evidence:`` text is NOT resolved (flag 4), so the audit
+    passes on the source even though the comment is not re-read.
+    """
+    entries = _entry_block("COL-0001", evidence="docs/real.md")
+    pack = (
+        "# Title\n\n"
+        "- Offline gates.\n"
+        "  <!-- Collateral: COL-0001; Evidence: docs/real.md -->\n"
+    )
+    ws, path = _audit_setup(
+        tmp_path, pack_text=pack, entries=entries, evidence_files=("docs/real.md",)
+    )
+    assert audit_pack(ws, path) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_audit_marked_claim_passes_without_resolution(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """An ``[unverified]`` claim passes with no entry and no output (S3).
+
+    Why: §2.1 rule 5 + the verdict table — marked claims pass WITHOUT
+    resolution. No collateral dir is even needed; the claim is honest about
+    being unverified, so the audit delivers it (UC-0005 S3's demoted claim).
+    """
+    pack = "# Title\n\n- A claim we could not verify [unverified]\n"
+    ws, path = _audit_setup(tmp_path, pack_text=pack)
+    assert audit_pack(ws, path) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_audit_zero_claims_is_a_vacuous_pass(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Flag 2 (ruled): a valid pack with no claims passes — exit 0, no output.
+
+    Why: "every claim ... passes" is vacuously true with zero claims. The
+    no-H1 case is exit 2, but a PARSEABLE pack (H1 present) with nothing
+    claim-shaped is a deliverable, not a refusal.
+    """
+    pack = "# Title\n\n## Developer\n\nNo bullet claims here.\n"
+    ws, path = _audit_setup(tmp_path, pack_text=pack)
+    assert audit_pack(ws, path) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_audit_mixed_grounded_and_marked_passes(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Grounded+resolved and marked claims together → exit 0, no output.
+
+    Why: the pass condition is per-claim; a pack may mix receipts. This pins
+    that one marked claim does not poison a grounded one (and vice versa).
+    """
+    entries = _entry_block("COL-0002", evidence="docs/real.md")
+    pack = (
+        "# Title\n\n"
+        "- Grounded.\n"
+        "  <!-- Collateral: COL-0002; Evidence: docs/real.md -->\n"
+        "- Marked. [unverified]\n"
+    )
+    ws, path = _audit_setup(
+        tmp_path, pack_text=pack, entries=entries, evidence_files=("docs/real.md",)
+    )
+    assert audit_pack(ws, path) == 0
+    assert capsys.readouterr().out == ""
+
+
+# Trace: DD-0007 §3.1, §4 (exit 1 — the refuse verdict, exact texts).
+
+
+def test_audit_ungrounded_claim_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A claim with neither citation nor marker → exit 1 + the exact §4 text.
+
+    Why: UC-0005 S4 — "unverified claim presented as fact" is the core
+    catch. The message names the claim by path:line and gives the author
+    both fixes (add a receipt, or mark it).
+    """
+    pack = "# Title\n\n- We are the best, trust us\n"
+    ws, path = _audit_setup(tmp_path, pack_text=pack)
+    assert audit_pack(ws, path) == 1
+    expected = MSG_UNGROUNDED.format(path=path, line=3)
+    assert capsys.readouterr().out == expected + "\n"
+
+
+def test_audit_malformed_comment_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A Collateral comment that does not parse → exit 1 + the exact §4 text.
+
+    Why: flag 3 (ruled) — a broken receipt is a defect. COL-99 is not a
+    valid id (needs four digits), so the comment is malformed even though it
+    looks like a receipt; the author must fix it, not launder it.
+    """
+    pack = (
+        "# Title\n\n"
+        "- A claim\n"
+        "  <!-- Collateral: COL-99; Evidence: docs/x.md -->\n"
+    )
+    ws, path = _audit_setup(tmp_path, pack_text=pack)
+    assert audit_pack(ws, path) == 1
+    expected = MSG_MALFORMED.format(path=path, line=3)
+    assert capsys.readouterr().out == expected + "\n"
+
+
+def test_audit_nonexistent_entry_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A grounded claim citing an id absent from the map → exit 1 + §4 text.
+
+    Why: §3.2 step 1 — the citation is looked up in the id→entry map; not
+    found → refusal (message 5), naming the docs_dir to create the entry in.
+    The map has COL-0001 but the pack cites COL-0002.
+    """
+    entries = _entry_block("COL-0001", evidence="docs/real.md")
+    pack = (
+        "# Title\n\n"
+        "- A claim\n"
+        "  <!-- Collateral: COL-0002; Evidence: docs/real.md -->\n"
+    )
+    ws, path = _audit_setup(
+        tmp_path, pack_text=pack, entries=entries, evidence_files=("docs/real.md",)
+    )
+    assert audit_pack(ws, path) == 1
+    expected = MSG_NONEXISTENT.format(
+        path=path, line=3, col="COL-0002", docs_dir=ws.docs_dir
+    )
+    assert capsys.readouterr().out == expected + "\n"
+
+
+def test_audit_entry_without_evidence_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Flag 8 (ruled): a cited entry with no evidence field → exit 1, not a pass.
+
+    Why: the verdict table's pass condition requires evidence to RESOLVE;
+    "no evidence does not resolve" (§4) — the vacuous-pass reading is
+    rejected. The message names the entry's own loc so a human knows where
+    to add ``evidence:``. The entry's fence opens at line 1 of entries.md.
+    """
+    entries = _entry_block("COL-0001")  # no evidence field
+    pack = (
+        "# Title\n\n"
+        "- A claim\n"
+        "  <!-- Collateral: COL-0001; Evidence: docs/x.md -->\n"
+    )
+    ws, path = _audit_setup(tmp_path, pack_text=pack, entries=entries)
+    entry_loc = f"{ws.docs_dir / 'collateral' / 'entries.md'}:1"
+    assert audit_pack(ws, path) == 1
+    expected = MSG_NO_EVIDENCE.format(
+        path=path, line=3, col="COL-0001", entry_loc=entry_loc
+    )
+    assert capsys.readouterr().out == expected + "\n"
+
+
+def test_audit_stale_evidence_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A cited entry whose evidence path does not exist → exit 1 + §4 text.
+
+    Why: flag 4 (ruled) — the staleness verdict resolves the ENTRY's
+    evidence field (not the pack comment's). docs/missing.md is deliberately
+    not created, so ``resolve_evidence`` is False → refusal naming the
+    evidence verbatim and the entry's loc.
+    """
+    entries = _entry_block("COL-0001", evidence="docs/missing.md")
+    pack = (
+        "# Title\n\n"
+        "- A claim\n"
+        "  <!-- Collateral: COL-0001; Evidence: docs/missing.md -->\n"
+    )
+    ws, path = _audit_setup(tmp_path, pack_text=pack, entries=entries)
+    entry_loc = f"{ws.docs_dir / 'collateral' / 'entries.md'}:1"
+    assert audit_pack(ws, path) == 1
+    expected = MSG_STALE.format(
+        path=path,
+        line=3,
+        col="COL-0001",
+        evidence="docs/missing.md",
+        entry_loc=entry_loc,
+    )
+    assert capsys.readouterr().out == expected + "\n"
+
+
+# Trace: DD-0007 §3.1 (exit 2 — bad path / unparseable).
+
+
+def test_audit_missing_pack_file_is_exit_2(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A path that does not exist → exit 2 + the not-found text, nothing else.
+
+    Why: §3.1/§3.3 — "file does not exist" is the audit's own exit-2 case
+    with its own message; parse_pack is never reached, and nothing is said
+    about claims. The pack is simply not there.
+    """
+    ws = Workspace(tmp_path)
+    missing = tmp_path / "nope.md"
+    assert audit_pack(ws, missing) == 2
+    expected = MSG_NOT_FOUND.format(path=missing)
+    assert capsys.readouterr().out == expected + "\n"
+
+
+def test_audit_no_h1_is_exit_2_and_says_nothing_about_claims(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A file whose first line is not an H1 → exit 2 + the no-H1 text only.
+
+    Why: §3.3 — "a pack that is not a pack is not audited": the exit-2 case
+    prints its own message and NOTHING about claims, even though the file
+    contains an ungrounded bullet. Flag 2 (ruled).
+    """
+    pack = "Some intro prose.\n\n- An ungrounded claim\n"
+    ws, path = _audit_setup(tmp_path, pack_text=pack)
+    assert audit_pack(ws, path) == 2
+    expected = MSG_NO_H1.format(path=path)
+    assert capsys.readouterr().out == expected + "\n"
+
+
+# Trace: DD-0007 §3.3 (output discipline) + §3.2 (map edge rules).
+
+
+def test_audit_one_line_per_claim_in_file_order(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Two offending claims → two stdout lines, in line order, no summary.
+
+    Why: flag 7 (ruled) + §3.3 — one message per offending claim, in
+    claim-file order, no summary line. The two ungrounded claims are at
+    lines 3 and 5; output must be exactly those two messages, ordered.
+    """
+    pack = "# Title\n\n- First ungrounded\n\n- Second ungrounded\n"
+    ws, path = _audit_setup(tmp_path, pack_text=pack)
+    assert audit_pack(ws, path) == 1
+    line3 = MSG_UNGROUNDED.format(path=path, line=3)
+    line5 = MSG_UNGROUNDED.format(path=path, line=5)
+    assert capsys.readouterr().out == line3 + "\n" + line5 + "\n"
+
+
+def test_audit_missing_collateral_dir_is_refusals_not_a_crash(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """No collateral dir → ``([], [])`` → every citation nonexistent; refuse.
+
+    Why: HLD-0002 §8.3's theme (absence of evidence is a finding, not a
+    crash), same as the coverage check. ``load_collateral`` on a missing dir
+    is ``([], [])``; the map is empty; COL-0001 is not found → message 5.
+    """
+    pack = (
+        "# Title\n\n"
+        "- A claim\n"
+        "  <!-- Collateral: COL-0001; Evidence: docs/x.md -->\n"
+    )
+    ws, path = _audit_setup(tmp_path, pack_text=pack)  # no entries → no dir
+    assert audit_pack(ws, path) == 1
+    expected = MSG_NONEXISTENT.format(
+        path=path, line=3, col="COL-0001", docs_dir=ws.docs_dir
+    )
+    assert capsys.readouterr().out == expected + "\n"
+
+
+def test_audit_duplicate_id_keeps_the_first_entry(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Two entries with the same id: the map keeps the FIRST, so resolved-
+    first + stale-second still passes (exit 0).
+
+    Why: §3.2 — "duplicates keep the FIRST occurrence" (uniqueness is
+    ``load_collateral``'s collected error, not the audit's — §2.3, no double
+    jeopardy). Entry 1 (resolved) precedes entry 2 (stale); first-wins means
+    the audit uses entry 1 → pass. If the map kept the last, this refuses.
+    """
+    entries = (
+        _entry_block("COL-0001", evidence="docs/real.md")
+        + "\n"
+        + _entry_block("COL-0001", evidence="docs/missing.md")
+    )
+    pack = (
+        "# Title\n\n"
+        "- A claim\n"
+        "  <!-- Collateral: COL-0001; Evidence: docs/real.md -->\n"
+    )
+    ws, path = _audit_setup(
+        tmp_path, pack_text=pack, entries=entries, evidence_files=("docs/real.md",)
+    )
+    assert audit_pack(ws, path) == 0
+    assert capsys.readouterr().out == ""
