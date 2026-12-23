@@ -613,11 +613,13 @@ on DD-0005 slices recorded honestly in work state.
 **Owner:** human product owner. **Depends on:** nothing (start anytime; can run in
 parallel with Phase 3). **Blocks:** OW-16.
 
-Context: REQ-0001 §8 checklist; 1 of 5 done (steve survey, 3/5 signals — see
-`market-surveys/`). Remaining signals: problem confirmation across users; one-sentence
-differentiation vs agent frameworks; waitlist/stars or pilot volunteers; a skeptical
-engineer calling the artifact-gate approach credible; a vibe coder describing an app they
-couldn't fix.
+Context: REQ-0001 §8 checklist; 4 of 5 conversations run and scored as of
+2026-12-23 (steve, AH, VV, AF — notes in `market-surveys/`, tally table + gap
+analysis in #7's 2026-12-23 agent comment). Pilot signal 4/4; zombie-app
+problem 3/4; unfixable-app 3/4; differentiation 1/4; **credibility 0/4 — the
+one gap, and three surveys independently ask to see a worked example, not hear
+a pitch** (dogfooding this repo is the cheapest close). AF surfaced a new
+second-group pain (exec vibe-codes → IT integrates) for the remaining scripts.
 
 Action per conversation: run it, summarize findings as a note in #7. **If a finding
 contradicts REQ-0001, open a new issue — do not edit the approved REQ** (#7's rule).
@@ -778,6 +780,17 @@ OW-13's REQ-0002 chain becomes the next campaign.
   reference reverted to ARCHITECTURE.md. Historical log lines naming the old
   filename left untouched (log integrity). Gate PASS; collateral unit tests
   green.
+- 2026-12-23 (OW-14 — surveys found in-thread, scored): the AH/VV/AF surveys
+  were already posted in #7 (Nov 8/14) but only steve's had ever been scored —
+  the tracker and `human_actions.md` still read "1 of 5." Executed: raw answers
+  captured as `market-surveys/{AH,VV,AF} survey` notes (steve precedent);
+  five-box tally posted to #7 (2026-12-23 agent comment) — pilot 4/4,
+  zombie-app 3/4, unfixable-app 3/4, differentiation 1/4, credibility 0/4;
+  `human_actions.md` row 2 + OW-14 context updated. Gap analysis: credibility
+  is a "show me" condition, not a refusal — suggested close is a skeptical
+  engineer auditing this repo live; that conversation is the 5th. OW-14's Done
+  criteria (5/5 signals summarized) not yet met — one conversation short, and
+  the summary note for it should be the demo-based one.
 
 ## Next move
 

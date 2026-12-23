@@ -6,7 +6,7 @@ the agent records it. This file is kept current; delete rows as they land.
 
 | # | Action | Where | Urgency |
 | --- | --- | --- | --- |
-| 2 | Run the remaining 4 market-validation conversations — **1 done** (steve, 3/5 signals; see `market-surveys/steve survey`) | [issue #7](https://github.com/definition-of-done/definition-of-done/issues/7) | Before Stage 5 investment |
+| 2 | Market validation — **4 of 5 conversations run and scored** (steve, AH, VV, AF; notes in `market-surveys/`, tally + gap analysis in #7's 2026-12-23 comment). The one unmet signal is "skeptical engineer calls gates credible" — three surveys independently ask to *see* it, not hear it. Cheapest close: offer a skeptical engineer a live repo (this one) to audit; their verdict on the artifact chain + `dod check` output is the missing signal. | [issue #7](https://github.com/definition-of-done/definition-of-done/issues/7) | Before OW-16 closeout |
 | 3 | Signoff at every later stage gate | Each stage issue | Recurring |
 
 | 6 | Close the AR003 loader channel gap — `InvalidId` propagates through `Workspace.all_artifacts()` instead of being recorded in `problems` (the walk catches only sibling `InvalidArtifact`); DD-0003's FM001 catches it locally as defense-in-depth, but the surfacing channel belongs to DD-0001/DD-0002 | `src/dod/collection.py` walk catch site; `src/dod/errors.py` (`InvalidId`) | Non-blocking — FM001 workaround lands at slice i; fix belongs to the DD-0001/DD-0002 owner |

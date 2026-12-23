@@ -1,0 +1,27 @@
+VV survey — experienced software engineer who is also a vibe coder (pappes; raw
+answers in #7 comment 2026-11-14)
+
+Checklist boxes (same five as the steve survey):
+
+- [x] Prototype-to-zombie-app problem — YES, with a twist.
+  The project died because "I didn't consult users to see if they needed the
+  product" — problem confirmation failed, not just code rot.
+  NOTE: this is exactly the Stage-0 gap OW-14 exists to close; the failure mode
+  validates the checklist itself.
+
+- [x] One-sentence difference — NO.
+  "Usually fails on the first prompt but can get it right on the third prompt" —
+  an iteration-cost observation, not a differentiation statement.
+
+- [x] Star/waitlist/pilot signal — YES.
+
+- [ ] Skeptical engineer calls artifact-gates credible — NO.
+  "Would be reluctant — very much depends on who it came from and how much [I]
+  trusted them." Trusts the source, not the process — the exact skepticism the
+  gate approach targets, but not yet converted.
+
+- [x] Concrete app they could not fix — YES.
+
+Net: 3/5 boxes touched; 2/5 solidly met (pilot, unfixable-app). Problem box met
+but attributes the failure to missing user validation — the strongest single
+argument for a mandatory Stage-0 gate. Credibility box not met (reluctant).
