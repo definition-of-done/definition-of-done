@@ -281,9 +281,12 @@ implementation baseline for Stage 5; changes to their interfaces require amendin
   because the amendment is recorded here with the owner's signoff.
 - **Reason:** REQ-0003's Stage 1 design is deferred pending research (RFC-0001,
   OW-25). The owner ruled the RFC must be a child of a REQ. Without a sanctioned
-  edge an RFC artifact is collected by the substrate but carries zero trace edges
-  and surfaces as an ORP001 orphan — research would live outside the auditable
-  chain. Owner ruling 2026-12-22: "Rfc should be a child of req."
+  edge an RFC artifact is collected by the substrate but carries zero trace edges,
+  so `dod trace` cannot see it — research would live outside the auditable chain.
+  It does not raise an ORP001 orphan warning: that check enumerates only REQ, UC,
+  HLD and DD (`src/dod/gates/checks.py`). Whether RFC joins the orphan-checked
+  kinds is a policy ruling at the DD-0002 slice, not a consequence of this
+  amendment. Owner ruling 2026-12-22: "Rfc should be a child of req."
 - **Rejected:** (i) an untracked standalone research doc with no front-matter —
   rejected by the owner, and it would leave research outside the auditable chain;
   (ii) a `rfc_proposes_req` edge — wrong direction, an RFC proposes a design, not a
