@@ -97,7 +97,9 @@ in `docs/DD-0004.md` §2/§3/§6/§7/§8. Nothing pending on these items.
   `run_all` special-cases `None` as "no filter". Recorded in DD-0004 §8
   (mirror-pin precedent, §2's `apply_fixes`); slice h's all-path waits for
   that landing (named-group paths unaffected). If you want it sooner, direct
-  the DD-0003 session; otherwise it rides their closeout.
+  the DD-0003 session; otherwise it rides their closeout. *(Superseded
+  2026-12-23 — see §9: DD-0003 closed without consuming it; ownership moved
+  to DD-0004 slice h.)*
 
 ## 6. G14 severity ruling — DONE (2026-12-19)
 
@@ -130,3 +132,21 @@ Deferred steps table (G1-b satisfied — no row silently unowned); `docs/DD-0003
 §10 carries the ruling bullet + updated table. One observation flagged for the
 OW-16 closeout: §2.2 field rules for UC/HLD/DD beyond `id` have no HLD §5 row.
 Nothing pending on this item.
+
+## 9. 2026-12-23 batch — G12 ownership + h dispatch gate — RULED
+
+Both closed by human ruling; full text in `docs/DD-0004.md` §8's
+2026-12-23 entry:
+
+- **G12 — hand-off lapsed; ownership → DD-0004 slice h.** DD-0003 closed
+  (`38eff71`) without consuming the 2026-12-20 hand-off (missing-context
+  drift: the hand-off lived only in DD-0004 artifacts, never in any DD-0003
+  file). h lands the one-line `run_all` None-as-no-filter special case in
+  `src/dod/gates/__init__.py` AFTER a behavioral red lands in
+  `tests/unit/test_gates.py` (pre-h extension; contract → test → code).
+  Nothing pending for you.
+- **h dispatch gate — wait for DD-0007 slice d.** 30 declared `test_pack.py`
+  reds (DD-0007 REQ-0002 parsing reds, `63843d3`) sit between h and its
+  "full suite green" exit gate; ruling: dispatch h only after the parallel
+  session lands slice d (parsing implementation) — never re-scope the gate.
+  Nothing pending for you unless slice d stalls.

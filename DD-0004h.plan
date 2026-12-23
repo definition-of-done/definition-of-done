@@ -13,6 +13,11 @@ Implement `cmd_check`, `cmd_trace`, and the `cmd_pack` refusal handler in
 section (slice g) is green. Replace the slice-d
 `NotImplementedError("DD-0004h: ...")` stubs; pinned signatures stay. Wire the
 `--fix` re-run, the `--json` emit dispatch, and the BrokenPipeError silence.
+**Plus the G12 special case** (human ruling 2026-12-23; DD-0004 §8):
+`run_all` in `src/dod/gates/__init__.py` treats `options.stage=None` as
+"no filter — run everything" (one-line change; semantics pinned in step 2) —
+the behavioral red is committed in `test_gates.py` BEFORE this slice
+(pre-h extension); h turns it green and never edits tests.
 
 ## Inputs (paths + § anchors)
 - `docs/DD-0004.md` §1 (handlers `cmd_check(args, ws) -> int` etc.), §2 (as
@@ -49,6 +54,12 @@ section (slice g) is green. Replace the slice-d
      CLI flag exists for it — HLD §4 table is exhaustive; DD-0003 G3 pins
      `only` as data shape only);
    - run: `run_all(ctx)` (DD-0003 §1);
+   - **G12 (ruling 2026-12-23):** land the one-line special case in
+     `src/dod/gates/__init__.py`'s `run_all`: `options.stage=None` → every
+     registered check runs (HLD §5 "`all` runs everything");
+     `options.stage=<int>` keeps the committed semantics (stage-less checks
+     + matching-stage checks — `test_gates.py` pins both halves). The red
+     is committed (pre-h extension) — verify it flips; never edit it.
    - `--fix`: call the DD-0003-owned hook `apply_fixes(ctx, results)`, then
      re-run the FULL suite and report the post-fix state; exit on the post-fix
      results (§2); workspace errors inside `--fix` become findings, not
@@ -110,13 +121,21 @@ section (slice g) is green. Replace the slice-d
 - `.venv/bin/python -m ruff check src tests scripts`,
   `.venv/bin/python -m mypy`,
   `.venv/bin/python scripts/check_specs.py` green.
-- `git diff --stat` shows only `src/dod/cli.py`.
+- `git diff --stat` shows only `src/dod/cli.py` + the one-line G12 change in
+  `src/dod/gates/__init__.py` (ruling 2026-12-23).
+- Dispatch gate (ruling 2026-12-23): h starts only after DD-0007 slice d
+  lands — `tests/unit/test_pack.py` fully green (30 declared parsing reds
+  flipped); re-measure before dispatch, never re-scope this gate.
 
 ## DoD
 - [ ] `pytest tests/unit/test_cli.py` green (both sections).
+- [ ] `pytest tests/unit/test_gates.py` — the G12 None-as-no-filter red
+      (pre-h extension) flipped green; the other tests stay green.
 - [ ] `register_all()` called exactly once at startup; `sys.exit` only in the
       `__main__` guard; handlers return 0/1/2 only.
-- [ ] No DD-0001/DD-0002/DD-0003 file modified; no test modified.
+- [ ] No DD-0001/DD-0002/DD-0003 file modified EXCEPT the one-line G12
+      special case in `src/dod/gates/__init__.py` (ruling 2026-12-23);
+      no test modified (the G12 red is committed before this slice).
 - [ ] Commit: `feat: wire check, trace, and pack handlers into the cli (REQ-0001)`.
 
 ## Constraints (binding — carried from DD-0004.plan)
@@ -199,3 +218,15 @@ section (slice g) is green. Replace the slice-d
   attribution is stale history — replaced by your refusal body. DD-0007's
   real dispatch slice is hard-gated on slice i (DD-0006.plan Next move 2) —
   not this slice's concern. Recorded in DD-0004 §8 + §1.
+- 2026-12-23: **G12 ownership + dispatch gate ruled (human)** — DD-0003
+  CLOSED (`38eff71`) with register_all landed (all 18 checks real;
+  test_checks green) but WITHOUT consuming the G12 hand-off (no DD-0003
+  artifact mentions it — missing-context drift). Ruling: h absorbs G12 —
+  one-line `run_all` special case in `src/dod/gates/__init__.py`
+  (objective/step 2/DoD/exit-gate amended above); the behavioral red lands
+  in `test_gates.py` as a pre-h extension BEFORE this slice (contract →
+  test → code). Second ruling: h dispatch waits for DD-0007 slice d (30
+  `test_pack.py` declared reds flipped green) — the "full suite green" gate
+  stays literally intact; never re-scope it. Green target at h's exit: 15
+  `test_cli.py` reds + 1 `test_gates.py` red, plus full-suite green once
+  slice d has landed. Baseline re-measures at execution.
