@@ -411,6 +411,13 @@ Observations recorded with the 2026-12-22 ruling (not decision items):
   slice: register_all body (G10) + registry smoke test (the plan's only
   new test), module-docstring reconciliation, issues #19/#20 evidence,
   work-state + §10 updates, Stage-5 signoff.
+- 2026-12-23 (i5 DONE — orchestrator takeover after restart orphaned
+  dispatch #12): `d5d9965` + closeout docs commit — register_all body
+  (explicit 18, G10) + registry smoke test (the plan's only new test;
+  69 passed / 0 failed; 0 skips/xfails suite-wide) + module docstring
+  reconciled. **Slice i CLOSED — red arithmetic 49→39→31→20→0 complete;
+  all 18 substrate checks REAL.** #19/#20 closed with evidence. §10
+  closeout entry appended. Remaining gate: human Stage-5 signoff.
 - 2026-12-22 (OW-06 executed — ruling recorded): human owner approved the
   11-row disposition brief as proposed (ruling 2026-12-22, in session):
   5 scheduled as DD-0003 extensions (batch 1 post-v0: `dod.spec.tags` +

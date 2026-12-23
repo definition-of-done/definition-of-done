@@ -2,7 +2,7 @@
 id: DD-0003i
 kind: dd
 title: "DD-0003i — Implement the substrate checks; close out #19/#20"
-status: planned
+status: done
 ---
 
 # DD-0003i — Implement `src/dod/gates/checks.py` (turns slices g + h green)
@@ -152,6 +152,35 @@ F821 + mypy on the helper annotations; (2) cosmetic blank line for isort I001;
 (4) **module docstring still describes the slice-b skeleton** — flagged for
 i5, which completes the module (register_all); (5) `-q` addopts quirk noted
 (verified with `--tb=no`).
+
+### i5 — DONE 2026-12-23 (`d5d9965` + closeout docs commit)
+**Takeover record**: dispatch #12 was orphaned by the server restart; the
+subagent left only the test-file header edits (Trace line + scenario
+coverage — sound, kept). Per the dispatch rule the orchestrator implemented
+i5 directly. Test-first order honoured: smoke test landed first and ran RED
+behaviourally (`NotImplementedError: register_all`, 1 failed / 68 passed),
+then the body landed green.
+`d5d9965` (+106/−12, two files, pathspec commit): (1) `register_all` body —
+explicit 18-class tuple (G10: adding a check is a conscious edit here; the
+smoke test is the tripwire), `register` added to the dod.gates import;
+(2) module docstring reconciled — the stale "slice-b skeleton" paragraph
+now describes the implemented reality (run bodies i1–i4, register_all i5,
+collateral registers separately); (3) the registry smoke test — the plan's
+ONLY new test: G10 pre-state (`registry() == ()` — importing this module
+registered nothing), `register_all()`, then exactly the 18 canonical ids
+transcribed from §10 (cross-checked against the classes' `id` attributes),
+sorted + `dod.*`-prefixed; file-local `_registry_restored` fixture mirrors
+test_gates.py's `_restore_registry` (no conftest — STD-0001 §7); header
+Trace line + scenario coverage extended with UC-0003 (approve, don't redo —
+the smoke test IS the approval evidence).
+Gates: test_checks.py **69 passed / 0 failed**; full suite 445 passed +
+15 failed (ALL test_cli — parallel CLI stubs, attributed), **0 skips/xfails**;
+ruff clean (one RUF002 en-dash fixed pre-commit); mypy clean (19 source
+files — the parallel session's `pack.py` landed mid-slice at `ff6f30b`,
+gates ran on the merged state; their commits `ff6f30b`/`acff54c`/`12b3bc8`
+were committed-not-WIP and rode the shared-branch push); collect exit 0;
+check_specs GATE PASS 6 specs. Issues #19/#20 closed with evidence (see
+closeout docs commit). Stage-5 signoff: awaiting human.
 
 ## Slice-i spec notes (h1a findings, 2026-12-20 — DD-0003.md §10)
 1. **FM001 body** (`DodFmLoad.run`): consume `ws.problems` AND catch
