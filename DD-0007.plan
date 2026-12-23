@@ -109,7 +109,7 @@ replaces the `cmd_pack` stub + amends
 |---|---|---|---|---|
 | a | — | `docs/DD-0007.md` written against HLD §5 + the landed resolver; human reviews (#30) | — (docs) | `docs:` — DONE: draft `e4bca61`; APPROVED as written 2026-12-22 (#30), all 8 flags as proposed, recorded in DD §6/§7 |
 | b | — (index record) | Skeletons: `pack.py` — parse helpers + `audit_pack`, signatures per DD §2/§3, `NotImplementedError` bodies naming `DD-0007d`/`DD-0007f` | c (via b) | `feat:` — DONE `ff6f30b` |
-| c | — | Failing tests — parsing: claim bullets, receipt zone (flag 1: indented lines after the bullet; zone ends at blank), citation grammar (§2.2), malformed comment (flag 3), `[unverified]` marks, no-H1 (flag 2) | — | `test:` |
+| c | — | Failing tests — parsing: claim bullets, receipt zone (flag 1: indented lines after the bullet; zone ends at blank), citation grammar (§2.2), malformed comment (flag 3), `[unverified]` marks, no-H1 (flag 2) | — | `test:` — DONE `63843d3` |
 | d | — | Implement parsing | c | `feat:` |
 | e | — | Failing tests — audit: pass 0 (grounded+resolved / marked / zero-claims vacuous per flag 2); refusals 1 (ungrounded, malformed, nonexistent entry, no evidence per flag 8, stale per flag 4 — exact §4 texts); exit 2 (missing file, no H1); stdout one-line-per-claim no-summary (flag 7); id map first-wins + missing-dir no-crash | — | `test:` |
 | f | — | Implement audit | e | `feat:` |
@@ -151,6 +151,28 @@ replaces the `cmd_pack` stub + amends
   (simple skeleton; DD-0006 precedent). Gates: ruff/mypy clean on the
   module; full-suite reds unchanged (15, all parallel-session DD-0004h
   CLI stubs); mypy clean repo-wide (18 files).
+- 2026-12-23: **slice c done** — `63843d3`: `tests/unit/test_pack.py`,
+  36 tests. 30 behavioural reds, all through the `DD-0007d` stub
+  (0 collection errors); 6 grammar pins GREEN at commit by declaration
+  (they pin b's `_CITATION_RE`, per DD §1's surface row). Coverage: H1
+  gate (7 tests incl. leading blanks, `#Title`, empty title, empty and
+  whitespace-only files); bullet claims (4: numbered-not-claims, 1-based
+  lines, file order, valid-H1-without-claims → `[]` not None); receipt
+  zone (6: HLD example shape, same-line comment, wrapped continuation,
+  blank/next-bullet/heading each end the zone, orphan-after-blank
+  invisible); states + precedence (8 + 5: grounded carries citation +
+  verbatim Evidence with anchors, first-match-wins, `[unverified]`
+  case-sensitive / suffix-position / trailing-whitespace, malformed id
+  shape + missing Evidence part, lowercase trigger → ungrounded not
+  malformed); grammar pins (6: flexible whitespace, short/long/trailing-
+  char ids rejected, closing `-->` required, verbatim capture). One
+  test-bug caught pre-commit: the spaced-grammar example had a space
+  before `;`, which the pinned grammar does not allow (no `\s*` there)
+  — fixed the test input, not the grammar (DD §2.2 is verbatim). Full
+  suite: 45 reds = 15 baseline CLI stubs + 30 pack reds; 451 green.
+  Quirk noted: the full-suite `-q` run sometimes swallows its final
+  summary line (cacheprovider); `-p no:cacheprovider` or a single-file
+  run shows it — counts verified either way.
 
 ## Next move
 
@@ -158,19 +180,14 @@ replaces the `cmd_pack` stub + amends
    (baseline: 15 reds, all parallel-session DD-0004h CLI stubs; mypy
    clean repo-wide; `resolve_evidence`/`load_collateral` pins unchanged).
 2. ~~Slice b: skeletons~~ DONE `ff6f30b` (see Work state).
-3. Slice c: failing tests — parsing, in `tests/unit/test_pack.py`: H1
-   gate (flag 2), bullet claims + numbered-not-claims, receipt zone
-   (flag 1: indented lines after the bullet; zone ends at blank/
-   bullet/heading/EOF; orphan after blank invisible), the four states +
-   precedence (grounded beats marked; malformed beats marked, flag 3),
-   citation grammar (§2.2 — whitespace flexibility, verbatim Evidence
-   with anchors, first match wins; these pin b's landed constant and
-   pass at commit — declared, not a false red), `[unverified]` marks
-   (case-sensitive, trailing whitespace stripped). Red via the
-   `DD-0007d` stub; 0 collection errors; `test:` commit.
-4. Slices d–f: parsing impl, then audit reds/greens. Slices g–h: CLI,
-   ONLY after DD-0004 slice i lands (check `DD-0004.plan` status first).
-5. Slice i: closeout — flip statuses, close #35/#36 with audit
+3. ~~Slice c: failing tests~~ DONE `63843d3` (see Work state; 30 reds
+   via the stub, 6 grammar pins green by declaration, 0 collection
+   errors).
+4. Slice d: implement parsing in `src/dod/pack.py` — turn the 30 reds
+   green; the grammar pins stay green untouched. `feat:` commit.
+5. Slices e–f: audit reds/greens. Slices g–h: CLI, ONLY after DD-0004
+   slice i lands (check `DD-0004.plan` status first).
+6. Slice i: closeout — flip statuses, close #35/#36 with audit
    comments, update `REQ-0002.plan`, push when safe (interleaved
    parallel-commit policy unchanged: never push while their commits sit
    below ours).
