@@ -77,6 +77,45 @@ class Claim:
     evidence: str | None = None
 
 
+# Trace: DD-0007 §2.1
+# Plain language: decides ONE claim's receipt state from its bullet line and
+# its receipt-zone text. The ORDER of the checks is the contract, and it is
+# easy to misread from §2.1's numbered rules, so it is pinned here: a
+# well-formed comment grounds the claim outright (rule 4); a BROKEN Collateral
+# comment is then refused as malformed (rule 6) EVEN when the claim also wears
+# an "[unverified]" suffix. Flag 3 (ruled), rule 6's own parenthetical ("a
+# broken receipt is a defect even on an otherwise-marked claim"), and the §2.1
+# closing rule ("the authoring is contradictory only when the comment is
+# malformed") all put malformed ABOVE marked. Only a claim with no receipt at
+# all reaches the suffix check (rule 5); failing that, ungrounded (rule 7).
+# Split from parse_pack so the file-geometry loop stays about geometry and
+# this stays about receipt semantics.
+def _judge_claim(bullet: str, zone_text: str, line_no: int) -> Claim:
+    """One claim's receipt state from its bullet line and zone text (§2.1)."""
+    # Rule 4 — grounded: re.search scans in order, so the FIRST well-formed
+    # citation in the zone grounds the claim (a duplicated receipt is a
+    # drafting artifact; the earliest one is what the audit reports).
+    match = _CITATION_RE.search(zone_text)
+    if match is not None:
+        return Claim(
+            line=line_no,
+            state="grounded",
+            citation=match.group(1),
+            evidence=match.group(2),
+        )
+    # Rule 6 — malformed: a Collateral comment present but NOT matching the
+    # grammar. The trigger is case-sensitive ("<!--" + "Collateral:"); a
+    # lowercase or absent trigger is not a broken receipt and falls through.
+    if "<!--" in zone_text and "Collateral:" in zone_text:
+        return Claim(line=line_no, state="malformed")
+    # Rule 5 — marked: the BULLET LINE (not the whole zone) ends with the
+    # literal, case-sensitive "[unverified]" once trailing whitespace is off.
+    if bullet.rstrip().endswith("[unverified]"):
+        return Claim(line=line_no, state="marked")
+    # Rule 7 — ungrounded: no receipt, no mark.
+    return Claim(line=line_no, state="ungrounded")
+
+
 # Trace: DD-0007 §2
 def parse_pack(path: Path) -> list[Claim] | None:
     """The pack's claims in file order, or None when unparseable (§2.1).
@@ -106,7 +145,57 @@ def parse_pack(path: Path) -> list[Claim] | None:
     reporting order (HLD-0002 §8.5 determinism), and line numbers are
     unique per file, so a list preserves both without a second sort.
     """
-    raise NotImplementedError("DD-0007d: parse_pack (DD-0007 §2)")
+    # A missing path is the AUDIT's concern (§3.1 gives "file does not
+    # exist" its own exit-2 message); this function reads the file and lets
+    # an OSError propagate — audit_pack checks existence before calling.
+    text = path.read_text(encoding="utf-8")
+    lines = text.splitlines()
+
+    # Rule 1 — the H1 gate: the first NON-EMPTY line must be "# " + a
+    # non-empty title. "Non-empty" is read as strip-non-blank, so leading
+    # blank lines are tolerated (authors pad files); a prose first line, an
+    # H2, "#Title", or an empty title makes the pack UNPARSEABLE (None →
+    # the audit's exit 2, flag 2). A file with no non-empty line at all has
+    # no H1 and is likewise unparseable.
+    start = 0
+    found_h1 = False
+    for index, line in enumerate(lines):
+        if line.strip():
+            if not line.startswith("# ") or not line[2:].strip():
+                return None
+            found_h1 = True
+            start = index + 1  # claims can only follow the H1 line
+            break
+    if not found_h1:
+        return None
+
+    # Rules 2-3 — walk the file collecting bullet claims and each claim's
+    # receipt zone. A zone is the bullet line PLUS the immediately following
+    # lines that start with whitespace AND are not blank; a blank line, an
+    # unindented bullet, an unindented heading, or EOF ends it (flag 1: an
+    # indented comment after a blank line is an orphan, never collected).
+    claims: list[Claim] = []
+    index = start
+    total = len(lines)
+    while index < total:
+        line = lines[index]
+        if not line.startswith("- "):
+            index += 1
+            continue
+        zone = [line]
+        cursor = index + 1
+        while (
+            cursor < total
+            and lines[cursor][:1].isspace()
+            and bool(lines[cursor].strip())
+        ):
+            zone.append(lines[cursor])
+            cursor += 1
+        # Rules 4-7 — judge the claim. Line numbers are 1-based: the claim's
+        # identity in every audit message (§4 names claims by path:line).
+        claims.append(_judge_claim(line, "\n".join(zone), index + 1))
+        index = cursor
+    return claims
 
 
 # Trace: DD-0007 §3
