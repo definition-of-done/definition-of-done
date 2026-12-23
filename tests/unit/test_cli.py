@@ -1104,3 +1104,56 @@ def test_plain_trace_json_sorted_keys_schema_and_isolated_nodes(
         "edges", "nodes", "orphans", "schema_version",
     ]
     assert "UC-0002" in captured.out  # isolated node: JSON-only surface
+
+
+# Trace: DD-0004 §8 (G19), HLD-0001 §3.3/§4
+def test_plain_trace_mid_chain_break_renders_unattached_tail_and_exits_1(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """SPEC-0001 (`# uc: UC-0002`) hangs under UC-0002, which cites no REQ:
+    the parent EXISTS in the graph but the chain never reaches a REQ root —
+    a MID-CHAIN BREAK (G19, human 2026-12-22, DD-0004 §8 / `bfa98a5`):
+    renders under the `unattached:` tail AND drives exit 1 (HLD-0001 §4's
+    "1 orphan/missing" via G18's exit reading; §3.3's tail). The
+    extension-first ruling (human 2026-12-24, `3a0eb80` + DD-0004h.plan
+    work state) lands this red BEFORE h — h conforms to this test and never
+    edits it.
+
+    Why this fixture shape: UC-0002 carries no `req:` field yet IS touched
+    by SPEC-0001's edge — not isolated (DD-0002 §1: an orphan has zero
+    edges of any type), and SPEC-0001's parent exists but reaches no REQ —
+    G19's definition verbatim: unreachable from every root, ≥1 edge. Gap
+    note 5: no missing parent to name, so the tail carries the break node's
+    id — header + id substring, the entry grammar stays free (gap note 2).
+    The resolvable forest still renders around the break.
+
+    Why the JSON absence pin: G17's do-not-conflate record — JSON `orphans`
+    keeps trace.py's vocabulary (zero-edge nodes only, `orphans()`); the
+    break has an edge, so it is ABSENT from `orphans` yet still exits 1:
+    the exit-1 trigger set is a DIFFERENT set from the JSON orphans set.
+
+    Red state: stub — declared red (`NotImplementedError("DD-0004h:
+    cmd_trace (DD-0004 §1)")`); DD-0004 slice h owns the green."""
+    # Local import: the append-only diff precedent (the JSON shape test above).
+    import json
+
+    ws = _resolved_trace_tree(tmp_path)
+    _write(ws, ".dod/docs/UC-0002.md", _md("UC-0002", {}, "body text\n"))
+    _write(
+        ws, ".dod/specs/UC-0002.feature",
+        "# ---\n# id: SPEC-0001\n# uc: UC-0002\n# ---\n\nFeature: broken chain\n",
+    )
+
+    code = main(["trace", "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert code == 1
+    assert "unattached:" in captured.out
+    assert "SPEC-0001" in captured.out  # the mid-chain break is named
+    _assert_lines_in_order(captured.out, ["REQ-0001 (REQ)", "  UC-0001 (UC)"])
+
+    main(["trace", "--json", "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    payload = json.loads(captured.out)
+    assert "SPEC-0001" not in payload["orphans"]  # G17: orphans = zero-edge only
