@@ -180,7 +180,8 @@ files — the parallel session's `pack.py` landed mid-slice at `ff6f30b`,
 gates ran on the merged state; their commits `ff6f30b`/`acff54c`/`12b3bc8`
 were committed-not-WIP and rode the shared-branch push); collect exit 0;
 check_specs GATE PASS 6 specs. Issues #19/#20 closed with evidence (see
-closeout docs commit). Stage-5 signoff: awaiting human.
+closeout docs commit). Stage-5 signoff: APPROVED by human 2026-12-23 (recorded in
+DD-0003.plan work state). DD-0003i closes done.
 
 ## Slice-i spec notes (h1a findings, 2026-12-20 — DD-0003.md §10)
 1. **FM001 body** (`DodFmLoad.run`): consume `ws.problems` AND catch

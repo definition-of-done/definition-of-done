@@ -418,6 +418,15 @@ Observations recorded with the 2026-12-22 ruling (not decision items):
   reconciled. **Slice i CLOSED — red arithmetic 49→39→31→20→0 complete;
   all 18 substrate checks REAL.** #19/#20 closed with evidence. §10
   closeout entry appended. Remaining gate: human Stage-5 signoff.
+- 2026-12-23 (Stage-5 signoff APPROVED — human): DD-0003 is CLOSED at
+  every stage. M4 complete: gate framework + 18 substrate checks (all
+  REAL), registry smoke, red arithmetic 49→0, #19/#20 closed with
+  evidence, gates green (test_checks 69/0; 0 skips/xfails; ruff/mypy/
+  collect/specs clean on DD-0003 files). Outstanding non-blocking human
+  items (unchanged): deferred HLD §5 rows disposition; DD-0001
+  cross-ref fix (approve-and-hand, read-only); AR003 loader-channel gap
+  handoff. Next work belongs to DD-0004 (CLI wiring — parallel session
+  owns the test_cli reds) and the collateral DDs.
 - 2026-12-22 (OW-06 executed — ruling recorded): human owner approved the
   11-row disposition brief as proposed (ruling 2026-12-22, in session):
   5 scheduled as DD-0003 extensions (batch 1 post-v0: `dod.spec.tags` +
