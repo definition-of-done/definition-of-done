@@ -45,6 +45,11 @@ state, push. No behavior changes; docs and records only.
      `DD-0005a–h.plan` work states updated to their executed outcomes
      (honest records; no false "done" claims); `DD-0005i.plan` itself
      updated at the end.
+   - Fix stale architecture citations in `DD-0005.plan` (four `ARCH-0001`
+     mentions inside the G1/G2 ruling records and the gate list) →
+     `docs/ARCHITECTURE.md`, per the owner naming ruling (commit `3162742`,
+     2026-12-22 — that commit updated `DD-0005a.plan` and `docs/DD-0005.md`
+     but left `DD-0005.plan`, outside their scope).
 3. **Fix the stale issue bodies (G9 — human-confirmed 2026-12-19):**
    - #23: title/body say "agent roles" and `tests/test_roles.py` — replace
      with the collateral modules (`collateral.py`/`collateral_schema.py`)
@@ -101,3 +106,10 @@ it is not green, this slice does not proceed past recording the state.
 
 ## Work state
 - planned (2026-12-19) — written from the DD-0005.plan index; not executed.
+- 2026-12-23 — checklist amended (step 2): added the `DD-0005.plan`
+  ARCH-0001 → `docs/ARCHITECTURE.md` citation fix (owner naming ruling
+  `3162742` left that file outside their scope). Suite watch re-armed after
+  server restart; last manual check 2026-12-23: 15 failed, 445 passed
+  (DD-0004 checks/cli reds, that session actively fixing — uncommitted
+  edits in `src/dod/gates/checks.py`, `tests/unit/test_checks.py`). Slice i
+  still gated on green.
