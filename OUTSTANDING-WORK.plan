@@ -721,6 +721,10 @@ problem 3/4; unfixable-app 3/4; differentiation 1/4; **credibility 0/4 — the
 one gap, and three surveys independently ask to see a worked example, not hear
 a pitch** (dogfooding this repo is the cheapest close). AF surfaced a new
 second-group pain (exec vibe-codes → IT integrates) for the remaining scripts.
+5th-conversation script + audit dossier prepared 2026-12-24:
+`market-surveys/5th conversation script.md` (evidence paths verified in-tree;
+check_specs GATE PASS today; honest gaps stated — `dod check` not yet
+end-to-end runnable pending OW-11/OW-13).
 
 Action per conversation: run it, summarize findings as a note in #7. **If a finding
 contradicts REQ-0001, open a new issue — do not edit the approved REQ** (#7's rule).
@@ -928,6 +932,21 @@ OW-13's REQ-0002 chain becomes the next campaign.
   operating contract diverges from its source on a ranked value (P7 auditable
   truth). Flagged for the OW-16 closeout record; not expanded into OW-08
   scope.
+- 2026-12-24 (status observation — OW-10 landed by its session): DD-0003 is
+  CLOSED — slice i implemented (`964e35e`), #19/#20 closed (`8ea4ac8`),
+  Stage-5 signoff recorded (`38eff71`); pyproject carries
+  `gherkin-official>=43` + `requires-python >=3.12` as ruled. OW-10 Done
+  criteria met by the owning session; this tracker records it so OW-15's
+  dependency list stays honest (OW-11 + OW-12 remain).
+- 2026-12-24 (OW-14 prep — 5th conversation scripted, agent-doable now):
+  `market-surveys/5th conversation script.md` written — skeptical-engineer
+  live-audit script + audit dossier (evidence-path table verified in-tree;
+  `check_specs` GATE PASS re-verified today; honest gaps stated: `dod check`
+  not yet end-to-end runnable, intentional Stage-5 reds, parallel sessions
+  live). Includes the OW-08 retrofit question and AF's exec→IT probe.
+  `human_actions.md` §2 progress synced 1/5 → 4/5 with a pointer to the
+  #7 tally and the new script. The conversation itself is [human]; OW-14
+  Done still needs the 5th note in #7.
 
 ## Next move
 

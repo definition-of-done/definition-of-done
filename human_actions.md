@@ -26,10 +26,13 @@ Goal: test the REQ-0001 value story before we build the runner. 5 conversations,
 15–20 min each. Mix: **2–3 vibe coders** (Cursor/Copilot/Lovable-style users) and
 **1–2 skeptical engineers** who'd never trust AI output without checks.
 
-**Progress: 1 of 5 done.** steve (vibe coder) filled 3 boxes: confirmed the
-prototype-to-zombie-app problem, could repeat the difference, yes to star/try.
-Raw notes: `market-surveys/steve survey`. Still empty: the two "skeptical engineer"
-boxes and the concrete-app quote — prioritize those personas next.
+**Progress: 4 of 5 done** (steve, AH, VV, AF — raw notes in `market-surveys/`;
+box-level tally + gap analysis in #7's 2026-12-23 comment). The one unmet box
+is credibility (0/4 — three surveys independently ask to *see* a worked
+example, not hear a pitch). The 5th conversation is the skeptical-engineer
+**live audit of this repo**; script + audit dossier prepared 2026-12-24:
+`market-surveys/5th conversation script.md`. The checklist below is the
+question script; per-box state lives in the #7 tally.
 
 Pitch to open with (then shut up and listen):
 > "An open-source agent workforce that takes you from vibe-coded prototype to
