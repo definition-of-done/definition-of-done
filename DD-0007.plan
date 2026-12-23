@@ -108,7 +108,7 @@ replaces the `cmd_pack` stub + amends
 | Slice | Plan | Deliverable | Turns green | Commit shape |
 |---|---|---|---|---|
 | a | — | `docs/DD-0007.md` written against HLD §5 + the landed resolver; human reviews (#30) | — (docs) | `docs:` — DONE: draft `e4bca61`; APPROVED as written 2026-12-22 (#30), all 8 flags as proposed, recorded in DD §6/§7 |
-| b | `DD-0007b.plan` (as needed) | Skeletons: `pack.py` — parse helpers + `audit_pack`, signatures per DD §2/§3, `NotImplementedError` bodies naming `DD-0007d`/`DD-0007f` | c (via b) | `feat:` |
+| b | — (index record) | Skeletons: `pack.py` — parse helpers + `audit_pack`, signatures per DD §2/§3, `NotImplementedError` bodies naming `DD-0007d`/`DD-0007f` | c (via b) | `feat:` — DONE `ff6f30b` |
 | c | — | Failing tests — parsing: claim bullets, receipt zone (flag 1: indented lines after the bullet; zone ends at blank), citation grammar (§2.2), malformed comment (flag 3), `[unverified]` marks, no-H1 (flag 2) | — | `test:` |
 | d | — | Implement parsing | c | `feat:` |
 | e | — | Failing tests — audit: pass 0 (grounded+resolved / marked / zero-claims vacuous per flag 2); refusals 1 (ungrounded, malformed, nonexistent entry, no evidence per flag 8, stale per flag 4 — exact §4 texts); exit 2 (missing file, no H1); stdout one-line-per-claim no-summary (flag 7); id map first-wins + missing-dir no-crash | — | `test:` |
@@ -138,17 +138,39 @@ replaces the `cmd_pack` stub + amends
   `REQ-0002.plan`, `docs/DD-0007.md`, then `src/dod/pack.py` +
   `tests/unit/test_pack.py` (and `cli.py` in slice h only, after
   DD-0004-i).
+- 2026-12-23: **slice b done** — `ff6f30b`: `src/dod/pack.py`
+  skeletons. Surface pinned for slice c's tests: `Claim` frozen record
+  (`line`, `state`, `citation`, `evidence`); `ReceiptState` Literal
+  (grounded/marked/malformed/ungrounded, §2.1's judge order);
+  `parse_pack(path) -> list[Claim] | None` (None = unparseable, no H1);
+  `audit_pack(ws, path) -> int` (docstring verbatim from DD §3.1);
+  `_CITATION_RE` verbatim from §2.2 with a plain-language comment
+  (smoke-checked: the HLD's own example matches; `COL-99` rejected).
+  Stubs name the implementing slices (`DD-0007d` parsing / `DD-0007f`
+  audit). No separate `DD-0007b.plan` — the index carries the record
+  (simple skeleton; DD-0006 precedent). Gates: ruff/mypy clean on the
+  module; full-suite reds unchanged (15, all parallel-session DD-0004h
+  CLI stubs); mypy clean repo-wide (18 files).
 
 ## Next move
 
-1. Re-check the four gates + baseline at slice start; confirm the
-   `resolve_evidence` / `load_collateral` pins are unchanged.
-2. Slice b: skeletons in `src/dod/pack.py` — stub bodies naming
-   `DD-0007d` (parsing) / `DD-0007f` (audit); signatures per DD §2/§3;
-   `feat:` commit.
-3. Slices c–f: parsing + audit reds/greens. Slices g–h: CLI, ONLY
-   after DD-0004 slice i lands (check `DD-0004.plan` status first).
-4. Slice i: closeout — flip statuses, close #35/#36 with audit
+1. ~~Re-check the four gates + baseline at slice start~~ DONE 2026-12-23
+   (baseline: 15 reds, all parallel-session DD-0004h CLI stubs; mypy
+   clean repo-wide; `resolve_evidence`/`load_collateral` pins unchanged).
+2. ~~Slice b: skeletons~~ DONE `ff6f30b` (see Work state).
+3. Slice c: failing tests — parsing, in `tests/unit/test_pack.py`: H1
+   gate (flag 2), bullet claims + numbered-not-claims, receipt zone
+   (flag 1: indented lines after the bullet; zone ends at blank/
+   bullet/heading/EOF; orphan after blank invisible), the four states +
+   precedence (grounded beats marked; malformed beats marked, flag 3),
+   citation grammar (§2.2 — whitespace flexibility, verbatim Evidence
+   with anchors, first match wins; these pin b's landed constant and
+   pass at commit — declared, not a false red), `[unverified]` marks
+   (case-sensitive, trailing whitespace stripped). Red via the
+   `DD-0007d` stub; 0 collection errors; `test:` commit.
+4. Slices d–f: parsing impl, then audit reds/greens. Slices g–h: CLI,
+   ONLY after DD-0004 slice i lands (check `DD-0004.plan` status first).
+5. Slice i: closeout — flip statuses, close #35/#36 with audit
    comments, update `REQ-0002.plan`, push when safe (interleaved
    parallel-commit policy unchanged: never push while their commits sit
    below ours).
