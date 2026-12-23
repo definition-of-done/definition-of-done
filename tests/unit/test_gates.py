@@ -235,6 +235,17 @@ def test_run_all_runs_stage_none_check_at_every_stage(tmp_path: Path) -> None:
     assert check.runs == 2
 
 
+def test_run_all_with_stage_none_runs_every_registered_check(tmp_path: Path) -> None:
+    # Why: G12, human ruling 2026-12-23 (DD-0004 §8) — options.stage=None is
+    # "no filter — run everything" per HLD §5 ("`all` runs everything"), not
+    # "stage-less checks only". Red owned by DD-0004 slice h; flips green with
+    # the one-line special case in src/dod/gates/__init__.py.
+    register(_TstCheck("TST.stage6", severity="FAIL", stage=6))
+    register(_TstCheck("TST.stage2", severity="FAIL", stage=2))
+    results = run_all(_make_ctx(tmp_path, stage=None))
+    assert {r.check_id for r in results} == {"TST.stage6", "TST.stage2"}
+
+
 # --------------------------------------------------------------- run_all: order
 
 
