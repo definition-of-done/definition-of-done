@@ -110,7 +110,7 @@ replaces the `cmd_pack` stub + amends
 | a | — | `docs/DD-0007.md` written against HLD §5 + the landed resolver; human reviews (#30) | — (docs) | `docs:` — DONE: draft `e4bca61`; APPROVED as written 2026-12-22 (#30), all 8 flags as proposed, recorded in DD §6/§7 |
 | b | — (index record) | Skeletons: `pack.py` — parse helpers + `audit_pack`, signatures per DD §2/§3, `NotImplementedError` bodies naming `DD-0007d`/`DD-0007f` | c (via b) | `feat:` — DONE `ff6f30b` |
 | c | — | Failing tests — parsing: claim bullets, receipt zone (flag 1: indented lines after the bullet; zone ends at blank), citation grammar (§2.2), malformed comment (flag 3), `[unverified]` marks, no-H1 (flag 2) | — | `test:` — DONE `63843d3` |
-| d | — | Implement parsing | c | `feat:` |
+| d | — | Implement parsing | c | `feat:` — DONE `9934b11` |
 | e | — | Failing tests — audit: pass 0 (grounded+resolved / marked / zero-claims vacuous per flag 2); refusals 1 (ungrounded, malformed, nonexistent entry, no evidence per flag 8, stale per flag 4 — exact §4 texts); exit 2 (missing file, no H1); stdout one-line-per-claim no-summary (flag 7); id map first-wins + missing-dir no-crash | — | `test:` |
 | f | — | Implement audit | e | `feat:` |
 | g | — | Failing tests — CLI: `dod pack <file>` exit codes + §9.3 messages; amends `test_pack_refuses_until_dd0007_lands` test-first. **HARD-gated on DD-0004 slice i (G5) — do not start before their closeout** | — | `test:` |
@@ -173,6 +173,25 @@ replaces the `cmd_pack` stub + amends
   Quirk noted: the full-suite `-q` run sometimes swallows its final
   summary line (cacheprovider); `-p no:cacheprovider` or a single-file
   run shows it — counts verified either way.
+- 2026-12-23: **slice d done** — `9934b11`: parsing implemented in
+  `src/dod/pack.py`. All 30 slice-c reds green; the 6 grammar pins
+  untouched (they test `_CITATION_RE` directly). Shape: a private
+  `_judge_claim(bullet, zone_text, line_no)` helper + a line-walking
+  `parse_pack`. **Precedence pinned in a comment:** §2.1 numbers the
+  rules 4→7, but flag 3 (ruled), rule 6's own parenthetical ("a broken
+  receipt is a defect even on an otherwise-marked claim"), and the §2.1
+  closing rule ("the authoring is contradictory only when the comment is
+  malformed") all put MALFORMED ABOVE MARKED — so the judge order is
+  grounded → malformed → marked → ungrounded, not the literal 4→5→6→7
+  chain. This is the one reading the numbered rules leave ambiguous; the
+  ruling plus the two supporting clauses settle it. Other readings
+  pinned: "non-empty line" = strip-non-blank (leading blanks tolerated);
+  the receipt zone continues while a line starts with whitespace AND is
+  not blank (a whitespace-only line ends the zone → an indented comment
+  after it is an orphan, flag 1); a missing path raises (the audit checks
+  existence first and owns that exit-2 message, §3.1). Gates: test_pack
+  36/36; full suite 15 failed (baseline CLI stubs) + 481 passed = 496;
+  mypy clean (19 files); ruff clean; check_specs PASS.
 
 ## Next move
 
@@ -183,11 +202,18 @@ replaces the `cmd_pack` stub + amends
 3. ~~Slice c: failing tests~~ DONE `63843d3` (see Work state; 30 reds
    via the stub, 6 grammar pins green by declaration, 0 collection
    errors).
-4. Slice d: implement parsing in `src/dod/pack.py` — turn the 30 reds
-   green; the grammar pins stay green untouched. `feat:` commit.
-5. Slices e–f: audit reds/greens. Slices g–h: CLI, ONLY after DD-0004
+4. ~~Slice d: implement parsing~~ DONE `9934b11` (see Work state; 30
+   reds green, grammar pins untouched, judge order pinned grounded →
+   malformed → marked → ungrounded).
+5. Slice e: failing tests — audit (extend `tests/unit/test_pack.py`):
+   exit 0 (grounded+resolved / marked / zero-claims vacuous), exit 1
+   refusals with exact §4 texts (ungrounded, malformed, nonexistent
+   entry, no-evidence, stale), exit 2 (missing file, no H1), stdout
+   one-line-per-claim no-summary, id-map first-wins + missing-dir
+   no-crash. Red via the `DD-0007f` stub; `test:` commit.
+6. Slice f: implement audit. Slices g–h: CLI, ONLY after DD-0004
    slice i lands (check `DD-0004.plan` status first).
-6. Slice i: closeout — flip statuses, close #35/#36 with audit
+7. Slice i: closeout — flip statuses, close #35/#36 with audit
    comments, update `REQ-0002.plan`, push when safe (interleaved
    parallel-commit policy unchanged: never push while their commits sit
    below ours).
