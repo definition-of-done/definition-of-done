@@ -107,6 +107,7 @@ only, no database or graph store. Forward edges prove coverage; reverse checks d
 | --- | --- | --- |
 | REQ → UC | UC front-matter `req:` | UC without a REQ fails Stage 2 |
 | REQ → HLD | HLD front-matter `req:` | HLD without a REQ fails Stage 1 |
+| REQ → RFC | RFC front-matter `req:` | RFC without a REQ fails Stage 1 |
 | HLD → DD | DD front-matter `hld:` (exactly one parent) | orphan DD and zero-DD HLD fail Stage 4 |
 | UC → spec | `specs/UC-xxxx.feature` + front-matter | spec without a UC fails Stage 3 |
 | spec → test | test cites UC scenario ID | scenario with no test fails Stage 5 |
@@ -266,3 +267,35 @@ implementation baseline for Stage 5; changes to their interfaces require amendin
   in its §9; (3) plan trees marked superseded; (4) the dep declaration lands in
   `pyproject.toml` at DD-0003 slice i. HLD-0001 §7's instruction to "record in
   ARCH v3 amendment" is satisfied by this v4 record.
+
+## 14. v5 amendment — RFC informs REQ edge (2026-12-24)
+
+- **Decision:** §4.1 gains a tenth substrate edge, REQ → RFC, extracted from the
+  `req:` front-matter key on `RFC-xxxx.md`. An RFC is a research artifact that
+  informs a requirement and is a child of that REQ. Required front-matter: `id`
+  (`RFC-\d{4}`), `req`, `status`. The trace-graph edge name is `rfc_informs_req`.
+- **Signoff:** human product owner, in session 2026-12-24 ("create the edge_types");
+  the edge name was ruled `rfc_informs_req` and the artifacts-first chain was ruled
+  in the same session. This amends §4.1, which §12 marks approval-locked: the human
+  director owns intent (AGENTS.md §6), and the Stage-1 gate rule is satisfied
+  because the amendment is recorded here with the owner's signoff.
+- **Reason:** REQ-0003's Stage 1 design is deferred pending research (RFC-0001,
+  OW-25). The owner ruled the RFC must be a child of a REQ. Without a sanctioned
+  edge an RFC artifact is collected by the substrate but carries zero trace edges
+  and surfaces as an ORP001 orphan — research would live outside the auditable
+  chain. Owner ruling 2026-12-22: "Rfc should be a child of req."
+- **Rejected:** (i) an untracked standalone research doc with no front-matter —
+  rejected by the owner, and it would leave research outside the auditable chain;
+  (ii) a `rfc_proposes_req` edge — wrong direction, an RFC proposes a design, not a
+  requirement; (iii) `rfc_researches_req` — same pair and fields, rejected only on
+  wording, `rfc_informs_req` was ruled; (iv) landing the code first and amending
+  afterwards — a §8.2 gate failure and exactly the artifact/code drift this repo's
+  gates exist to prevent.
+- **Chain (Golden Rule — artifacts first):** (1) this amendment; (2)
+  `docs/HLD-0001.md` §2.2 (an `RFC-xxxx.md` row mirroring the HLD row's shape),
+  §3.1 (edge row 12), §1 (the M3 edge count, "9 substrate edges" → 10);
+  (3) a `docs/DD-0002.md` slice covering trace extraction for the new kind;
+  (4) red tests; (5) `src/dod/trace.py` — `EDGE_TYPES` gains
+  `rfc_informs_req: ("RFC", "REQ")` and `_STRUCTURED_FIELDS` gains
+  `"RFC": {"req": "rfc_informs_req"}`. Steps 2–5 are scheduled, NOT done by this
+  commit.
