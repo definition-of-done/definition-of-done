@@ -46,6 +46,11 @@ Confirm each checklist box from the issue:
 - [ ] At least one skeptical engineer calls artifact-gates **credible** (push on:
       "gates are deterministic checks, agents never auto-pass a stage")
 - [ ] At least one vibe coder names a **concrete app they could not fix**
+- [ ] *(added 2026-12-23 — OW-08 ruling b, for #11; not part of REQ-0001 §8)*
+      Inherited-code pain: ask about untraceable legacy code they've inherited —
+      what did they actually do, and would they trust a tool that reconstructs
+      intent from it? (applies to the remaining conversation(s) only; the
+      original §8 boxes are unchanged)
 
 Log results as a comment on [#7](https://github.com/definition-of-done/definition-of-done/issues/7)
 (one line per person: persona, reaction, quote). If someone flatly contradicts

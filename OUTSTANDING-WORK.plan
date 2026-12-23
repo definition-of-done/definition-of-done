@@ -44,7 +44,8 @@ Phase 0  (now):        OW-01 close #29 · OW-02 human_actions refresh
 Phase 0b (flow-down):  OW-17 PR-1 flow rule · OW-18 PR-2 question shape · OW-19 PR-3 persona gate
                        OW-20 PR-4 plan-tree rule · OW-21 PR-5 prune duty · OW-23 PR-6 modular default
 Phase 1  (leverage):   OW-03 G10 · OW-04 G11 · OW-05 coined names · OW-06 deferred rows
-Phase 2  (scope):      OW-07 #12 · OW-08 #11 · OW-09 CI+#6+#8 · OW-24 REQ-0003 Stage 0
+Phase 2  (scope):      OW-07 #12 · OW-08 #11 · OW-09 CI+#6+#8 · OW-24 REQ-0003 Stage 0 (approved;
+                       Stage 1 blocked by OW-25) · OW-25 RFC-0001 work-state research
 Phase 3  (build):      OW-10 DD-0003 g→h→i · OW-11 DD-0004 b→i · OW-12 DD-0005 b→i · OW-13 DD-0006/7
                        OW-22 collateral capture of PR-1..PR-6 + REQ-0003
 Phase 4  (closeout):   OW-14 market validation · OW-15 #25 review · OW-16 #26 closeout
@@ -52,8 +53,8 @@ Phase 4  (closeout):   OW-14 market validation · OW-15 #25 review · OW-16 #26 
 
 Hard dependencies: OW-05 → OW-10 (slices g/h red tests pin the coined ids);
 OW-04 → OW-11 (slices e/f); OW-03 → OW-11 (slices g/h); OW-10+OW-11+OW-12 →
-OW-15 → OW-16; OW-14 → OW-16; OW-07/08/09 → OW-16 (closeout needs an honest
-backlog). OW-22 waits on the collateral machinery — DD-0005 parser/schema/loader
+OW-15 → OW-16; OW-14 → OW-16; OW-25 → OW-24 Stage 1 (RFC-0001 gates the
+REQ-0003 flow-down); OW-07/08/09 → OW-16 (closeout needs an honest backlog). OW-22 waits on the collateral machinery — DD-0005 parser/schema/loader
 landed (`29db44e`), schema frozen (`eaf00ed`); validate entries against the landed
 loader before committing. OW-17..21 and OW-23 are quick docs/convention work with
 no hard dependencies — parallelizable with everything.
@@ -480,6 +481,106 @@ opening it standalone.
 Done: Stage 0 ruling recorded; if GO, the Stage 1→2→4 chain is scheduled with
 REQ-0003 traces; if NO-GO, the reason is on record.
 
+Outcome (2026-12-22): Stage 0 SIGNED OFF by the owner (`ca0f195`). Stage 1
+design DEFERRED on owner ruling 2026-12-22 pending RFC-0001 (OW-25) — the
+flow-down chain is blocked until RFC-0001 exists and the owner rules on it.
+Action and Recommendation above stand unchanged; only the outcome is recorded.
+
+### OW-25 — Write RFC-0001: work-state management research (REQ-0003)  [agent session + human review]
+
+**Owner:** agent session writes the paper; human product owner reviews and
+rules. **Depends on:** the RFC trace-kind question below — settle it (or take
+an owner waiver) before writing. **Blocks:** OW-24's flow-down chain (REQ-0003
+Stage 1). **Touches:** this plan's work state; then `docs/RFC-0001.md` (new
+file, only after the trace-kind question is settled).
+
+Context: owner ruling 2026-12-22 defers ALL REQ-0003 Stage 1 design pending
+this research — verbatim: "defer this requirement. state management is
+complicated and should not be rushed. significant research into pros and cons
+required. add a task to write a research paper (RFC-0001) before design."
+Follow-up ruling: "Rfc should be a child of req" — RFC-0001 is a TRACKED
+ARTIFACT with parent REQ-0003, not a standalone untracked note (the
+"standalone doc with no front-matter" option was rejected). All six FRs wait,
+not only the stateful ones — every FR reads or writes work-state, and no
+work-state model exists. Facts verified 2026-12-22 (cite, do not restate as
+speculation):
+
+- **No work-item registry exists anywhere.** The harness has no task concept —
+  sessions are conversations, not tasks. This repo's only work-state record is
+  the human-readable `## Work state` sections in the `*.plan` trees, and those
+  capture completions and incidents AFTER the fact, never "started".
+  `docs/index.md` is a generated traceability table, not work state.
+- **No documented stall primitive.** `Job.Status` is running/completed/error/
+  cancelled — there is no "stalled". `session.idle` and
+  `session.execution.interrupted` events exist but their firing conditions
+  (especially on process or server death) are undocumented. The fate of
+  background children when the parent or server dies is undocumented.
+- **No N-worker primitive.** One child per `subagent` call; no pool, no
+  batch-spawn API, no documented concurrency limit, no documented resize. The
+  only documented stop is per-job cancel.
+- **No child→parent correlation.** `opencode session delete` implies a child
+  relationship exists, but no doc states how children are marked or linked.
+  FR-6 (cross-worker status) has no documented query.
+- **The live-status surface is entirely experimental**, and events are live-only
+  with no replay and no reconnection — a status viewer needs a polling
+  fallback.
+- **Token economics:** subagents run with fresh context in their own child
+  sessions, so N workers cost roughly N× baseline. Worker count, not command
+  surface, drives cost. Skills advertise ID/name/description only per step and
+  inject the body only on load. Background compaction writes summaries ahead
+  of time and "a summary that is never used still costs tokens".
+- **Repo constraints that bound the answer space:** `ARCHITECTURE.md` §2 — the
+  CLI and the harness never call each other, they meet only through files in
+  the repo; §3 — gates are pure, no network, no subprocess to any model; §8 —
+  state is files in repo, no database (a SQLite sidecar was rejected as hidden
+  state / drift). REQ-0001 §4.3 — harness-agnostic substrate: artifacts and
+  gates are the product, agent runtimes are pluggable. HLD-0001 §4 pins a
+  closed CLI surface (`check`/`trace`/`init`/`pack`/`version`, "No other
+  commands"), pinned by the DD-0004 G1 ruling 2026-12-18.
+- **A consequence of §2 worth recording:** `dod sessions 5` cannot be a `dod`
+  CLI command, because spawning agents means driving the harness. Only state
+  verbs can live in the CLI. This narrows the real decision.
+- **Undocumented / prototype-required (no citation possible, must be
+  measured):** stall-detection semantics; N-worker spawn and resize;
+  child→parent enumeration; whether child sessions inherit the AGENTS.md
+  instruction chain; this deployment's foreground-vs-background subagent
+  behaviour (docs say subagents always run in background, this deployment's
+  tool text says foreground is default with `background=true` opt-in — an
+  unresolved discrepancy); and any real token/cost measurement.
+
+Action: write RFC-0001 as a research paper — pros and cons of the candidate
+surfaces, weighed on at least: token usage, ease of use for non-technical
+users, determinism, harness lock-in vs REQ-0001 §4.3 pluggability,
+testability, implementation cost, auditability. The four candidate shapes are
+already analysed (do not re-derive, build on them): (A) opencode skills only;
+(B) opencode slash commands only; (C) `dod` CLI subcommands only; (D) split
+layers — deterministic `dod` state core plus a thin harness adapter. Record
+that §2 rules out all-CLI for the spawn verbs, and that pure A/B locks the
+product to one harness.
+
+Plumbing prerequisite — RECORD IT, DO NOT EXECUTE IT: RFC-0001 is ruled a
+child of a REQ, but `src/dod/trace.py` has no RFC kind. `EDGE_TYPES` contains
+no `(RFC, REQ)` pair, `_STRUCTURED_FIELDS` has no `"RFC"` entry, and
+`_PROSE_RE` matches only `REQ|UC|HLD|DD` — so an RFC artifact would be
+collected by `collection.py` (which walks `docs/**/*.md` recursively) but
+would carry ZERO trace edges and surface as an ORP001 orphan warning. Making
+RFC-0001 a genuine child of REQ-0003 requires an `EDGE_TYPES` +
+`_STRUCTURED_FIELDS` amendment plus an HLD/trace decision. That is code work
+in a module with ACTIVE parallel WIP (`tests/unit/test_checks.py` is modified
+right now) and it is design work the owner just paused — so it is a
+prerequisite to note and schedule, NOT to perform here. Do not create
+`docs/RFC-0001.md` until the trace-kind question is settled, or it will land
+as an orphan.
+
+Recommendation: settle the RFC trace-kind question (or an explicit owner
+waiver to keep RFC-0001 out of the graph) BEFORE the paper is written, so the
+artifact does not pollute the orphan check. Then write the paper. Do not start
+Stage 1 design on REQ-0003 until RFC-0001 exists and the owner has ruled on
+it.
+
+Done: RFC-0001 written and reviewed; owner rules on it; only then does
+REQ-0003 Stage 1 resume. Trace-kind question settled first.
+
 ---
 
 ## Phase 3 — in-flight implementation (sessions own these; agents assist on request)
@@ -740,6 +841,18 @@ OW-13's REQ-0002 chain becomes the next campaign.
   unblocked: Stage 1 command-surface decision (opencode skills vs new `dod`
   subcommands vs both) under active analysis — pros/cons being prepared for the
   owner.
+- 2026-12-22 (owner ruling — REQ-0003 Stage 1 DEFERRED): owner approved
+  REQ-0003 Stage 0 (`ca0f195`, `stage: stage-0` added); owner then ruled to
+  DEFER all Stage 1 design pending research — verbatim: "state management is
+  complicated and should not be rushed. significant research into pros and
+  cons required. add a task to write a research paper (RFC-0001) before
+  design." Scope: all six FRs wait (every FR reads or writes work-state; no
+  work-state model exists). OW-25 added to write RFC-0001 (ruled a child of
+  REQ-0003 — "Rfc should be a child of req"); OW-24's flow-down chain is
+  blocked pending OW-25. RFC trace-kind gap recorded: no RFC kind in
+  `EDGE_TYPES`/`_STRUCTURED_FIELDS`, `_PROSE_RE` excludes RFC → RFC-0001 would
+  land as an ORP001 orphan; the trace-kind question is OW-25's prerequisite,
+  noted not performed. No OW step executed.
 - 2026-12-22 (OW-07 partial ruling — planner gap dispositioned): owner ruled
   on brief finding 1 (the planner gap): issue **#34** created — implement the
   planner role by reopening REQ-0001 (scope delta + Stage-0 gate re-run) and
@@ -791,10 +904,35 @@ OW-13's REQ-0002 chain becomes the next campaign.
   engineer auditing this repo live; that conversation is the 5th. OW-14's Done
   criteria (5/5 signals summarized) not yet met — one conversation short, and
   the summary note for it should be the demo-based one.
+- 2026-12-23 (OW-08 ruled — option (b) defer + validate, executed): owner
+  approved (b) from the manifesto-grounded brief (MANIFESTO.md read as source;
+  AGENTS.md is its operational conversion; the brief also met PR-2 — context +
+  human-readable examples + recommendation). Executed: #11 annotated with a
+  Deferral-ruling section (Stage 0 required — MANIFESTO.md P3 market-first gate
+  fires at the boundary level: problem sketch only, no JTBD/value comms;
+  deferred until #7 completes AND #26 closes; revisit with evidence; P1
+  intent-origin + P6 reconstruction-role containment conditions recorded for
+  any future scoping) + `deferred` label + ruling comment. Retrofit question
+  added to #7's checklist and to `human_actions.md` §2's script (marked as
+  OW-08-ruling-added; the original REQ-0001 §8 items unchanged). Qualification
+  recorded on both issues: 4 of 5 conversations already ran without the
+  question (tally in #7's 2026-12-23 comment; the 5th is the OW-14
+  skeptical-engineer live audit) — it reaches that conversation; if Stage 0
+  needs stronger evidence, the owner decides at revisit whether to run
+  additional retrofit-focused conversations; a negative result closes #11 with
+  "no" (valid per the Stage-0 gate). OW-08 Done criteria met: #11 annotated,
+  decision recorded.
+- 2026-12-23 (observation — contract-vs-source divergence, flagged for OW-16):
+  AGENTS.md's core-values table swaps MANIFESTO.md's "Human-readable clean
+  code and rationale" for "Small chunks of verifiable modular work" — the
+  operating contract diverges from its source on a ranked value (P7 auditable
+  truth). Flagged for the OW-16 closeout record; not expanded into OW-08
+  scope.
 
 ## Next move
 
-1. OW-08/OW-09 briefs before OW-16 closeout. The OW-16 closeout brief must
-   carry: the §2.2 completeness observation, the role catalog as a tracked
-   deferred extension of REQ-0001 (#12 umbrella, rides #34's deferred flow),
-   and the planner role (#34, deferred).
+1. OW-09 brief (CI wiring, #6 templates, closing #8) before OW-16 closeout.
+   The OW-16 closeout brief must carry: the §2.2 completeness observation; the
+   role catalog as a tracked deferred extension of REQ-0001 (#12 umbrella,
+   rides #34's deferred flow); the planner role (#34, deferred); and the
+   AGENTS.md/MANIFESTO.md value-swap observation.
