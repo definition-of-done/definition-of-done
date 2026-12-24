@@ -363,6 +363,35 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    red #17). Slice e landed 14 committed pack reds; **dispatch ruling
    (human): h now, foreign reds record+hand per h.plan lines 103-105.**
    h dispatched.
+   - 2026-12-24 (latest): **slice h LANDED — suite 517 passed / 0 failed.**
+   Three dispatches died on compaction-token overflow (session length, not
+   prompt size) → h decomposed into verified increments per the 2026-12-24
+   amendment (`2ae014f`; h.plan "Execution increments"): h1 G12 one-liner
+   (`a7f4ec4`); h2 cmd_check + register_all wiring (`1b893c1` — one dead
+   session's residue reviewed and kept); registry-pollution gap found (G9
+   register_all-in-main leaves 18 checks in the global registry for
+   later-collected files) → test-side isolation fixture `360ea03`
+   (STD-0001 forbids conftest.py; file-local autouse, mirrors test_gates'
+   `_restore_registry`, also resets `dod.cli._checks_registered`); h3a
+   trace discovery + WS001 + --require (`00eaf4e`, G15/G16, TraceNotFound
+   rendered via `str(exc)`); h3b plain forest + JSON + G19 (`b97f5a7`,
+   back-reference `(see <req-id>)` semantics, `unattached:` tail, exit-1
+   set = unattached ∪ dangling ≠ JSON orphans set — do not conflate);
+   h4 cmd_pack honest refusal (`8cba8ae`, marker pinned, stderr+2).
+   Independent exit-gate sweep by orchestrator at HEAD `8cba8ae`: pytest
+   517/0, ruff clean, mypy 19 files clean, check_specs GATE PASS (6 specs).
+   Cumulative slice-h diff: cli.py +463/−~44 (net +419), gates/__init__.py
+   +10/−~4 (G12), test_cli.py +27 (isolation fixture only — no test edits;
+   h never writes tests). f-precedent wording for human review at the slice
+   report: pack next-step ("until then, refusing to pack"), trace tail
+   grammar, WS001/hint → stderr, CodeIndex one-tuple trace-source wrap,
+   `hasattr(stream, "isatty")` color guard, JSON without appended newline.
+   `--fix` passes through to RunOptions only — declared gap (2026-12-22 §8
+   ruling; hook absent; verified no committed test exercises the real
+   pipeline). Parallel-session commits intermixed in the range (`4d487fd`
+   OUTSTANDING-WORK.plan PR-4/5/6 flow-down — foreign, untouched).
+   Next: h slice report to human → i closeout (push step re-measures
+   origin/main — last measured `b66d6e8`).
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
    plain `dod trace` output shape approved as-is and pinned in HLD-0001
    §3.3/§4 (amendment note in the doc). Slice a records it in DD-0004 §8;
