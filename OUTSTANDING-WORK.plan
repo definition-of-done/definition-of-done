@@ -12,7 +12,9 @@ date: 2026-12-20
 Snapshot 2026-12-20. Sources: GitHub open issues (#6, #7, #8, #11, #12, #19–#26, #29),
 plan trees (`DD-0003.plan`, `DD-0004.plan`, `DD-0005.plan`, `REQ-0001.plan`),
 `human_actions.md`, `docs/HLD-0002.md` §9. Re-verify state at execution — parallel
-sessions are active and commit mid-flight.
+sessions are active and commit mid-flight. Snapshot pruned 2026-12-24 (PR-5
+pass): per-item Outcome lines annotated below; the `## Work state` section
+remains the authoritative record.
 
 ## How to use this plan
 
@@ -54,13 +56,22 @@ Phase 3  (build):      OW-10 DD-0003 g→h→i · OW-11 DD-0004 b→i · OW-12 D
 Phase 4  (closeout):   OW-14 market validation · OW-15 #25 review · OW-16 #26 closeout
 ```
 
+Status note 2026-12-24 (the block above stays as the snapshot-era map):
+Phase 0 items (OW-01/OW-02) executed; Phase 1 rulings (OW-03..OW-08) all
+ruled; OW-10/OW-11 closed with their DDs; OW-12 slice i and OW-13's DD-0007
+in flight; OW-20/21/23 flowed down 2026-12-24, OW-17/18/19 still pending.
+See the per-item Outcome lines + work state.
+
 Hard dependencies: OW-05 → OW-10 (slices g/h red tests pin the coined ids);
 OW-04 → OW-11 (slices e/f); OW-03 → OW-11 (slices g/h); OW-10+OW-11+OW-12 →
 OW-15 → OW-16; OW-14 → OW-16; OW-25 → OW-24 Stage 1 (RFC-0001 gates the
 REQ-0003 flow-down); OW-07/08/09 → OW-16 (closeout needs an honest backlog). OW-22 waits on the collateral machinery — DD-0005 parser/schema/loader
 landed (`29db44e`), schema frozen (`eaf00ed`); validate entries against the landed
 loader before committing. OW-17..21 and OW-23 are quick docs/convention work with
-no hard dependencies — parallelizable with everything.
+no hard dependencies — parallelizable with everything. Status 2026-12-24:
+OW-03/04/05 ruled and OW-10/OW-11 closed — the OW-05→OW-10, OW-04→OW-11,
+OW-03→OW-11 and OW-10→OW-15 edges are satisfied; OW-12 (slice i in flight)
+and OW-13 (DD-0007 executing) remain; OW-25→OW-24 Stage 1 still blocked.
 
 ---
 
@@ -75,13 +86,16 @@ The rewrite landed (`e258044`, 2026-12-19) and both files now carry
 `# status: Approved — Stage 3 gate passed, human signoff 2026-12-19` (verified in the
 files). All four acceptance boxes are satisfied; the issue is stale-open only.
 
-Action:
-1. Re-verify: `grep status specs/UC-0004.feature specs/UC-0005.feature` shows Approved;
-   `gh issue view 29` acceptance boxes match.
-2. Comment on #29 summarizing the closure (rewrite commit + signoff evidence), then
-   `gh issue close 29 --comment "..."`.
+Action: retired 2026-12-24 — the re-verify + close steps became a verified
+no-op; see Outcome.
 
 Done: #29 closed with a closure comment. No repo file changes.
+
+Outcome (2026-12-24): executed — verified no-op. #29 was already CLOSED
+2026-12-19T20:06Z with a closure comment (the snapshot's open-issues list was
+stale on #29). Re-verified in place: both specs carry `Approved — Stage 3
+gate passed, human signoff 2026-12-19`; all four acceptance boxes checked.
+No GitHub action taken; no repo file changes (work state 2026-12-20).
 
 ### OW-02 — Refresh `human_actions.md` (stale rows + missing flags)  [agent]
 
@@ -95,15 +109,15 @@ flagged-to-human items that exist only in plan trees are missing from the file: 
 coined check names (OW-05) and the 11 deferred HLD §5 rows (OW-06). G10/G11 are already
 correctly tracked in §5; §6 (G14 DONE) is current.
 
-Action:
-1. Delete/retire row 1 + section 1 (Stage-4 signoff); renumber or keep section numbers
-   stable (prefer keeping §4/§5/§6 numbers — other artifacts cite them).
-2. Keep row 2 (market validation — still true, 1/5 done) and row 3 (recurring signoffs).
-3. Add rows: "Approve/rename the 13 coined check ids — before DD-0003 slices g/h land"
-   (points at OW-05) and "Disposition the 11 deferred HLD §5 check rows" (OW-06).
-4. Commit: `docs: refresh human_actions — retire stale stage-4 row, add coined-names + deferred-rows flags (REQ-0001)`.
+Action: retired 2026-12-24 — executed; see Outcome.
 
 Done: file's top table matches reality; both plan-tree flags have rows.
+
+Outcome (2026-12-24): executed — `human_actions.md` refreshed (`fb18a98`,
+2026-12-20): stale Stage-4 row 1 + §1 retired (#10 closed 2026-11-07; row/
+section numbers kept stable — artifacts cite §5), rows 2–3 kept, rows 4–5
+added (13 coined check ids → OW-05; 11 deferred HLD §5 rows → OW-06) with
+matching detail sections. `check_specs.py` PASS (work state 2026-12-20).
 
 ---
 
@@ -292,6 +306,15 @@ DD-0003 §10 (next to the id mapping) or HLD §5. Rejected: adding a `dod gate` 
 Done: ruling recorded in DD-0004 §8 + plan work state; spec amended + signed off if
 chosen; DD-0004 g/h unblocked.
 
+Outcome (2026-12-24): ruled — G10 settled for HLD §4's surface: positional
+group names + the mapping table pinned in DD-0004 §8; `all`→`None`; unknown
+→ exit 2. The locked Gherkin line stays untouched per G5 (this brief's spec
+amendment was NOT taken — the quoted command name is surface detail, the
+behavioral assertion stands). The four-source table above is kept as the
+ruling's record, not live work. Recorded in `docs/DD-0004.md` §8 (`53254d1`,
+human ruling 2026-12-20); DD-0004 g/h unblocked and later landed (work state
+2026-12-20).
+
 ### OW-04 — Rule G11: `render_json` timing parameter (DD-0004)  [human + agent brief]
 
 **Owner:** human decides; agent prepares brief + records. **Depends on:** nothing.
@@ -313,6 +336,13 @@ the renderer (impurity; hidden state). Verify against DD-0004 §3 + slice e/f pl
 recommending finally — the agent must read, not assume.
 
 Done: ruling recorded; DD-0004 §3 signature amended in the artifact; e/f unblocked.
+
+Outcome (2026-12-24): ruled — G11 went the impure way: `render_json` reads
+the end clock (integer-ms end-minus-start; goldens normalize `duration_ms`);
+§3's pinned `started_ms` signature stays. This brief's purity recommendation
+was rejected with reason (the pinned signature + deterministic goldens won).
+Recorded in `docs/DD-0004.md` §8 (`53254d1`, human ruling 2026-12-20); DD-0004
+e/f landed on that ruling (work state 2026-12-20).
 
 ### OW-05 — Review the 13 coined check names (DD-0003)  [human + agent brief]
 
@@ -339,6 +369,14 @@ coining was designed around. Spot-check for collisions with HLD §5 names.
 
 Done: each name approved/renamed in DD-0003 §10 (drop "proposed, human review"); plan
 work state records the ruling; OW-10 unblocked.
+
+Outcome (2026-12-24): executed — human owner approved all 13 coined check
+names as listed, no renames (ruling 2026-12-21, in session; recorded
+2026-12-22). `docs/DD-0003.md` §10 rows flipped to "approved, human ruling
+2026-12-21"; `DD-0003.plan` work state records the resolution;
+`human_actions.md` row 4 retired, §7 marked APPROVED. OW-10's name-pinning
+gate closed — the ruling confirms the ids slices g/h1a already pinned (work
+state 2026-12-22).
 
 ### OW-06 — Disposition the 11 deferred HLD §5 check rows (DD-0003)  [human + agent brief]
 
@@ -380,6 +418,17 @@ silently unowned (G1-b rule).
 
 Done: every row has an owner or an explicit deferral; recorded in `DD-0003.plan`.
 
+Outcome (2026-12-24): executed — human owner approved the disposition brief as
+proposed (ruling 2026-12-22, in session): 5 rows scheduled as DD-0003
+extensions (batch 1 post-v0: `dod.spec.tags` + `dod.spec.coverage`; batch 2:
+`dod.code.orphans`, `dod.test.trace`, `dod.test.orphan`), 2 closed as subsumed
+(`dod.code.trace` ← TC001+TR001; `dod.schema.legacy` ← FM002/DD-0001 §4),
+4 deferred past v0 (`dod.req.structure`, `dod.req.status`,
+`dod.design.sections`, `dod.docs.resolve`). Recorded in `DD-0003.plan`'s
+Deferred table (Disposition column, G1-b satisfied) + work state;
+`human_actions.md` row 5 retired + §8 DISPOSITIONED (work state 2026-12-22).
+The table above is kept as the brief's record, not a live backlog.
+
 ---
 
 ## Phase 2 — Stage 0 scope decisions (backlog honesty before closeout)
@@ -418,6 +467,17 @@ Stage-0-gate re-run for the added scope.
 Done: decision recorded; issue #12 relabeled/linked; if (a), REQ-0003 drafted through the
 pipeline (Product Analyst role, `docs/REQ-0003.md`).
 
+Outcome (2026-12-24): ruled and executed — owner ruled the catalog route =
+**(b) extend REQ-0001** (no REQ-0004; this brief's recommendation (a) is
+superseded; the extension requires an explicit Stage-0 gate re-run for the
+added scope); fix-loop role included + the record fixed (#12 acceptance
+criterion 1 amended); timing rides the deferred flow with #34 (planner gap
+dispositioned 2026-12-22). Executed: #12 body amended (fix-loop added; ruling
+note; stale `ARCHITECTURE.md` reference fixed to `ARCH-0001.md`),
+`ready-for-agent` removed, ruling comment posted; #34 linked in Related. No
+REQ drafted (route is (b)) (work state 2026-12-22). The numbering note above
+stands: REQ-0003 belongs to Agent Orchestration (OW-24).
+
 ### OW-08 — #11 legacy retrofit: defer or scope now?  [human]
 
 **Owner:** human. **Depends on:** nothing. **Soft deadline:** before OW-16.
@@ -432,6 +492,15 @@ greenfield proof" (market validation #7 isn't even complete; proving the pipelin
 greenfield first is the honest order). Do not draft anything now. Revisit after #26.
 
 Done: #11 annotated; decision recorded in this plan's work state (append below).
+
+Outcome (2026-12-24): ruled and executed — option (b) defer + validate approved
+(ruling 2026-12-23, in session). #11 annotated with a Deferral-ruling section
+(Stage 0 required — MANIFESTO.md P3 market-first gate fires at the boundary
+level; deferred until #7 completes AND #26 closes; revisit with evidence;
+P1 intent-origin + P6 reconstruction-role containment conditions recorded) +
+`deferred` label + ruling comment; the retrofit question added to #7's
+checklist and `human_actions.md` §2's script, with the 4-of-5-conversations
+qualification (work state 2026-12-23).
 
 ### OW-09 — CI wiring, #6 templates, and closing #8  [human + agent brief]
 
@@ -609,24 +678,17 @@ REQ-0003 Stage 1 resume. Trace-kind question settled first.
 before g/h tests pin them). **Closes:** #19 + #20.
 
 Context: slices a–f done (framework `0bf2ffa`, codescan `9763e1a`; G14 closed this
-week). Remaining per `DD-0003.plan` slice taxonomy:
+week). The remaining-slices table (g/h/i) is retired 2026-12-24 — all three
+landed; see Outcome. Slice i was the only place the runtime-dep declaration
+happens (ARCH-0001 §13; DD-0003 §10 G13); the red-phase discipline recorded
+there held — pytest red by design during g/h while ruff/mypy/check_specs
+stayed green, nothing regressed, nothing skipped/xfail'd.
 
-| Slice | Deliverable | Turns green |
-| --- | --- | --- |
-| g | red tests: TC001 (`dod.code.trace-public`), RL001 (`dod.role.manifest`) — `tests/unit/test_checks.py` part 1 | — |
-| h | red tests: FM001/2, ID001, COV001–4, TR001/2, ORP001, IX001–3 — part 2 | — |
-| i | implement `src/dod/gates/checks.py`; **declare `gherkin-official>=43` in `pyproject.toml`** (the G2-(c) runtime dep finally lands); close out #19/#20 | g, h |
-
-Slice i is the only place the dependency declaration happens (ARCH-0001 §13; DD-0003
-§10 G13). The four gates stay green at every commit outside the intentional red phase;
-during red slices pytest is red by design (AGENTS §5 stage 5) — ruff/mypy/check_specs
-stay green, nothing regresses, nothing skipped/xfail'd.
-
-Action for an assisting agent: read `DD-0003g/h/i.plan` + `docs/DD-0003.md` §3 + the
-work state first; one slice per commit; `# Trace: DD-0003 §N` on every public unit;
-"why" comments on non-trivial functions.
-
-Done: #19/#20 closed; pyproject carries the dep; full suite green post-slice-i.
+Outcome (2026-12-24): executed — DD-0003 CLOSED. Slices g/h red tests landed
+(`e9708a4`, `5c4d76f` + further increments); slice i implemented (`964e35e`);
+pyproject carries `gherkin-official>=43` + `requires-python >=3.12` as ruled;
+#19/#20 closed (`8ea4ac8`); Stage-5 signoff recorded (`38eff71`). Done
+criteria met by the owning session; recorded in the work state 2026-12-24.
 
 ### OW-11 — DD-0004: slices b-report → c → d → e/f → g/h → i  [agent session]
 
@@ -643,6 +705,17 @@ invent flags outside that table (exit 2 is the contract for anything else).
 
 Done: #21/#22 closed; `dod check/trace/init/pack/version` behave per HLD §4; gates green.
 
+Outcome (2026-12-24): executed — DD-0004 CLOSED. All slices a–i landed: a
+(`4b674dd`), b-init/b-report (`d6629be` race disposition + `d8c7859`), c/d
+(`3d7c2bc` + `023ed84`), e (`fd5af6d`), f (`65fc205`), g (`f4571ce`), h
+increments h1–h4 (`a7f4ec4`/`1b893c1`/`360ea03`/`00eaf4e`/`b97f5a7`/`8cba8ae`
++ record commits), slice i closeout (`e6a99f4`, push record `29a533d`). Full
+suite 517 passed / 0 failed with ruff/mypy/check_specs green at closeout;
+#21/#22 closed with audit comments. G10–G19 rulings all recorded in
+`docs/DD-0004.md` §8; the complete slice-by-slice record is `DD-0004.plan`'s
+work state. The "Next per plan" sequence above is retired — everything listed
+there landed.
+
 ### OW-12 — DD-0005: slices b → i  [agent session — ACTIVE NOW]
 
 **Owner:** the DD-0005 session (currently mid-flight — re-check its work state first).
@@ -650,12 +723,20 @@ Done: #21/#22 closed; `dod check/trace/init/pack/version` behave per HLD §4; ga
 
 Context: contract amended to the value-signal schema (`eaf00ed`; G1–G10 rulings; human
 directed the build forward 2026-12-19). Red parser tests landed (`5701f93`, 29 tests).
-Slice plans `DD-0005a–i.plan` written (`5667793`). Remaining per `DD-0005.plan` Next
-move: b → c → d (parser), e → f (schema), g → h (loader), i closeout. Slice i also:
-fixes the stale #23/#24 issue bodies (old "agent roles" scope, `tests/test_roles.py`
-path — correction notice already posted in issue comments), flips #23/#24, and updates
-`REQ-0001.plan` (Blocked → Completed). `dod init` templates (`src/dod/templates/`) are
-DD-0004's, already committed — not this DD's.
+Slice plans `DD-0005a–i.plan` written (`5667793`). The "remaining: b → c → d → e/f →
+g/h → i" sequence is retired 2026-12-24 — slices a–h ALL landed (parser `1fd9d7b`,
+schema tests `e45f82a` + impl `4c6ef13`/`7297822`, loader reds `0e03ad7`, loader
+`29db44e`; collateral surface 96 passed; unpinned wordings human-approved).
+Slice i (closeout) was gated on the full suite going green while DD-0004's reds
+were in flight; that gate cleared 2026-12-24 (DD-0004 closed at 517/0,
+`e6a99f4`) and the owning session is mid-closeout now — uncommitted
+`docs/DD-0005.md` amendment in the working tree, #23/#24 still open, no
+closeout commit yet. Slice i still owes: the stale #23/#24 issue-body fixes (old
+"agent roles" scope, `tests/test_roles.py` path — correction notice already
+posted in issue comments), flipping #23/#24, and the `REQ-0001.plan` update
+(Blocked → Completed). `dod init` templates (`src/dod/templates/`) are
+DD-0004's, already committed — not this DD's. **Do not treat OW-12 as closed
+until the closeout commit lands.**
 
 Done: #23/#24 closed; collateral parser + schema + loader green; issue bodies corrected.
 
@@ -684,6 +765,18 @@ signoff); file the REQ-0002 issue chain mirroring REQ-0001's structure (#23/#24 
 + review + closeout). Do NOT start implementation — Stage 5 issues only after signoff.
 
 Done: both DDs approved; REQ-0002 issue chain exists; this plan's snapshot updated.
+
+Outcome (2026-12-24): progress — NOT closed. DD-0006 drafted (`9935f7d`,
+2026-12-20) and APPROVED as written 2026-12-21 (#30); implemented (slices b–i
+`d9c85d7`→`6b702f5` + closeout; #32/#33 closed). DD-0007 written 2026-12-22
+and APPROVED (#30 batch — all 8 reviewer flags as proposed); executing (slices
+b–f landed `ff6f30b`…`fdbd0a7`; CLI slices g/h were hard-gated on DD-0004-i —
+now unblocked by its closeout `e6a99f4`). REQ-0002 issue chain so far: #30
+(Stage-4 signoff, closed), #32/#33 (DD-0006 pair, closed), #35/#36 (DD-0007
+pair, open). Still owed for full Done: the REQ-0002 Stage-7 review + Stage-8
+closeout issues are not yet filed. The "Neither exists (`docs/` holds
+DD-0001–0005)" claim above is retired — `docs/` now holds DD-0006.md +
+DD-0007.md and the root holds the DD-0006/DD-0007 plan trees.
 
 ### OW-22 — Capture PR-1..PR-6 + REQ-0003 in marketing collateral (REQ-0002)  [agent]
 
@@ -759,7 +852,7 @@ requirement and UC scenario implemented or tracked-deferred; tests green, gates 
 interface drift from the DDs. Findings as issue/PR comments; fixes as commits referencing
 the finding; re-run both gates after fixes. Done = all findings resolved, `pytest` +
 `scripts/check_specs.py` green, reviewer signs off. The reviewer is a human — the agent
-prepiles evidence, never signs off its own reading (AGENTS §6).
+prepares evidence, never signs off its own reading (AGENTS §6).
 
 Action for an assisting agent: build the traceability matrix first (REQ line → UC → spec
 scenario → test → code), flag gaps as findings; do not fix code outside your declared
@@ -992,6 +1085,34 @@ OW-13's REQ-0002 chain becomes the next campaign.
   DD-0001 frontmatter/workspace/artifact, DD-0002 collection/trace/index,
   DD-0003 gates, DD-0004 cli/report/init, DD-0005 collateral parser/schema);
   no retroactive edits made. `check_specs.py` PASS (docs-only change).
+- 2026-12-24 (PR-5 prune pass — this file): conservative hygiene sweep of the
+  OW section bodies against the work state + the owning plan trees
+  (DD-0003/4/5/6/7.plan, REQ-0002.plan, docs/, gh issue states);
+  annotate-over-delete per the new prune-on-plan-update rule (OW-21).
+  Annotated with Outcome lines: OW-01 (verified no-op), OW-02 (refresh landed
+  `fb18a98`), OW-03 (G10 ruled, DD-0004 §8 `53254d1` — four-source table kept
+  as the ruling's record), OW-04 (G11 ruled the impure-renderer way — purity
+  recommendation rejected with reason), OW-05 (13 names approved 2026-12-21),
+  OW-06 (disposition brief approved 2026-12-22), OW-07 (route (b) extend
+  REQ-0001, ruled 2026-12-22), OW-08 (defer ruling executed 2026-12-23),
+  OW-11 (DD-0004 CLOSED — #21/#22 closed with audit comments; closeout
+  `e6a99f4`, push record `29a533d`; verified against DD-0004.plan work state
+  + gh), OW-12 (slices a–h landed; slice i closeout in flight in the owning
+  session — NOT closed; ACTIVE NOW marker verified still accurate), OW-13
+  (DD-0006 approved + implemented; DD-0007 approved + executing, g/h unblocked
+  by DD-0004 closeout; REQ-0002 Stage-7/8 issues still unfiled — NOT closed).
+  Retired dead execution text: OW-01/OW-02 done Action steps; OW-10's
+  remaining-slices table + assisting-agent note (DD-0003 CLOSED — outcome
+  annotated); OW-11's "Next per plan" sequence note; OW-12's stale "remaining"
+  slice sequence. Fixed: OW-15 typo "prepiles" → "prepares". Verified current,
+  deliberately left alone: OW-09 (inline outcome), OW-14 (body matches work
+  state 2026-12-23/24 — 5th conversation still pending, [human]), OW-22
+  (`docs/collateral/` still absent — claim accurate), OW-24/OW-25 (live/blocked
+  as written), OW-16/OW-19 (no stale claim found), OW-17/OW-18 (owned by a
+  separate increment — untouched). No OW entries added or removed; no rule
+  rows added; OW-03's decision table and all ruling records kept. Sequencing +
+  hard-dependency blocks carry dated status notes, not rewrites.
+  `check_specs.py` PASS (docs-only change).
 
 ## Next move
 
