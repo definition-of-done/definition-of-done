@@ -111,3 +111,7 @@ is not green, this slice does not proceed past recording the state.
   8020656437 / 8020664379). DD-0004 fully closed: slices a–i, suite 517/0,
   all gates green, `docs/DD-0004.md` delivered (human signoff pending).
   This plan flipped done.
+- 2026-12-24 (Stage-5 signoff): APPROVED by human in session; recorded
+  in DD-0004.plan work state + docs/DD-0004.md status_note. The
+  "human signoff pending" notes in the entries above are consumed.
+  DD-0004i closes done.
