@@ -13,13 +13,13 @@ is reserved. argparse errors surface as ``SystemExit(2)`` from ``parse_args``;
 ``main`` catches ``SystemExit`` and returns its code (§7 test hooks call
 ``main`` in-process and read the code, never a raised ``SystemExit``).
 
-Handler state (DD-0004 slice h3a): ``cmd_check`` is wired — workspace
+Handler state (DD-0004 slice h3b): ``cmd_check`` is wired — workspace
 discovery with the WS001/G6 refusal, the §2 GateContext + run_all pipeline,
 the §3 report dispatch, and the §6 BrokenPipeError courtesy. ``cmd_trace``
-is wired for ``--require`` (discovery + the WS001/G16 refusal, the §3
-explain surface, the G15/G18 exit row); the plain forest stays a declared
-stub (its 8 reds land with increment h3b). ``cmd_pack`` remains a declared
-stub (its red lands with h4).
+is fully wired: discovery + the WS001/G16 refusal, the plain forest (text
+lines and the G17 JSON surface, the G15/G19 exit row — its 8 reds flip with
+this increment), and ``--require``'s explain surface (G13, the G15/G18
+exit row). ``cmd_pack`` remains a declared stub (its red lands with h4).
 ``register_all()`` runs exactly once per process at startup, before dispatch
 (§1's G9 pin; never at import time). The internal-bug crash note (HLD §9.3 /
 G2) is still not added — not pinned by the committed tests; carried forward.
@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.metadata
+import json
 import os
 import sys
 import time
@@ -171,18 +172,20 @@ def cmd_check(args: argparse.Namespace, ws: Path) -> int:
 
 # Trace: DD-0004 §1, §3.3
 def cmd_trace(args: argparse.Namespace, ws: Path) -> int:
-    """Discover the workspace, then render one node's report or refuse (§1).
+    """Discover the workspace, then render the forest or one node's report.
 
     Why this shape (DD-0004 §1; G15/G16 rulings 2026-12-21/22): discovery
     mirrors cmd_check exactly — one discover per command (§1), a missing
     workspace is an environment error: WS001 + _INIT_HINT on stderr, exit 2,
-    no partial report (G16 keeps stdout clean for data). ``--require`` renders
-    DD-0002 §3's explain surface — the ONE report, through the existing fmt
-    parameter (G13: never a second renderer) — and exits per the G15/G18
-    confirmed reading: 0 iff the subtree carries no dangling/missing edge
-    targets, 1 = missing citations in the subtree, 2 = environment (unknown
-    id included). The plain forest stays a declared stub: its 8 reds are
-    pinned for increment h3b.
+    no partial report (G16 keeps stdout clean for data). The PLAIN forest
+    (no ``--require``) renders the whole graph — text lines by default, the
+    G17 JSON surface under ``--json`` — with the G15/G19 exit row: 1 iff an
+    unattached non-isolated node exists or any edge dangles. ``--require``
+    renders DD-0002 §3's explain surface — the ONE report, through the
+    existing fmt parameter (G13: never a second renderer) — and exits per
+    the G15/G18 confirmed reading: 0 iff the subtree carries no
+    dangling/missing edge targets, 1 = missing citations in the subtree,
+    2 = environment (unknown id included).
     """
     # Trace: DD-0004 §9.1, §6 (G6/G16)
     # Why stderr and not stdout: G16's ruling — stdout stays clean for data;
@@ -206,12 +209,20 @@ def cmd_trace(args: argparse.Namespace, ws: Path) -> int:
     graph.build(workspace, trace_sources=(code,))
 
     if args.require is None:
-        # Why still a stub: the 8 plain-trace reds are pinned for increment
-        # h3b — the forest renders there, not now; do NOT render the forest
-        # yet. (The discovery refusal above is the only wired plain-trace
-        # behaviour: the [trace] WS001 red calls bare trace with no
-        # --require and pins exit 2.)
-        raise NotImplementedError("DD-0004h: cmd_trace (DD-0004 §1)")
+        # Trace: DD-0004 §1 (G15/G17/G19), §6
+        # Why here: the plain forest IS the default trace report — text by
+        # default, the G17 JSON surface under --json; both renderings come
+        # from _render_forest, which owns the exit rule so the two branches
+        # cannot drift. The write mirrors cmd_check's: a dead pipe exits 0
+        # quietly — the report was produced; the closed pipe is the
+        # consumer's choice, not a trace failure.
+        text, exit_code = _render_forest(graph, as_json=bool(args.json))
+        try:
+            sys.stdout.write(text)
+            sys.stdout.flush()
+        except BrokenPipeError:
+            return 0
+        return exit_code
 
     # Trace: DD-0004 §3.3 (DD-0002 §3)
     # Why explain's fmt and not a hand-rolled renderer: G13's precedent — §3
@@ -253,6 +264,161 @@ def cmd_trace(args: argparse.Namespace, ws: Path) -> int:
     # Trace: DD-0004 §1 (G15/G16) — 0 = subtree resolves, 1 = missing
     # citations in the subtree; 2 belongs to the discovery/unknown-id rows.
     return 1 if missing_target else 0
+
+
+# Trace: DD-0004 §1 (G15, G17, G19)
+def _render_forest(graph: TraceGraph, *, as_json: bool) -> tuple[str, int]:
+    """Render the whole graph: forest text lines or the G17 JSON surface.
+
+    Why one helper for both surfaces: the plain forest and ``--json`` are
+    two renderings of ONE report (G13's one-report rule, extended to the
+    forest), and both exits follow the same G15/G19 row — an unattached
+    non-isolated node or any dangling edge — so the rule lives here once
+    and the branches cannot drift. Returns (output, exit code); the caller
+    owns the stream write and the §6 BrokenPipeError courtesy.
+
+    Why the node table is read as ``graph._nodes``: trace.py exposes
+    ``edges()``/``reachable()``/``orphans()`` but NO node-list accessor,
+    and the forest needs every node's kind — including isolated nodes,
+    which carry zero edges and so have nothing to infer a kind from.
+    ``_nodes`` (id → kind, stored sorted by id at build) is the ONE
+    existing source; a public accessor would be a trace.py change, outside
+    this increment's scope.
+    """
+    nodes = graph._nodes  # id → kind; build() stores it sorted by id (§1)
+    edges = graph.edges()  # sorted by (type, frm, to, file, line) (§1, G9)
+
+    # Why children keyed by parent, filtered to node endpoints: edges run
+    # CHILD → PARENT (DD-0002 §1 G1), so a node's forest children are the
+    # frm of edges pointing AT it. Both filters keep the forest honest: a
+    # dangling edge's `to` is no node, so it seeds no subtree (it surfaces
+    # in the unattached tail instead), and a TraceSource edge's frm is a
+    # citing file's path — never an artifact node — so code citations
+    # cannot sprout path-string "children" (G17's node vocabulary is
+    # artifacts and specs only).
+    children: dict[str, list[str]] = {}
+    for edge in edges:
+        if edge.frm in nodes and edge.to in nodes:
+            children.setdefault(edge.to, []).append(edge.frm)
+    for siblings in children.values():
+        siblings.sort()  # siblings render sorted by id (pinned: sorted test)
+
+    # Why the printed map spans ALL trees: a node shared by two REQs prints
+    # its FULL subtree under the FIRST tree (REQ-id order) containing it
+    # and a "(see <first-req>)" back-reference under later trees — the
+    # global map is what makes "first" well-defined across trees, and
+    # skipping the re-walk keeps the shared subtree from printing twice
+    # (pinned: the shared-node test's count == 1). The map also terminates
+    # cycles: a node is marked printed BEFORE its children are pushed, so
+    # a cycle re-encounters it as a back-reference, never as an infinite
+    # walk.
+    printed: dict[str, str] = {}  # node id → the REQ root that printed it
+    lines: list[str] = []
+    # Why an explicit stack: walk order is trees in REQ-id order, each a
+    # DFS with siblings ascending — and an explicit stack keeps a
+    # pathologically deep chain from meeting Python's recursion limit.
+    # Roots push reversed so the first REQ pops first; each item carries
+    # its tree's root for the back-reference wording.
+    stack: list[tuple[str, int, str]] = [
+        (req_id, 0, req_id)
+        for req_id in sorted(nodes)
+        if nodes[req_id] == "REQ"
+    ][::-1]
+    while stack:
+        node_id, depth, root_id = stack.pop()
+        indent = "  " * depth
+        if node_id in printed:
+            lines.append(f"{indent}{node_id} (see {printed[node_id]})")
+            continue  # never re-walk a printed subtree
+        printed[node_id] = root_id
+        lines.append(f"{indent}{node_id} ({nodes[node_id]})")
+        stack.extend(
+            (child, depth + 1, root_id)
+            for child in reversed(children.get(node_id, []))
+        )
+
+    # Why "≥1 edge AND not printed" is the unattached set: G19's break is
+    # a node the graph connects but no REQ tree claims — it has edges
+    # (never isolated, G18) yet no path back to a REQ root. Isolated nodes
+    # are deliberately absent: they are exit-neutral, JSON-only, and must
+    # never reach the text (pinned: the isolated test keeps UC-0002 out
+    # of `out` entirely).
+    connected: set[str] = set()
+    for edge in edges:
+        connected.add(edge.frm)
+        connected.add(edge.to)
+    unattached = sorted(
+        node_id
+        for node_id in nodes
+        if node_id in connected and node_id not in printed
+    )
+
+    # Trace: DD-0004 §1 (G15, G19)
+    # Why this grammar is minimal: the pinned contract requires only the
+    # "unattached:" header, each unattached id, and the named missing
+    # parents — the entry grammar itself is unpinned (f-precedent). Each
+    # line names one unattached node; its dangling outgoing targets follow
+    # inline as "(missing: …)", echoing explain's §4 "(missing)" marker so
+    # one vocabulary spans both surfaces. The header prints only when the
+    # tail is non-empty — a clean forest renders nothing but trees.
+    if unattached:
+        lines.append("unattached:")
+        for node_id in unattached:
+            missing = sorted(
+                edge.to for edge in edges if edge.frm == node_id and edge.dangling
+            )
+            if missing:
+                lines.append(f"  {node_id} (missing: {', '.join(missing)})")
+            else:
+                lines.append(f"  {node_id}")
+
+    # Trace: DD-0004 §1 (G15/G19 exit row; G17 JSON surface)
+    # Why dangling OR unattached: the exit rule composes G15's two clauses
+    # — 1 iff an unattached (non-isolated, REQ-homeless) node exists OR any
+    # edge dangles. Isolated nodes never drive the exit (G18, pinned: the
+    # isolated test exits 0); a clean forest is 0.
+    dangling = any(edge.dangling for edge in edges)
+    exit_code = 1 if (unattached or dangling) else 0
+
+    if as_json:
+        # Why sort_keys and as-is: G17 pins the top-level key order
+        # (edges, nodes, orphans, schema_version) and byte-stable output —
+        # json.dumps(sort_keys=True) is the ONE mechanism (HLD §9.2), and
+        # render_json's precedent writes the dumps output as-is: no
+        # appended newline.
+        # Why orphans go through graph.orphans(): G17's DO-NOT-CONFLATE —
+        # the JSON orphans list is trace.py's ZERO-EDGE vocabulary, never
+        # the exit-1 unattached set (a mid-chain break node HAS edges and
+        # is never an orphan; pinned: the mid-chain test).
+        payload: dict[str, object] = {
+            "schema_version": 1,
+            "nodes": [
+                {"id": node_id, "kind": kind}
+                for node_id, kind in sorted(nodes.items())
+            ],
+            "edges": [
+                {
+                    "type": edge.type,
+                    "frm": edge.frm,
+                    "to": edge.to,
+                    "file": None if edge.file is None else str(edge.file),
+                    "line": edge.line,
+                    "dangling": edge.dangling,
+                }
+                for edge in edges
+            ],
+            "orphans": sorted(
+                node_id
+                for kind in set(nodes.values())
+                for node_id in graph.orphans(kind)
+            ),
+        }
+        return json.dumps(payload, sort_keys=True), exit_code
+
+    # Why one "\n" per line: the text surface is a sequence of lines — each
+    # ends with "\n", so an empty forest renders as empty output, never a
+    # bare newline.
+    return "".join(f"{line}\n" for line in lines), exit_code
 
 
 # Trace: DD-0004 §1 (G4), HLD-0001 §4
@@ -391,8 +557,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_init(args, ws_dir)
         case "version":
             return cmd_version()
-        # The three stubs raise before reading ws; dispatch shape is pinned
-        # now, discovery wiring lands with slices g/h.
+        # check/trace are wired (slices g/h); only pack still raises before
+        # reading ws — its red lands with h4.
         case "check":
             return cmd_check(args, ws_dir)
         case "trace":
