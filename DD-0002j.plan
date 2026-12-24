@@ -2,7 +2,7 @@
 id: DD-0002j
 kind: dd
 title: "DD-0002j — RFC informs REQ edge: red tests, then trace.py + checks.py implementation"
-status: planned
+status: done
 ---
 
 # DD-0002j — RFC informs REQ edge (REQ-0003 research artifact)
@@ -29,9 +29,9 @@ them green. This is steps 4–5 of the chain ARCH §4.1 v5 records.
       kinds — so no second-file amendment was needed; the ruling lives in
       DD-0002 §10 G12 and the code tuple is the only pin.
 
-## Remaining — steps 4 and 5, NOT STARTED
-- [ ] Step 4 — red tests, appended to `tests/unit/test_trace.py`
-      (DD-0001 precedent: test files grow across slices):
+## Done — steps 4 and 5
+- [x] Step 4 — red tests, appended to `tests/unit/test_trace.py`
+      (commit `270400c`; DD-0001 precedent: test files grow across slices):
       - the 13-entry `EDGE_TYPES` pin (see "The test that WILL break" below);
       - structured extraction: an `RFC-xxxx` fixture with a `req:` field
         yields one `rfc_informs_req` edge, child → parent; a `req:` pointing
@@ -48,7 +48,10 @@ them green. This is steps 4–5 of the chain ARCH §4.1 v5 records.
       `orphans()` counts dangling edges too, so an RFC with a dangling
       `req:` edge is NOT an ORP001 orphan — it surfaces as TR001 instead;
       the ORP001 red is the zero-edge case (missing `req:` field).
-- [ ] Step 5 — implementation, turning step 4 green:
+      Result: six behavioural reds landed — 13-entry pin, structured RFC
+      edge, dangling RFC parent, prose-exclusion regression, roll-up tail,
+      ORP001-checks-RFC — failed for the right reason, zero errors.
+- [x] Step 5 — implementation, turning step 4 green (commit `d69b5de`):
       - `src/dod/trace.py`: `EDGE_TYPES` gains `"rfc_informs_req":
         ("RFC", "REQ")` (13th entry); `_STRUCTURED_FIELDS` gains
         `"RFC": {"req": "rfc_informs_req"}`; `_ROLLUP_KINDS` gains `"RFC"`
@@ -60,6 +63,10 @@ them green. This is steps 4–5 of the chain ARCH §4.1 v5 records.
         ruling, scoped to the kind tuple only; DD-0003's contract
         (docs/DD-0003.md §3) names no kinds, so no contract change is
         needed there.
+      Result: all six reds green; `_PROSE_EXCLUDED_KINDS =
+      frozenset({"RFC"})` added to suppress RFC prose edges — the G12
+      duplicate risk came from `(RFC, REQ)` pair legality, not regex
+      membership (doc corrected `d3e7953`); `_PROSE_RE` untouched.
 
 ## The test that WILL break (step 4 must handle it first)
 `tests/unit/test_trace.py::test_edge_types_table_is_the_exact_twelve_entry_dict`
@@ -82,3 +89,13 @@ fails against the current 12-entry table until step 5 lands.
 ## Work state
 - 2026-12-24: slice opened — step 3 (the DD-0002 amendment) landed `15c4275`;
   steps 4–5 not started. Next free action: step 4 red tests.
+- 2026-12-24: steps 4–5 landed and plan closed — step 4 red tests `270400c`
+  (six behavioural reds, zero errors: 13-entry pin, structured RFC edge,
+  dangling RFC parent, prose-exclusion regression, roll-up tail,
+  ORP001-checks-RFC); step 5 implementation `d69b5de` (13-entry `EDGE_TYPES`,
+  `_STRUCTURED_FIELDS` `"RFC"`, roll-up tail "RFC"/"RFCs", ORP001 kind tuple
+  gains "RFC", `_PROSE_EXCLUDED_KINDS` suppresses RFC prose edges — G12's
+  duplicate risk came from `(RFC, REQ)` pair legality, not regex membership;
+  doc corrected `d3e7953`). Gates at `d69b5de`: scoped pytest 114 passed /
+  0 failed; full suite green; `ruff check src tests scripts` clean; `mypy src`
+  clean (18 files); `scripts/check_specs.py` GATE PASS (6 specs).
