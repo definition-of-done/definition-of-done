@@ -767,42 +767,218 @@ def test_json_flag_on_commands_without_it_is_usage_error(
     assert calls == []
 
 
-# ---- pack refusal (G4) — RED ----
+# ---- pack dispatch (DD-0007 §5) — RED ----
+#
+# Why this section: DD-0004's G4 honest-refusal test pinned the STUB era
+# ("pack audit lands with DD-0007" + exit 2, unconditional). DD-0007 §5
+# supersedes the premise: when the real handler lands, the amendment
+# "replaces 'refuses unconditionally' with the audit's real verdicts"
+# (Golden Rule: contract → test → code). DD-0007g lands that amendment
+# test-first: these tests pin the CLI-level audit contract — every exit
+# class (0/1/2) reaches the terminal through `dod pack` itself, with the
+# §4/§9.3 findings on stdout (flag 7). The audit's internals (exact §4
+# texts byte-for-byte, claim ordering, id-map rules) stay test_pack.py's
+# pins; messages here are asserted by MARKER substring — the full texts
+# are pinned once, in test_pack.py (slice e), and re-pinning them would
+# be triple maintenance.
+#
+# Red state (declared, tests-first): cmd_pack is still the honest-refusal
+# stub (8cba8ae) — stderr refusal + exit 2, no discovery, no audit. Every
+# test below fails behaviourally (wrong exit code, or the stub's refusal
+# in place of the pinned finding), never a collection or fixture error.
+# Green arrives with slice h (cmd_pack → discovery + audit_pack dispatch,
+# DD-0007 §5).
+#
+# Fixture note: the CLI requires the `.dod/` layout (discovery, DD-0001
+# §2), so fixtures use _make_workspace — ws.docs_dir is .dod/docs,
+# evidence joins under ws.root (tmp_path), and collateral entries live at
+# .dod/docs/collateral/entries.md (load_collateral's sorted *.md glob,
+# DD-0005 §5): the same shape test_pack.py's _audit_setup builds for the
+# root layout.
 
 
-# Trace: DD-0004 §1 (G4)
-def test_pack_refuses_until_dd0007_lands(
+# Trace: DD-0007 §5 (amends DD-0004 §1 G4's refusal test)
+def test_pack_grounded_pass_exits_0_with_empty_stdout(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """`dod pack <file>` exits 2 with the §9.3 refusal message until the
-    pack audit lands — honest refusal, never fake success (G4; DD-0004
-    §1, amended 2026-12-22 per ruling #30: the marker is "pack audit
-    lands with DD-0007" + next step; the §8 amendment record — ruling
-    #30 in DD-0006.md §9 — rules DD-0007 owns the audit and the
-    `audit_pack(ws, path) -> int` contract).
+    """`dod pack <file>` runs the real audit: a pack whose claims all
+    resolve exits 0 with empty stdout (DD-0007 §3.3 — the deliverable
+    verdict; a passing pack prints nothing).
 
-    Why marker-substring assertion: the plan pins the message by marker
-    ("asserted by marker substrings per house style"); the next-step
-    wording beyond the marker is unpinned, so it is NOT asserted
-    (f-precedent: h picks minimal and records; never invented).
+    Why this test exists (amendment record): it REPLACES
+    test_pack_refuses_until_dd0007_lands, which pinned DD-0004's G4
+    honest refusal ("pack audit lands with DD-0007" + exit 2,
+    unconditional) for the stub era. DD-0007 §5: when the real handler
+    lands, that premise is superseded — the amendment "replaces
+    'refuses unconditionally' with the audit's real verdicts", and the
+    stub's message dies with the stub.
 
-    Why a workspace fixture + a real file: §1's discovery runs once per
-    command, so pack must find a workspace to refuse IN; the file exists
-    so the refusal cannot be confused with HLD §4's "2 bad path" row
-    (unpinned interaction — the refusal is unconditional until DD-0007).
+    Why a fully grounded fixture: one claim citing COL-0001 whose ENTRY
+    evidence resolves (evidence.md under ws.root — flag 4 resolves the
+    source entry, never the comment's Evidence: text) plus one
+    [unverified] claim; both pass, so exit 0 and NOTHING on stdout
+    (§3.3: one line per OFFENDING claim, in order, no summary). The
+    entry + evidence file make the pass real, not vacuous — the
+    zero-claims vacuous pass is test_pack.py's pin (flag 2).
 
-    Red state: cmd_pack is a stub raising `NotImplementedError("DD-0006:
-    cmd_pack (DD-0004 §1, G4)")` — a stale-attribution declared stub
-    (ruling #30 moved the audit to DD-0007); the stub's message text is
-    NOT asserted, so the test stays behaviourally red through it, and h
-    replaces the stub body with the amended §9.3 refusal."""
+    Red state: cmd_pack is still the honest-refusal stub (8cba8ae) —
+    exit 2 + stderr refusal; the exit-code assert fails behaviourally.
+    """
     ws = _make_workspace(tmp_path)
-    _write(ws, "collateral.md", "# Collateral pack\n")
-    code = main(["pack", str(ws / "collateral.md"), "--cwd", str(ws)])
+    _write(
+        ws,
+        ".dod/docs/collateral/entries.md",
+        "+++\nid: COL-0001\nevidence: evidence.md\n+++\n",
+    )
+    _write(ws, "evidence.md", "evidence\n")
+    _write(
+        ws,
+        "pack.md",
+        "# Release pack\n\n"
+        "- Gate checks run fully offline.\n"
+        "  <!-- Collateral: COL-0001; Evidence: evidence.md -->\n"
+        "- A demo claim pending verification. [unverified]\n",
+    )
+    code = main(["pack", str(ws / "pack.md"), "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert code == 0
+    assert captured.out == ""
+
+
+# Trace: DD-0007 §3.3 (exit 1 — the refuse verdict)
+def test_pack_ungrounded_claim_exits_1_with_finding_on_stdout(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A pack with one ungrounded claim exits 1 and prints the §4 finding
+    on STDOUT (DD-0007 §3.3, flag 7: the audit report is the command's
+    product; the exit code carries the verdict).
+
+    Why marker-substring: the §4 texts are byte-pinned in test_pack.py
+    (slice e) — re-pinning them here would be triple maintenance. The
+    CLI-level contract is only that the finding REACHES stdout through
+    the command; "claim is ungrounded" is §4's ungrounded-row marker.
+
+    Red state: the stub exits 2 with its stderr refusal — wrong code and
+    no finding on stdout; behavioural red either way.
+    """
+    ws = _make_workspace(tmp_path)
+    _write(ws, "pack.md", "# Release pack\n\n- Gate checks run offline.\n")
+    code = main(["pack", str(ws / "pack.md"), "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert code == 1
+    assert "claim is ungrounded" in captured.out
+
+
+# Trace: DD-0007 §3.1 (exit 2 — the file-not-found row)
+def test_pack_missing_file_exits_2_with_not_found_message(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`dod pack` on a nonexistent file exits 2 with the §9.3 not-found
+    text (DD-0007 §3.1/§4's first row; HLD-0002 §5: "nonexistent/
+    unparseable pack → exit 2") and says NOTHING about claims (§3.3 —
+    a pack that is not a pack is not audited).
+
+    Why the workspace still exists: §5's handoff discovers FIRST (WS001
+    → exit 2), then audits — without a workspace this test would pin
+    WS001, not the file-not-found row (pinned separately below).
+
+    Red state: the stub's exit 2 matches by coincidence (every refusal
+    is 2) but carries no §4 message on stdout — the marker assert fails
+    behaviourally.
+    """
+    ws = _make_workspace(tmp_path)
+    code = main(["pack", str(tmp_path / "nope.md"), "--cwd", str(ws)])
     captured = capsys.readouterr()
 
     assert code == 2
-    assert "pack audit lands with DD-0007" in captured.out + captured.err
+    assert "pack file not found" in captured.out
+
+
+# Trace: DD-0007 §3.1 (exit 2 — the no-H1 row, flag 2)
+def test_pack_without_h1_exits_2_with_not_a_pack_message(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A file whose first line is not an H1 exits 2 with the §4 "not a
+    collateral pack" text (DD-0007 §3.1, flag 2) and NOTHING about
+    claims (§3.3).
+
+    Why the fixture carries a would-pass claim: the file's single
+    [unverified] claim would PASS a real audit — proving "not audited"
+    means the no-H1 row fires before any claim judgement, not that the
+    claim happened to be fine.
+
+    Red state: stub exit 2 by coincidence, no §4 marker on stdout —
+    behavioural red.
+    """
+    ws = _make_workspace(tmp_path)
+    _write(ws, "pack.md", "Just prose, no title.\n\n- A claim. [unverified]\n")
+    code = main(["pack", str(ws / "pack.md"), "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert code == 2
+    assert "not a collateral pack" in captured.out
+    assert "claim" not in captured.out
+
+
+# Trace: DD-0007 §5 (flag 6 — the path is passed as given)
+def test_pack_file_path_is_as_given_not_workspace_rooted(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A RELATIVE pack path resolves against the PROCESS cwd, not against
+    the discovered workspace (DD-0007 §5, flag 6: "--cwd moves discovery,
+    not the audited file's base").
+
+    Why this fixture distinguishes: the file exists at the workspace root
+    (a real, passing pack), but the command runs from the test session's
+    cwd — the repo root, which holds no such path (verified 2026-12-24) —
+    so the as-given contract reaches the audit's not-found row: exit 2 +
+    the §4 message. A handler that rebased args.file onto ws.root would
+    FIND and audit the file (exit 0) and fail this test.
+
+    Red state: the stub's exit 2 matches by coincidence but its stderr
+    refusal carries no §4 marker — behavioural red.
+    """
+    ws = _make_workspace(tmp_path)
+    _write(
+        ws,
+        "marketing/packs/release-v9.md",
+        "# Release pack\n\n- A claim. [unverified]\n",
+    )
+    code = main(["pack", "marketing/packs/release-v9.md", "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert code == 2
+    assert "pack file not found" in captured.out
+
+
+# Trace: DD-0004 §1 (G6), DD-0007 §5 — @UC-0001-S6
+def test_pack_outside_workspace_exits_2_with_ws001(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Outside any workspace `dod pack <file>` exits 2 rendering WS001
+    verbatim plus the init hint (G6; DD-0007 §5 pins pack's handoff as
+    "WS001 → exit 2, their rendering" — the same refusal check/trace
+    render).
+
+    Why a separate test from the check/trace parametrize: pack's argv
+    REQUIRES the file positional (HLD-0001 §4's closed tree), so the
+    bare `[command, --cwd]` argv shape does not parse for pack.
+    Discovery still runs first (§1: once per command; §5 lists it before
+    the audit call), so the refusal fires even for a file that does not
+    exist.
+
+    Red state: the stub never discovers — it prints its refusal and
+    returns 2 with no WS001; behavioural red until slice h.
+    """
+    code = main(["pack", str(tmp_path / "pack.md"), "--cwd", str(tmp_path)])
+    captured = capsys.readouterr()
+
+    assert code == 2
+    rendered = captured.out + captured.err
+    assert WS001 in rendered
+    assert INIT_HINT in rendered
 
 
 # ---- section 3 — plain `dod trace` rendering (DD-0004 g-extension) ----
