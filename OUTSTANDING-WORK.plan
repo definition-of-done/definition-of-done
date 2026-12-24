@@ -36,6 +36,9 @@ sessions are active and commit mid-flight.
 | Test runs | Don't run full pytest/mypy to "verify" unless you own the red state — parallel WIP pollutes it. Docs-only changes: check_specs + honest note. |
 | No invention | No invented APIs, packages, flags, or IDs (AGENTS §8.8). Unsure → stop and ask the human. |
 | Ruling recording | Human rulings get recorded in the governing artifact the same day, with date + source ("human ruling YYYY-MM-DD"), and the plan's gap/work-state updated. |
+| Saved plan + decomposition (PR-4) | All work executes from a saved plan decomposed into granular sub-plans for simpler execution and tracking (precedent: the DD-0003/DD-0004/DD-0005 plan trees — index plan → lettered slices). One verifiable slice per commit; no work starts without a saved plan. |
+| Prune on plan update (PR-5) | When a plan is updated, out-of-date or superfluous rows/content are retired in the same commit — plans stay honest without growing archaeology (precedent: OW-02's `human_actions.md` refresh retired the stale Stage-4 row instead of leaving it). |
+| Modular default (PR-6) | Prefer modular architecture unless the human requests otherwise; a deviation is an explicit human request (precedent: the DD module map, AGENTS.md §6 containment). Future ARCH/HLD/DD design artifacts cite PR-6 as the cited default for future design decisions; approved docs already embody the modular layout — verify alignment, no retroactive edits. |
 
 ## Sequencing at a glance
 
@@ -198,6 +201,9 @@ Recommendation: one table row citing the DD plan-tree precedent; no gate check n
 
 Done: rule in the global-rules table.
 
+Outcome (2026-12-24): executed — binding row added to the global-rules table
+(see work state).
+
 ### OW-21 — Flow down PR-5: prune on plan update  [agent]
 
 **Owner:** any agent. **Depends on:** nothing. **Touches:** this plan's
@@ -215,6 +221,9 @@ Recommendation: fold into the same global-rules-table edit as OW-20 if convenien
 (one commit, two rows).
 
 Done: prune duty recorded in a binding location.
+
+Outcome (2026-12-24): executed — binding row added to the global-rules table
+(see work state).
 
 ### OW-23 — Flow down PR-6: prefer modular architecture as binding default  [agent]
 
@@ -242,6 +251,10 @@ are already review-enforced, AGENTS §6).
 
 Done: rule in the global-rules table; future design artifacts cite PR-6 as their
 default.
+
+Outcome (2026-12-24): executed — binding row added to the global-rules table;
+alignment check verified the approved docs already embody the modular layout
+(no retroactive edits; see work state).
 
 ---
 
@@ -970,6 +983,15 @@ OW-13's REQ-0002 chain becomes the next campaign.
   check_specs interim + DD-0002 §6; `check` command → #21/#22; CI wiring →
   #26; stale "blocked by #10" noted — #10 closed). OW-09 Done criteria met:
   decisions recorded, #8 closed, #6 annotated + closed, CI scope in #26.
+- 2026-12-24 (OW-20/21/23 executed — PR-4/PR-5/PR-6 flowed down): three
+  binding rows added to the global-rules table — saved-plan + decomposition
+  (OW-20), prune-on-plan-update (OW-21), modular-default (OW-23), each
+  grounded in REQ-0001 §4. OW-23 alignment check: approved architecture/HLD/DD
+  docs already embody the modular layout (ARCHITECTURE.md §3 layered module
+  table + boundary rules; HLD-0001 §1 M1–M6 module map; DD module map:
+  DD-0001 frontmatter/workspace/artifact, DD-0002 collection/trace/index,
+  DD-0003 gates, DD-0004 cli/report/init, DD-0005 collateral parser/schema);
+  no retroactive edits made. `check_specs.py` PASS (docs-only change).
 
 ## Next move
 
