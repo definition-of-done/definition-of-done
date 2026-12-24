@@ -112,7 +112,7 @@ replaces the `cmd_pack` stub + amends
 | c | — | Failing tests — parsing: claim bullets, receipt zone (flag 1: indented lines after the bullet; zone ends at blank), citation grammar (§2.2), malformed comment (flag 3), `[unverified]` marks, no-H1 (flag 2) | — | `test:` — DONE `63843d3` |
 | d | — | Implement parsing | c | `feat:` — DONE `9934b11` |
 | e | — | Failing tests — audit: pass 0 (grounded+resolved / marked / zero-claims vacuous per flag 2); refusals 1 (ungrounded, malformed, nonexistent entry, no evidence per flag 8, stale per flag 4 — exact §4 texts); exit 2 (missing file, no H1); stdout one-line-per-claim no-summary (flag 7); id map first-wins + missing-dir no-crash | — | `test:` — DONE `33da67a` |
-| f | — | Implement audit | e | `feat:` |
+| f | — | Implement audit | e | `feat:` — DONE `fdbd0a7` |
 | g | — | Failing tests — CLI: `dod pack <file>` exit codes + §9.3 messages; amends `test_pack_refuses_until_dd0007_lands` test-first. **HARD-gated on DD-0004 slice i (G5) — do not start before their closeout** | — | `test:` |
 | h | — | Implement CLI wiring: replace the `cmd_pack` stub, dispatch to `audit_pack` per DD-0004 §1 | g | `feat:` — ONLY after DD-0004 slice i |
 | i | — | Closeout: flip statuses, close #35/#36 with audit comments, update plans, push when safe | — | `docs:` |
@@ -210,6 +210,31 @@ replaces the `cmd_pack` stub + amends
   work), so the full-suite baseline is now 15 CLI + 1 gates + 14 pack =
   30 reds; only the 14 pack reds are mine. Gates: ruff clean (src+tests);
   mypy clean repo-wide (19 files).
+- 2026-12-24: **slice f done** — `fdbd0a7`: audit implemented in
+  `src/dod/pack.py`. All 14 slice-e reds GREEN; the 36 parse/grammar
+  tests untouched. Shape: seven `_MSG_*` constants (verbatim §4 texts,
+  byte-compared against the test pins — ALL MATCH), a `_resolve_grounded_
+  claim(ws, path, line, citation, id_map)` helper for the two §3.2 failure
+  points, and the `audit_pack` body. Readings pinned: (1) missing file →
+  `path.exists()` guard, its own exit-2 message, parse never reached (§3.1);
+  (2) no H1 → `parse_pack` None → exit-2 no-H1 text, NOTHING about claims
+  (flag 2); (3) id→entry map keyed only by string ids fullmatching
+  `_COL_ID_RE` (a new per-module private COL regex, following the
+  `collateral_checks._COL_ID` / `collateral_schema._ID_RE` convention),
+  duplicates keep FIRST (§3.2); (4) staleness resolves the ENTRY's evidence
+  via `resolve_evidence(ev, ws.root)` (ruling G6 — imported, never
+  re-implemented), the comment's `Evidence:` text is NOT re-read (flag 4);
+  (5) the §4 "no evidence" row fires for absent OR empty OR non-string, so
+  an empty evidence string routes to `MSG_NO_EVIDENCE`, NOT through
+  `resolve_evidence` (which would mislabel it stale); (6) stdout one line
+  per offending claim in file order, no summary (flag 7); exit 1 iff ≥1
+  refusal. load_collateral's error list is discarded (§2.3 — schema health
+  is not re-reported, no double jeopardy). Baseline note: the parallel
+  session added `9165863` (a `test_cli` mid-chain-break red, their G19
+  slice-h work), so the full suite is now 16 CLI + 1 gates = 17 reds,
+  NONE in test_pack and NONE attributable to this tree. Gates: test_pack
+  50/50; full suite 17 failed + 495 passed; mypy clean repo-wide (19
+  files); ruff clean; check_specs PASS.
 
 ## Next move
 
@@ -226,13 +251,14 @@ replaces the `cmd_pack` stub + amends
 5. ~~Slice e: failing tests — audit~~ DONE `33da67a` (see Work state;
    14 reds via the stub, exact §4 texts byte-verified, parse tests stay
    green, baseline now 30 reds with the parallel session's +1 gates red).
-6. Slice f: implement audit in `src/dod/pack.py` — turn the 14 reds
-   green. Order pinned by §3.2: load collateral → build id→entry map
-   (first-wins) → per claim, resolve the ENTRY's evidence (flag 4), not
-   the comment's → emit exact §4 messages to stdout, one line per
-   offending claim, no summary. `feat:` commit. Slices g–h: CLI, ONLY
-   after DD-0004 slice i lands (check `DD-0004.plan` status first).
-7. Slice i: closeout — flip statuses, close #35/#36 with audit
+6. ~~Slice f: implement audit~~ DONE `fdbd0a7` (see Work state; 14 reds
+   green, §4 texts byte-verified, entry-evidence staleness per flag 4,
+   empty-evidence → no-evidence row, stdout one-line-per-claim).
+7. Slices g–h: CLI — HARD-gated on DD-0004 slice i (G5). Before starting,
+   check `DD-0004.plan` slice-i status; do NOT touch `cli.py`'s `cmd_pack`
+   until their closeout lands. Slice g amends
+   `test_pack_refuses_until_dd0007_lands` test-first.
+8. Slice i: closeout — flip statuses, close #35/#36 with audit
    comments, update `REQ-0002.plan`, push when safe (interleaved
    parallel-commit policy unchanged: never push while their commits sit
    below ours).
