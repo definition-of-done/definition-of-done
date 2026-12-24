@@ -441,6 +441,32 @@ Observations recorded with the 2026-12-22 ruling (not decision items):
   Slice impact: none — batches are post-v0; closures need no new code
   (FM002's run() lands at slice i as planned). Observation flagged for
   OW-16: §2.2 field rules for UC/HLD/DD beyond `id` have no §5 row.
+- 2026-12-24 (OPEN ITEM — routed by human direction): **`apply_fixes`
+  hook — no owner; DD-0003 agent to action.** The §4 `--fix` integration
+  hook was never landed: DD-0003 closed (`38eff71` signoff record) with
+  §4 specified but unimplemented — the fixable findings exist (IX003
+  table rewrite, degraded front-matter block synthesis, missing-index
+  creation; mechanics DD-0001 §5) but no `apply_fixes` function ships
+  in `src/` (verified absent at DD-0004 closeout, 2026-12-24).
+  Consequences, recorded not hidden: `dod check --fix` passes `fix`
+  through to `RunOptions` only — declared gap (2026-12-22 §8 ruling,
+  DD-0004); no committed test exercises the real `--fix` pipeline
+  (test_cli.py's only `--fix` test is a monkeypatched recorder).
+  Binding mirror pin (2026-12-22 ruling; DD-0004 §1 + §8): the hook
+  signature is `apply_fixes(ctx: GateContext, results: list[CheckResult])
+  -> None` verbatim — DD-0003 §4 was to mirror it when the hook landed;
+  that mirroring never happened. Action scope (human direction
+  2026-12-24, in session): the DD-0003 agent lands the hook per §4 +
+  the mirror pin, contract → test → code (committed reds first;
+  STD-0001 file-local fixtures, no conftest.py). Boundary note: the CLI
+  call site (`src/dod/cli.py`, DD-0004-owned — currently pass-through
+  with a "why" comment citing the gap) is a separate module; wiring it
+  to the landed hook is a DD-0004-side follow-up — coordinate with the
+  human or amend DD-0004 §1's call-site note rather than editing across
+  the boundary silently. `--fix` re-run contract for when the call site
+  lands (DD-0004 §1): apply fixes → re-run the FULL suite → report
+  post-fix state → exit on post-fix results; workspace errors inside
+  `--fix` (unwritable file) become findings, not crashes.
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
@@ -461,4 +487,10 @@ Observations recorded with the 2026-12-22 ruling (not decision items):
    DD-0002's index landed (`77d8ca9`) — slice h's precondition met; nothing
    else re-check needed before i.
 3. The `gherkin-official` dep lands in pyproject at slice i — ARCH signoff DONE
+4. **OPEN — `apply_fixes` hook (human direction 2026-12-24):** land §4's
+   `--fix` hook per the binding mirror pin
+   `apply_fixes(ctx: GateContext, results: list[CheckResult]) -> None`
+   (2026-12-22 ruling; DD-0004 §1/§8); tests-first; see the work-state
+   entry for the full record (gap consequences + boundary note on the
+   DD-0004-owned CLI call site).
    2026-12-19 (v4, §13); #19/#20 stay open until slice i closes them.

@@ -163,7 +163,9 @@ binding (DD-0004 §1 + §8), but the hook was never landed — DD-0003 closed
 (`38eff71`) without it, and the row-7(b) carry lapsed with that closeout.
 `dod check --fix` currently passes `fix` through to `RunOptions` only (no
 import of a nonexistent function); no committed test exercises the real
---fix pipeline. **Decision needed (human):** who lands the hook — a
-DD-0003 extension, a future DD, or `--fix` stays a declared gap until then.
-Nothing else pending; the CLI surface is complete and green (517/0) without
-it.
+--fix pipeline. **Decision made (human, 2026-12-24): routed to the
+DD-0003 agent** — entry in `DD-0003.plan` (work state + Next move 4);
+the hook lands per §4 + the mirror pin, contract → test → code. The
+DD-0004-owned CLI call site is a separate follow-up (boundary note in
+the DD-0003.plan entry). Nothing else pending; the CLI surface is
+complete and green (517/0) without it.
