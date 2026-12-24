@@ -13,14 +13,15 @@ is reserved. argparse errors surface as ``SystemExit(2)`` from ``parse_args``;
 ``main`` catches ``SystemExit`` and returns its code (§7 test hooks call
 ``main`` in-process and read the code, never a raised ``SystemExit``).
 
-Handler state (DD-0004 slice h3b): ``cmd_check`` is wired — workspace
-discovery with the WS001/G6 refusal, the §2 GateContext + run_all pipeline,
-the §3 report dispatch, and the §6 BrokenPipeError courtesy. ``cmd_trace``
-is fully wired: discovery + the WS001/G16 refusal, the plain forest (text
-lines and the G17 JSON surface, the G15/G19 exit row — its 8 reds flip with
-this increment), and ``--require``'s explain surface (G13, the G15/G18
-exit row). ``cmd_pack`` remains a declared stub (its red lands with h4).
-``register_all()`` runs exactly once per process at startup, before dispatch
+Handler state (DD-0004 slice h, final): every handler is wired. ``cmd_check``
+— workspace discovery with the WS001/G6 refusal, the §2 GateContext +
+run_all pipeline, the §3 report dispatch, and the §6 BrokenPipeError
+courtesy. ``cmd_trace`` — discovery + the WS001/G16 refusal, the plain forest
+(text lines and the G17 JSON surface, the G15/G19 exit row), and
+``--require``'s explain surface (G13, the G15/G18 exit row). ``cmd_pack`` is
+an honest refusal until DD-0007's audit lands (ruling #30): it exits 2 rather
+than faking success (G4). ``register_all()`` runs exactly once per process at
+startup, before dispatch
 (§1's G9 pin; never at import time). The internal-bug crash note (HLD §9.3 /
 G2) is still not added — not pinned by the committed tests; carried forward.
 """
@@ -421,15 +422,20 @@ def _render_forest(graph: TraceGraph, *, as_json: bool) -> tuple[str, int]:
     return "".join(f"{line}\n" for line in lines), exit_code
 
 
-# Trace: DD-0004 §1 (G4), HLD-0001 §4
+# Trace: DD-0004 §1 (G4, #30)
 def cmd_pack(args: argparse.Namespace, ws: Path) -> int:
-    """Stub — pack audit lands with DD-0006 (G4: honest refusal, never fake
-    success).
+    """Honest refusal — the pack audit lands with DD-0007 (G4: never fake success).
 
-    Same stub contract as :func:`cmd_check`; *ws* is unused until the handler
-    lands.
+    Why unconditional: ruling #30 moved the pack audit out of DD-0006 and into
+    DD-0007, which owns the future ``audit_pack(ws, path) -> int`` contract.
+    Until that audit exists there is nothing to run, so *ws* and *args* stay
+    unused and the command refuses rather than reporting a fake audit (G4) —
+    the refusal does not depend on the target file's existence. The refusal is
+    operational output: stderr + exit 2, the same stream choice cmd_check/
+    cmd_trace's WS001 rows use, so stdout stays clean for data.
     """
-    raise NotImplementedError("DD-0006: cmd_pack (DD-0004 §1, G4)")
+    sys.stderr.write("pack audit lands with DD-0007; until then, refusing to pack.\n")
+    return 2
 
 
 # Trace: DD-0004 §5 (G8)
@@ -557,8 +563,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_init(args, ws_dir)
         case "version":
             return cmd_version()
-        # check/trace are wired (slices g/h); only pack still raises before
-        # reading ws — its red lands with h4.
+        # All four workspace commands are wired; pack's body is an honest
+        # refusal until DD-0007's audit lands (ruling #30, G4).
         case "check":
             return cmd_check(args, ws_dir)
         case "trace":
