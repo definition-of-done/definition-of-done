@@ -237,14 +237,16 @@ def _crash_note(check: Check, ctx: GateContext, exc: Exception) -> Finding:
 def run_all(ctx: GateContext) -> list[CheckResult]:
     """Run every check matching `ctx.options.stage`, in registry order.
 
-    A check runs when `check.stage is None or check.stage == ctx.options.stage`
-    (DD-0003 §1, verbatim); a crashing check becomes one crash-note FAIL
-    finding and never aborts the other checks (HLD-0001 §9.1, DD-0003 §5's
+    A check runs when `ctx.options.stage is None` — no filter, every registered
+    check runs (2026-12-23 ruling: stage=None means "all", G12, DD-0004 §8;
+    HLD §5) — or when `check.stage is None or check.stage ==
+    ctx.options.stage` (DD-0003 §1); a crashing check becomes one crash-note
+    FAIL finding and never aborts the other checks (HLD-0001 §9.1, DD-0003 §5's
     check-raises row). Non-crashing checks' results are used as-is.
     """
     results: list[CheckResult] = []
     for check in registry():
-        if check.stage is None or check.stage == ctx.options.stage:
+        if ctx.options.stage is None or check.stage is None or check.stage == ctx.options.stage:
             try:
                 results.append(check.run(ctx))
             except Exception as exc:
