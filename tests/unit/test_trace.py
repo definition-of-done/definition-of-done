@@ -150,11 +150,16 @@ def test_spec_uc_header_yields_edge_while_req_tags_yield_none(tmp_path: Path) ->
     assert triples == [("spec_implements_uc", "SPEC-UC-0001", "UC-0001")]
 
 
-def test_edge_types_table_is_the_exact_twelve_entry_dict() -> None:
-    # Why: DD-0002 §1 — the table is REAL data in the stub and its names are
-    # frozen so edge names never change later; exact equality pins all twelve
-    # name → (from_kind, to_kind) pairs. This pin may pass while behaviour is
-    # red (DD-0002c.plan: the table exists to be tested as data).
+def test_edge_types_table_is_the_exact_thirteen_entry_dict() -> None:
+    # Why: DD-0002 §1 — the table is REAL data and its names are frozen so
+    # edge names never change later; exact equality pins all thirteen
+    # name → (from_kind, to_kind) pairs. The table grew from twelve to
+    # thirteen because DD-0002 §10 G12 (owner ruling 2026-12-24, sanctioned
+    # by the ARCH §4.1 v5 amendment) added `rfc_informs_req` — the edge name
+    # alternatives `rfc_proposes_req` / `rfc_researches_req` were rejected
+    # in that same amendment. This pin is red against today's twelve-entry
+    # table until step 5 lands — the intended red (DD-0002j.plan: "The test
+    # that WILL break"; the rename pins the count in the name itself).
     assert EDGE_TYPES == {
         "uc_covers_req": ("UC", "REQ"),
         "spec_implements_uc": ("SPEC", "UC"),
@@ -168,8 +173,9 @@ def test_edge_types_table_is_the_exact_twelve_entry_dict() -> None:
         "role_enforces_req": ("ROLE", "REQ"),
         "entry_supports": ("ENTRY", "REQ"),
         "entry_evidence": ("ENTRY", "CODE"),
+        "rfc_informs_req": ("RFC", "REQ"),
     }
-    assert len(EDGE_TYPES) == 12
+    assert len(EDGE_TYPES) == 13
 
 
 def test_edges_come_back_sorted_by_type_frm_to_file_line(tmp_path: Path) -> None:
@@ -943,3 +949,122 @@ def test_explain_degraded_artifact_id_raises_trace_not_found(tmp_path: Path) -> 
     with pytest.raises(TraceNotFound):
         explain(graph, "REQ-9999")
     assert explain(graph, "UC-0001")  # healthy node: a report, no raise
+
+
+# ---- RFC edge (DD-0002 §10 G12, ruled 2026-12-24) ----
+
+# Why: these pins implement the RFC half of the owner's four-part ruling
+# recorded in DD-0002 §10 G12 — the structured `req:` field edge (ruling 2),
+# its dangling case (§4 keep-and-flag), the deliberate `_PROSE_RE` exclusion
+# (ruling 4), and the §3 roll-up tail (ruling 3's display). The thirteenth
+# EDGE_TYPES entry itself is pinned in place above (renamed from twelve).
+# All are behavioural reds against today's code — "no RFC edge emitted" /
+# "RFC missing from the roll-up" — never collection errors (DD-0002j.plan).
+
+
+def test_rfc_req_field_yields_rfc_informs_req_edge(tmp_path: Path) -> None:
+    # Why: DD-0002 §10 G12 ruling 2 (2026-12-24) — `_STRUCTURED_FIELDS`
+    # gains "RFC": {"req": "rfc_informs_req"}, so an RFC-xxxx's `req:` field
+    # is an rfc_informs_req edge running child → parent (RFC → the REQ it
+    # informs), the exact mirror of the UC case in the build section above.
+    # The edge name it cites is the thirteenth EDGE_TYPES entry (§1, same
+    # ruling); RFC-0001 is REQ-0003's research artifact and must live inside
+    # the auditable chain, not outside it (G12's stated reason).
+    _write(tmp_path, "docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
+    _write(
+        tmp_path, "docs/RFC-0001.md",
+        _md("RFC-0001", {"req": "REQ-0001", "status": "approved"}, "body text\n"),
+    )
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    got = graph.edges()
+    assert [(e.type, e.frm, e.to) for e in got] == [
+        ("rfc_informs_req", "RFC-0001", "REQ-0001")
+    ]
+    assert got[0].line is None  # a field names no line (§1)
+    assert got[0].dangling is False  # REQ-0001 is a real node in the tree
+
+
+def test_rfc_req_field_citing_missing_req_keeps_edge_marked_dangling(
+    tmp_path: Path,
+) -> None:
+    # Why: DD-0002 §4 via §10 G12 — the RFC `req:` field follows the same
+    # keep-and-flag semantics as every structured field (mirror of
+    # test_field_citing_missing_req_keeps_edge_marked_dangling above):
+    # `req: REQ-9999` with no REQ-9999 node keeps the rfc_informs_req edge,
+    # marked dangling and queryable via edges(); build raises nothing. G12:
+    # such an RFC surfaces as TR001, never dropped at build.
+    _write(
+        tmp_path, "docs/RFC-0001.md",
+        _md("RFC-0001", {"req": "REQ-9999"}, "body text\n"),
+    )
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))  # dangling must not raise at build
+
+    got = graph.edges(to="REQ-9999")  # dangling edges are queryable (§4)
+    assert [(e.type, e.frm, e.to) for e in got] == [
+        ("rfc_informs_req", "RFC-0001", "REQ-9999")
+    ]
+    assert all(e.dangling is True for e in got)
+
+
+def test_rfc_body_mentioning_req_yields_only_the_structured_edge(
+    tmp_path: Path,
+) -> None:
+    # Why: DD-0002 §1's prose-regex exclusion note with §10 G12 ruling 4 —
+    # `_PROSE_RE` stays \b(REQ|UC|HLD|DD)-\d{4}\b: the front-matter `req:`
+    # field is the declared parent, a prose mention is a reference, not
+    # parenthood. An RFC that BOTH declares `req: REQ-0001` AND mentions
+    # REQ-0001 in its body must yield exactly ONE rfc_informs_req edge — the
+    # structured one (line None). DD and HLD behave differently ON PURPOSE:
+    # their bodies yield both a structured and a prose edge for the same
+    # pair (G12: "a ruling, not an oversight"), so this pin must never be
+    # generalised. Without it, a future regex or legality-filter "fix" would
+    # silently add a duplicate edge for every REQ an RFC body mentions.
+    _write(tmp_path, "docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
+    _write(
+        tmp_path, "docs/RFC-0001.md",
+        _md("RFC-0001", {"req": "REQ-0001"}, "This RFC informs REQ-0001.\n"),
+    )
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    got = graph.edges()
+    assert [(e.type, e.frm, e.to) for e in got] == [
+        ("rfc_informs_req", "RFC-0001", "REQ-0001")
+    ]
+    assert got[0].line is None  # the structured edge, never the prose one
+    assert got[0].dangling is False
+
+
+def test_explain_rollup_reaches_rfc_last_with_word_rfc_s() -> None:
+    # Why: DD-0002 §3 as amended by §10 G12 ruling 3 (2026-12-24) — the
+    # roll-up kind order becomes UC, HLD, DD, SPEC, CODE, ROLE, ENTRY, RFC
+    # with display word "RFCs"; the owner's reason, verbatim: "Put RFCs at
+    # the end. They will be rarely used." The closure is built the way the
+    # golden above builds it — the G10 seeded seam, hermetic and exact: a
+    # REQ whose IN-closure holds one UC, one ENTRY and one RFC, so the text
+    # roll-up must read "reaches 1 UCs, 1 entries, 1 RFCs" — RFC last,
+    # AFTER ENTRY, with the pinned word — and the JSON reaches carries the
+    # same three kind counts. The existing explain goldens are seeded
+    # without RFC nodes, so their closures never reach an RFC and their
+    # roll-up lines must not change (verified by the untouched goldens).
+    graph = TraceGraph(edges=[
+        Edge("uc_covers_req", "UC-0001", "REQ-0001", None, None),
+        Edge("entry_supports", "ENTRY-0001", "REQ-0001", None, None),
+        Edge("rfc_informs_req", "RFC-0001", "REQ-0001", None, None),
+    ])
+
+    text = explain(graph, "REQ-0001")
+    rollup = [line for line in text.splitlines() if line.startswith("reaches ")]
+    assert rollup == ["reaches 1 UCs, 1 entries, 1 RFCs"]
+    # The tail position IS the ruling, so pin it explicitly: ENTRY precedes
+    # RFC and RFC is the last word on the line.
+    line = rollup[0]
+    assert line.index("entries") < line.index("RFCs")
+    assert line.endswith("RFCs")
+
+    data = json.loads(explain(graph, "REQ-0001", fmt="json"))
+    assert data["reaches"] == {"UC": 1, "ENTRY": 1, "RFC": 1}

@@ -1036,3 +1036,34 @@ def test_registry_smoke_covers_all_eighteen_checks(
     assert len(ids) == 18
     assert ids == sorted(ids)
     assert all(check_id.startswith("dod.") for check_id in ids)
+
+
+# ------------------------------------------------- j: ORP001 checks RFC (DD-0002 §10 G12)
+
+# Why: DD-0002 §10 G12 ruling 3 (2026-12-24) — ORP001's checked kinds grow
+# from ("REQ", "UC", "HLD", "DD") to include "RFC": an RFC artifact with no
+# edges at all (a missing `req:` field) must surface as one WARN rather than
+# join the graph silently. Red today — the kind tuple in checks.py still
+# excludes RFC — behavioural, never a collection error (DD-0002j.plan).
+
+
+def test_graph_orphan_rfc_node_without_edges_is_one_warn(tmp_path: Path) -> None:
+    # Why: DD-0002 §10 G12 ruling 3 — exact mirror of
+    # test_graph_orphan_unconnected_node_is_one_warn above, same mechanics,
+    # one RFC node instead of one UC: an RFC-xxxx with no `req:` field and
+    # nothing citing it carries zero edges of any type, so ORP001 must
+    # surface exactly one WARN. The check's id/severity/stage are UNCHANGED
+    # (test_graph_orphan_pins_id_severity_stage untouched). Note (G12): an
+    # RFC whose `req:` points at a MISSING REQ carries a dangling edge —
+    # kept and flagged, surfaced as TR001, not here — so this pin is the
+    # zero-edge case only.
+    _write(tmp_path / "docs" / "RFC-0001.md",
+           "---\nid: RFC-0001\n---\nbody text\n")
+    result = DodGraphOrphan().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.graph.orphan"
+    assert finding.severity == "WARN"
+    assert finding.path.endswith("RFC-0001.md")
+    assert "RFC-0001" in finding.message
+    assert finding.fixable is False
