@@ -44,12 +44,15 @@ __all__ = [
 # the UC to the REQ it covers). Copied exactly from docs/DD-0002.md §1.
 # ROLE/ENTRY are public surface only in this slice: M3 collects no role
 # manifests or collateral packs (DD-0005 owns collateral; roles deferred).
+# RFC joins with the other REQ-anchored kinds (DD-0002 §10 G12): research is
+# a child of the REQ it informs, never a peer of the delivery chain.
 EDGE_TYPES: dict[str, tuple[str, str]] = {
     "uc_covers_req": ("UC", "REQ"),
     "spec_implements_uc": ("SPEC", "UC"),
     "hld_fulfills_req": ("HLD", "REQ"),
     "dd_details_hld": ("DD", "HLD"),
     "dd_fulfills_req": ("DD", "REQ"),
+    "rfc_informs_req": ("RFC", "REQ"),
     "test_covers_uc": ("CODE", "UC"),
     "test_covers_dd": ("CODE", "DD"),
     "code_implements_dd": ("CODE", "DD"),
@@ -69,6 +72,18 @@ EDGE_TYPES: dict[str, tuple[str, str]] = {
 # is front matter, not prose — §1).
 _PROSE_RE = re.compile(r"\b(REQ|UC|HLD|DD)-\d{4}\b")
 
+# Why: kinds whose bodies yield NO prose edges. The prose regex alone does
+# not decide this: _prose_type() types a prose edge by the SCANNING artifact's
+# own kind, so legalising (RFC, REQ) in EDGE_TYPES is what would let an RFC
+# body's mention of a REQ resolve — and duplicate the structured edge — with
+# or without RFC in the regex. DD-0002 §10 G12: the front-matter `req:` field
+# is the declared parent and a prose mention is a reference, not parenthood,
+# so RFC bodies are suppressed here explicitly. DD and HLD stay OUT of this
+# set on purpose: their bodies keep yielding both a structured and a prose
+# edge for the same pair (a ruling, not an oversight), and a global dedupe of
+# parallel edges was rejected because it would strip exactly those.
+_PROSE_EXCLUDED_KINDS: frozenset[str] = frozenset({"RFC"})
+
 # Why: §1's structured-field contract as data: one edge type per
 # (artifact kind, front-matter key), child → parent (G1). Every name
 # exists in EDGE_TYPES; kinds absent here carry no structured edges, and
@@ -79,6 +94,7 @@ _STRUCTURED_FIELDS: dict[str, dict[str, str]] = {
     "UC": {"req": "uc_covers_req"},
     "HLD": {"req": "hld_fulfills_req"},
     "DD": {"req": "dd_fulfills_req", "hld": "dd_details_hld"},
+    "RFC": {"req": "rfc_informs_req"},
 }
 
 # Why: the reverse of EDGE_TYPES, keyed (source kind, target kind) — the
@@ -90,10 +106,11 @@ _LEGAL_TYPE_BY_PAIR: dict[tuple[str, str], str] = {}
 for _name, (_src_kind, _dst_kind) in EDGE_TYPES.items():
     _LEGAL_TYPE_BY_PAIR.setdefault((_src_kind, _dst_kind), _name)
 
-# Why: §3 fixes the roll-up kind order (UC, HLD, DD, SPEC, CODE, ROLE,
-# ENTRY) and the display words, because HLD-0001 §9.2 forbids dict-order
-# leakage in human-facing output: the words read as humans, the order
-# never drifts.
+# Why: §3 fixes the roll-up kind order (UC, HLD, DD, SPEC, CODE, ROLE, ENTRY,
+# RFC) and the display words, because HLD-0001 §9.2 forbids dict-order leakage
+# in human-facing output: the words read as humans, the order never drifts.
+# RFC sits at the tail by owner ruling (DD-0002 §10 G12): "Put RFCs at the end.
+# They will be rarely used."
 _ROLLUP_KINDS: tuple[str, ...] = (
     "UC",
     "HLD",
@@ -102,6 +119,7 @@ _ROLLUP_KINDS: tuple[str, ...] = (
     "CODE",
     "ROLE",
     "ENTRY",
+    "RFC",
 )
 _ROLLUP_WORDS: dict[str, str] = {
     "UC": "UCs",
@@ -111,6 +129,7 @@ _ROLLUP_WORDS: dict[str, str] = {
     "CODE": "tests",
     "ROLE": "roles",
     "ENTRY": "entries",
+    "RFC": "RFCs",
 }
 
 
@@ -363,7 +382,13 @@ class TraceGraph:
         offset; the body is the exact suffix of the file text (DD-0001
         §3), so len(text) - len(body) recovers the offset without
         re-parsing anything.
+
+        Kinds in _PROSE_EXCLUDED_KINDS yield no prose edges at all —
+        their body is a reference surface, not a citation surface
+        (§10 G12; see that constant for the mechanism).
         """
+        if artifact.type in _PROSE_EXCLUDED_KINDS:
+            return []
         matches = list(_PROSE_RE.finditer(artifact.body))
         if not matches:
             return []

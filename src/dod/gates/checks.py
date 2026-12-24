@@ -546,7 +546,11 @@ class DodGraphOrphan:
         """
         by_id = {a.id: a for a in ctx.ws.all_artifacts()}
         findings: list[Finding] = []
-        for kind in ("REQ", "UC", "HLD", "DD"):
+        # Why RFC is checked here (DD-0002 §10 G12): an RFC with no `req:`
+        # field carries zero edges and must surface rather than orphan
+        # silently. ORP001 is WARN-only, so an RFC joins the auditable
+        # chain's reporting without ever blocking a gate on its own.
+        for kind in ("REQ", "UC", "HLD", "DD", "RFC"):
             for node_id in sorted(ctx.graph.orphans(kind)):
                 artifact = by_id.get(node_id)
                 if artifact is None:
