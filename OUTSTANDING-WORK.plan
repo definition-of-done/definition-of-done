@@ -449,6 +449,11 @@ with a closure comment mapping each DoD bullet to its tracker.
 Done: decisions recorded; #8 closed or relabeled; #6 annotated; CI scope added to #26's
 body if chosen.
 
+Outcome (2026-12-24): all three recommendations approved by the owner in session
+— (1a) CI wiring folds into #26, (2b) #6 shrunk to a `docs/index.md` pointer and
+closed, (3a) #8 closed as superseded with a mapping comment. Full detail in the
+work state below.
+
 ### OW-24 — REQ-0003: Stage 0 signoff → flow-down chain  [human + agent]
 
 **Owner:** human rules Stage 0; agent records the ruling + tracks the flow-down
@@ -947,11 +952,30 @@ OW-13's REQ-0002 chain becomes the next campaign.
   `human_actions.md` §2 progress synced 1/5 → 4/5 with a pointer to the
   #7 tally and the new script. The conversation itself is [human]; OW-14
   Done still needs the 5th note in #7.
+- 2026-12-24 (OW-09 ruled — all three recommendations approved, executed):
+  owner approved the brief's recommendations in session (1a + 2b + 3a; brief
+  met PR-2 and was grounded in MANIFESTO.md — core value "deterministic
+  fitness verifications and SDLC gates", P5/P8/P2/P7). Facts verified at
+  ruling time: no `.github/` and zero PRs ever (trigger must be push to
+  `main`, correcting the section's "on PR" assumption); check_specs + ruff
+  green; pytest transiently red with 30 by-design Stage-5 reds from in-flight
+  campaigns (recorded as the reason full-suite CI waits for closeout, not a
+  defect). Executed: (1) CI wiring folded into #26 as a Stage-8 bullet —
+  workflow runs check_specs + ruff + pytest on push to `main`, green from day
+  one because the campaigns land before closeout; (2) #6 shrunk to a pointer
+  and closed — `docs/index.md` now carries the "worked chain is the template"
+  note (ruling-dated); skeletons themselves premature with zero contributors
+  (P2); (3) #8 closed as superseded with a mapping comment (gate framework →
+  DD-0003 closed `38eff71`; trace graph → #21/#22 open; spec lint →
+  check_specs interim + DD-0002 §6; `check` command → #21/#22; CI wiring →
+  #26; stale "blocked by #10" noted — #10 closed). OW-09 Done criteria met:
+  decisions recorded, #8 closed, #6 annotated + closed, CI scope in #26.
 
 ## Next move
 
-1. OW-09 brief (CI wiring, #6 templates, closing #8) before OW-16 closeout.
-   The OW-16 closeout brief must carry: the §2.2 completeness observation; the
-   role catalog as a tracked deferred extension of REQ-0001 (#12 umbrella,
-   rides #34's deferred flow); the planner role (#34, deferred); and the
-   AGENTS.md/MANIFESTO.md value-swap observation.
+1. OW-16 closeout brief — the last remaining brief in this tracker. It must
+   carry: the §2.2 completeness observation; the role catalog as a tracked
+   deferred extension of REQ-0001 (#12 umbrella, rides #34's deferred flow);
+   the planner role (#34, deferred); the AGENTS.md/MANIFESTO.md value-swap
+   observation; and the OW-09 CI-wiring bullet now riding in #26 (the workflow
+   lands with the closeout, not before).

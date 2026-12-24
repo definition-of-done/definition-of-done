@@ -14,3 +14,10 @@ created; the row is only marked done when the full chain resolves (§7 of AGENTS
 - One row per REQ. Mark a cell `—` until that artifact exists, `draft` when written and awaiting signoff, `✓` when it resolves.
 - A REQ may not advance a pipeline stage until its row shows the prior stage's artifact.
 - Stage 0 exit requires a GitHub issue for every known activity — see the issue tracker.
+
+## Artifact templates
+
+No skeleton files are needed — the shipped tree is the template. Read the worked chain
+in order: [REQ-0001](REQ-0001.md) → its approved UCs → HLD → DD. Trace-comment
+convention: [AGENTS.md §5](../AGENTS.md); stage sandbox map: §6.
+(Owner ruling 2026-12-24, OW-09 — issue #6 closed as shrunk to this pointer.)
