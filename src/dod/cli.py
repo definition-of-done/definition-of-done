@@ -13,38 +13,157 @@ is reserved. argparse errors surface as ``SystemExit(2)`` from ``parse_args``;
 ``main`` catches ``SystemExit`` and returns its code (§7 test hooks call
 ``main`` in-process and read the code, never a raised ``SystemExit``).
 
-Still stubs (declared, not this slice): ``cmd_check``/``cmd_trace``/``cmd_pack``
-raise ``NotImplementedError("DD-0004h: ...")`` (slice-b precedent — their
-semantics, workspace discovery, and WS001/G6 rendering land in slices g/h).
-``register_all()`` startup wiring is slice h's job (G9) and is deliberately
-absent here: it raises ``NotImplementedError`` until DD-0003i lands. The
-internal-bug crash note (HLD §9.3 / G2) is likewise not added — not pinned by
-slice c's tests; carried to g/h.
+Handler state (DD-0004 slice h2): ``cmd_check`` is wired — workspace
+discovery with the WS001/G6 refusal, the §2 GateContext + run_all pipeline,
+the §3 report dispatch, and the §6 BrokenPipeError courtesy. ``cmd_trace``/
+``cmd_pack`` remain declared stubs (their reds land with increments h3/h4).
+``register_all()`` runs exactly once per process at startup, before dispatch
+(§1's G9 pin; never at import time). The internal-bug crash note (HLD §9.3 /
+G2) is still not added — not pinned by the committed tests; carried forward.
 """
 
 from __future__ import annotations
 
 import argparse
 import importlib.metadata
+import os
 import sys
+import time
 from pathlib import Path
 
+from dod.codescan import CodeIndex
+from dod.collection import Workspace
+from dod.errors import WorkspaceNotFound
+from dod.gates import GateContext, RunOptions, run_all
+from dod.gates.checks import register_all
 from dod.init import cmd_init
+from dod.report import render_json, render_text
+from dod.trace import TraceGraph
+from dod.workspace import discover
 
 __all__ = ["cmd_check", "cmd_init", "cmd_pack", "cmd_trace", "cmd_version", "main"]
+
+# Trace: DD-0004 §8 (G10)
+# Why a dict and not two parallel lists: it is the ONE source for both the
+# parser's `choices` and cmd_check's name→AGENTS-stage mapping (DD-0004 §8's
+# table), so the accepted argv set and the mapped stage number can never
+# drift apart. `all` maps to None = "no filter — run everything" (G12, §8;
+# run_all has honoured stage=None since a7f4ec4).
+_STAGE_BY_GROUP: dict[str, int | None] = {
+    "req": 0,
+    "uc": 2,
+    "spec": 3,
+    "design": 4,
+    "code": 6,
+    "collateral": 7,
+    "all": None,
+}
+
+# Trace: DD-0004 §6 (G6)
+# Why a constant: G6 pins the next-step line verbatim ("Run 'dod init' to
+# start one."); the CLI renders it, so the text lives here — next to the only
+# place that prints it.
+_INIT_HINT = "Run 'dod init' to start one."
+
+# Trace: DD-0004 §1 (G9)
+# Why a module flag: §1 pins register_all() to run "exactly once per process,
+# before dispatch, inside main's path" — and register() crashes on a duplicate
+# id (DD-0003 §1), so a second register_all() in one process would raise. The
+# flag makes the startup pin literally once; in-process main() calls (the §7
+# test hooks) stay safe.
+_checks_registered = False
 
 
 # Trace: DD-0004 §2, HLD-0001 §4
 def cmd_check(args: argparse.Namespace, ws: Path) -> int:
-    """Stub — the check pipeline lands with slice DD-0004h (DD-0004 §2).
+    """Run the M4 check groups over *ws*'s workspace; emit the report.
 
-    Why a raising stub and not a silent no-op: HLD-0001 §4 binds the surface
-    ("No other commands" — and no fake success); an unimplemented command that
-    fails loudly is the slice-b precedent. *ws* carries the pre-discovery start
-    directory for now: discovery wiring (incl. WS001/G6 rendering) is slice
-    g/h's job, and the stub raises before reading it.
+    Why this shape (DD-0004 §2): discovery runs once per command (§1); a
+    missing workspace is an environment error (§9.1) — message plus fix hint
+    on stderr, exit 2, no partial report; the §2 construction builds ONE
+    CodeIndex reused for both the graph's trace sources and the GateContext;
+    emission follows §3 (JSON or text), a dead pipe exits 0 quietly (§6),
+    and the exit code is G2's 0/1 (2 belongs to the discovery path only).
     """
-    raise NotImplementedError("DD-0004h: cmd_check (DD-0004 §2)")
+    # Trace: DD-0004 §3 (G11)
+    # Why monotonic: the JSON report's elapsed clock must not jump with
+    # wall-clock adjustments; render_json reads the END clock itself (G11) —
+    # this is the start it measures against.
+    started_ms = int(time.monotonic() * 1000)
+
+    # Trace: DD-0004 §9.1, §6 (G6)
+    # Why stderr and not stdout: G15/G16 ruling — stdout stays clean for
+    # report data; the refusal is operational output. str(exc) IS the WS001
+    # text (workspace.py raises it verbatim); _INIT_HINT is the next step.
+    try:
+        root = discover(ws)
+    except WorkspaceNotFound as exc:
+        sys.stderr.write(f"{exc}\n{_INIT_HINT}\n")
+        return 2
+
+    # Trace: DD-0004 §2
+    # Why one CodeIndex for both consumers: §2's construction line reuses
+    # the scan. CodeIndex is ONE TraceSource (its .traces attribute satisfies
+    # the protocol structurally — it is not itself iterable), so the graph
+    # takes it as a one-tuple; the same index feeds GateContext.code. Two
+    # scans would double the walk for nothing.
+    workspace = Workspace(root)
+    code = CodeIndex.scan(root)
+    graph = TraceGraph()
+    graph.build(workspace, trace_sources=(code,))
+    specs = workspace.all_specs()
+
+    # Trace: DD-0004 §2, DD-0003 §1
+    # Why `only` is not passed: G3 — no CLI flag exists for it, so it keeps
+    # RunOptions' empty default (every check registered for the stage runs).
+    ctx = GateContext(
+        ws=workspace,
+        graph=graph,
+        specs=specs,
+        code=code,
+        options=RunOptions(
+            stage=_STAGE_BY_GROUP[args.stage],
+            # Why fix passes through without effect: the 2026-12-22 §8
+            # ruling declares the --fix pipeline a DECLARED GAP — no
+            # apply_fixes hook exists (importing one fails mypy) and no
+            # committed test exercises the real pipeline. The flag reaches
+            # RunOptions so checks can see the intent; application lands
+            # with the hook.
+            fix=args.fix,
+            json=args.json,
+        ),
+    )
+    results = run_all(ctx)
+
+    # Trace: DD-0004 §3
+    # Why the stream is read HERE and only here: the TTY/NO_COLOR sniff is
+    # the command's sole environment read beyond argv/cwd, and reading
+    # sys.stdout at emit time is what lets §7's monkeypatched stand-in
+    # (_BrokenPipeStdout — write/flush only, no isatty) drive this path.
+    if args.json:
+        text = render_json(results, started_ms=started_ms)
+    else:
+        stream = sys.stdout
+        color = (
+            "NO_COLOR" not in os.environ
+            and hasattr(stream, "isatty")
+            and stream.isatty()
+        )
+        text = render_text(results, color=color)
+
+    # Trace: DD-0004 §6
+    # Why exit 0 on a dead pipe: `dod check | head` closes the read end —
+    # the report was produced; the closed pipe is the consumer's choice, not
+    # a check failure. Quietly: writing a message would trip the same dead
+    # stream.
+    try:
+        sys.stdout.write(text)
+        sys.stdout.flush()
+    except BrokenPipeError:
+        return 0
+
+    # Trace: DD-0004 §1 (G2) — 0 = no FAILs, 1 = at least one FAIL.
+    return 0 if all(result.ok for result in results) else 1
 
 
 # Trace: DD-0004 §1, HLD-0001 §4
@@ -101,10 +220,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
     ``check``'s stage is a POSITIONAL (HLD-0001 §4 ``dod check [stage]``,
     default ``all``), not a ``--stage`` flag — DD-0004 §6 as amended pins
-    flag-form ``--stage`` as an argparse error. The value shape is open
-    question G10 (§8), so it parses as a plain string now; the semantics
-    (name vs number, the mapping table) are slice g/h's, pending the human's
-    ruling.
+    flag-form ``--stage`` as an argparse error. G10 (§8) is RULED: the
+    positional accepts exactly the group names of ``_STAGE_BY_GROUP``
+    (DD-0004 §8's table), enforced at parse time by argparse ``choices`` —
+    anything else (including numeric stage values) is a usage error, exit 2.
     """
     parser = argparse.ArgumentParser(
         prog="dod",
@@ -115,7 +234,18 @@ def _build_parser() -> argparse.ArgumentParser:
     cwd_help = "start directory for workspace discovery (defaults to cwd)"
 
     check = sub.add_parser("check", help="run the M4 check groups")
-    check.add_argument("stage", nargs="?", default="all", help="stage to check (default: all)")
+    # Trace: DD-0004 §8 (G10)
+    # Why choices here: the parser's accepted set and cmd_check's name→stage
+    # mapping share ONE table (_STAGE_BY_GROUP), so an unknown group — a
+    # number, a typo — dies at parse time with argparse's usage error
+    # (SystemExit → exit 2, §6) instead of deep inside the command.
+    check.add_argument(
+        "stage",
+        nargs="?",
+        default="all",
+        choices=list(_STAGE_BY_GROUP),
+        help="stage to check (default: all)",
+    )
     check.add_argument("--json", action="store_true", help="emit the JSON report")
     check.add_argument("--fix", action="store_true", help="apply fixable findings, then re-run")
     check.add_argument("--cwd", help=cwd_help)
@@ -157,6 +287,18 @@ def main(argv: list[str] | None = None) -> int:
         args = parser.parse_args(argv)
     except SystemExit as exc:
         return 0 if exc.code is None else int(exc.code)
+
+    # Trace: DD-0004 §1 (G9)
+    # Why here: §1 pins register_all() to run exactly once per process,
+    # before dispatch, inside main's path — every command (init/version/pack
+    # included) dispatches through here, so no special-casing. The flag is
+    # the "once": register() raises on a duplicate id, and §7's test hooks
+    # call main() in-process many times. Never at import time (§1):
+    # collection must not touch the global registry.
+    global _checks_registered
+    if not _checks_registered:
+        register_all()
+        _checks_registered = True
 
     # --cwd overrides the start directory (§1); init scaffolds relative to
     # it (§4: "defaults to cwd"). Conversion to Path happens here — the
