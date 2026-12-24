@@ -30,6 +30,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+from dod.collateral import Entry, load_collateral
+from dod.collateral_checks import resolve_evidence
 from dod.collection import Workspace
 
 __all__ = ["Claim", "ReceiptState", "audit_pack", "parse_pack"]
@@ -46,6 +48,14 @@ __all__ = ["Claim", "ReceiptState", "audit_pack", "parse_pack"]
 _CITATION_RE = re.compile(
     r"<!--\s*Collateral:\s*(COL-\d{4});\s*Evidence:\s*(.+?)\s*-->"
 )
+
+# Trace: DD-0007 §3.2
+# Plain language: the literal text "COL-" followed by exactly four digits
+# (a collateral entry id, e.g. "COL-0001") and nothing else; fullmatch()
+# rejects "COL-1", "col-0001" and "COL-00001". This is DD-0005 §3's id
+# grammar — the shape §2.2's citation grammar embeds — used to key the
+# audit's id→entry map so only well-formed ids become keys (§3.2 step 1).
+_COL_ID_RE = re.compile(r"COL-\d{4}")
 
 # Trace: DD-0007 §2.1
 # The four receipt states a claim can be in, in the order §2.1's rules
@@ -198,6 +208,68 @@ def parse_pack(path: Path) -> list[Claim] | None:
     return claims
 
 
+# Trace: DD-0007 §4
+# The seven audit findings, verbatim from the §4 table (approved as written
+# 2026-12-22). Plain language: each carries the 3 bits in order — what
+# happened / where and why / what to do next — with claims named path:line
+# and source entries by their own loc. The test suite pins these same
+# strings byte-for-byte (slice e), so any drift here surfaces as a red;
+# that is the point of exact-text pins. Placeholders: {path} is the audited
+# file as given, {line} the claim bullet's 1-based line, {col} the cited
+# entry id, {docs_dir} ws.docs_dir, {entry_loc} the cited entry's own loc,
+# {evidence} the entry's evidence value verbatim.
+_MSG_NOT_FOUND = "{path}: pack file not found — no such file; check the path, or build the pack first"
+_MSG_NO_H1 = "{path}: not a collateral pack — a pack's first line is '# <title>' (HLD-0002 §5); fix the file or point 'dod pack' at a real pack"
+_MSG_UNGROUNDED = "{path}:{line}: claim is ungrounded — it carries neither a Collateral citation nor '[unverified]'; add '<!-- Collateral: COL-xxxx; Evidence: <path> -->' under it or append '[unverified]' to it"
+_MSG_MALFORMED = "{path}:{line}: claim's Collateral comment is malformed — expected '<!-- Collateral: COL-xxxx; Evidence: <path> -->'; fix the comment or replace it with '[unverified]'"
+_MSG_NONEXISTENT = "{path}:{line}: claim cites '{col}' — no such collateral entry — create an entry with that id in {docs_dir}/collateral/ or correct the citation"
+_MSG_NO_EVIDENCE = "{path}:{line}: claim cites '{col}' — its entry carries no evidence path — add 'evidence: <path>' at {entry_loc} or re-mark the claim '[unverified]'"
+_MSG_STALE = "{path}:{line}: claim cites '{col}' — its evidence does not resolve: '{evidence}' does not exist in the repo — fix the evidence path at {entry_loc} or re-mark the claim '[unverified]'"
+
+
+# Trace: DD-0007 §3.2
+def _resolve_grounded_claim(
+    ws: Workspace, path: Path, line: int, citation: str, id_map: dict[str, Entry]
+) -> str | None:
+    """Resolve one grounded claim's cited entry; None when it passes (§3.2).
+
+    Why a helper: only the grounded state needs resolution, and it has two
+    sequential failure points (§3.2 steps 1-2 — the entry exists, then its
+    evidence resolves). The other three states are decided in ``audit_pack``
+    itself. ``None`` means "pass"; a string is the offending claim's §4
+    message. *citation* is the COL id, already narrowed to ``str`` by the
+    caller (a grounded claim always carries one — §2.1 rule 4).
+    """
+    # Step 1 — the cited entry exists. Looked up in the id→entry map; not
+    # found → refusal naming the docs dir to create the entry in (§4).
+    entry = id_map.get(citation)
+    if entry is None:
+        return _MSG_NONEXISTENT.format(
+            path=path, line=line, col=citation, docs_dir=ws.docs_dir
+        )
+    # Step 2 — the ENTRY's evidence resolves (flag 4: the comment's
+    # Evidence: text is NOT re-read; the source entry is what a human
+    # fixes). Absent, empty, or non-string counts as no evidence (§4: the
+    # no-evidence row fires for all three — an empty string must NOT fall
+    # through to resolve_evidence, which would mislabel it stale). A
+    # non-empty string is run through resolve_evidence — DD-0006's single
+    # implementation (ruling G6), rooted at ws.root. Unresolvable → stale.
+    evidence = entry.fields.get("evidence")
+    if not isinstance(evidence, str) or not evidence:
+        return _MSG_NO_EVIDENCE.format(
+            path=path, line=line, col=citation, entry_loc=entry.loc()
+        )
+    if not resolve_evidence(evidence, ws.root):
+        return _MSG_STALE.format(
+            path=path,
+            line=line,
+            col=citation,
+            evidence=evidence,
+            entry_loc=entry.loc(),
+        )
+    return None
+
+
 # Trace: DD-0007 §3
 def audit_pack(ws: Workspace, path: Path) -> int:
     """Audit one collateral pack; return the exit code (HLD-0002 §5).
@@ -218,4 +290,63 @@ def audit_pack(ws: Workspace, path: Path) -> int:
     command's product; the exit code carries the verdict. One line per
     offending claim, in claim-file order, no summary line.
     """
-    raise NotImplementedError("DD-0007f: audit_pack (DD-0007 §3)")
+    # §3.1/§3.3: a missing file is the audit's OWN exit-2 case, with its own
+    # §4 message; parse_pack is never reached and nothing is said about
+    # claims. Why exists() and not a try/except around the read: the DD
+    # names "the file does not exist" as this specific case; a path that
+    # exists but fails to read is an I/O surprise the caller's crash path
+    # owns (HLD-0001 §9.1), not a verdict invented here.
+    if not path.exists():
+        print(_MSG_NOT_FOUND.format(path=path))
+        return 2
+
+    # §3.1/§3.3: an unparseable pack (no H1) is exit 2 with the no-H1 text
+    # and NOTHING about claims — "a pack that is not a pack is not audited"
+    # (flag 2). parse_pack returns None for exactly this case.
+    claims = parse_pack(path)
+    if claims is None:
+        print(_MSG_NO_H1.format(path=path))
+        return 2
+
+    # §3.2 step 1: the id→entry map. load_collateral on a missing dir is
+    # ([], []) (sorted glob; HLD-0002 §8.3), so every citation is then
+    # nonexistent → refusals, never a crash. Only string ids fully matching
+    # the COL grammar become keys, and duplicates keep the FIRST occurrence
+    # (§3.2; uniqueness is load_collateral's collected error, not re-judged
+    # here — §2.3, no double jeopardy, so the error list is discarded).
+    entries, _ = load_collateral(ws.docs_dir / "collateral")
+    id_map: dict[str, Entry] = {}
+    for entry in entries:
+        entry_id = entry.fields.get("id")
+        if (
+            isinstance(entry_id, str)
+            and _COL_ID_RE.fullmatch(entry_id)
+            and entry_id not in id_map
+        ):
+            id_map[entry_id] = entry
+
+    # §3.2/§3.3: judge each claim in file order (parse_pack preserves it);
+    # collect the offending messages, then print one line per claim, in
+    # order, no summary. A "marked" claim passes without resolution (§2.1
+    # rule 5) and prints nothing.
+    offending: list[str] = []
+    for claim in claims:
+        if claim.state == "grounded":
+            # §2.1 rule 4 guarantees a grounded claim carries its citation
+            # (set from the grammar's group 1); the guard narrows the type
+            # for mypy and is unreachable in practice.
+            citation = claim.citation
+            if citation is not None:
+                message = _resolve_grounded_claim(
+                    ws, path, claim.line, citation, id_map
+                )
+                if message is not None:
+                    offending.append(message)
+        elif claim.state == "malformed":
+            offending.append(_MSG_MALFORMED.format(path=path, line=claim.line))
+        elif claim.state == "ungrounded":
+            offending.append(_MSG_UNGROUNDED.format(path=path, line=claim.line))
+
+    for message in offending:
+        print(message)
+    return 1 if offending else 0
