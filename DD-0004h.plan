@@ -2,7 +2,7 @@
 id: DD-0004h
 kind: dd
 title: "DD-0004h — Implement cmd_check / cmd_trace / cmd_pack wiring (green g)"
-status: planned
+status: done
 ---
 
 # DD-0004h — Implement the check/trace/pack handlers in `cli.py` (issue #22, part 3)
@@ -341,3 +341,35 @@ decomposition is a means, not a contract.
   test_gates/test_collateral_checks. Suite at h2 exit: 20 failed / 497
   passed = 12 declared stub reds (11 cmd_trace family + 1 cmd_pack) + 8
   pollution.
+- 2026-12-24 (final): **h3a/h3b/h4 landed — slice h complete, suite 517/0.**
+  h3a (`00eaf4e`): trace discovery + WS001/hint refusal (stderr, mirrors
+  cmd_check) + `--require` per G15/G16; TraceNotFound rendered via
+  `str(exc)` — matches DD-0002 §3's pinned sentence verbatim; G15 exit-1
+  computed from `Edge.dangling` within the required subtree (the only
+  existing surface — no invented APIs). h3b (`b97f5a7`): plain forest
+  (roots = REQ-kind sorted by id; children = incoming edges sorted by id;
+  first REQ tree carries the full subtree, later trees print
+  `ID (see <first-req-id>)` without re-walking; `unattached:` tail;
+  isolated nodes text-absent / exit-neutral / JSON-only) + G17 JSON
+  (sorted keys, `schema_version: 1`, nodes/edges/orphans mirroring
+  trace.py records) + G19 (mid-chain break → tail + exit 1; exit-1 set =
+  unattached ∪ dangling ≠ JSON orphans set — do not conflate). Exit rule:
+  1 iff an unattached non-isolated node exists or any edge dangles.
+  h4 (`8cba8ae`): cmd_pack honest refusal — stderr + exit 2, pinned marker
+  "pack audit lands with DD-0007", unconditional until the audit lands
+  (ruling #30); stale stub comments (module docstring, dispatch area)
+  updated to current reality. Independent exit-gate sweep by the
+  orchestrator at `8cba8ae`: pytest 517 passed / 0 failed; ruff clean;
+  mypy 19 files clean; check_specs GATE PASS (6 specs). f-precedent
+  wordings recorded verbatim for human review (slice report): pack
+  next-step "until then, refusing to pack"; trace tail grammar — header
+  `unattached:` printed only when the tail is non-empty, entries
+  `  <ID>` and `  <ID> (missing: <id>, ...)` (dangling outgoing targets
+  inline, echoing explain's "(missing)" marker); WS001+hint → stderr;
+  CodeIndex wrapped as a one-tuple trace source; `hasattr(stream,
+  "isatty")` color guard; JSON emitted without an appended newline.
+  `--fix`: passes through to RunOptions only — declared gap (2026-12-22
+  §8 ruling; hook absent from src/ at close; ownership gap →
+  human_actions row 10). Test-side-only addition during h: the
+  registry-isolation fixture (`360ea03`) — h itself wrote no tests (DoD
+  held). Status flipped done at closeout i.

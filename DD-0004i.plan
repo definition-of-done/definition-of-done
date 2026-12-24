@@ -89,3 +89,19 @@ is not green, this slice does not proceed past recording the state.
 
 ## Work state
 - planned (2026-12-18) — written from the DD-0004.plan index; not executed.
+- 2026-12-24: **executed.** Preconditions verified at closeout: h landed
+  (`8cba8ae`); full suite independently re-measured green — pytest 517
+  passed / 0 failed; ruff clean; mypy 19 files clean; check_specs GATE PASS
+  (6 specs). Step 2: `docs/DD-0004.md` frontmatter → `status: delivered` +
+  delivery record in status_note (agent record; human signoff pending —
+  AGENTS §6); `DD-0004.plan` → done with the true commit chain; DD-0004a–g
+  were already flipped done at their own slices with honest outcome records;
+  DD-0004h.plan → done with its final executed-outcomes entry. Step 4:
+  REQ-0001.plan Completed entry + Next Move refreshed; hand-offs carried
+  forward (row 7(b) lapsed → row 10 `apply_fixes` ownership gap; DD-0005 §5
+  validate citation already closed by DD-0005 itself, `eaf00ed`). Step 3:
+  #21/#22 audit comments (commit chain + gate results) + close on push
+  (DD-0001 pattern). Step 5: push — origin/main re-measured at push time
+  (last measured `b66d6e8`). DD-0007's CLI slices g/h hard-gated on this
+  closeout: unblocked. Push + issue-close outcomes recorded in the
+  push-record commit that follows.

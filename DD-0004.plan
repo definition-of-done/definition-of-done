@@ -2,7 +2,7 @@
 id: DD-0004
 kind: dd
 title: "DD-0004 — CLI and report rendering (index plan)"
-status: in-progress
+status: done
 ---
 
 # DD-0004 — CLI and report rendering (M5, M6): plan index
@@ -392,6 +392,34 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    OUTSTANDING-WORK.plan PR-4/5/6 flow-down — foreign, untouched).
    Next: h slice report to human → i closeout (push step re-measures
    origin/main — last measured `b66d6e8`).
+   - 2026-12-24 (latest): **slice i closeout executed.** Preconditions
+   verified: h landed (`8cba8ae`); full suite independently re-measured
+   green at closeout — pytest 517 passed / 0 failed, ruff clean, mypy 19
+   files clean, check_specs GATE PASS (6 specs). Statuses flipped:
+   docs/DD-0004.md frontmatter → `delivered` + delivery record in
+   status_note (agent record; human signoff pending — AGENTS §6); this
+   index → done; DD-0004h.plan → done (work state carries executed
+   outcomes; a–g were flipped done at their own slices with honest
+   records). DD-0004 true commit chain (a–i): 190c938, 9489dc8, 4b674dd
+   (a: HLD+DD amendments, G1–G9); d6629be, d8c7859 (b: G14 ruling +
+   report skeleton); 3d7c2bc, 023ed84 (c/d: init/version/dispatch tests
+   + impl); 53254d1 (G10/G11/G12 records); fd5af6d, 00c3a78 (e: report
+   tests); f4571ce, 7803cd8 (g: cli tests); 636a85b, 5cd5cfc (e-ext:
+   G13/G14 reds); 65fc205, 804d3ff (f: report impl); d850799 (G15/G16);
+   9d89815, fad8fce, 8043e7a (g-ext: plain-trace reds); bfa98a5
+   (G17–G19); 68865f0, 3feab96, 51d2ef3 (pack pointer amendment,
+   ruling #30); e10bf38, 84d2dbe (2026-12-22 human batch executed);
+   006a581 (G12 ownership → h); 63f2583 (G12 red); 9934b11 (wait
+   condition — DD-0007 slice d, foreign commit); 3a0eb80, 9165863 (G19
+   ruling + red); 95ae517 (dispatch ruling); 2ae014f (h decomposition);
+   a7f4ec4, 1b893c1, 360ea03, 00eaf4e, b97f5a7, 8cba8ae, 574438a (h
+   increments h1–h4 + records); closeout commit + push-record commit
+   (this chain). Issues #21/#22 close on push with audit comments
+   (DD-0001 pattern). REQ-0001.plan: DD-0004 → Completed; DD-0007's CLI
+   slices (g/h) were hard-gated on this closeout — unblocked.
+   human_actions: row 7(b) lapsed (DD-0003 closed without the hook) →
+   row 10 apply_fixes ownership gap. Push: pending at commit time
+   (origin/main re-measured at push; last measured `b66d6e8`).
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
    plain `dod trace` output shape approved as-is and pinned in HLD-0001
    §3.3/§4 (amendment note in the doc). Slice a records it in DD-0004 §8;

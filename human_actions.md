@@ -10,7 +10,7 @@ the agent records it. This file is kept current; delete rows as they land.
 | 3 | Signoff at every later stage gate | Each stage issue | Recurring |
 
 | 6 | Close the AR003 loader channel gap — `InvalidId` propagates through `Workspace.all_artifacts()` instead of being recorded in `problems` (the walk catches only sibling `InvalidArtifact`); DD-0003's FM001 catches it locally as defense-in-depth, but the surfacing channel belongs to DD-0001/DD-0002 | `src/dod/collection.py` walk catch site; `src/dod/errors.py` (`InvalidId`) | Non-blocking — FM001 workaround lands at slice i; fix belongs to the DD-0001/DD-0002 owner |
-| 7 | Cross-session carry from the 2026-12-22 human ruling batch: (a) requires-python ruling — pyproject tightens to `>=3.12` (landing in the same batch); the parallel DD-0003 slice i must land `>=3.12` for the gherkin dev dep, NOT `>=3.11` (facts: zero runtime deps; probe clean on 3.12.3); (b) DD-0003 §4 must mirror `apply_fixes(ctx: GateContext, results: list[CheckResult]) -> None` verbatim when the hook lands at their slice i (ruling + hand-off: DD-0004 §8); (c) HLD §1/§4 amended to the G8 version reality — record-only, no action | `pyproject.toml` (this batch); DD-0003 §4 + slice i; DD-0004 §8 | Before DD-0003 slice i lands pyproject |
+| 7 | Cross-session carry from the 2026-12-22 human ruling batch — **CONSUMED 2026-12-24** (DD-0004 closeout): (a) landed — pyproject `requires-python = ">=3.12"`; (b) **LAPSED** — DD-0003 closed (`38eff71`) without landing the `apply_fixes` hook; the mirror pin stands but the hook has no owner → superseded by row 10; (c) record-only, done | `pyproject.toml`; DD-0003 §4; DD-0004 §8 | Done — see row 10 for the lapsed carry |
 
 ---
 
@@ -153,3 +153,17 @@ Both closed by human ruling; full text in `docs/DD-0004.md` §8's
   "full suite green" exit gate; ruling: dispatch h only after the parallel
   session lands slice d (parsing implementation) — never re-scope the gate.
   Nothing pending for you unless slice d stalls.
+
+## 10. `apply_fixes` hook — no owner (2026-12-24, DD-0004 closeout)
+
+The `--fix` runtime path is a **declared gap** (2026-12-22 §8 ruling;
+re-verified at closeout): the mirror pin
+`apply_fixes(ctx: GateContext, results: list[CheckResult]) -> None` is ruled
+binding (DD-0004 §1 + §8), but the hook was never landed — DD-0003 closed
+(`38eff71`) without it, and the row-7(b) carry lapsed with that closeout.
+`dod check --fix` currently passes `fix` through to `RunOptions` only (no
+import of a nonexistent function); no committed test exercises the real
+--fix pipeline. **Decision needed (human):** who lands the hook — a
+DD-0003 extension, a future DD, or `--fix` stays a declared gap until then.
+Nothing else pending; the CLI surface is complete and green (517/0) without
+it.
