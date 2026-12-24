@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.metadata
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -38,6 +39,7 @@ import pytest
 import dod.cli
 import dod.init
 from dod.cli import main
+from dod.gates import _REGISTRY
 
 # ---- section 1 — dispatch, version, usage errors (slice DD-0004c) ----
 
@@ -184,6 +186,31 @@ def test_flag_outside_table_is_usage_error_and_runs_nothing(
 # rendered directly by the CLI"), the hint by DD-0004 §8 G6.
 WS001 = "No workspace found: no .dod/ or .git/ in this or any parent directory."
 INIT_HINT = "Run 'dod init' to start one."
+
+
+# Trace: DD-0004 §1 (G9)
+@pytest.fixture(autouse=True)
+def _restore_registry_and_flag() -> Iterator[None]:
+    """Snapshot the gates registry and cli's registration flag before each
+    test; restore both after.
+
+    Why: h2 (1b893c1) wired register_all() into main()'s path (G9), so the
+    first in-process main() call here fills the module-global registry with
+    the 18 production checks and nothing clears it. pytest collects
+    alphabetically, so this file runs before test_gates.py and
+    test_collateral_checks.py — which assert exact registry contents — and
+    they would see that pollution. STD-0001 §7 forbids conftest.py, so the
+    isolation is file-local and mirrors test_gates.py's _restore_registry
+    precedent (in-place restore keeps the list's identity). Resetting
+    _checks_registered keeps h2's once-per-process flag honest against the
+    restored registry: a True flag over an emptied registry would make
+    later main() calls skip re-registration and silently run zero checks.
+    """
+    saved_registry = list(_REGISTRY)
+    saved_flag = dod.cli._checks_registered
+    yield
+    _REGISTRY[:] = saved_registry
+    dod.cli._checks_registered = saved_flag
 
 
 # Trace: DD-0001 §2
