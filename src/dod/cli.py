@@ -13,10 +13,13 @@ is reserved. argparse errors surface as ``SystemExit(2)`` from ``parse_args``;
 ``main`` catches ``SystemExit`` and returns its code (§7 test hooks call
 ``main`` in-process and read the code, never a raised ``SystemExit``).
 
-Handler state (DD-0004 slice h2): ``cmd_check`` is wired — workspace
+Handler state (DD-0004 slice h3a): ``cmd_check`` is wired — workspace
 discovery with the WS001/G6 refusal, the §2 GateContext + run_all pipeline,
-the §3 report dispatch, and the §6 BrokenPipeError courtesy. ``cmd_trace``/
-``cmd_pack`` remain declared stubs (their reds land with increments h3/h4).
+the §3 report dispatch, and the §6 BrokenPipeError courtesy. ``cmd_trace``
+is wired for ``--require`` (discovery + the WS001/G16 refusal, the §3
+explain surface, the G15/G18 exit row); the plain forest stays a declared
+stub (its 8 reds land with increment h3b). ``cmd_pack`` remains a declared
+stub (its red lands with h4).
 ``register_all()`` runs exactly once per process at startup, before dispatch
 (§1's G9 pin; never at import time). The internal-bug crash note (HLD §9.3 /
 G2) is still not added — not pinned by the committed tests; carried forward.
@@ -38,7 +41,7 @@ from dod.gates import GateContext, RunOptions, run_all
 from dod.gates.checks import register_all
 from dod.init import cmd_init
 from dod.report import render_json, render_text
-from dod.trace import TraceGraph
+from dod.trace import TraceGraph, TraceNotFound, explain
 from dod.workspace import discover
 
 __all__ = ["cmd_check", "cmd_init", "cmd_pack", "cmd_trace", "cmd_version", "main"]
@@ -166,14 +169,90 @@ def cmd_check(args: argparse.Namespace, ws: Path) -> int:
     return 0 if all(result.ok for result in results) else 1
 
 
-# Trace: DD-0004 §1, HLD-0001 §4
+# Trace: DD-0004 §1, §3.3
 def cmd_trace(args: argparse.Namespace, ws: Path) -> int:
-    """Stub — the trace rendering lands with slice DD-0004h (DD-0004 §1/§3.3).
+    """Discover the workspace, then render one node's report or refuse (§1).
 
-    Same stub contract as :func:`cmd_check`: the surface is pinned, the
-    behaviour is slice h's; *ws* is unused until discovery wiring lands.
+    Why this shape (DD-0004 §1; G15/G16 rulings 2026-12-21/22): discovery
+    mirrors cmd_check exactly — one discover per command (§1), a missing
+    workspace is an environment error: WS001 + _INIT_HINT on stderr, exit 2,
+    no partial report (G16 keeps stdout clean for data). ``--require`` renders
+    DD-0002 §3's explain surface — the ONE report, through the existing fmt
+    parameter (G13: never a second renderer) — and exits per the G15/G18
+    confirmed reading: 0 iff the subtree carries no dangling/missing edge
+    targets, 1 = missing citations in the subtree, 2 = environment (unknown
+    id included). The plain forest stays a declared stub: its 8 reds are
+    pinned for increment h3b.
     """
-    raise NotImplementedError("DD-0004h: cmd_trace (DD-0004 §1)")
+    # Trace: DD-0004 §9.1, §6 (G6/G16)
+    # Why stderr and not stdout: G16's ruling — stdout stays clean for data;
+    # the refusal is operational output. str(exc) IS the WS001 text
+    # (workspace.py raises it verbatim); _INIT_HINT is the next step.
+    try:
+        root = discover(ws)
+    except WorkspaceNotFound as exc:
+        sys.stderr.write(f"{exc}\n{_INIT_HINT}\n")
+        return 2
+
+    # Trace: DD-0004 §2 (mirrors cmd_check's composition)
+    # Why one CodeIndex for the graph's trace sources: CodeIndex is ONE
+    # TraceSource — its .traces attribute satisfies the protocol
+    # structurally (it is not itself iterable) — so the graph takes it as a
+    # one-tuple. Trace needs no GateContext/run_all: the scan feeds the
+    # graph and nothing else.
+    workspace = Workspace(root)
+    code = CodeIndex.scan(root)
+    graph = TraceGraph()
+    graph.build(workspace, trace_sources=(code,))
+
+    if args.require is None:
+        # Why still a stub: the 8 plain-trace reds are pinned for increment
+        # h3b — the forest renders there, not now; do NOT render the forest
+        # yet. (The discovery refusal above is the only wired plain-trace
+        # behaviour: the [trace] WS001 red calls bare trace with no
+        # --require and pins exit 2.)
+        raise NotImplementedError("DD-0004h: cmd_trace (DD-0004 §1)")
+
+    # Trace: DD-0004 §3.3 (DD-0002 §3)
+    # Why explain's fmt and not a hand-rolled renderer: G13's precedent — §3
+    # is the ONE report, two renderings; --json passes the same report
+    # through. An unknown id raises TraceNotFound whose str(exc) IS the §3
+    # sentence (the id slot is parameterised) — render it, never hardcode.
+    try:
+        text = explain(graph, args.require, fmt="json" if args.json else "text")
+    except TraceNotFound as exc:
+        # HLD §9.3's environment-error row: the message plus no partial
+        # report; G16's stderr choice mirrors WS001's.
+        sys.stderr.write(f"{exc}\n")
+        return 2
+
+    # Trace: DD-0004 §1 (G15 + G18 confirmed reading, 2026-12-22)
+    # Why direction="in": edges run child → parent (DD-0002 §1 G1), so a
+    # REQ's subtree — its descendant closure — is reachable only backwards.
+    # Why dangling-only: the confirmed exit-1 trigger is dangling/missing
+    # citations (G15's §4-wins row) plus G19's mid-chain breaks — and a
+    # mid-chain break is unreachable from every REQ root, so it can never
+    # sit in this subtree. Isolated (zero-edge) nodes are exit-neutral
+    # (G18). The frontier seed excludes the start node, so the scope adds
+    # the required id back: its own citations count as "in the subtree".
+    subtree = graph.reachable(args.require, direction="in")
+    scope = subtree | {args.require}
+    missing_target = any(
+        edge.dangling for edge in graph.edges() if edge.frm in scope
+    )
+
+    # Trace: DD-0004 §6
+    # Why exit 0 on a dead pipe: the report was produced; the closed pipe
+    # is the consumer's choice, not a trace failure (mirrors cmd_check).
+    try:
+        sys.stdout.write(text)
+        sys.stdout.flush()
+    except BrokenPipeError:
+        return 0
+
+    # Trace: DD-0004 §1 (G15/G16) — 0 = subtree resolves, 1 = missing
+    # citations in the subtree; 2 belongs to the discovery/unknown-id rows.
+    return 1 if missing_target else 0
 
 
 # Trace: DD-0004 §1 (G4), HLD-0001 §4
