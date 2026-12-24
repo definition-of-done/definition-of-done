@@ -138,11 +138,21 @@ decomposition is a means, not a contract.
   `test_check_with_closed_stdout_exits_0_quietly` — §6 BrokenPipeError
   caught in the output path). Commit:
   `feat: wire cmd_check and register_all startup (REQ-0001)`.
-- **h3 — `cmd_trace`:** replace the cmd_trace stub body (--require family
-  per G15/G16 + plain forest/JSON per the 2026-12-18 pin + G17/G18/G19;
-  §6 BrokenPipeError on the trace output path if the reds require it).
-  Flips the 11 cmd_trace reds. Commit:
-  `feat: wire cmd_trace — plain forest, JSON shape, require exits (REQ-0001)`.
+- **h3 — `cmd_trace`, split preemptively 2026-12-24 (two prior sessions
+  died on context overflow; the split clause above authorizes this):**
+  - **h3a — discovery + `--require`:** WS001/G6 refusal for trace (shares
+    cmd_check's discovery path), `TraceNotFound` → exit 2 (DD-0002 §3 exact
+    text), `--require` exit per G15/G16 (0 iff no forward orphans AND no
+    dangling/missing targets; 1 = orphan/missing; 2 = env incl. unknown id).
+    Flips 3 reds (`non_workspace[trace]`, `require_unknown`, `require_resolvable`).
+    Commit: `feat: wire cmd_trace discovery, WS001 refusal, and --require (REQ-0001)`.
+  - **h3b — plain forest + JSON + G19:** the 2026-12-18 pinned plain shape
+    (forward forest rooted at every REQ, sorted; `ID (kind)`; 2-space
+    indent; `(see <req-id>)` back-references; `unattached:` tail; isolated
+    JSON-only) + G17/G18 JSON shapes + G19 mid-chain break (tail + exit 1;
+    exit-1 set ≠ JSON orphans set — do not conflate) + §6 BrokenPipeError
+    on the trace output path if the reds require it. Flips 8 reds.
+    Commit: `feat: render the plain trace forest and JSON surface (REQ-0001)`.
 - **h4 — `cmd_pack` + exit-gate sweep:** replace the cmd_pack stub body
   with the amended refusal (#30 marker "pack audit lands with DD-0007";
   f-precedent next-step wording, recorded verbatim in the slice report).
@@ -304,3 +314,30 @@ decomposition is a means, not a contract.
   cmd_check + 11 cmd_trace + 1 cmd_pack; 1 `test_gates.py` G12); zero
   foreign reds; DD-0007 slice f landed (`fdbd0a7`), test_pack 50 green.
   `register_all` verified NOT yet wired in `main` — h2 carries it.
+- 2026-12-24 (latest): **h2 landed (`1b893c1`) — 4 cmd_check reds green;
+  registry-isolation gap found; h3 split preemptively.** h2's first dispatch
+  died mid-work (same compaction error — third occurrence; session length,
+  not prompt size, is the trigger); its residue (docstring + imports +
+  `_STAGE_BY_GROUP`/`_INIT_HINT`/`_checks_registered`) was reviewed and KEPT;
+  a completion dispatch finished the body. Unpinned choices recorded for
+  audit: WS001 + hint → **stderr** (G15/G16); `hasattr(stream, "isatty")`
+  guard on the color sniff (the dead-pipe stand-in lacks `isatty`);
+  CodeIndex wrapped as a one-tuple trace source (structurally a TraceSource
+  via `.traces`, not `Iterable` — DD-0006 pattern); JSON emitted without an
+  appended newline (`render_text` already ends LF); `--fix` passes through
+  to RunOptions only (declared gap, 2026-12-22 ruling; verified no committed
+  test exercises the real --fix pipeline — the only --fix test monkeypatches
+  cmd_check). **New gap — cross-file registry pollution:** G9's
+  register_all-in-main is production-correct but leaves 18 checks in the
+  module-global registry for later-collected files (alphabetical pytest):
+  test_gates.py (7 exact-contents tests) + test_collateral_checks.py (1)
+  fail only when test_cli.py runs first (proven: both pass in isolation,
+  51 green). STD-0001 forbids conftest.py → fix is a file-local autouse
+  isolation fixture in test_cli.py mirroring test_gates.py's
+  `_restore_registry` precedent — snapshot/restore the registry AND
+  `dod.cli._checks_registered` (the flag would otherwise stay True against
+  a restored-empty registry and silently skip re-registration). Test-side
+  only: no contract change, no production change, no assertion edited in
+  test_gates/test_collateral_checks. Suite at h2 exit: 20 failed / 497
+  passed = 12 declared stub reds (11 cmd_trace family + 1 cmd_pack) + 8
+  pollution.
