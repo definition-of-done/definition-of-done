@@ -41,6 +41,8 @@ remains the authoritative record.
 | Saved plan + decomposition (PR-4) | All work executes from a saved plan decomposed into granular sub-plans for simpler execution and tracking (precedent: the DD-0003/DD-0004/DD-0005 plan trees — index plan → lettered slices). One verifiable slice per commit; no work starts without a saved plan. |
 | Prune on plan update (PR-5) | When a plan is updated, out-of-date or superfluous rows/content are retired in the same commit — plans stay honest without growing archaeology (precedent: OW-02's `human_actions.md` refresh retired the stale Stage-4 row instead of leaving it). |
 | Modular default (PR-6) | Prefer modular architecture unless the human requests otherwise; a deviation is an explicit human request (precedent: the DD module map, AGENTS.md §6 containment). Future ARCH/HLD/DD design artifacts cite PR-6 as the cited default for future design decisions; approved docs already embody the modular layout — verify alignment, no retroactive edits. |
+| Flow-down tracked, not assumed (PR-1) | A new requirement flows down to the artifacts and work it governs; flow-down is tracked in the trace graph + plan trees, NOT enumerated in REQ text. A REQ rarely quotes downstream artifacts — down at most one or two levels (owner ruling 2026-12-24). |
+| Question shape (PR-2) | Every interactive question posed to the user carries context, details with a human-readable example, and a recommendation. Warnings and errors do not take the question shape — they follow the message standard (problem + action required to resolve), which HLD-0001 §9.3 already mandates normatively (owner ruling 2026-12-24). |
 
 ## Sequencing at a glance
 
@@ -59,8 +61,14 @@ Phase 4  (closeout):   OW-14 market validation · OW-15 #25 review · OW-16 #26 
 Status note 2026-12-24 (the block above stays as the snapshot-era map):
 Phase 0 items (OW-01/OW-02) executed; Phase 1 rulings (OW-03..OW-08) all
 ruled; OW-10/OW-11 closed with their DDs; OW-12 slice i and OW-13's DD-0007
-in flight; OW-20/21/23 flowed down 2026-12-24, OW-17/18/19 still pending.
-See the per-item Outcome lines + work state.
+in flight; OW-20/21/23 flowed down 2026-12-24; OW-17/18 executed the same
+day (see the note below), OW-19 still pending. See the per-item Outcome
+lines + work state.
+
+Status note 2026-12-24 (Phase 0b flow-down): OW-17/18/20/21/23 executed
+2026-12-24 — rule rows landed in the global-rules table (OW-20/21/23 in
+`4d487fd`, prune pass in `4e945d1`); OW-19 (PR-3 persona gate) remains
+undispatched.
 
 Hard dependencies: OW-05 → OW-10 (slices g/h red tests pin the coined ids);
 OW-04 → OW-11 (slices e/f); OW-03 → OW-11 (slices g/h); OW-10+OW-11+OW-12 →
@@ -149,6 +157,13 @@ a convention.
 Done: rule in the global-rules table; check-hosting decision recorded (DD-0003
 extension, or explicit human ruling on the HLD row).
 
+Outcome (2026-12-24): executed — owner ruling 2026-12-24 (in session);
+binding rule row added to the global-rules table (Flow-down tracked, not
+assumed — flow-down tracked in the trace graph + plan trees, NOT enumerated
+in REQ text); coverage check hosted as a future DD-0003 extension (convention
+option (a), no HLD §5 amendment) and tracked in `DD-0003.plan`'s Deferred
+table; see work state.
+
 ### OW-18 — Flow down PR-2: binding question shape (context + example + recommendation)  [human + agent brief]
 
 **Owner:** agent records the convention; human decides on any HLD amendment.
@@ -172,6 +187,12 @@ human wants briefs gate-enforced.
 
 Done: convention recorded in a binding location; the HLD question posed and the
 decision (amend or decline) recorded.
+
+Outcome (2026-12-24): executed — owner ruling 2026-12-24 (in session); the
+convention binds interactive questions only, recorded in the global-rules
+table (Question shape); HLD §9.3 amendment DECLINED on evidence — §9.3
+already mandates the problem+action message standard normatively; see work
+state.
 
 ### OW-19 — Flow down PR-3: gate that UC personas resolve  [human + agent brief]
 
@@ -1114,11 +1135,49 @@ OW-13's REQ-0002 chain becomes the next campaign.
   hard-dependency blocks carry dated status notes, not rewrites.
   `check_specs.py` PASS (docs-only change).
 
+- 2026-12-24 (OW-16 brief presented — B1/B2 ruled): the closeout brief was
+  presented in session (PR-2-shaped, MANIFESTO.md-grounded: P7 auditable
+  truth, P5 SDLC non-negotiable). Owner rulings (product owner, in session):
+  **B1** — the manifesto is a global, implementation-independent statement;
+  AGENTS.md may extend it but must conform to it; human-readable code is
+  important; modularity matters for this repo and its tool (agents work
+  independently; requirement changes result in small surface-area changes)
+  but the manifesto does not rank modularity — this repo should aim for
+  modularity anyway. **B2** — option (a): build the §2.2 field-enforcement
+  gate now.
+- 2026-12-24 (B1 — verified no-op against the repo + correction): the repo's
+  AGENTS.md §2 values table has carried the manifesto's human-readable row
+  ("Human-readable clean code and stated rationale | Mere compilation
+  success") since the initial commit `963fde4`; the divergent table the
+  brief's observation cited (boundaries/auditable/sustainable promoted into
+  the values table, human-readable row absent) has never existed in any
+  commit (`git log --all -S` empty) — it lives only in the harness-injected
+  instruction copy. Recorded instead: the owner's conform-first rule as a
+  standing rule; the "small chunks of verifiable modular work" row stands as
+  the sanctioned repo extension carrying the owner's modularity rationale.
+  Flagged to the owner: the injected copy diverges — agents working from it
+  would referee ties without the human-readable value. No repo edit needed.
+- 2026-12-24 (B2 — issue #37 created, scoping in flight): `dod.artifact.fields`
+  gate campaign filed as #37 (engineering/stage-5/high priority) with the
+  ruling recorded in the body (owner, 2026-12-24, option (a) build now; the
+  name approved as stated in the brief — a 14th coined name against OW-05's
+  binding 13, objections flagged before first release). Scope is
+  artifact-first: scoping investigation in flight (§2.2 rule inventory,
+  loader enforcement, overlap with OW-06's deferred family, HLD §5 row
+  extension precedent); implementation waits for the DD-0005/DD-0007
+  registry WIP to land. B3 (deferred scope recorded at closeout), B4
+  (wording fixes: ARCH is v5, #25 blocker list stale) and B5 (CI bullet in
+  #26) drew no objection in session — treated as confirmed, re-confirmed at
+  closeout execution.
+
 ## Next move
 
-1. OW-16 closeout brief — the last remaining brief in this tracker. It must
-   carry: the §2.2 completeness observation; the role catalog as a tracked
-   deferred extension of REQ-0001 (#12 umbrella, rides #34's deferred flow);
-   the planner role (#34, deferred); the AGENTS.md/MANIFESTO.md value-swap
-   observation; and the OW-09 CI-wiring bullet now riding in #26 (the workflow
-   lands with the closeout, not before).
+1. #37 (`dod.artifact.fields`) — scoping report in flight (overlap with
+   OW-06 deferrals, HLD §5 row mechanism, loader enforcement, collision
+   map); on its landing, decompose into artifact-first implementer tasks.
+   Do not start implementation until the DD-0005/DD-0007 registry WIP
+   lands.
+2. OW-16 closeout — brief presented and ruled 2026-12-24. Remaining
+   critical path: OW-12 slice i (in flight) → OW-15 review (#25) → OW-14's
+   5th conversation [human] → OW-16 execution (checklist in the brief's
+   section C; B3–B5 ride the closeout commit).
