@@ -2,7 +2,7 @@
 id: DD-0003j
 kind: dd
 title: "DD-0003j — Land the §4 apply_fixes hook"
-status: planned
+status: executing
 ---
 
 # DD-0003j — the `apply_fixes` hook (routes the 2026-12-24 human-direction OPEN ITEM)
@@ -56,25 +56,59 @@ committed reds first.
   contract) and UC-0003 (approve, don't redo — mechanical fixes remove
   redo work).
 
-## Decision item (human/architect approval at plan signoff)
-- **Hook home module.** §4 is silent. Recommendation: a new
-  `src/dod/fixes.py` — imports `dod.gates` (types), `dod.artifact`
-  (render), `dod.index` (sync_index), `dod.collection` (Workspace); keeps
-  the hook out of `gates/__init__.py` (registry + run_all stay lean) and
-  gives it a one-module-one-concern home with its own Trace markers.
-  Alternative: `src/dod/gates/__init__.py` beside `run_all`. The
-  implementer STOPs for human confirmation before writing code if the
-  plan is approved without this item pre-decided.
+## Decision items
+
+- **Hook home module — DECIDED 2026-12-24 (human): `src/dod/fixes.py`.**
+  §4 was silent; the human chose the new-module option over co-locating
+  beside `run_all`. Rationale: write-side vs read-side boundary (the
+  gates core produces findings, never writes); the exhaustive §4 list
+  becomes one auditable dispatch function; a stable import target for
+  DD-0004's CLI (`from dod.fixes import apply_fixes`). Imports:
+  `dod.gates` (Finding/CheckResult/GateContext types),
+  `dod.front_matter` (parse/render for FM002 synthesis — corrected at
+  decision time: the render lives in `dod.front_matter`, not
+  `dod.artifact`), `dod.index` (sync_index for IX002/IX003),
+  `dod.collection` (Workspace). Rejected alternative: `gates/__init__.py`
+  (mixes a write side-effect into the pure core).
+
+- **Workspace-error mechanics — orchestrator reading, flagged for human
+  review at j3.** Under the verbatim `-> None` signature the only channel
+  for "workspace errors inside --fix (unwritable file) become findings,
+  not crashes" (DD-0004 §1) is an in-place append to the passed
+  `results` list: the hook catches OSError per fix attempt and appends
+  one FAIL finding under the triggering check's id (no coined id — the
+  13-name set stays binding) naming path + cause, crash-note style.
+  Handoff note for j3: DD-0004 §1's pseudocode rebinds
+  `results = run_all(ctx)` after the hook, so appended error findings
+  would not survive to the report — the DD-0004 call-site wiring must
+  account for this (emit pre+post, or preserve the error findings).
+
+- **FM002 synthesis scope — minimal documented behavior only.** What is
+  written down: `id` always from the filename stem (DD-0001 §4);
+  bold-header lines stay in the body (DD-0001 §5); front matter only;
+  idempotent. The per-kind required-field set beyond `id` has no §5 row
+  (OW-16 observation) and its enforcement gate is campaign #37
+  (`dod.artifact.fields`, future DD-0003 extension per the OW-17
+  ruling) — so j1's reds pin stem-id synthesis only and must NOT invent
+  field names for the bold-header reference set. Whether malformed-block
+  content (e.g. colon-less `id REQ-0001`) is salvaged is likewise not
+  written down — reds pin discard-and-synthesize; flag at j3 if the
+  human wants salvage.
 
 ## Sub-slices
 - **j1 — reds (tests-first).** Verify at the gate: the three `fixable=True`
   flags (FM002 checks.py, IX002, IX003 — all confirmed present at plan
   time), the home-module decision, then write the red suite: one red per
   fixable class (IX003 rewrite, degraded synthesis, missing-index create),
-  the idempotence property, no-op on non-fixable findings, and the
-  workspace-error-becomes-finding red. Reds must fail behaviourally at the
-  `apply_fixes` call sites, never at import/collection. New test file
-  `tests/unit/test_fixes.py` (file-local fixtures).
+  the idempotence property, no-op on non-fixable findings, the
+  workspace-error-becomes-finding red, and an exhaustiveness red (a
+  `fixable=True` finding whose id is outside §4's three -> no write, no
+  crash). Reds must fail behaviourally at the `apply_fixes` call sites,
+  never at import/collection — so `src/dod/fixes.py` lands in the same
+  increment as a stub: verbatim signature, `# Trace: DD-0003 §4`, body
+  `raise NotImplementedError` (the slice-i stub pattern; `--collect-only`
+  stays exit 0). New test file `tests/unit/test_fixes.py` (file-local
+  fixtures, no conftest).
   Commit: `test: red suite for the apply_fixes hook (REQ-0001)`.
 - **j2 — hook body.** Implement `apply_fixes` dispatching by check id
   over `fixable=True` findings; the exhaustive §4 list only. Full suite

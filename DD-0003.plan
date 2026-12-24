@@ -2,7 +2,7 @@
 id: DD-0003
 kind: dd
 title: "DD-0003 — Gate framework and substrate checks (index plan)"
-status: planned
+status: executing
 ---
 
 # DD-0003 — Gate framework and substrate checks (M4): plan index
@@ -435,6 +435,15 @@ Observations recorded with the 2026-12-22 ruling (not decision items):
   silent); the slice-i plan carries the mirror pointer per human
   expectation (`b8b0378` landed in this file only). Awaiting plan
   approval — no code until then.
+- 2026-12-24 (home module DECIDED — human; slice j executing):
+  `src/dod/fixes.py` approved for the apply_fixes hook (write-side out
+  of the pure gates core; stable import target for DD-0004's CLI);
+  decision + workspace-error mechanics reading + FM002 minimal-synthesis
+  scope recorded in DD-0003j.plan; j1 (reds + NotImplementedError stub)
+  dispatched. Front-matter statuses aligned (this file planned ->
+  executing; slice j planned -> executing). RFC code landed (`d69b5de`,
+  parallel session, REQ-0003) — the §10 note's "uncommitted WIP at note
+  time" is now historical; the trail is complete.
 - 2026-12-22 (OW-06 executed — ruling recorded): human owner approved the
   11-row disposition brief as proposed (ruling 2026-12-22, in session):
   5 scheduled as DD-0003 extensions (batch 1 post-v0: `dod.spec.tags` +
