@@ -216,3 +216,12 @@ DD-0003.plan work state). DD-0003i closes done.
 - `src/dod/gates/checks.py` (the module), `tests/unit/test_checks.py` (the
   contract, read-only here), `docs/DD-0003.md` §3/§4/§6, `docs/HLD-0001.md`
   §5/§6/§9.3 (read-only), `DD-0003.plan` (work state + closeout list).
+
+## Follow-ups (post-close, 2026-12-24)
+- The §4 `apply_fixes` hook never landed with slice i — §4 was specified,
+  slice i implemented §3's check bodies; the hook is a separate increment
+  (all three §4 checks already carry `fixable=True`; the function itself
+  was absent from `src/`). Human direction 2026-12-24 (`b8b0378`) routed
+  it to the DD-0003 agent; planned as **DD-0003j.plan** (binding mirror
+  pin: `apply_fixes(ctx: GateContext, results: list[CheckResult]) -> None`,
+  DD-0004 §1/§8 ruling 2026-12-22). This plan remains `status: done`.

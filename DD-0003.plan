@@ -427,6 +427,14 @@ Observations recorded with the 2026-12-22 ruling (not decision items):
   cross-ref fix (approve-and-hand, read-only); AR003 loader-channel gap
   handoff. Next work belongs to DD-0004 (CLI wiring — parallel session
   owns the test_cli reds) and the collateral DDs.
+- 2026-12-24 (routing actioned — DD-0003 agent): §10 note appended
+  recording the ORP001 RFC-kind extension (DD-0002 §10 G12 trail; reds
+  `270400c`; §3-compatible — no amendment); **DD-0003j.plan created** for
+  the routed `apply_fixes` hook (j1 reds → j2 hook → j3 closeout;
+  home-module decision item: `src/dod/fixes.py` recommended, §4 is
+  silent); the slice-i plan carries the mirror pointer per human
+  expectation (`b8b0378` landed in this file only). Awaiting plan
+  approval — no code until then.
 - 2026-12-22 (OW-06 executed — ruling recorded): human owner approved the
   11-row disposition brief as proposed (ruling 2026-12-22, in session):
   5 scheduled as DD-0003 extensions (batch 1 post-v0: `dod.spec.tags` +

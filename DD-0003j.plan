@@ -1,0 +1,101 @@
+---
+id: DD-0003j
+kind: dd
+title: "DD-0003j — Land the §4 apply_fixes hook"
+status: planned
+---
+
+# DD-0003j — the `apply_fixes` hook (routes the 2026-12-24 human-direction OPEN ITEM)
+
+**Origin:** `b8b0378` (2026-12-24, human direction): the §4 `--fix`
+integration hook was never landed. DD-0003 closed (`38eff71` signoff) with
+§4 specified but unimplemented — the fixable findings exist (all three
+§4 checks already carry `fixable=True`: FM002 degraded, IX002 missing
+index, IX003 index drift) but no `apply_fixes` function ships in `src/`
+(verified absent at DD-0004 closeout, 2026-12-24).
+
+## Objective
+Land `apply_fixes(ctx: GateContext, results: list[CheckResult]) -> None`
+per DD-0003 §4 + the binding mirror pin, contract → test → code,
+committed reds first.
+
+## Requirements
+- **Mirror pin, verbatim** (DD-0004 §1 + §8 ruling 2026-12-22): the
+  signature is `apply_fixes(ctx: GateContext, results: list[CheckResult])
+  -> None` — exactly, no renames, no added parameters. DD-0004 §1: "If the
+  landed signature differs, the implementer STOPs and hands to the human
+  — never adapts silently."
+- **Fixable list is exhaustive** (§4 — nothing else may be fixed):
+  - `dod.index.drift` (IX003) — rewrite the table. Mechanics: `sync_index`
+    (`src/dod/index.py`, DD-0002-owned — import, never edit).
+  - degraded front matter (FM002) — synthesize the block. Mechanics
+    DD-0001 §5: `parse()` keeps `(data, body)`; the fix handler mutates
+    `data`; `render(data, body)` is written back with the original
+    encoding and LF endings; bold-header lines stay in the body.
+  - missing index (IX002) — create. Mechanics: the index module's own
+    creation path (same import discipline as IX003).
+- **Never touch semantic findings** (coverage gaps, dangling edges): the
+  tool cannot invent intent, only formatting (AGENTS §8.2 applies to us
+  too; §4 verbatim).
+- **Front-matter only, never bodies** (DD-0001 §5 verbatim).
+- **Idempotence property** (DD-0001 §5 / HLD-0001 §8): fixing an
+  already-clean file is byte-identical — pinned by one test.
+- **Workspace errors inside `--fix`** (unwritable file) become findings,
+  not crashes (DD-0004 §1 re-run-contract note).
+- **Boundary (hard):** the CLI call site (`src/dod/cli.py`, DD-0004-owned,
+  currently pass-through with a why-comment citing the declared gap) is a
+  DD-0004-side follow-up — coordinate with the human or amend DD-0004 §1's
+  call-site note; NEVER edit across the boundary silently. The `--fix`
+  re-run contract (apply → re-run the FULL suite → report post-fix state →
+  exit on post-fix results) belongs to the call site, not the hook.
+- File-local fixtures, no conftest.py (STD-0001 §7). Committed reds first
+  (Stage-5 convention). One module per task. Every increment committed as
+  `<type>: <summary> (REQ-0001)`, pathspec-only (shared checkout).
+- Hook file carries `# Trace: DD-0003 §4` on each public unit; tests
+  anchor UC-0001 (gate pass/fail — `--fix` is part of the `dod check`
+  contract) and UC-0003 (approve, don't redo — mechanical fixes remove
+  redo work).
+
+## Decision item (human/architect approval at plan signoff)
+- **Hook home module.** §4 is silent. Recommendation: a new
+  `src/dod/fixes.py` — imports `dod.gates` (types), `dod.artifact`
+  (render), `dod.index` (sync_index), `dod.collection` (Workspace); keeps
+  the hook out of `gates/__init__.py` (registry + run_all stay lean) and
+  gives it a one-module-one-concern home with its own Trace markers.
+  Alternative: `src/dod/gates/__init__.py` beside `run_all`. The
+  implementer STOPs for human confirmation before writing code if the
+  plan is approved without this item pre-decided.
+
+## Sub-slices
+- **j1 — reds (tests-first).** Verify at the gate: the three `fixable=True`
+  flags (FM002 checks.py, IX002, IX003 — all confirmed present at plan
+  time), the home-module decision, then write the red suite: one red per
+  fixable class (IX003 rewrite, degraded synthesis, missing-index create),
+  the idempotence property, no-op on non-fixable findings, and the
+  workspace-error-becomes-finding red. Reds must fail behaviourally at the
+  `apply_fixes` call sites, never at import/collection. New test file
+  `tests/unit/test_fixes.py` (file-local fixtures).
+  Commit: `test: red suite for the apply_fixes hook (REQ-0001)`.
+- **j2 — hook body.** Implement `apply_fixes` dispatching by check id
+  over `fixable=True` findings; the exhaustive §4 list only. Full suite
+  green for the new reds; attributed reds (test_cli, test_pack,
+  test_checks section-j RFC) untouched.
+  Commit: `feat: land the apply_fixes hook (REQ-0001)`.
+- **j3 — closeout.** Work-state bullets, §10 entry, and a handoff note to
+  the human for the DD-0004-side call-site wiring (approve-and-hand; the
+  CLI imports the hook only after DD-0004 amends its §1 note).
+  Commit: `docs: close DD-0003j — record outcomes (REQ-0001)`.
+
+## Gates (every sub-slice)
+- `.venv/bin/python -m pytest tests/unit/test_fixes.py` — j1: all new
+  tests red behaviourally; j2: all green.
+- Full-suite red attribution: parallel-session reds (test_cli, test_pack,
+  test_checks section-j) are attributed, never fixed.
+- `.venv/bin/python -m ruff check src tests scripts` — clean (never on
+  `.plan` files).
+- `.venv/bin/python -m mypy` — strict clean.
+- `.venv/bin/python -m pytest --collect-only -q` — exit 0.
+- `.venv/bin/python scripts/check_specs.py` — GATE PASS.
+
+## Execution log
+(empty — lands with j1)
