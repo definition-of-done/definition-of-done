@@ -42,6 +42,7 @@ from dod.errors import WorkspaceNotFound
 from dod.gates import GateContext, RunOptions, run_all
 from dod.gates.checks import register_all
 from dod.init import cmd_init
+from dod.pack import audit_pack
 from dod.report import render_json, render_text
 from dod.trace import TraceGraph, TraceNotFound, explain
 from dod.workspace import discover
@@ -422,20 +423,46 @@ def _render_forest(graph: TraceGraph, *, as_json: bool) -> tuple[str, int]:
     return "".join(f"{line}\n" for line in lines), exit_code
 
 
-# Trace: DD-0004 §1 (G4, #30)
+# Trace: DD-0004 §1 (G4, #30), DD-0007 §5
 def cmd_pack(args: argparse.Namespace, ws: Path) -> int:
-    """Honest refusal — the pack audit lands with DD-0007 (G4: never fake success).
+    """Audit one collateral pack: discover, then hand off to DD-0007.
 
-    Why unconditional: ruling #30 moved the pack audit out of DD-0006 and into
-    DD-0007, which owns the future ``audit_pack(ws, path) -> int`` contract.
-    Until that audit exists there is nothing to run, so *ws* and *args* stay
-    unused and the command refuses rather than reporting a fake audit (G4) —
-    the refusal does not depend on the target file's existence. The refusal is
-    operational output: stderr + exit 2, the same stream choice cmd_check/
-    cmd_trace's WS001 rows use, so stdout stays clean for data.
+    Why this shape (DD-0007 §5): G4's honest refusal ("pack audit lands
+    with DD-0007") ended when the audit landed — the handoff discovers the
+    workspace once per command (DD-0004 §1), renders a missing workspace
+    exactly as cmd_check/cmd_trace render it (WS001 + init hint on stderr,
+    exit 2), constructs the Workspace from the discovered root (the
+    GateContext.ws precedent), then calls ``audit_pack(ws, Path(args.file))``
+    and returns its code verbatim (0/1/2 — handlers return only those,
+    DD-0004 §1).
+
+    Why the path is passed AS GIVEN (flag 6): ``--cwd`` moves discovery, not
+    the audited file's base — standard path semantics, relative paths resolve
+    against the process cwd. The file to audit may live anywhere; no
+    containment check (HLD-0002 §5).
+
+    Why no output here: the audit report is DD-0007's product — audit_pack
+    prints the findings (stdout, flag 7) and the exit code carries the
+    verdict; this handler only routes. No new flags: HLD-0001 §4's command
+    tree is closed (out-of-table flags are usage errors, exit 2, argparse's
+    doing above this function).
     """
-    sys.stderr.write("pack audit lands with DD-0007; until then, refusing to pack.\n")
-    return 2
+    # Trace: DD-0004 §9.1, §6 (G6)
+    # Why stderr and not stdout: the same G15/G16 ruling cmd_check cites —
+    # stdout stays clean for data; str(exc) IS the WS001 text (workspace.py
+    # raises it verbatim), _INIT_HINT is the next step.
+    try:
+        root = discover(ws)
+    except WorkspaceNotFound as exc:
+        sys.stderr.write(f"{exc}\n{_INIT_HINT}\n")
+        return 2
+
+    # Trace: DD-0007 §5
+    # Why Workspace(root) and not the raw root: audit_pack takes the
+    # Workspace type (flag 6's pin) — it reads ws.docs_dir (the collateral
+    # location) and ws.root (evidence resolution), both layout-aware.
+    workspace = Workspace(root)
+    return audit_pack(workspace, Path(args.file))
 
 
 # Trace: DD-0004 §5 (G8)
