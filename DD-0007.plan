@@ -113,7 +113,7 @@ replaces the `cmd_pack` stub + amends
 | d | — | Implement parsing | c | `feat:` — DONE `9934b11` |
 | e | — | Failing tests — audit: pass 0 (grounded+resolved / marked / zero-claims vacuous per flag 2); refusals 1 (ungrounded, malformed, nonexistent entry, no evidence per flag 8, stale per flag 4 — exact §4 texts); exit 2 (missing file, no H1); stdout one-line-per-claim no-summary (flag 7); id map first-wins + missing-dir no-crash | — | `test:` — DONE `33da67a` |
 | f | — | Implement audit | e | `feat:` — DONE `fdbd0a7` |
-| g | — | Failing tests — CLI: `dod pack <file>` exit codes + §9.3 messages; amends `test_pack_refuses_until_dd0007_lands` test-first. **HARD-gated on DD-0004 slice i (G5) — do not start before their closeout** | — | `test:` |
+| g | — | Failing tests — CLI: `dod pack <file>` exit codes + §9.3 messages; amends `test_pack_refuses_until_dd0007_lands` test-first. **HARD-gated on DD-0004 slice i (G5) — do not start before their closeout** | — | `test:` — DONE `f57ed2c` (gate landed 2026-12-24; 6 reds, refusal test amended away per DD §5) |
 | h | — | Implement CLI wiring: replace the `cmd_pack` stub, dispatch to `audit_pack` per DD-0004 §1 | g | `feat:` — ONLY after DD-0004 slice i |
 | i | — | Closeout: flip statuses, close #35/#36 with audit comments, update plans, push when safe | — | `docs:` |
 
@@ -235,6 +235,35 @@ replaces the `cmd_pack` stub + amends
   NONE in test_pack and NONE attributable to this tree. Gates: test_pack
   50/50; full suite 17 failed + 495 passed; mypy clean repo-wide (19
   files); ruff clean; check_specs PASS.
+- 2026-12-24: **gate landed + slice g done** — the DD-0004 closeout
+  (their `e6a99f4`/`29a533d`) closed #21/#22, landed the honest-refusal
+  `cmd_pack` (`8cba8ae`), and pushed everything (origin/main == HEAD at
+  watch-end) — slices g/h unblocked per G5. `f57ed2c`: 6 CLI reds in
+  `tests/unit/test_cli.py` (43 → 48 tests; the refusal test is AMENDED
+  AWAY per DD §5 — the amendment "replaces 'refuses unconditionally'
+  with the audit's real verdicts"). Coverage: grounded+marked pass →
+  exit 0, stdout EMPTY (§3.3 silence); ungrounded → exit 1 + §4 marker
+  on stdout (flag 7 delivery); missing file → exit 2 + not-found
+  marker; no-H1 → exit 2 + not-a-pack marker AND `"claim" not in out`
+  (the fixture's [unverified] claim would PASS a real audit — §3.3's
+  "NOTHING about claims" pinned through a would-pass claim); relative
+  path → resolved against the PROCESS cwd, not ws.root (flag 6: the
+  file exists at the workspace root, repo root verified 2026-12-24 to
+  hold no `marketing/` — a ws-rebasing handler would find it, audit it,
+  exit 0, and fail); outside workspace → WS001 + init hint (G6).
+  Readings pinned: (1) CLI tests assert MARKER substrings, not full §4
+  texts — the byte-exact pins live once in test_pack.py (slice e);
+  re-pinning here would be triple maintenance; (2) pack's WS001 case is
+  a SEPARATE test, not the check/trace parametrize — pack's argv
+  REQUIRES the file positional, so the bare `[command, --cwd]` shape
+  does not parse for pack; (3) fixtures use the `.dod/` layout
+  (discovery requires it): entries at `.dod/docs/collateral/entries.md`
+  (load_collateral's sorted `*.md` glob), evidence under tmp_path (=
+  ws.root). All 6 reds behavioural through the honest-refusal stub
+  (wrong exit code, or the stub's stderr text in place of the pinned
+  stdout finding), 0 collection/fixture errors. Gates: test_cli 6
+  failed / 42 passed; test_pack 50/50 untouched; ruff clean (src+
+  tests); mypy clean repo-wide (19 files); check_specs PASS.
 
 ## Next move
 
@@ -254,10 +283,14 @@ replaces the `cmd_pack` stub + amends
 6. ~~Slice f: implement audit~~ DONE `fdbd0a7` (see Work state; 14 reds
    green, §4 texts byte-verified, entry-evidence staleness per flag 4,
    empty-evidence → no-evidence row, stdout one-line-per-claim).
-7. Slices g–h: CLI — HARD-gated on DD-0004 slice i (G5). Before starting,
-   check `DD-0004.plan` slice-i status; do NOT touch `cli.py`'s `cmd_pack`
-   until their closeout lands. Slice g amends
-   `test_pack_refuses_until_dd0007_lands` test-first.
+7. ~~Slices g–h: CLI~~ — gate landed 2026-12-24 (#21/#22 CLOSED,
+   `8cba8ae` honest refusal, all pushed); g DONE `f57ed2c` (see Work
+   state). **h next:** replace the honest-refusal `cmd_pack` body per
+   DD §5 — discover per DD-0004 §1 (WS001 → their rendering, exit 2),
+   `Workspace(root)`, call `audit_pack(ws, Path(args.file))` with the
+   path AS GIVEN, return its code; add the `from dod.pack import
+   audit_pack` import. Turns all 6 reds green. No new flags (HLD-0001
+   §4's closed tree).
 8. Slice i: closeout — flip statuses, close #35/#36 with audit
    comments, update `REQ-0002.plan`, push when safe (interleaved
    parallel-commit policy unchanged: never push while their commits sit
