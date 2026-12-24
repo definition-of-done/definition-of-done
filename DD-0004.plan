@@ -359,6 +359,10 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    mid-chain-break red lands in `test_cli.py` before h (g-extension
    precedent; supersedes h.plan's "note the coverage gap" default).
    Next: G19 extension → h → i closeout.
+   - 2026-12-24 (later): G19 extension landed (`9165863`, +53 — declared
+   red #17). Slice e landed 14 committed pack reds; **dispatch ruling
+   (human): h now, foreign reds record+hand per h.plan lines 103-105.**
+   h dispatched.
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
    plain `dod trace` output shape approved as-is and pinned in HLD-0001
    §3.3/§4 (amendment note in the doc). Slice a records it in DD-0004 §8;

@@ -241,3 +241,11 @@ the behavioral red is committed in `test_gates.py` BEFORE this slice
   parallel session mid-slice-e (uncommitted `test_pack.py` reds — foreign,
   never touch/stage/fix; h's exit-gate measurement hands any committed
   foreign red per lines 103-105, never works around).
+- 2026-12-24 (later): **dispatch ruling — now, record+hand (human).**
+  Slice e landed 14 committed `test_pack.py` audit reds (`33da67a`; their
+  slice f = implementation, "next"). Ruling: dispatch h NOW; the foreign
+  reds are recorded and handed at h's exit-gate measurement per lines
+  103-105 (the plan's built-in hand-off — the gate wording stays "full
+  suite green"; this is not a re-scope). h's green target: 17 declared
+  reds (16 `test_cli.py` + 1 `test_gates.py` G12) flip green; expected
+  post-h suite = all green minus the 14 foreign pack reds.
