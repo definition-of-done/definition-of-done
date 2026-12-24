@@ -2,7 +2,7 @@
 id: DD-0004i
 kind: dd
 title: "DD-0004i — Closeout: statuses, issues #21/#22, REQ-0001.plan, push"
-status: planned
+status: done
 ---
 
 # DD-0004i — Close out DD-0004 (issues #21/#22)
@@ -105,3 +105,9 @@ is not green, this slice does not proceed past recording the state.
   (last measured `b66d6e8`). DD-0007's CLI slices g/h hard-gated on this
   closeout: unblocked. Push + issue-close outcomes recorded in the
   push-record commit that follows.
+- 2026-12-24 (push-record): **closeout complete.** Pushed `b66d6e8..e6a99f4`
+  (origin/main re-measured at push — was `b66d6e8`, no race). Issues #21/#22
+  closed with audit comments (commit chains + gate results; comment ids
+  8020656437 / 8020664379). DD-0004 fully closed: slices a–i, suite 517/0,
+  all gates green, `docs/DD-0004.md` delivered (human signoff pending).
+  This plan flipped done.

@@ -420,6 +420,8 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    human_actions: row 7(b) lapsed (DD-0003 closed without the hook) →
    row 10 apply_fixes ownership gap. Push: pending at commit time
    (origin/main re-measured at push; last measured `b66d6e8`).
+   - 2026-12-24 (closeout outcome): pushed `b66d6e8..e6a99f4`; issues
+   #21/#22 closed with audit comments. **DD-0004 CLOSED.**
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
    plain `dod trace` output shape approved as-is and pinned in HLD-0001
    §3.3/§4 (amendment note in the doc). Slice a records it in DD-0004 §8;
