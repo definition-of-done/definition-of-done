@@ -237,21 +237,26 @@ Recommendation: host the check as a DD-0003 extension beside the existing
 front-matter/id checks; the canonical home is the human's call — do not invent a new
 artifact before the ruling.
 
-Done: §5 row + DD extension recorded; canonical persona home ruled by human; the
-validation step tracked to implementation.
-
-Status (2026-12-25/26): IN FLIGHT — dispatched; the brief is drafted and
-awaits the owner's signoff. `docs/ARCHITECTURE.md` carries an uncommitted
-**v6 amendment DRAFT** (working tree, 2026-12-25): PERSONA becomes an
-artifact kind (`docs/PERSONA-0001.md`+ for Vera/Priya/Marcus/Sam, content
-sourced later from UC body lines + REQ-0001 §2); §4.1 gains the eleventh
-edge UC → PERSONA (`uc_references_persona`); `personas:` flips
-Optional → Required and becomes id-valued (`PERSONA-\d{4}`); the new HLD §5
-row `dod.uc.personas` rides TR001 (`dod.trace.dangling`) instance coverage —
-zero new check code, no OW-05 coined-name slot burned (binding count stays
-14 after #37). DRAFT is explicitly pending human signoff; the PERSONA files
-themselves are NOT part of the amendment. Until the owner rules, do not
-touch `docs/ARCHITECTURE.md` (another session's in-flight WIP).
+Outcome 2026-12-26: three human rulings 2026-12-25 (product owner, in
+session, after the PR-2-shaped brief was presented): (1) canonical persona
+home = dedicated PERSONA artifacts — graph-native, PERSONA-0001.. series
+(Vera/Priya/Marcus/Sam; definitions sourced from UC bodies + REQ-0001 §2
+in a later slice); (2) `personas` flips Optional → Required on UC-xxxx.md
+and becomes id-valued (`PERSONA-\d{4}`, resolving); (3) graph-native
+shape — new edge `uc_references_persona` (UC → PERSONA); resolution rides
+TR001 (`dod.trace.dangling`) instance coverage via new §5 row
+`dod.uc.personas` — zero new check code, no OW-05 coined-name slot burned
+(binding count stays 14). v6 amendment DRAFT committed (`14fccb2`, gate
+PASS): ARCH §4.1+§15, HLD §2.2/§3.1/§5, DD-0002 §1/§10, DD-0003 §10 +
+TR001 row. Stage-1 signoff pending (Next move 2(d)); DRAFT markers flip
+on signoff. Chain after signoff: PERSONA-0001..0004 files → six
+approved-UC migrations → code slice (EDGE_TYPES/_STRUCTURED_FIELDS/ORP001
+tuple/roll-up order), red tests first. Supersedes the premature "Done"
+line (`78a0a7b` — it recorded a §5 row and a home ruling that did not
+exist) and the 2026-12-25/26 IN-FLIGHT status note; the Context above is
+stale on three points (front-matter holds role slugs, not names; §2.2
+lists `personas` Optional, not required; named definitions live in UC
+bodies — REQ-0001 §2 carries only generic type references).
 
 ### OW-20 — Flow down PR-4: saved plans + decomposition as a binding rule  [agent]
 
@@ -1311,6 +1316,24 @@ OW-13's REQ-0002 chain becomes the next campaign.
   `REQ-0002.plan` attribution-ruling entry + decomposition-table refresh
   (DD-0005 closed row, push notes retired). `check_specs.py` re-run before
   the commit (docs-only change).
+- 2026-12-26 (OW-19: rulings recorded; v6 amendment drafted, committed as
+  DRAFT `14fccb2`, gate PASS): human rulings 2026-12-25 (product owner,
+  in session, after the PR-2-shaped brief): (1) canonical persona home =
+  dedicated PERSONA artifacts, graph-native (PERSONA-0001.. series);
+  (2) UC `personas:` flips Optional → Required, id-valued
+  (`PERSONA-\d{4}`, resolving); (3) resolution rides TR001
+  (`dod.trace.dangling`) instance coverage via new HLD §5 row
+  `dod.uc.personas` — zero new check code, no OW-05 slot burned (binding
+  14 after #37). Grounding facts (investigator, verified): `_field_targets`
+  already handles list-valued structured fields (trace.py:151-162) — one
+  edge per id; `dod.artifact.fields` is contract-only/unimplemented
+  (`b0b41fd` docs-only), so the Required flip is a pure docs edit and
+  #37's future builder inherits it; ID001 exempts serial-less ids (ARCH
+  precedent). Chain after Stage-1 signoff: marker flip → PERSONA-0001..
+  0004 files → six approved-UC migrations → code slice (EDGE_TYPES/
+  _STRUCTURED_FIELDS/ORP001 kind tuple/roll-up order), red tests first.
+  Supersedes the premature OW-19 "Done" line (`78a0a7b`) and its IN-FLIGHT
+  status note (PR-5); Context corrections recorded in the OW-19 entry.
 
 ## Next move
 
@@ -1326,8 +1349,8 @@ OW-13's REQ-0002 chain becomes the next campaign.
    (b) the index.md fm.load over-capture + the REQ-0101 narrative-citation
    finding — one issue, or fold into #37's scoping; (c) the 18k-WARN volume
    observation (mostly `dod.code.trace-public` on tests) — triage policy or
-   ignore; (d) the ARCH v6 PERSONA amendment (OW-19) — signoff or amendments,
-   it is DRAFT in the working tree awaiting the owner. Nothing here blocks
+   ignore; (d) the ARCH v6 PERSONA amendment (OW-19) — signoff or
+   amendments; committed as DRAFT (`14fccb2`, gate PASS), awaiting the owner. Nothing here blocks
    other work; (a) makes every `dod check` run red until ruled.
 3. OW-25 — `RFC-0001.plan` opened (`fb33336`) with the owner's directive
    (research multiple options incl. architecture amendments; an agent writes
