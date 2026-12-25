@@ -1,10 +1,12 @@
 5th conversation — the skeptical-engineer live audit (issue #7, OW-14)
 
-Prepared 2026-12-24 (agent) for the human product owner. This is the last of
-the 5 market-validation conversations. Profile from §2's mix spec: a skeptical
-engineer who'd never trust AI output without checks. The three prior surveys
-(AH/VV/AF) independently asked to SEE the method, not hear it — so this
-conversation is a demonstration, not a pitch.
+Prepared 2026-12-24 (agent) for the human product owner; updated
+2026-12-25 — the product gate now runs end-to-end, which changes the demo
+(see "Honest gaps"). This is the last of the 5 market-validation
+conversations. Profile from §2's mix spec: a skeptical engineer who'd never
+trust AI output without checks. The three prior surveys (AH/VV/AF)
+independently asked to SEE the method, not hear it — so this conversation is
+a demonstration, not a pitch.
 
 Format: 20–30 min. Either a live screen-share audit of this repo, or send the
 auditor the dossier below and take their verdict async. Both are valid; live
@@ -14,11 +16,12 @@ is stronger evidence for the credibility box.
 
 ## The demo (what the auditor walks)
 
-Open with the honest frame: "The product isn't finished — audit the process
-and the evidence instead. Here is a real project running the chain, with its
-governance record open."
+Open with the honest frame: "The product runs — and the first thing it does
+when you point it at this repo is fail. Audit the process and the evidence
+instead of taking the pitch. Here is a real project running the chain, with
+its governance record open AND its own gate output on the table."
 
-Evidence path table (all verified in-tree 2026-12-24):
+Evidence path table (all verified in-tree 2026-12-25 unless noted):
 
 | What it proves | Where |
 | --- | --- |
@@ -27,21 +30,40 @@ Evidence path table (all verified in-tree 2026-12-24):
 | Behavior locked as Gherkin before code; signoff dates in-file | `specs/UC-0001.feature` … `specs/UC-0006.feature` (e.g. UC-0004/0005: "Approved — Stage 3 gate passed, human signoff 2026-12-19") |
 | High-level + detailed design contracts, each human-approved | `docs/HLD-0001.md`, `docs/HLD-0002.md`, `docs/DD-0001.md` … `docs/DD-0007.md` |
 | Tests exist per module, red-before-green discipline | `tests/unit/` (17 test files) |
-| A deterministic gate runs TODAY on the artifact chain | `.venv/bin/python scripts/check_specs.py` → `GATE PASS: 6 specs parse, all cover happy+edge+failure, all scenarios tagged and structured` (verified 2026-12-24) |
+| A deterministic gate runs TODAY on the artifact chain — and it is the product itself | `dod check all` → 18 checks, ~18.4k findings, honest verdict (exit 1 on this repo — see Honest gaps; verified 2026-12-25). Interim docs gate: `.venv/bin/python scripts/check_specs.py` → `GATE PASS: 6 specs parse, all cover happy+edge+failure, all scenarios tagged and structured` |
 | Governance record: every human ruling dated + sourced, same day | `## Work state` sections of `OUTSTANDING-WORK.plan` and the `*.plan` trees (e.g. `2ebcf50` records OW-08's ruling the day it was made) |
 | Commit discipline: every increment committed, typed, traced | `git log --oneline` (e.g. `681256b` spec signoff, `8ea4ac8`/`38eff71` DD-0003 Stage-5 closeout, #19/#20 closed) |
 | The human-ask queue is a living artifact | `human_actions.md` |
 
-Honest gaps — state these unprompted, they are part of the credibility play:
+Honest gaps — state these unprompted, they are part of the credibility play.
+Updated 2026-12-25: the CLI landed (DD-0004 + DD-0007 closed), so `dod check
+all` now runs end-to-end — and it FAILS on this repo. That is the demo, not
+a caveat to bury. Walk the auditor through every FAIL class, one by one:
 
-- `dod check` is NOT yet end-to-end runnable. The gate framework landed
-  (DD-0003 closed 2026-12-23), but the CLI (DD-0004) is mid-flight (G19
-  extension → slices h/i remain) and the pack audit (DD-0007) is at slice e.
-  What the auditor sees is chain + interim gate + process, not the finished
-  tool. Do not over-promise; "the gate that runs today is check_specs, and
-  the product gate is weeks from green" is the truthful line.
-- The test suite carries intentional reds while Stage-5 slices are in flight
-  (AGENTS §5 stage 5). Do not claim pytest-green today.
+- **REQ-0003 FAILs (`dod.uc.coverage`, `dod.design.hld-per-req`)** — EXPECTED
+  BY DESIGN. REQ-0003's Stage 1 is deliberately deferred pending research
+  (RFC-0001); the gate refuses to let an un-flowed-down requirement pass.
+  Line to use: "the gate is doing exactly its job — it will not let a
+  requirement exist on paper without its use cases and design."
+- **`docs/ARCHITECTURE.md` FAIL (`dod.id.integrity`)** — a REAL collision
+  between two human-approved decisions: the 2026-12-23 naming ruling (file
+  renamed to ARCHITECTURE.md, artifact id stays ARCH-0001) and the gate's
+  stem==id rule. The gate caught a genuine tension in the project's own
+  governance; the owner's ruling is pending. Show it, don't hide it — a gate
+  that finds problems in its own house is the whole point.
+- **`docs/index.md` FAILs (`dod.fm.load` ×4) + `docs/UC-0001.md` FAIL
+  (`dod.trace.dangling` citing REQ-0101)** — genuine findings: discovery
+  over-captures a non-artifact index document, and the dangling-citation
+  check can't tell a narrative example ("the Analyst drafts REQ-0101") from a
+  real traceability edge. Both are real defects in real check behavior, found
+  by the product on its first production run against its own repo.
+- **~18.4k WARNs** (mostly `dod.code.trace-public` on test files) — don't
+  claim the WARN surface is clean; the honest line is that triage policy for
+  WARN volume is an open owner question.
+- The test suite: it was green at DD-0003 slice-j signoff (529/0, 2026-12-25)
+  and DD-0005 has since taken its Stage-5 signoff (`1c3345c`) — but parallel
+  sessions land mid-flight, so re-check the owning plan trees' work states
+  right before the conversation. Do not claim pytest-green on memory.
 - Parallel sessions are actively landing work — the repo is a live example of
   the containment rules (pathspec commits, plan-tree work states, artifact
   handoff) in operation. Point at that; it IS the demo.

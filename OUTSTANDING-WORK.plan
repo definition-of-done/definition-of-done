@@ -9,12 +9,13 @@ date: 2026-12-20
 
 # OUTSTANDING-WORK — progressive plan for all open items
 
-Snapshot 2026-12-20. Sources: GitHub open issues (#6, #7, #8, #11, #12, #19–#26, #29),
-plan trees (`DD-0003.plan`, `DD-0004.plan`, `DD-0005.plan`, `REQ-0001.plan`),
-`human_actions.md`, `docs/HLD-0002.md` §9. Re-verify state at execution — parallel
-sessions are active and commit mid-flight. Snapshot pruned 2026-12-24 (PR-5
-pass): per-item Outcome lines annotated below; the `## Work state` section
-remains the authoritative record.
+Snapshot 2026-12-20. Sources: GitHub issues (open as of 2026-12-26: #7, #11,
+#12, #25, #26, #31, #34, #37; #6/#8/#19–#24/#29–#30/#32–#33/#35–#36 closed),
+plan trees (`DD-0003.plan` … `DD-0007.plan`, `RFC-0001.plan`, `REQ-0001.plan`,
+`REQ-0002.plan`), `human_actions.md`, `docs/HLD-0002.md` §9. Re-verify state
+at execution — parallel sessions are active and commit mid-flight. Snapshot
+pruned 2026-12-24 + 2026-12-25/26 (PR-5 passes): per-item Outcome lines
+annotated below; the `## Work state` section remains the authoritative record.
 
 ## How to use this plan
 
@@ -70,16 +71,37 @@ Status note 2026-12-24 (Phase 0b flow-down): OW-17/18/20/21/23 executed
 `4d487fd`, prune pass in `4e945d1`); OW-19 (PR-3 persona gate) remains
 undispatched.
 
+Status note 2026-12-25 (overnight delta, verified against origin/main + issue
+states; extended 2026-12-26 after a server restart): DD-0004 CLOSED
+(`3bd75f1` signoff; #21/#22 closed); DD-0007 CLOSED (`86a859a` closeout;
+#35/#36 closed with audit comments — OW-13 done); DD-0003 slice j closed the
+workstream (`30080bd` hook, `70df78c` signoff, suite 529/0); the RFC
+trace-kind prerequisite for OW-25 landed (`d69b5de`, DD-0002j closed
+`a771bea`) — and `RFC-0001.plan` opened the same day (`fb33336`) with the
+owner's directive to research and write — OW-25 IN FLIGHT. #37's contract
+amendment landed (`b0b41fd`: HLD §5 row + DD-0003 §10 ruling, D1/D2/D3 scope
+rulings) and its artifact-conflict ruling executed as a migration (`1831f4b`:
+title/priority added to all three REQs); enum scoping still awaits the owner.
+First end-to-end `dod check all` run recorded in work state — it is runnable
+TODAY and its findings feed the OW-14 5th-conversation script (updated same
+day). OW-12 CLOSED (`3d4ec6d`; Stage-5 signoff `1c3345c`; #23/#24 closed) —
+**OW-15 (#25 review) unblocked**. DD-0004j dispatched (`116f39b` slice plan +
+`6bbc3dd` G20 §1 amendment — wire the `--fix` call site with rebind
+preservation). OW-19's ARCH v6 PERSONA amendment is drafted in the working
+tree (uncommitted, DRAFT — pending owner signoff; another session's WIP).
+
 Hard dependencies: OW-05 → OW-10 (slices g/h red tests pin the coined ids);
 OW-04 → OW-11 (slices e/f); OW-03 → OW-11 (slices g/h); OW-10+OW-11+OW-12 →
 OW-15 → OW-16; OW-14 → OW-16; OW-25 → OW-24 Stage 1 (RFC-0001 gates the
 REQ-0003 flow-down); OW-07/08/09 → OW-16 (closeout needs an honest backlog). OW-22 waits on the collateral machinery — DD-0005 parser/schema/loader
 landed (`29db44e`), schema frozen (`eaf00ed`); validate entries against the landed
 loader before committing. OW-17..21 and OW-23 are quick docs/convention work with
-no hard dependencies — parallelizable with everything. Status 2026-12-24:
-OW-03/04/05 ruled and OW-10/OW-11 closed — the OW-05→OW-10, OW-04→OW-11,
-OW-03→OW-11 and OW-10→OW-15 edges are satisfied; OW-12 (slice i in flight)
-and OW-13 (DD-0007 executing) remain; OW-25→OW-24 Stage 1 still blocked.
+no hard dependencies — parallelizable with everything. Status 2026-12-26:
+OW-03/04/05 ruled and OW-10/OW-11/OW-12/OW-13 closed — every edge into OW-15
+is satisfied; **OW-15 (#25 review) is unblocked and dispatchable now**.
+OW-25's trace-kind prerequisite landed (`d69b5de`) and `RFC-0001.plan` is
+open (`fb33336`, owner directive 2026-12-25) — OW-25→OW-24 Stage 1 is blocked
+only on the RFC-0001 paper, which is in flight (research/writing dispatch).
 
 ---
 
@@ -217,6 +239,19 @@ artifact before the ruling.
 
 Done: §5 row + DD extension recorded; canonical persona home ruled by human; the
 validation step tracked to implementation.
+
+Status (2026-12-25/26): IN FLIGHT — dispatched; the brief is drafted and
+awaits the owner's signoff. `docs/ARCHITECTURE.md` carries an uncommitted
+**v6 amendment DRAFT** (working tree, 2026-12-25): PERSONA becomes an
+artifact kind (`docs/PERSONA-0001.md`+ for Vera/Priya/Marcus/Sam, content
+sourced later from UC body lines + REQ-0001 §2); §4.1 gains the eleventh
+edge UC → PERSONA (`uc_references_persona`); `personas:` flips
+Optional → Required and becomes id-valued (`PERSONA-\d{4}`); the new HLD §5
+row `dod.uc.personas` rides TR001 (`dod.trace.dangling`) instance coverage —
+zero new check code, no OW-05 coined-name slot burned (binding count stays
+14 after #37). DRAFT is explicitly pending human signoff; the PERSONA files
+themselves are NOT part of the amendment. Until the owner rules, do not
+touch `docs/ARCHITECTURE.md` (another session's in-flight WIP).
 
 ### OW-20 — Flow down PR-4: saved plans + decomposition as a binding rule  [agent]
 
@@ -597,10 +632,21 @@ Action and Recommendation above stand unchanged; only the outcome is recorded.
 ### OW-25 — Write RFC-0001: work-state management research (REQ-0003)  [agent session + human review]
 
 **Owner:** agent session writes the paper; human product owner reviews and
-rules. **Depends on:** the RFC trace-kind question below — settle it (or take
-an owner waiver) before writing. **Blocks:** OW-24's flow-down chain (REQ-0003
+rules. **Depends on:** the RFC trace-kind question below — RESOLVED 2026-12-25
+(see the prerequisite note). **Blocks:** OW-24's flow-down chain (REQ-0003
 Stage 1). **Touches:** this plan's work state; then `docs/RFC-0001.md` (new
-file, only after the trace-kind question is settled).
+file).
+
+Status (2026-12-25/26): IN FLIGHT — `RFC-0001.plan` opened (`fb33336`,
+2026-12-25) carrying the owner directive verbatim: research multiple options
+INCLUDING options that amend the architecture (the REQs/HLDs stand — they
+were written without considering concurrency and the difficulty of detecting
+stalled or deadlocked agents), and "I want an agent to research the RFC and
+write it." The plan declares the substrate chain complete and gate-green —
+do not redo it. `docs/RFC-0001.md` does not exist yet; the research writing
+is the next dispatch (or is already running — re-check before spawning a
+second writer). Owner rules on the paper; only then does REQ-0003 Stage 1
+resume.
 
 Context: owner ruling 2026-12-22 defers ALL REQ-0003 Stage 1 design pending
 this research — verbatim: "defer this requirement. state management is
@@ -666,28 +712,22 @@ layers — deterministic `dod` state core plus a thin harness adapter. Record
 that §2 rules out all-CLI for the spawn verbs, and that pure A/B locks the
 product to one harness.
 
-Plumbing prerequisite — RECORD IT, DO NOT EXECUTE IT: RFC-0001 is ruled a
-child of a REQ, but `src/dod/trace.py` has no RFC kind. `EDGE_TYPES` contains
-no `(RFC, REQ)` pair, `_STRUCTURED_FIELDS` has no `"RFC"` entry, and
-`_PROSE_RE` matches only `REQ|UC|HLD|DD` — so an RFC artifact would be
-collected by `collection.py` (which walks `docs/**/*.md` recursively) but
-would carry ZERO trace edges and surface as an ORP001 orphan warning. Making
-RFC-0001 a genuine child of REQ-0003 requires an `EDGE_TYPES` +
-`_STRUCTURED_FIELDS` amendment plus an HLD/trace decision. That is code work
-in a module with ACTIVE parallel WIP (`tests/unit/test_checks.py` is modified
-right now) and it is design work the owner just paused — so it is a
-prerequisite to note and schedule, NOT to perform here. Do not create
-`docs/RFC-0001.md` until the trace-kind question is settled, or it will land
-as an orphan.
+Plumbing prerequisite — RESOLVED 2026-12-25, do not re-litigate: RFC-0001 is
+ruled a child of a REQ. The trace-kind amendment that was prerequisite work
+landed: `d69b5de` added the 13th edge type (`rfc_informs_req`), the RFC
+`_STRUCTURED_FIELDS` entry, prose exclusion, and tail ordering to
+`src/dod/trace.py` (DD-0002 §10 G12; reds `270400c`, closeout `a771bea`). An
+RFC artifact now carries a real `(RFC, REQ)` edge and will NOT land as an
+ORP001 orphan. The "RECORD IT, DO NOT EXECUTE IT" note that stood here
+(2026-12-22) is retired — the code work it deferred is done. `docs/RFC-0001.md`
+may now be created without polluting the orphan check.
 
-Recommendation: settle the RFC trace-kind question (or an explicit owner
-waiver to keep RFC-0001 out of the graph) BEFORE the paper is written, so the
-artifact does not pollute the orphan check. Then write the paper. Do not start
-Stage 1 design on REQ-0003 until RFC-0001 exists and the owner has ruled on
-it.
+Recommendation: the trace-kind prerequisite is settled (above) — write the
+paper. Do not start Stage 1 design on REQ-0003 until RFC-0001 exists and the
+owner has ruled on it.
 
 Done: RFC-0001 written and reviewed; owner rules on it; only then does
-REQ-0003 Stage 1 resume. Trace-kind question settled first.
+REQ-0003 Stage 1 resume. (Trace-kind prerequisite: settled 2026-12-25.)
 
 ---
 
@@ -710,6 +750,11 @@ Outcome (2026-12-24): executed — DD-0003 CLOSED. Slices g/h red tests landed
 pyproject carries `gherkin-official>=43` + `requires-python >=3.12` as ruled;
 #19/#20 closed (`8ea4ac8`); Stage-5 signoff recorded (`38eff71`). Done
 criteria met by the owning session; recorded in the work state 2026-12-24.
+Addendum (2026-12-25): the human-directed slice-j follow-up (the `apply_fixes`
+hook, DD-0003 §4 mirror pin) landed same-day — committed reds first, hook
+`30080bd`, outcomes + signoff `ee51f1b`/`70df78c`. DD-0003 workstream fully
+closed; the declared `--fix` CLI gap (DD-0004-side wiring) remains a recorded
+follow-up, not this OW's.
 
 ### OW-11 — DD-0004: slices b-report → c → d → e/f → g/h → i  [agent session]
 
@@ -737,29 +782,34 @@ suite 517 passed / 0 failed with ruff/mypy/check_specs green at closeout;
 work state. The "Next per plan" sequence above is retired — everything listed
 there landed.
 
-### OW-12 — DD-0005: slices b → i  [agent session — ACTIVE NOW]
+### OW-12 — DD-0005: slices b → i  [closed 2026-12-25]
 
-**Owner:** the DD-0005 session (currently mid-flight — re-check its work state first).
-**Closes:** #23 + #24.
+**Owner:** the DD-0005 session. **Closes:** #23 + #24 — both closed `3d4ec6d`.
 
-Context: contract amended to the value-signal schema (`eaf00ed`; G1–G10 rulings; human
-directed the build forward 2026-12-19). Red parser tests landed (`5701f93`, 29 tests).
-Slice plans `DD-0005a–i.plan` written (`5667793`). The "remaining: b → c → d → e/f →
-g/h → i" sequence is retired 2026-12-24 — slices a–h ALL landed (parser `1fd9d7b`,
-schema tests `e45f82a` + impl `4c6ef13`/`7297822`, loader reds `0e03ad7`, loader
-`29db44e`; collateral surface 96 passed; unpinned wordings human-approved).
-Slice i (closeout) was gated on the full suite going green while DD-0004's reds
-were in flight; that gate cleared 2026-12-24 (DD-0004 closed at 517/0,
-`e6a99f4`) and the owning session is mid-closeout now — uncommitted
-`docs/DD-0005.md` amendment in the working tree, #23/#24 still open, no
-closeout commit yet. Slice i still owes: the stale #23/#24 issue-body fixes (old
-"agent roles" scope, `tests/test_roles.py` path — correction notice already
-posted in issue comments), flipping #23/#24, and the `REQ-0001.plan` update
-(Blocked → Completed). `dod init` templates (`src/dod/templates/`) are
-DD-0004's, already committed — not this DD's. **Do not treat OW-12 as closed
-until the closeout commit lands.**
+Context (historical): contract amended to the value-signal schema (`eaf00ed`;
+G1–G10 rulings; human directed the build forward 2026-12-19). Red parser
+tests landed (`5701f93`, 29 tests). Slice plans `DD-0005a–i.plan` written
+(`5667793`). Slices a–h landed 2026-12-19→24 (parser `1fd9d7b`, schema
+`4c6ef13`/`7297822`, loader `29db44e`; collateral surface 96 passed;
+unpinned wordings human-approved). Slice i (closeout) was gated on the full
+suite going green; the gate cleared 2026-12-25 once DD-0003's slice-j reds
+landed and signed off. The 2026-12-24 crash + 2026-12-25 resume, the
+closeout contents, and the attribution ruling are in the Outcome below and
+`DD-0005.plan`/`human_actions.md` §11.
 
 Done: #23/#24 closed; collateral parser + schema + loader green; issue bodies corrected.
+
+Outcome (2026-12-25): CLOSED. Timeline: slice-i closeout was interrupted
+2026-12-24 by a subagent crash after the step-2 tree writes; resumed
+2026-12-25 (doc-side records corrected to truth, hand-offs logged in
+`human_actions.md` §11). The suite-green gate for the closeout commit
+CLEARED 2026-12-25 — DD-0003 slice j (the last red-suite owner) landed
+(`30080bd`) and signed off (`70df78c`), closing the DD-0003 workstream.
+Closeout landed `3d4ec6d`: outcomes recorded across `DD-0005*.plan` +
+`docs/DD-0005.md`, `REQ-0001.plan` updated, #23/#24 CLOSED, hand-offs
+recorded (`human_actions.md` §11). Attribution ruling applied: DD-0005's
+commits ride `(REQ-0001)`; recorded in `REQ-0002.plan` 2026-12-25 (the
+closeout's cross-whitelist hand-off).
 
 ### OW-13 — Draft DD-0006 + DD-0007 and file REQ-0002's stage issues  [agent session]
 
@@ -787,17 +837,17 @@ signoff); file the REQ-0002 issue chain mirroring REQ-0001's structure (#23/#24 
 
 Done: both DDs approved; REQ-0002 issue chain exists; this plan's snapshot updated.
 
-Outcome (2026-12-24): progress — NOT closed. DD-0006 drafted (`9935f7d`,
-2026-12-20) and APPROVED as written 2026-12-21 (#30); implemented (slices b–i
-`d9c85d7`→`6b702f5` + closeout; #32/#33 closed). DD-0007 written 2026-12-22
-and APPROVED (#30 batch — all 8 reviewer flags as proposed); executing (slices
-b–f landed `ff6f30b`…`fdbd0a7`; CLI slices g/h were hard-gated on DD-0004-i —
-now unblocked by its closeout `e6a99f4`). REQ-0002 issue chain so far: #30
-(Stage-4 signoff, closed), #32/#33 (DD-0006 pair, closed), #35/#36 (DD-0007
-pair, open). Still owed for full Done: the REQ-0002 Stage-7 review + Stage-8
-closeout issues are not yet filed. The "Neither exists (`docs/` holds
-DD-0001–0005)" claim above is retired — `docs/` now holds DD-0006.md +
-DD-0007.md and the root holds the DD-0006/DD-0007 plan trees.
+Outcome (2026-12-25): CLOSED. DD-0006 drafted (`9935f7d`, 2026-12-20) and
+APPROVED as written 2026-12-21 (#30); implemented (slices b–i
+`d9c85d7`→`6b702f5` + closeout; #32/#33 closed). DD-0007 written 2026-12-22,
+APPROVED (#30 batch — all 8 reviewer flags as proposed), executed slices a–i
+(CLI dispatch `2926657` after the G19 extension gate cleared; suite 522/0 at
+slice h) and CLOSED at closeout `86a859a` — #35/#36 closed with audit
+comments, `DD-0007.plan` tree DONE (slice i recorded 2026-12-25; the DD-0007
+commits published with the parallel session's push per the interleaved
+policy). REQ-0002 issue chain: #30/#32/#33/#35/#36 all closed. Still owed for
+full Done: the REQ-0002 Stage-7 review + Stage-8 closeout issues are not yet
+filed (unchanged — this OW's scope is the DD pair, not REQ-0002's chain).
 
 ### OW-22 — Capture PR-1..PR-6 + REQ-0003 in marketing collateral (REQ-0002)  [agent]
 
@@ -811,8 +861,9 @@ they concern; FR-2 requires evidence citations. HLD-0002 §2 pins the storage:
 `docs/collateral/<feature-slug>.md`, one file per feature, entries separated by
 `+++` with per-entry front-matter (`tags:` carries ≥1 `REQ-\d{4}`; `kind` from the
 frozen enum; `evidence:` path) — READ `docs/HLD-0002.md` + `docs/DD-0005.md` before
-drafting; invent no path or field. DD-0005 slices b–h landed (slice i gated on the
-suite going green); `docs/collateral/` does not exist yet. The six process
+drafting; invent no path or field. DD-0005 slices b–i ALL landed and the
+workstream is closed (`3d4ec6d`; Stage-5 signoff `1c3345c`) — this OW's
+dependency is satisfied; `docs/collateral/` does not exist yet. The six process
 requirements are product value signals — artifact-chain discipline is the
 differentiator in REQ-0001 §3. REQ-0003's FRs (resume + parallel background
 orchestration) are additional collateral targets; evidence for the REQ-0003
@@ -853,10 +904,12 @@ problem 3/4; unfixable-app 3/4; differentiation 1/4; **credibility 0/4 — the
 one gap, and three surveys independently ask to see a worked example, not hear
 a pitch** (dogfooding this repo is the cheapest close). AF surfaced a new
 second-group pain (exec vibe-codes → IT integrates) for the remaining scripts.
-5th-conversation script + audit dossier prepared 2026-12-24:
-`market-surveys/5th conversation script.md` (evidence paths verified in-tree;
-check_specs GATE PASS today; honest gaps stated — `dod check` not yet
-end-to-end runnable pending OW-11/OW-13).
+5th-conversation script + audit dossier prepared 2026-12-24 and UPDATED
+2026-12-25/26: `market-surveys/5th conversation script.md` (evidence paths
+verified in-tree; check_specs GATE PASS; OW-11/OW-13 have since closed, so
+`dod check all` IS end-to-end runnable — the script's honest-gaps section now
+walks the auditor through the gate's real FAILs on this repo, which is the
+strongest credibility material available when presented honestly).
 
 Action per conversation: run it, summarize findings as a note in #7. **If a finding
 contradicts REQ-0001, open a new issue — do not edit the approved REQ** (#7's rule).
@@ -1204,17 +1257,86 @@ OW-13's REQ-0002 chain becomes the next campaign.
   `dod.req.status` enum was REQ-scoped). Decision brief issued (migrate
   artifacts vs reinterpret; enum scoping); red-test fixtures await the
   ruling. `dod.req.status` deferred-table row retired as subsumed (D3).
+- 2026-12-25 (overnight delta verified + first end-to-end `dod check all`
+  run; recording dispatch interrupted by a server restart, committed
+  2026-12-26): tracker pass after a day of parallel landings. Verified
+  against origin/main + live issue states: DD-0004 CLOSED (`3bd75f1`;
+  #21/#22 closed); DD-0007 CLOSED (`86a859a`; #35/#36 closed with audit
+  comments); DD-0003 slice j closed (`30080bd` hook → `ee51f1b` outcomes →
+  `70df78c` signoff — workstream done, suite 529/0); DD-0005 closed
+  (`3d4ec6d` closeout; Stage-5 signoff `1c3345c`; #23/#24 closed — OW-12
+  done, and its cross-whitelist attribution-ruling hand-off recorded in
+  `REQ-0002.plan` this pass); RFC trace-kind landed (`d69b5de`; DD-0002j
+  closed `a771bea`) and `RFC-0001.plan` opened (`fb33336`) with the owner's
+  2026-12-25 directive — OW-25 in flight; #37 contract signed off (`b0b41fd`)
+  and artifact-conflict ruling executed as migration (`1831f4b`); DD-0004j
+  dispatched (`116f39b` + `6bbc3dd` G20 amendment). OW-19's ARCH v6 PERSONA
+  amendment is drafted in the working tree — uncommitted DRAFT, another
+  session's WIP, pending owner signoff; not touched here.
+  **First end-to-end `dod check all` run** (`.venv/bin/dod check all`, exit 1):
+  18 checks, 18,369 findings, 4 FAIL classes + a large WARN surface (mostly
+  `dod.code.trace-public` on test files — volume observation for the owner,
+  not acted on). The FAILs, characterized honestly:
+  (1) REQ-0003 — `dod.uc.coverage` + `dod.design.hld-per-req`: EXPECTED BY
+  DESIGN. Stage 1 is deferred pending RFC-0001; the gate correctly refuses an
+  un-flowed-down REQ (PR-1's visibility obligation made machine-visible). Not
+  a defect — demo material.
+  (2) `docs/ARCHITECTURE.md` — `dod.id.integrity`: a genuine collision between
+  two owner-approved decisions — the 2026-12-23 naming ruling (file
+  ARCH-0001.md → ARCHITECTURE.md, artifact id ARCH-0001 unchanged) and ID001's
+  stem==id rule (OW-05, 2026-12-21). Every `dod check` on this repo now FAILs
+  on it until the owner rules a resolution (exempt the file / rename / amend
+  the rule). Flagged to the owner in session; NOT fixed here — gate rules and
+  the naming ruling are both above this session's scope (AGENTS §6).
+  (3) `docs/index.md` — `dod.fm.load` (×4): discovery over-captures a
+  non-artifact index document (no front-matter `id`). Genuine finding — the
+  loader treats every `docs/**/*.md` as an artifact.
+  (4) `docs/UC-0001.md:25` — `dod.trace.dangling` citing REQ-0101: the
+  citation is a narrative example inside a scenario body ("the Product
+  Analyst drafts REQ-0101"), not a traceability edge. Genuine finding — the
+  check cannot tell narrative from trace citations.
+  Findings (2)–(4) are candidates for one filed issue or routing into #37's
+  scoping — owner's call; nothing filed unilaterally. **OW-14 impact:** the
+  5th-conversation script's "honest gaps" said `dod check` is not end-to-end
+  runnable — stale as of today; script updated same day (evidence table now
+  carries the runnable product gate; the FAILs above become the live-audit
+  centerpiece IF presented honestly: a gate that finds real problems in its
+  own repo, including one born from its own governance decisions, is the
+  strongest credibility evidence available — overclaiming it is the fastest
+  way to lose the skeptical engineer). Tracker edits this session: OW-10
+  addendum, OW-12 outcome + body prune (closed), OW-13 outcome (closed),
+  OW-19 status (in flight — ARCH v6 DRAFT), OW-25 prerequisite resolved +
+  plan-opened status, status note 2026-12-25, hard-deps (OW-15 unblocked),
+  Next move rewrite, header sources refresh (PR-5); plus the
+  `REQ-0002.plan` attribution-ruling entry + decomposition-table refresh
+  (DD-0005 closed row, push notes retired). `check_specs.py` re-run before
+  the commit (docs-only change).
 
 ## Next move
 
-1. #37 (`dod.artifact.fields`) — contract signed off (`b0b41fd`); red
-   tests pending the artifact-conflict ruling (REQ `title`/`priority`
-   migration vs reinterpretation; enum scoping). On ruling: red fixtures
-   (registry smoke 18→19, contract-driven) → checks.py implementation +
-   `register_all` → green gates. Plan files no longer blocked; the
-   `src/dod/fixes.py` apply-fixes campaign (slice j) is in flight —
-   re-verify `checks.py`/`test_checks.py` cleanliness at execution.
-2. OW-16 closeout — brief presented and ruled 2026-12-24. Remaining
-   critical path: OW-12 slice i (in flight) → OW-15 review (#25) → OW-14's
-   5th conversation [human] → OW-16 execution (checklist in the brief's
-   section C; B3–B5 ride the closeout commit).
+1. #37 (`dod.artifact.fields`) — contract signed off (`b0b41fd`); the
+   artifact-conflict ruling executed as a MIGRATION (`1831f4b` — title +
+   priority added to REQ-0001/0002/0003 per §2.2); enum scoping still awaits
+   the owner's ruling (the #37 session's brief carries it). On ruling: red
+   fixtures (registry smoke 18→19, contract-driven) → checks implementation +
+   `register_all` → green gates. The apply-fixes hook landed (`30080bd`,
+   suite 529/0) — re-verify gate-module cleanliness at execution regardless.
+2. Owner decision queue (flagged 2026-12-25/26, work state above): (a) the
+   ID001-vs-ARCHITECTURE.md collision — exempt / rename / amend-the-rule;
+   (b) the index.md fm.load over-capture + the REQ-0101 narrative-citation
+   finding — one issue, or fold into #37's scoping; (c) the 18k-WARN volume
+   observation (mostly `dod.code.trace-public` on tests) — triage policy or
+   ignore; (d) the ARCH v6 PERSONA amendment (OW-19) — signoff or amendments,
+   it is DRAFT in the working tree awaiting the owner. Nothing here blocks
+   other work; (a) makes every `dod check` run red until ruled.
+3. OW-25 — `RFC-0001.plan` opened (`fb33336`) with the owner's directive
+   (research multiple options incl. architecture amendments; an agent writes
+   the paper). The research/writing dispatch is the next move there — re-check
+   whether a writer is already running before spawning one. Gates REQ-0003
+   Stage 1.
+4. OW-16 closeout — brief presented and ruled 2026-12-24. Remaining
+   critical path: **OW-15 review (#25) — unblocked, dispatchable now** (OW-10/
+   11/12 all closed) → OW-14's 5th conversation [human — script at
+   `market-surveys/5th conversation script.md`, updated 2026-12-25 for the
+   runnable gate] → OW-16 execution (checklist in the brief's section C;
+   B3–B5 ride the closeout commit).

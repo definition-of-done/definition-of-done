@@ -78,9 +78,9 @@ Decisions (settled — do not relitigate)
 
 | DD | Covers (HLD-0002) | Code surface | Doc | Plan tree | Issues | State |
 |---|---|---|---|---|---|---|
-| DD-0005 | §2 entry format + schema | `collateral.py`, `collateral_schema.py` | `docs/DD-0005.md` (amended, human-reviewed 2026-12-20) | `DD-0005.plan` + a–i | #23/#24 | in flight (parallel; a–f committed, g–i pending) |
-| DD-0006 | §3 edges + §4 checks (+ §8 errors) | `collateral_checks.py` (G1 ruled) | `docs/DD-0006.md` APPROVED 2026-12-21 (#30) | `DD-0006.plan` index + b (materialized 2026-12-22; slice files as needed) | #32/#33 (G9 amended 2026-12-21) | DONE 2026-12-22 — slices b–i (`d9c85d7`→`6b702f5` + closeout); push held (interleaved parallel commits below ours) |
-| DD-0007 | §5 pack format + `dod pack` | `pack.py` (G2 ruled) + `cli.py` (only after DD-0004-i, G5 ruled) | `docs/DD-0007.md` APPROVED 2026-12-22 (#30) — all 8 flags as proposed | `DD-0007.plan` index (materialized 2026-12-22; slice files as needed) | #35/#36 (created at signoff 2026-12-22; G9's #34/#35 stale — #34 taken by OW-07 `c2baad3`) | DONE 2026-12-25 — slices a–i (`e4bca61`→closeout); #35/#36 closed with audit comments; push held (interleaved parallel commits below ours) |
+| DD-0005 | §2 entry format + schema | `collateral.py`, `collateral_schema.py` | `docs/DD-0005.md` (amended, human-reviewed 2026-12-20) | `DD-0005.plan` + a–i | #23/#24 | CLOSED 2026-12-25 — slices a–i landed; closeout `3d4ec6d` + Stage-5 signoff `1c3345c`; #23/#24 closed. Commits ride `(REQ-0001)` per the attribution ruling below — the HLD-0002 §2 entry half is a recorded cross-chain exception |
+| DD-0006 | §3 edges + §4 checks (+ §8 errors) | `collateral_checks.py` (G1 ruled) | `docs/DD-0006.md` APPROVED 2026-12-21 (#30) | `DD-0006.plan` index + b (materialized 2026-12-22; slice files as needed) | #32/#33 (G9 amended 2026-12-21) | DONE 2026-12-22 — slices b–i (`d9c85d7`→`6b702f5` + closeout); pushed (on origin/main); commits ride `(REQ-0002)` |
+| DD-0007 | §5 pack format + `dod pack` | `pack.py` (G2 ruled) + `cli.py` (only after DD-0004-i, G5 ruled) | `docs/DD-0007.md` APPROVED 2026-12-22 (#30) — all 8 flags as proposed | `DD-0007.plan` index (materialized 2026-12-22; slice files as needed) | #35/#36 (created at signoff 2026-12-22; G9's #34/#35 stale — #34 taken by OW-07 `c2baad3`) | DONE 2026-12-25 — slices a–i (`e4bca61`→closeout `86a859a`); #35/#36 closed with audit comments; pushed (on origin/main); commits ride `(REQ-0002)` |
 
 ## Contract gaps (ALL ruled 2026-12-20 — see Rulings; docs + slice trees may proceed)
 
@@ -126,6 +126,14 @@ to ensure uniqueness"); recorded at #31 and in the comment on #30. The
 slice-i rows and Next Move below are amended in the same change; the
 recommendation column of the gap table keeps the original 2026-12-20 text
 as history.
+
+Attribution ruling (human; asked 2026-12-23 in a comment on #23, owner
+ratified option a 2026-12-24; recorded here 2026-12-25 as the DD-0005
+closeout hand-off — `human_actions.md` §11): commit traces attribute by
+scope dominance — **DD-0005 rides `(REQ-0001)`** (roles-dominant scope; its
+HLD-0002 §2 entry-format half is a recorded cross-chain exception, not a
+re-trace); **DD-0006/DD-0007 ride `(REQ-0002)`**. Full record on #31. The
+Decomposition-status table above reflects it per row.
 
 ## Slice taxonomy sketches (materialize as `DD-0006a–i.plan` / `DD-0007a–i.plan` AFTER doc signoff)
 
