@@ -445,6 +445,13 @@ Observations recorded with the 2026-12-22 ruling (not decision items):
   executing; slice j planned -> executing). RFC code landed (`d69b5de`,
   parallel session, REQ-0003) — the §10 note's "uncommitted WIP at note
   time" is now historical; the trail is complete.
+- 2026-12-25 (j1 reds landed — orchestrator takeover): the j1 dispatch
+  was orphaned by a server restart; the orchestrator implemented the red
+  suite directly per the dispatch rule and recorded the takeover in
+  DD-0003j.plan's execution log. `src/dod/fixes.py` (stub) +
+  `tests/unit/test_fixes.py` (7 reds, all NotImplementedError at the
+  call site); gates green (ruff/mypy/collect/specs; full suite 522
+  passed + 7 new reds, zero regressions). j2 (hook body) is next.
 - 2026-12-22 (OW-06 executed — ruling recorded): human owner approved the
   11-row disposition brief as proposed (ruling 2026-12-22, in session):
   5 scheduled as DD-0003 extensions (batch 1 post-v0: `dod.spec.tags` +

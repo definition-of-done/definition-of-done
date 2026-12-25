@@ -132,4 +132,21 @@ committed reds first.
 - `.venv/bin/python scripts/check_specs.py` — GATE PASS.
 
 ## Execution log
-(empty — lands with j1)
+- 2026-12-24/25 (j1 — orchestrator takeover): the j1 dispatch was
+  orphaned by a server restart before writing anything (both paths
+  verified absent at takeover, 2026-12-25). Per the dispatch rule
+  (failure/orphaning → orchestrator implements directly), the
+  orchestrator wrote the stub + red suite inline. Delivered:
+  `src/dod/fixes.py` (stub; verbatim mirror pin; Trace markers) and
+  `tests/unit/test_fixes.py` (7 reds: IX003 rewrite, IX002 create, FM002
+  synthesize, idempotence, non-fixable no-op, workspace-error→finding,
+  §4 exhaustiveness). File-local fixtures, no conftest (STD-0001 §7);
+  red-6 uses build=False because the artifact walk catches only
+  InvalidArtifact — a directory-as-index would crash the build with
+  ArtifactNotFound before the hook runs. Gates: 7/7 reds fail with
+  NotImplementedError at the call site (fixes.py:38); collect-only
+  529 tests, exit 0; ruff clean (src+tests); mypy strict clean (20
+  files); check_specs GATE PASS; full suite 522 passed + the 7 new
+  reds — zero regressions (the suite's former test_cli/test_pack reds
+  are gone: DD-0004/DD-0007 closed, their lane, noted only).
+  Commit: `test: red suite for the apply_fixes hook (REQ-0001)`.
