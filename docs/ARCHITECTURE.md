@@ -115,7 +115,7 @@ only, no database or graph store. Forward edges prove coverage; reverse checks d
 | DD → test | test cites DD component | test with no DD component fails Stage 5 |
 | REQ → collateral | collateral tag `req:` | zero-collateral feature flagged at integration (REQ-0002) |
 | UC → docs | changelog/README cite UC IDs | shipped UC with no doc mention fails Stage 8 |
-| UC → PERSONA *(v6 amendment, 2026-12-25, DRAFT)* | UC front-matter `personas:` (list of `PERSONA-\d{4}` ids) | an unresolved `personas:` item is a dangling edge — TR001 (`dod.trace.dangling`) FAIL, instance coverage `dod.uc.personas`; a PERSONA no UC references is orphan-flagged |
+| UC → PERSONA *(v6 amendment, ruling 2026-12-25; signed off 2026-12-26)* | UC front-matter `personas:` (list of `PERSONA-\d{4}` ids) | an unresolved `personas:` item is a dangling edge — TR001 (`dod.trace.dangling`) FAIL, instance coverage `dod.uc.personas`; a PERSONA no UC references is orphan-flagged |
 
 ## 5. Gate model (L1)
 
@@ -304,9 +304,10 @@ implementation baseline for Stage 5; changes to their interfaces require amendin
   `"RFC": {"req": "rfc_informs_req"}`. Steps 2–5 are scheduled, NOT done by this
   commit.
 
-## 15. v6 amendment — PERSONA artifact kind (2026-12-25, DRAFT)
+## 15. v6 amendment — PERSONA artifact kind (ruling 2026-12-25; signed off 2026-12-26)
 
-- **Decision (DRAFT — pending human signoff):** personas get a canonical
+- **Decision (signed off — human signoff 2026-12-26, product owner, in
+  session):** personas get a canonical
   home: a new artifact kind **PERSONA** with serial ids
   (`docs/PERSONA-0001.md` onward), holding the definitions of Vera
   (vibe coder), Priya (engineer), Marcus (marketer/solo founder), and Sam
@@ -339,19 +340,21 @@ implementation baseline for Stage 5; changes to their interfaces require amendin
   closed-slug vocabulary — rejected: the home ruling chose dedicated
   artifacts; (iii) slug→artifact indirection — rejected: zero precedent
   (every resolving front-matter field targets artifact ids).
-- **Signoff:** pending — human product owner. Source of every ruling
+- **Signoff:** signed off 2026-12-26 — human product owner, in session
+  (OW-19). Source of every ruling
   encoded here: human ruling 2026-12-25, product owner, in session
   (OW-19). This amends §4.1, which §12 marks approval-locked: the human
   director owns intent (AGENTS.md §6), and the Stage-1 gate rule is
-  satisfied because the amendment is recorded here; signoff is pending,
-  so this section is DRAFT, not operative.
+  satisfied because the amendment is recorded here; signoff is complete
+  (human signoff 2026-12-26, product owner, in session, OW-19), so this
+  section is operative.
 - **Chain (Golden Rule — artifacts first):** (1) this amendment; (2)
   `docs/HLD-0001.md` §2.2 (UC row: `personas` Required + id-valued;
-  PROPOSED `PERSONA-xxxx.md` row), §3.1 (edge row 13), §5
+  `PERSONA-xxxx.md` row), §3.1 (edge row 13), §5
   (`dod.uc.personas` row); (3) `docs/DD-0002.md` §1 (edge table) + §10;
   (4) `docs/DD-0003.md` §10 (TR001 instance coverage + revision entry);
   (5) the PERSONA artifact files — a later slice; (6) the six approved
   UC migrations to id-valued `personas:` — a later slice; (7) red
   tests, then the code slice: `EDGE_TYPES` + `_STRUCTURED_FIELDS`
   (DD-0002), ORP001 kind tuple + roll-up kind order (DD-0003). Steps
-  5–7 are scheduled, NOT done by this draft.
+  5–7 are scheduled, NOT done by this amendment.
