@@ -2,7 +2,7 @@
 id: DD-0007
 kind: dd
 title: "DD-0007 — Pack format parsing and the dod pack audit (index plan)"
-status: executing
+status: done
 ---
 
 # DD-0007 — Pack format parsing and the `dod pack` audit: plan index
@@ -115,7 +115,7 @@ replaces the `cmd_pack` stub + amends
 | f | — | Implement audit | e | `feat:` — DONE `fdbd0a7` |
 | g | — | Failing tests — CLI: `dod pack <file>` exit codes + §9.3 messages; amends `test_pack_refuses_until_dd0007_lands` test-first. **HARD-gated on DD-0004 slice i (G5) — do not start before their closeout** | — | `test:` — DONE `f57ed2c` (gate landed 2026-12-24; 6 reds, refusal test amended away per DD §5) |
 | h | — | Implement CLI wiring: replace the `cmd_pack` stub, dispatch to `audit_pack` per DD-0004 §1 | g | `feat:` — DONE `2926657` (all 6 g-reds green; suite 522/0) |
-| i | — | Closeout: flip statuses, close #35/#36 with audit comments, update plans, push when safe | — | `docs:` |
+| i | — | Closeout: flip statuses, close #35/#36 with audit comments, update plans, push when safe | — | `docs:` — DONE (this commit); push HELD (interleaved parallel commits below ours — their next push publishes ours) |
 
 ## Rulings carried into this tree
 
@@ -280,6 +280,19 @@ replaces the `cmd_pack` stub + amends
   uncommitted in-flight edits — collateral.py docstring, gates/checks.py,
   trace.py, DD-0005 docs — broke nothing); mypy clean repo-wide (19
   files); ruff clean; check_specs PASS.
+- 2026-12-25: **slice i (closeout)** — index status flipped to `done`;
+  #35/#36 closed with audit comments (impl audit on #35, red-suite audit
+  on #36, DD-0006 closeout format); `REQ-0002.plan` DD-0007 row → DONE.
+  Tree complete: a–i (`e4bca61` draft → `cc4a792` approval record →
+  `ff6f30b` skeletons → `63843d3` parse reds → `9934b11` parsing →
+  `33da67a` audit reds → `fdbd0a7` audit → `f57ed2c` CLI reds →
+  `2926657` dispatch → this commit). Final gates re-checked at closeout
+  AFTER the parallel session's `d69b5de` (13th edge type) + `f016ece`:
+  full suite 522 passed / 0 failed, test_pack 50/50, test_cli 48/48,
+  ruff/mypy/check_specs clean. **Push HELD** (DD-0006 precedent): the
+  unpushed range interleaves parallel-session commits (`d69b5de`,
+  `f016ece`) BELOW ours — pushing would publish theirs (prohibited);
+  their next push publishes ours.
 
 ## Next move
 
@@ -302,7 +315,11 @@ replaces the `cmd_pack` stub + amends
 7. ~~Slices g–h: CLI~~ — gate landed 2026-12-24 (#21/#22 CLOSED,
    `8cba8ae` honest refusal, all pushed); g DONE `f57ed2c`; h DONE
    `2926657` (see Work state; all 6 reds green, suite 522/0).
-8. Slice i: closeout — flip statuses, close #35/#36 with audit
-   comments, update `REQ-0002.plan`, push when safe (interleaved
-   parallel-commit policy unchanged: never push while their commits sit
-   below ours).
+8. ~~Slice i: closeout~~ DONE 2026-12-25 — statuses flipped, #35/#36
+   closed with audit comments, `REQ-0002.plan` updated, closeout
+   `docs:` committed. Push HELD per the interleaved policy: their
+   `d69b5de`/`f016ece` sit below ours — when the parallel session next
+   pushes, our DD-0007 commits (`2926657`, `9211676`, closeout) publish
+   with theirs. **DD-0007 tree is DONE.** Remaining REQ-0002 scope:
+   nothing this tree owns — DD-0005's g–i closeout is the parallel
+   session's tree (their row in `REQ-0002.plan` stays theirs to flip).

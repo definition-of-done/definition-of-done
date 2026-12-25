@@ -80,7 +80,7 @@ Decisions (settled — do not relitigate)
 |---|---|---|---|---|---|---|
 | DD-0005 | §2 entry format + schema | `collateral.py`, `collateral_schema.py` | `docs/DD-0005.md` (amended, human-reviewed 2026-12-20) | `DD-0005.plan` + a–i | #23/#24 | in flight (parallel; a–f committed, g–i pending) |
 | DD-0006 | §3 edges + §4 checks (+ §8 errors) | `collateral_checks.py` (G1 ruled) | `docs/DD-0006.md` APPROVED 2026-12-21 (#30) | `DD-0006.plan` index + b (materialized 2026-12-22; slice files as needed) | #32/#33 (G9 amended 2026-12-21) | DONE 2026-12-22 — slices b–i (`d9c85d7`→`6b702f5` + closeout); push held (interleaved parallel commits below ours) |
-| DD-0007 | §5 pack format + `dod pack` | `pack.py` (G2 ruled) + `cli.py` (only after DD-0004-i, G5 ruled) | `docs/DD-0007.md` APPROVED 2026-12-22 (#30) — all 8 flags as proposed | `DD-0007.plan` index (materialized 2026-12-22; slice files as needed) | #35/#36 (created at signoff 2026-12-22; G9's #34/#35 stale — #34 taken by OW-07 `c2baad3`) | executing — next: slice b (skeletons); CLI slice h hard-gated on DD-0004-i (G5) |
+| DD-0007 | §5 pack format + `dod pack` | `pack.py` (G2 ruled) + `cli.py` (only after DD-0004-i, G5 ruled) | `docs/DD-0007.md` APPROVED 2026-12-22 (#30) — all 8 flags as proposed | `DD-0007.plan` index (materialized 2026-12-22; slice files as needed) | #35/#36 (created at signoff 2026-12-22; G9's #34/#35 stale — #34 taken by OW-07 `c2baad3`) | DONE 2026-12-25 — slices a–i (`e4bca61`→closeout); #35/#36 closed with audit comments; push held (interleaved parallel commits below ours) |
 
 ## Contract gaps (ALL ruled 2026-12-20 — see Rulings; docs + slice trees may proceed)
 
@@ -235,6 +235,21 @@ Completed
   batch halves approved). Pair created at signoff: **#35 (impl) / #36
   (tests)** — next-free numbers, no race. `DD-0007.plan` index
   materialized; approval recorded in DD-0007 §6/§7 + frontmatter.
+- DD-0007 executed to completion 2026-12-25 (slices a–i; `e4bca61` →
+  `ff6f30b` → `63843d3` → `9934b11` → `33da67a` → `fdbd0a7` →
+  `f57ed2c` → `2926657` + closeout `docs:`): `pack.py` complete — pack
+  parse (claim bullets, receipt zone per flag 1, citation grammar §2.2)
+  + `audit_pack(ws, path) -> int` (HLD-0002 §5 verdict table verbatim;
+  DD §4 message texts byte-verified; staleness resolves the ENTRY's
+  evidence through DD-0006's imported `resolve_evidence` — G6, single
+  implementation); `cmd_pack` dispatches per DD-0004 §1 (WS001 → stderr
+  + exit 2; path AS GIVEN, flag 6; the G4 honest-refusal stub dies with
+  its premise, its test amended away per DD §5). 50/50 test_pack +
+  48/48 test_cli green; FULL SUITE 522/0 at closeout (re-checked after
+  the parallel session's `d69b5de`/`f016ece`); ruff/mypy/check_specs
+  clean. #35/#36 closed with audit comments. Push held: parallel-session
+  commits (`d69b5de`/`f016ece`) below ours — pushing would publish
+  theirs (prohibited); their next push publishes ours.
 
 Active (parallel sessions — NOT this plan's to execute)
 - DD-0005 slices g–i (#23/#24); working tree held `tests/unit/test_collateral_schema.py`.
@@ -244,9 +259,8 @@ Active (parallel sessions — NOT this plan's to execute)
   local commit `71e013f` unpushed at plan time.
 
 Blocked
-- (none for DD-0007 library slices — approved 2026-12-22, execution
-  unblocked. Slice h (CLI) remains hard-gated on DD-0004 slice i per
-  G5 — check `DD-0004.plan` status before starting it.)
+- (none — DD-0007 executed to completion 2026-12-25; slice h's G5 gate
+  (DD-0004 slice i) had landed 2026-12-24 before g/h started.)
 
 Next Move
 1. ~~Human rules on G1–G5, G8, G9~~ DONE 2026-12-20 — all as recommended;
@@ -263,12 +277,13 @@ Next Move
    as written 2026-12-22 (all 8 flags as proposed; #30 closed).
 5. ~~Materialize the `DD-0007a–i.plan` tree~~ DONE 2026-12-22 — `DD-0007.plan`
    index written (slice files as needed, DD-0005/DD-0006 precedent).
-   EXECUTE per the tree: slice b (skeletons) next; library slices
-   unblocked; CLI slice g/h HARD-gated on DD-0004 slice i, honoring
-   DD-0004 §1/§8's `audit_pack(ws, path) -> int` (G5) — slice h
-   replaces the `cli.py` stub + amends the interim refusal test
-   test-first. Re-check the four gates + baseline at every slice start
-   (parallel sessions active).
+   ~~EXECUTE per the tree~~ DONE 2026-12-25 — slices a–i complete
+   (`e4bca61`→closeout; DD-0007.plan Work state carries the record);
+   #35/#36 closed with audit comments; push HELD (interleaved
+   parallel commits below ours — their next push publishes ours).
+   REQ-0002's own decomposition scope is now COMPLETE; DD-0005's
+   g–i closeout remains the parallel session's tree (their table row
+   is theirs to flip).
 5. Never stage parallel-session files; re-check `git status` +
    `git log origin/main..HEAD` before every commit/push.
 
