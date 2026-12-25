@@ -157,7 +157,7 @@ graph-wide dangling-edge check, mapping-table note).
 | HLD §5 row | Stage | Sev | Disposition |
 |---|---|---|---|
 | `dod.req.structure` | 0 | F | Deferred past v0 — human ruling 2026-12-22 (OW-06): fuzzy prose-section detection; stage-0 gate is human signoff. Future home if adopted: a DD-0003 extension. |
-| `dod.req.status` | 0 | W | Deferred past v0 — human ruling 2026-12-22 (OW-06): §2.2 field rules beyond `id` (load-time AR002) are unowned today; stage-0 is a human gate. Future home: a DD-0003 extension. |
+| `dod.req.status` | 0 | W | Closed — subsumed by `dod.artifact.fields` (#37, built now) — owner ruling 2026-12-25 (D3): presence + status enum (draft/approved/deprecated) covered by the #37 check; DD-0003 §10 2026-12-25 entry records the supersession. OW-06 deferral (2026-12-22) partially reversed, owner-confirmed. |
 | `dod.spec.tags` | 3 | F | Scheduled — DD-0003 extension, batch 1 (post-v0) — human ruling 2026-12-22 (OW-06). Prereq: scenario-level enumeration (DD-0002 extension, or reuse COV003's runtime parse path per G2-c — implementer's choice at slice time). |
 | `dod.spec.coverage` | 3 | F | Scheduled — with `dod.spec.tags`, batch 1 — human ruling 2026-12-22 (OW-06): one parse pass yields both. Near-miss of §3 COV002 stands (scenario-tag coverage ≠ UC-has-spec-file). |
 | `dod.design.sections` | 4 | F | Deferred past v0 — human ruling 2026-12-22 (OW-06): "non-empty Interfaces-equivalent" is fuzzy prose detection; stage-4 gate is peer review. |

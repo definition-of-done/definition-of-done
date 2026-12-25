@@ -1194,13 +1194,26 @@ OW-13's REQ-0002 chain becomes the next campaign.
   leave a row silently unowned), id to be coined + owner-approved at
   implementation. `check_specs.py` PASS (docs-only change).
 
+- 2026-12-25 (#37 signed off; contract commit `b0b41fd`; pre-red audit
+  findings pending ruling): owner signed off the amended contract
+  (HLD-0001 §5 row + DD-0003 §10 amendment, `b0b41fd`, gate PASS).
+  Pre-red-test artifact-vs-§2.2 audit found two conflicts: (1) all three
+  REQs lack the §2.2-required `title`/`priority` front matter — the F
+  check would fail the repo's own chain on day one; (2) UC `status` is a
+  prose gate record (§2.2 enumerates no UC status enum; the retired
+  `dod.req.status` enum was REQ-scoped). Decision brief issued (migrate
+  artifacts vs reinterpret; enum scoping); red-test fixtures await the
+  ruling. `dod.req.status` deferred-table row retired as subsumed (D3).
+
 ## Next move
 
-1. #37 (`dod.artifact.fields`) — scoping report in flight (overlap with
-   OW-06 deferrals, HLD §5 row mechanism, loader enforcement, collision
-   map); on its landing, decompose into artifact-first implementer tasks.
-   Do not start implementation until the DD-0005/DD-0007 registry WIP
-   lands.
+1. #37 (`dod.artifact.fields`) — contract signed off (`b0b41fd`); red
+   tests pending the artifact-conflict ruling (REQ `title`/`priority`
+   migration vs reinterpretation; enum scoping). On ruling: red fixtures
+   (registry smoke 18→19, contract-driven) → checks.py implementation +
+   `register_all` → green gates. Plan files no longer blocked; the
+   `src/dod/fixes.py` apply-fixes campaign (slice j) is in flight —
+   re-verify `checks.py`/`test_checks.py` cleanliness at execution.
 2. OW-16 closeout — brief presented and ruled 2026-12-24. Remaining
    critical path: OW-12 slice i (in flight) → OW-15 review (#25) → OW-14's
    5th conversation [human] → OW-16 execution (checklist in the brief's
