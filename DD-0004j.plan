@@ -1,0 +1,117 @@
+---
+id: DD-0004j
+kind: dd
+title: "DD-0004j — Wire the --fix call site (rebind preservation)"
+status: planned
+---
+
+# DD-0004j — Wire the `--fix` call site (rebind preservation)
+
+**Origin:** DD-0004 closed (signoff `3bd75f1`, 2026-12-24) with `--fix` a
+declared gap (2026-12-22 §8 ruling): `cmd_check` passed `fix` through to
+`RunOptions` only. The hook landed via DD-0003 slice j (`30080bd`,
+`src/dod/fixes.py`; reds `74922fc`; signoff `70df78c`/`a93ce13`,
+2026-12-25). Human hand-off item 1 (DD-0003 §10 "Open for the human";
+`DD-0003j.plan` j3 hand-off notes; ratified at the 2026-12-25 slice-j
+signoff):
+
+> "DD-0004 §1's pseudocode rebinds `results = run_all(ctx)` after the hook,
+> so the error findings the hook appends in place would not survive to the
+> report — the DD-0004-owned call site must emit pre+post or preserve them."
+
+## Objective
+
+Wire `cmd_check --fix` per DD-0004 §1 — call the landed hook, re-run the
+full suite, emit the post-fix state, exit on post-fix results — satisfying
+the ratified rebind requirement: the hook's appended crash-note error
+findings survive to the report. Contract → test → code, committed reds
+first.
+
+## Requirements
+
+1. **Artifact-first (j1):** amend `docs/DD-0004.md` §1 — the `--fix` branch
+   shows the preservation step; §8 revision log gains the G20 entry recording
+   the human requirement verbatim (source: DD-0003 §10 item 1 /
+   `DD-0003j.plan`, ratified 2026-12-25) + the mechanism choice. No
+   test/code before the amendment commits.
+2. **Reds first (j2):** behavioral tests in `tests/unit/test_cli.py`,
+   additive only (existing tests — including the six DD-0007g pack tests and
+   the parse-level `--fix` test — untouched):
+   - **Happy path:** fixture workspace with a fixable index-drift finding →
+     `main(["check", "--fix"])` exits 0 and the report shows the post-fix
+     state (drift repaired). Currently red: the hook is never called, exit 1.
+   - **Preservation path:** fixture where the fix cannot be applied (OSError
+     — unwritable target; real filesystem, no mocking; the existing tmp_path
+     tree-builder pattern) → `main(["check", "--fix"])` exits 1 and the
+     report contains the hook's appended crash-note finding (FAIL under the
+     triggering check's id, naming path + cause) alongside the surviving
+     drift finding. Currently red: the §1 rebind drops the appended result.
+   - The JSON path shares the same merge (G17 mirror precedent) — no separate
+     red required.
+   - Registry isolation: reuse the file-local autouse fixture (`360ea03`);
+     STD-0001 forbids conftest.py.
+3. **Implementation (j3):** `src/dod/cli.py` only — import `apply_fixes` from
+   `dod.fixes` (the landed signature matches the DD-0004 §1 mirror pin
+   verbatim; no STOP-and-hand); snapshot the results-list length before the
+   hook; after the hook `results[n_pre:]` are the hook-appended error
+   results; re-run `run_all(ctx)`; merge before emit and the exit
+   computation; delete the stale declared-gap comment (the "no apply_fixes
+   hook exists" block). ruff + mypy strict clean.
+4. **Hard boundaries:** `src/dod/fixes.py`, `tests/unit/test_fixes.py`,
+   `src/dod/gates/*`, `src/dod/report.py` read-only (DD-0003-owned /
+   DD-0004-landed — the merge happens at the call site, never inside
+   `run_all` or the renderer); locked Gherkin untouched; committed tests
+   never edited to pass; parallel-session dirty files (DD-0005 tree,
+   `OUTSTANDING-WORK.plan`, `human_actions.md`, `collateral.py`,
+   `checks.py`, `trace.py`) never touched or staged.
+5. **Records (j4):** `DD-0004.plan` work-state entry (outcomes +
+   f-precedent wordings verbatim), `DD-0004j.plan` → done, `REQ-0001.plan`
+   Completed line. Push step re-measures origin/main.
+
+## Decision items (f-precedent — picked minimal, recorded verbatim for human review at the slice report)
+
+- **D1 — preserve, not emit pre+post.** The human recorded both as
+  acceptable ("emit pre+post or preserve"). Preserve chosen: minimal — §3's
+  report shape, goldens, and JSON schema stay intact; §1's stated purpose
+  ("reports the post-fix state (so the user sees what remains)") is a single
+  post-fix report; a second pre-fix report would change the stdout shape and
+  complicate `--json`. The preserved crash-notes ride the post-fix report as
+  same-id adjacent blocks (the sort pass groups by `(stage, check_id)`,
+  stable — two entries with one id render as separate blocks; JSON `checks`
+  is a per-result array).
+- **D2 — snapshot-length mechanism.** `n_pre = len(results)` before the
+  hook; `hook_errors = results[n_pre:]` after. Rationale: the hook's
+  documented contract is in-place append-to-end of the caller's list
+  (fixes.py: "the in-place append to the passed list is the caller's only
+  window"; its internal `list(results)` snapshot pins the work set, so
+  appended results never re-enter dispatch). No hook-side change, no
+  identity diffing.
+
+## Sub-slices
+
+| Sub | Deliverable | Commit shape |
+|---|---|---|
+| j1 | `docs/DD-0004.md` §1 amendment + §8 G20 entry | `docs:` |
+| j2 | Behavioral reds in `tests/unit/test_cli.py` (happy path + preservation path) | `test:` |
+| j3 | `cmd_check --fix` wiring in `src/dod/cli.py` (preserve + stale comment deleted) | `feat:` |
+| j4 | Records: DD-0004.plan, DD-0004j.plan → done, REQ-0001.plan; push | `docs:` |
+
+## Gates (every sub-slice)
+
+- `.venv/bin/python -m pytest -o addopts= -q` — baseline at plan time
+  (2026-12-25): 529 passed / 0 failed. j2 lands exactly the new reds; suite
+  red count = new reds only until j3 (declared, attributed to j).
+- `.venv/bin/python scripts/check_specs.py`
+- j3 adds: ruff + mypy strict clean on changed files.
+- Commit discipline: gates first, then `git add <own files> && git commit`
+  (one chain); never stage parallel-session files; origin/main re-measured
+  at push.
+
+## Execution log
+
+- 2026-12-25 (planned): slice opened from the DD-0004 closeout follow-up
+  note (DD-0004.plan work state, 2026-12-24 signoff entry) + the human
+  hand-off requirement (DD-0003 §10 item 1, ratified 2026-12-25). Suite
+  529/0 green at plan time; hook import-ready (`src/dod/fixes.py`,
+  `apply_fixes(ctx: GateContext, results: list[CheckResult]) -> None` —
+  verbatim mirror pin). Next: j1.

@@ -79,6 +79,7 @@ small verifiable slices. `cli.py` is the only module that calls `sys.exit`
 | g | `DD-0004g.plan` | Failing tests: full `dod check`/`dod trace` surface — argv tables → exit codes, `--fix` post-fix reporting, BrokenPipeError silence, `--json` stdout goldens on fixture workspaces (UC-0001 pass/fail scenarios map 1:1). **gated: DD-0002 g–i landed (`collection`/`trace`/`index` green) + DD-0003 gates landed** | — | `test:` |
 | h | `DD-0004h.plan` | Implement `cmd_check`/`cmd_trace` wiring in `cli.py`: `register_all()` at startup (DD-0003.plan G10), `GateContext` construction per the G9 pin, emit dispatch, `apply_fixes` hook call | g | `feat:` |
 | i | `DD-0004i.plan` | Close out: flip statuses, close #21/#22 with audit comments (commits + gate results), update `REQ-0001.plan` state, push | — | `docs:` |
+| j | `DD-0004j.plan` | Wire the `--fix` call site (post-closeout follow-up, 2026-12-25): §1 amendment (G20 — preserve the hook's appended error findings across the re-run), behavioral reds, `cmd_check` wiring, records | j2 reds → j3 impl | `docs:` / `test:` / `feat:` / `docs:` |
 
 Order: a → b → c → d → e → f → g → h → i. One commit per slice, except b
 which lands as two commits (b-init, then b-report when its gate opens) —
@@ -89,7 +90,9 @@ stub, templates, and package-data are independent of it. Test slices
 append their section to the module's test file (`test_cli.py` grows across c
 and g — DD-0001 precedent). c–d are unblocked once b-init lands (init/version
 depend only on templates + `discover` + package metadata); b-report/e/f wait
-on the DD-0003 skeleton; g/h wait on both upstreams.
+on the DD-0003 skeleton; g/h wait on both upstreams. j added post-closeout
+(2026-12-25, follow-up slice — the hook landed via DD-0003 slice j; the human
+hand-off requirement is recorded in `DD-0004j.plan`).
 
 ## Contract gaps found while planning (resolve in slice a, record in DD-0004 §8 revision log — added by slice a)
 | # | Gap | Recommendation |
@@ -438,6 +441,16 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    reds live in DD-0004's test file but are owned by the REQ-0002 track —
    foreign, attributed, not this increment. This signoff increment is
    docs-only (4 records; check_specs GATE PASS; no .py touched).
+   - 2026-12-25 (latest): **slice j planned — `--fix` call-site wiring.**
+   The hook landed via DD-0003 slice j (`30080bd`, signoff
+   `70df78c`/`a93ce13`, 2026-12-25); human hand-off item 1 (DD-0003 §10,
+   ratified at the slice-j signoff): the §1 rebind
+   (`results = run_all(ctx)` after the hook) drops the crash-note error
+   findings the hook appends in place — the wiring must emit pre+post or
+   preserve. Plan: `DD-0004j.plan` (j1 §1 amendment + §8 G20 → j2
+   behavioral reds → j3 `cmd_check` wiring → j4 records). f-precedent picks
+   recorded verbatim in j-plan D1/D2 (preserve, not emit pre+post;
+   snapshot-length merge). Suite 529/0 green at plan time. Next: j1.
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
    plain `dod trace` output shape approved as-is and pinned in HLD-0001
    §3.3/§4 (amendment note in the doc). Slice a records it in DD-0004 §8;
