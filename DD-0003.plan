@@ -2,7 +2,7 @@
 id: DD-0003
 kind: dd
 title: "DD-0003 — Gate framework and substrate checks (index plan)"
-status: executing
+status: done
 ---
 
 # DD-0003 — Gate framework and substrate checks (M4): plan index
@@ -461,6 +461,17 @@ Observations recorded with the 2026-12-22 ruling (not decision items):
   vs appended error findings; unclosed-block refusal ratification;
   #37 field-check interaction with stem-id synthesis). j3 (closeout +
   approve-and-hand: the CLI call site stays DD-0004-owned) is next.
+- 2026-12-25 (slice j closed - human signoff; DD-0003 complete):
+  the apply_fixes hook landed per §4 + the binding mirror pin (plan
+  DD-0003j, slices j1-j3; reds `74922fc`, implementation `30080bd`,
+  outcomes `ee51f1b`, signoff `70df78c`); suite 529/0 with all gates
+  clean. Signoff ratified the unclosed-block refusal and carried the
+  DD-0004 rebind note to the future call-site wiring. The front-matter
+  flip was held one increment (this file carried the parallel #37
+  deferred-table WIP at signoff time; `084578c` landed first) - the
+  hold is recorded in DD-0003j.plan's execution log. Front-matter now
+  done, matching the closed-DD convention (DD-0004/DD-0007). Item 4
+  above (the OPEN apply_fixes bullet) is CLOSED by this entry.
 - 2026-12-22 (OW-06 executed — ruling recorded): human owner approved the
   11-row disposition brief as proposed (ruling 2026-12-22, in session):
   5 scheduled as DD-0003 extensions (batch 1 post-v0: `dod.spec.tags` +
