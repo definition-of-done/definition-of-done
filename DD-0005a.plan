@@ -2,7 +2,7 @@
 id: DD-0005a
 kind: dd
 title: "DD-0005a — Doc amendments: value-signal schema rewrite of DD-0005 §1–§9"
-status: planned
+status: done
 ---
 
 # DD-0005a — Amend `docs/DD-0005.md` to the value-signal schema (G1–G10)
@@ -171,3 +171,8 @@ reds belong to the parallel sessions — record, do not fix).
   `docs/DD-0005.md` + this plan file (parallel sessions' uncommitted files
   held unstaged throughout). Human review of the amended DD is pending — it
   gates slice b (AGENTS §6: no agent signs off its own work).
+- 2026-12-24 (closeout, slice i): status flipped `planned` → `done`. The
+  pending review line above closed: the human directed the build forward
+  2026-12-19 (slice b executed against the amended contract), and the
+  formal contract review completed 2026-12-20 — approved, items 1–4
+  (`docs/DD-0005.md` §9 + `DD-0005.plan` Work State).

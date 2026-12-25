@@ -169,3 +169,30 @@ the hook lands per §4 + the mirror pin, contract → test → code. The
 DD-0004-owned CLI call site is a separate follow-up (boundary note in
 the DD-0003.plan entry). Nothing else pending; the CLI surface is
 complete and green (517/0) without it.
+
+## 11. DD-0005 closeout hand-offs — record-only (2026-12-25, DD-0005 closeout)
+
+Three hand-offs carried from the DD-0005 closeout (slice a + the #23
+attribution ruling). The interrupted 2026-12-24 closeout run claimed to
+log them but never did — this section is the 2026-12-25 correction
+(`DD-0005.plan` / `DD-0005i.plan` work states record the interruption).
+
+- **specs/UC-0004 + UC-0005 feature-header drift vs docs — record-only
+  (DD-0005 slice a).** The `.feature` header comments say `req: REQ-0001`,
+  `status: draft`; the docs (`docs/UC-0004.md`, `docs/UC-0005.md`) say
+  `req: REQ-0002`, approved. The locked Gherkin stays untouched (DD-0004
+  G5 precedent). No action — carried so the drift stays visible.
+- **HLD-0002 §2.1 optional file front-matter has no parser/check owner —
+  record-only (DD-0005 slice a).** The collateral parser ignores
+  everything outside `+++` blocks (DD-0005 §1 prose rule) and no check is
+  defined for the optional `feature`/`uc` front-matter anywhere. If a
+  future DD needs it, that DD parses it. No action.
+- **Attribution ruling asks for a `REQ-0002.plan` work-state entry —
+  human action (comment on #23, 2026-12-23; owner ratified option a,
+  2026-12-24).** Ruling: DD-0005 rides `(REQ-0001)` (roles-dominant
+  scope); its HLD-0002 §2 entry half is a recorded cross-chain exception;
+  DD-0006/0007 ride `(REQ-0002)`; full record on #31. The ruling also
+  asks for a `REQ-0002.plan` work-state entry — outside the DD-0005
+  closeout whitelist, so it is handed to you rather than made: write the
+  entry yourself or direct the REQ-0002 session to add it. Recorded in
+  `DD-0005.plan` Work State.

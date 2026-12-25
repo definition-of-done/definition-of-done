@@ -131,3 +131,6 @@ in-flight reds belong to the parallel sessions — record, do not fix).
     3. Plan front-matter `status` left `planned` — status flips are slice
        i (closeout) per the DD-0005.plan taxonomy; this edit is the Work
        state section only.
+- 2026-12-24 (closeout, slice i): deviation 3 closed — accurate at slice-b
+  execution time; the frontmatter now reads `status: done`, flipped by the
+  slice-a/b record commit `6705f77` (2026-12-19). No further action.

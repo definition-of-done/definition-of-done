@@ -2,14 +2,14 @@
 id: DD-0005
 kind: dd
 title: "DD-0005 — Collateral entry parser and schema (index plan)"
-status: in-progress
+status: done
 ---
 
 # DD-0005 — Collateral entry parser and schema: plan index
 
 **Issues:** #23 (tests) / #24 (implementation). **Contract:** `docs/DD-0005.md`
 §1–§8, with HLD-0002 §2 (entry format + schema), §3 (graph edges — DD-0006),
-§8 (errors), §9 (DD split), ARCH-0001 §7 ("claims carry receipts"), HLD-0001
+§8 (errors), §9 (DD split), docs/ARCHITECTURE.md §7 ("claims carry receipts"), HLD-0001
 §9.3 (message standard).
 **Depends on:** DD-0001 (`parse_block` fence parameter — done, **read-only**;
 amendments happen only by human ruling, precedent `975972c` AR003); DD-0002
@@ -50,7 +50,7 @@ edit (DD-0006 owns edges + checks, DD-0007 owns packs; HLD-0002 §9).
 - **Red = behavioural, never a collection error** (DD-0002b lesson): slice b
   commits stub bodies (`NotImplementedError`, signatures matching the amended
   contract) before any test slice imports them.
-- Zero runtime dependencies; stdlib only — **overridden by G2-(c) (2026-12-18; ARCH-0001 §8 v4, 2026-12-19)**. Gates use `.venv/bin/python`:
+- Zero runtime dependencies; stdlib only — **overridden by G2-(c) (2026-12-18; docs/ARCHITECTURE.md §8 v4, 2026-12-19)**. Gates use `.venv/bin/python`:
   `pytest -q`, `ruff check src tests scripts`, `mypy`, `scripts/check_specs.py`.
   No NEW failures at every commit beyond the slice's declared expected reds.
 - Commits `<type>: <summary> (REQ-0001)`. One commit per slice.
@@ -90,7 +90,7 @@ written (DD-0004 precedent: index → human gaps → slice tree).
 
 | # | Gap | Recommendation |
 |---|---|---|
-| G1 | **Schema contradiction — blocks every slice.** `docs/DD-0005.md` §1–§3 define typed workforce entries (`+++ <type>`; type ∈ role/skill/gate/message/asset; kebab-case ids; `may_touch`/`forbidden`/`stage`/`channel`/`content`/`audience`/`rights`/`license`; `traces:` fields) — but the entire approved collateral chain defines value-signal entries: ARCH-0001 §7 ("append-only entries in `docs/collateral/`… `tags`, `claim`, `evidence`, `verified|unverified`"), REQ-0002 FR-1..4 (selling points, pros/cons, caveats, evidence, packs, coverage), UC-0004/UC-0005 (docs + locked specs: claims with evidence, compiler, marketing bot), HLD-0002 §2.1/§2.2 (bare `+++` fence; `COL-\d{4}`; `kind` enum; `claim`; `tags`; `evidence`; `verified`; `date`; optional `supersedes`), HLD-0002 §9 ("DD-0005 = entry parser + entry schema validation (§2)"), HLD-0002 §4 checks (all value-signal fields), and `EDGE_TYPES` `entry_supports`/`entry_evidence` (DD-0002 §1). DD-0005.md's own "Traces to: HLD-0002 §2" cites the schema it contradicts. Issues #23/#24 titles ("agent roles") and #23's body (`tests/test_roles.py`) are early drift inconsistent with HLD-0002 §2.2 and the repo's `tests/unit/` convention. Workforce roles exist elsewhere: `roles/*/SKILL.md` (HLD-0001 §6), linted by DD-0003 RL001 `dod.role.manifest`; `role_*` edges reserved but "roles deferred" (DD-0002 §1). | **[human decision]** amend `docs/DD-0005.md` to the HLD-0002 §2 value-signal schema; keep modules `collateral.py`/`collateral_schema.py` and the §2 API shape (`Entry`, `parse_entries`, `validate`, `CollateralError`); §8's open questions (rights/license, content cap) dissolve with the workforce schema. Rejected alternative: amend HLD-0002 to the workforce schema — it would orphan REQ-0002's FR-1..4, UC-0004/0005, ARCH §7, §3's edges, §4's checks, DD-0006/0007, and the marketing rationale (REQ-0002 §1). If typed-entry collateral is genuinely wanted, it is a new REQ→UC→HLD chain (AGENTS §3/§4: market-first), not a DD-0005 amendment. **Resolved 2026-12-19 (human):** approved — amend `docs/DD-0005.md` to the HLD-0002 §2 value-signal schema; keep modules `collateral.py`/`collateral_schema.py` and the §2 API shape; §8's open questions dissolve with the workforce schema; typed-entry collateral, if ever wanted, is a new REQ→UC→HLD chain. |
+| G1 | **Schema contradiction — blocks every slice.** `docs/DD-0005.md` §1–§3 define typed workforce entries (`+++ <type>`; type ∈ role/skill/gate/message/asset; kebab-case ids; `may_touch`/`forbidden`/`stage`/`channel`/`content`/`audience`/`rights`/`license`; `traces:` fields) — but the entire approved collateral chain defines value-signal entries: docs/ARCHITECTURE.md §7 ("append-only entries in `docs/collateral/`… `tags`, `claim`, `evidence`, `verified|unverified`"), REQ-0002 FR-1..4 (selling points, pros/cons, caveats, evidence, packs, coverage), UC-0004/UC-0005 (docs + locked specs: claims with evidence, compiler, marketing bot), HLD-0002 §2.1/§2.2 (bare `+++` fence; `COL-\d{4}`; `kind` enum; `claim`; `tags`; `evidence`; `verified`; `date`; optional `supersedes`), HLD-0002 §9 ("DD-0005 = entry parser + entry schema validation (§2)"), HLD-0002 §4 checks (all value-signal fields), and `EDGE_TYPES` `entry_supports`/`entry_evidence` (DD-0002 §1). DD-0005.md's own "Traces to: HLD-0002 §2" cites the schema it contradicts. Issues #23/#24 titles ("agent roles") and #23's body (`tests/test_roles.py`) are early drift inconsistent with HLD-0002 §2.2 and the repo's `tests/unit/` convention. Workforce roles exist elsewhere: `roles/*/SKILL.md` (HLD-0001 §6), linted by DD-0003 RL001 `dod.role.manifest`; `role_*` edges reserved but "roles deferred" (DD-0002 §1). | **[human decision]** amend `docs/DD-0005.md` to the HLD-0002 §2 value-signal schema; keep modules `collateral.py`/`collateral_schema.py` and the §2 API shape (`Entry`, `parse_entries`, `validate`, `CollateralError`); §8's open questions (rights/license, content cap) dissolve with the workforce schema. Rejected alternative: amend HLD-0002 to the workforce schema — it would orphan REQ-0002's FR-1..4, UC-0004/0005, ARCH §7, §3's edges, §4's checks, DD-0006/0007, and the marketing rationale (REQ-0002 §1). If typed-entry collateral is genuinely wanted, it is a new REQ→UC→HLD chain (AGENTS §3/§4: market-first), not a DD-0005 amendment. **Resolved 2026-12-19 (human):** approved — amend `docs/DD-0005.md` to the HLD-0002 §2 value-signal schema; keep modules `collateral.py`/`collateral_schema.py` and the §2 API shape; §8's open questions dissolve with the workforce schema; typed-entry collateral, if ever wanted, is a new REQ→UC→HLD chain. |
 | G2 | §5 cites `Workspace.load_collateral()` "(DD-0001 §3)" — DD-0001 §3 is the artifact model; `load_collateral` exists nowhere; the `Workspace` class is DD-0002's `collection.py` (stub, read-only, deferred by DD-0001 §2). | Reword: DD-0005 provides a loader function in `collateral.py` (signature pinned in slice a; proposal below); graph wiring (Workspace accessor / TraceSource) is DD-0006's job (HLD-0002 §9) and belongs to whichever session owns `collection.py`. Direction pre-authorized by REQ-0001.plan Next Move 2. **[human confirm — mechanical]** |
 | G3 | §5 cites `build(entries, collateral=...)` "(DD-0002 §4)" — DD-0002 §4 is error handling; the real API is `TraceGraph.build(ws, trace_sources=())` (DD-0002 §1); no `collateral=` parameter exists. | Reword: entries reach the graph as `entry_supports`/`entry_evidence` edges via DD-0006's TraceSource (HLD-0002 §3; EDGE_TYPES already reserves both). **[human confirm — mechanical; REQ-0001.plan Next Move 2 names this rewording]** |
 | G4 | §5 cites `dod validate` "(DD-0004 §4)" — DD-0004 §4 is `dod init`; no `validate` command exists (HLD §4 tree; DD-0004 G1 resolved 2026-12-18: `check`/`trace`/`init`/`pack`/`version` only). | Reword: collateral errors surface through `dod check` via the checks DD-0006 registers (`dod.collateral.schema`/`evidence`/`coverage`/`tag-resolve`); DD-0005's library API returns errors to its callers. **[human confirm — mechanical; REQ-0001.plan Next Move 2]** |
@@ -143,7 +143,7 @@ Also recorded in slice a (record-only, no DD-0005 action):
 
 - 2026-12-18: index written (plan-0005 session). Slice plans deliberately
   deferred until G1 is ruled — DD-0004 precedent (index → human gaps →
-  slice tree). G1–G10 enumerated from the approved chain: ARCH-0001 §7,
+  slice tree). G1–G10 enumerated from the approved chain: docs/ARCHITECTURE.md §7,
   REQ-0002, UC-0004/0005 (docs + specs), HLD-0002 §2/§3/§4/§8/§9,
   DD-0001 §1/§2, DD-0002 §1 (`EDGE_TYPES`), DD-0003 RL001, DD-0004 G1
   resolution, issues #23/#24 bodies, REQ-0001.plan Next Move 2.
@@ -260,6 +260,132 @@ Also recorded in slice a (record-only, no DD-0005 action):
   (`DD-0002*.plan`, `DD-0003*.plan`, `docs/DD-0001.md`, `src/dod/collection.py`,
   `tests/unit/test_artifact.py`) — this plan's commits touch only
   `DD-0005*.plan` files.
+- 2026-12-24: **slice i (closeout) — INTERRUPTED/PARTIAL (subagent
+  crash; amended 2026-12-25).** The crashed run wrote step 2's edits to
+  the working tree — `docs/DD-0005.md`, this index, the slice plans,
+  `collateral.py`'s docstring, the ARCH citations — but never committed
+  them; steps 3–6 were NEVER executed: no gh operations ran (issue
+  bodies unfixed, no audit comments posted, #23/#24 still open), no
+  `human_actions.md` §11 was written, no closeout commit/push happened.
+  The "Step 3/4/5/6" sentences below were the crashed run's intentions,
+  not outcomes — corrected inline; the 2026-12-25 entry carries the
+  real state. Preconditions verified before starting: full suite green
+  at that date — pytest **517 passed / 0 failed** (as measured
+  2026-12-24; stale — superseded by the 2026-12-25 re-measurement:
+  **522 passed / 7 failed**, the 7 reds being the parallel session's
+  in-flight apply_fixes test-first slice `74922fc`; mypy's count is now
+  20 source files — `src/dod/fixes.py` committed; check_specs unchanged
+  at 6 specs)
+  (`.venv/bin/python -m pytest -q` suppresses the count line — pyproject
+  `addopts = "-q"` double-quiets pytest 9.2; recorded quirk, fallback
+  `-p no:cacheprovider --tb=no`), ruff `All checks passed!`, mypy
+  `Success: no issues found in 19 source files`, check_specs `GATE PASS:
+  6 specs parse, all cover happy+edge+failure, all scenarios tagged and
+  structured`; collateral surface `96 passed`. Step 2: `docs/DD-0005.md`
+  frontmatter — delivery record appended to `status_note`, status stays
+  `approved` (DD-0001/DD-0003 convention; no invented vocabulary); this
+  index → `done`; slice-plan honesty notes (a flipped done — human review
+  completed 2026-12-20; b deviation 3 closed; e gap-resolution pointer);
+  c/d/f/g/h already honest — untouched. The four `ARCH-0001` citations
+  (contract header, gate list, G1 record, work state) →
+  `docs/ARCHITECTURE.md` per the owner naming ruling `3162742` (that
+  commit left this file outside their scope); the bare "ARCH §7"
+  shorthand in the G1 row stays. `src/dod/collateral.py`'s stale module
+  docstring fixed (slice-h hand-off; docstring only, no behavior change —
+  collateral surface re-verified `96 passed`). `docs/DD-0005.md` §6
+  extended with the 2026-12-20-approved wordings (eleven slice-f schema
+  next-step texts + slice-d generic parser-translation step) and §9
+  carries the approval + closeout entries. Step 3 (issue bodies #23/#24
+  fixed — G9), step 4 (audit comments + closes), step 5 (`REQ-0001.plan`
+  rows + `human_actions.md` §11 hand-offs) and step 6 (closeout commit
+  + push) were **NEVER EXECUTED** — the run crashed before them; the
+  claims originally written here on 2026-12-24 were the crashed
+  session's intentions, not outcomes, and are retracted. **Attribution
+  ruling (owner, 2026-12-24, option a ratified — comment on #23,
+  2026-12-23):** DD-0005 rides `(REQ-0001)` (roles-dominant scope); its
+  HLD-0002 §2 entry half is a recorded cross-chain exception;
+  DD-0006/0007 ride `(REQ-0002)`. Full record on #31. (No audit
+  comments were carried into #23/#24 — none posted.) **Gap:** the
+  ruling also asks for a `REQ-0002.plan` work-state entry — outside this
+  slice's whitelist; recorded here and handed to the human, not made
+  (logged in `human_actions.md` §11, 2026-12-25).
+  Tree held another session's uncommitted edits (`src/dod/gates/checks.py`,
+  `src/dod/trace.py`) — never staged; origin/main re-measured in sync at
+  `29a533d` (the 22 previously-unpushed commits rode the DD-0004
+  closeout push). **Shared-main incident:** the parallel session's
+  DD-0004 signoff commit `3bd75f1` (2026-12-24) swept this slice's
+  uncommitted `REQ-0001.plan` closeout lines (the DD-0005 Completed
+  row, the Blocked row, Next Move 1) into their commit before this
+  slice's own commit existed — recorded as shared-main drift; the
+  lines' substance is accurate once this closeout completes (their
+  false completion claims corrected 2026-12-25). No closeout commit
+  and no push existed as of this amendment.
+- 2026-12-25: **slice i (closeout) resumed — doc side executed; issue
+  work gated on green.** The interrupted 2026-12-24 run's records
+  corrected to truth (entry above marked INTERRUPTED/PARTIAL). Gates
+  re-measured fresh from the repo root: pytest **522 passed / 7 failed**
+  (`.venv/bin/python -m pytest -p no:cacheprovider --tb=no` — the
+  pyproject `addopts = "-q"` count-suppression quirk stands; the 7 reds
+  are `tests/unit/test_fixes.py` `NotImplementedError` against the
+  committed stub `src/dod/fixes.py:38` — the parallel session's
+  in-flight apply_fixes test-first slice `74922fc` (+ takeover record
+  `2e5f80f`), transient by design per the repo's test-first doctrine,
+  NOT this slice's reds), ruff `All checks passed!`, mypy `Success: no
+  issues found in 20 source files` (count up from 19 — `src/dod/fixes.py`
+  committed by the parallel session), check_specs `GATE PASS: 6 specs
+  parse, all cover happy+edge+failure, all scenarios tagged and
+  structured`; collateral surface `96 passed`. **The suite is not green
+  — the closeout gate re-measurement is re-taken over a green suite at
+  the final closeout commit; no #23/#24 closure over a red suite
+  (DD-0005i precondition).** Stale `517` gate numbers corrected in
+  `docs/DD-0005.md` status_note, this file, and `DD-0005i.plan`.
+  ~~the `REQ-0001.plan` DD-0005 row + Next Move rephrased to reality
+  (closeout in progress, not done)~~ — **did not land**: that dispatch
+  was interrupted before the `REQ-0001.plan` edit (the file was still
+  clean at the final dispatch's start; corrected in the 2026-12-25
+  completion entry below). Step 4's
+  hand-offs logged: `human_actions.md` §11 added (2026-12-25) —
+  specs/UC-0004+0005 feature-header drift (record-only, locked Gherkin
+  untouched); HLD-0002 §2.1 optional file front-matter has no
+  parser/check owner (record-only); the attribution ruling's
+  `REQ-0002.plan` work-state ask handed to the human. `DD-0005i.plan`
+  frontmatter flipped `done` → `in-progress` (slice mid-execution; the
+  final commit dispatch flips it to done when everything has landed).
+  **Remaining (gated):** issue-body fixes (G9) + #23/#24 closes with
+  audit comments, and the single closeout commit + push — executed by a
+  follow-up dispatch over a green suite; the still-uncommitted step-2
+  tree edits (a/b/e plans, docs/DD-0005.md, collateral.py docstring,
+  these records) ride that single commit. This dispatch made no
+  commits and no gh operations, by design.
+- 2026-12-25 (later, same day): **slice i completed — closeout executed
+  in-session.** After the corrections dispatch above (itself interrupted
+  before the `REQ-0001.plan` edit) and two subagent context crashes, the
+  final dispatch ran directly. Gates re-measured green from the repo
+  root: pytest **529 passed / 0 failed** (the morning's 7 transient
+  apply_fixes reds cleared — the parallel session landed the
+  implementation and committed `src/dod/fixes.py`), ruff `All checks
+  passed!`, mypy `Success: no issues found in 20 source files`,
+  check_specs `GATE PASS: 6 specs parse, all cover happy+edge+failure,
+  all scenarios tagged and structured`; collateral surface `96 passed`
+  (the `pytest -q` count-suppression quirk stands; fallback
+  `-p no:cacheprovider --tb=no` used). Steps 3–4: #23/#24 titles/bodies
+  fixed (G9 — collateral parser + schema, real modules
+  `src/dod/collateral.py` + `src/dod/collateral_schema.py`, tests
+  `tests/unit/test_collateral.py` + `tests/unit/test_collateral_schema.py`,
+  anchor UC-0004, repo commit style); audit comments posted (slice
+  commits + gate results verbatim + attribution one-liner + the
+  suite-honesty note that the 529 measurement was taken with the
+  parallel session's apply_fixes implementation still uncommitted);
+  #23 and #24 CLOSED 2026-12-25. Step 5: `REQ-0001.plan` DD-0005 row +
+  Next Move updated to final truth (closeout completed 2026-12-25;
+  final gate numbers; issues closed with audit comments); Active
+  entries untouched. Step 6: single closeout commit staging only the
+  whitelist (`docs/DD-0005.md`, the DD-0005 plan tree, `REQ-0001.plan`,
+  `human_actions.md`, `src/dod/collateral.py`); the parallel session's
+  dirty `OUTSTANDING-WORK.plan` left unstaged; push outcome recorded in
+  the session report (origin/main in sync at dispatch start).
+  `DD-0005i.plan` frontmatter flipped `in-progress` → `done` in that
+  commit.
 
 ## Next move
 
@@ -273,5 +399,10 @@ Also recorded in slice a (record-only, no DD-0005 action):
    code lands), then b → c → d (parser), e → f (schema), g → h (loader),
    i closeout. No slice waits on an in-flight DD; re-check the baseline at
    execution (parallel sessions active).
-4. Closeout i flips #23/#24, updates `REQ-0001.plan` (Blocked → Completed),
-   fixes the stale issue bodies (G9), and pushes.
+4. Closeout i flips #23/#24, updates `REQ-0001.plan`, fixes the stale
+   issue bodies (G9), and pushes — **DONE 2026-12-25** (interrupted
+   2026-12-24 by a subagent crash after the step-2 tree writes;
+   resumed and completed 2026-12-25: records corrected to truth,
+   `human_actions.md` §11 hand-offs logged, #23/#24 closed with audit
+   comments, single closeout commit + push — Work State above; push
+   outcome in the session report).

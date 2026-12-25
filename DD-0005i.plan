@@ -2,7 +2,7 @@
 id: DD-0005i
 kind: dd
 title: "DD-0005i — Closeout: statuses, issues #23/#24, issue-body fixes (G9), REQ-0001.plan, push"
-status: planned
+status: done
 ---
 
 # DD-0005i — Close out DD-0005 (issues #23/#24)
@@ -113,3 +113,104 @@ it is not green, this slice does not proceed past recording the state.
   (DD-0004 checks/cli reds, that session actively fixing — uncommitted
   edits in `src/dod/gates/checks.py`, `tests/unit/test_checks.py`). Slice i
   still gated on green.
+- 2026-12-24: **executed — INTERRUPTED/PARTIAL (subagent crash; amended
+  2026-12-25).** The run crashed after the step-2 tree writes: step 2's
+  edits (`docs/DD-0005.md`, the plan status flips, the slice-plan notes,
+  the `collateral.py` docstring, the ARCH citations) were written to the
+  working tree but NOT committed; steps 3–6 were NEVER executed (no gh
+  operations, no `human_actions.md` §11, no closeout commit/push). The
+  "Step 3/4/5/6" claims below were the crashed run's intentions, not
+  outcomes — retracted inline; the 2026-12-25 entry carries the real
+  state. Preconditions verified before starting: full suite green at
+  that date — pytest **517 passed / 0 failed** (as measured 2026-12-24;
+  stale — superseded by the 2026-12-25 re-measurement: **522 passed / 7
+  failed**, the 7 reds being the parallel session's in-flight
+  apply_fixes test-first slice `74922fc`; mypy's count is now 20 source
+  files; check_specs unchanged at 6 specs) (`.venv/bin/python -m
+  pytest -q` as written suppresses the count line — pyproject `addopts =
+  "-q"` double-quiets pytest 9.2; recorded quirk, the checklist's fallback
+  `-p no:cacheprovider --tb=no` gives the count), ruff `All checks
+  passed!`, mypy `Success: no issues found in 19 source files`, check_specs
+  `GATE PASS: 6 specs parse, all cover happy+edge+failure, all scenarios
+  tagged and structured`; collateral surface `96 passed`. No red suite —
+  the stop condition did not fire. Tree held another session's uncommitted
+  edits (`src/dod/gates/checks.py`, `src/dod/trace.py`) — never staged;
+  origin/main re-measured in sync at `29a533d` (the 22
+  previously-unpushed commits rode the DD-0004 closeout push — the
+  "~5 unpushed" expectation was stale; recorded honestly).
+  Step 2: `docs/DD-0005.md` — delivery record appended to `status_note`,
+  status stays `approved` (verified against `docs/DD-0001.md` at
+  execution: no invented vocabulary); §6 extended with the
+  2026-12-20-approved wordings (eleven slice-f schema next-step texts +
+  slice-d generic parser-translation step); §9 approval + closeout
+  entries. `DD-0005.plan` → `done` + work-state record; four `ARCH-0001`
+  citations → `docs/ARCHITECTURE.md` (ruling `3162742`; the bare
+  "ARCH §7" shorthand in the G1 row stays); Next move item 4 struck.
+  Slice plans: a flipped `done` (human review completed 2026-12-20),
+  b deviation-3 closed (frontmatter already flipped by `6705f77`),
+  e gap-resolution pointer; c/d/f/g/h already honest — untouched.
+  `src/dod/collateral.py` module docstring stale sentence replaced
+  (slice-h hand-off; docstring only, no behavior change — collateral
+  surface re-verified `96 passed` after the edit).
+  Step 3: #23/#24 titles/bodies fixed (G9) — "collateral parser +
+  schema" titles; real modules (`dod/collateral.py`,
+  `dod/collateral_schema.py`) and tests (`tests/unit/test_collateral.py`,
+  `tests/unit/test_collateral_schema.py`, anchor UC-0004); #24's stale
+  `feat(DD-0005): …(#DD-0005)` commit style → the repo's actual
+  `<type>: <summary> (REQ-0001)`. Step 4: audit comments (slice commits
+  #23=c/e/g, #24=a/b/d/f/h + gate results + the attribution-ruling
+  one-liner) posted; #23/#24 closed. Step 5: `REQ-0001.plan` DD-0005
+  rows Blocked → Completed + Next Move refreshed (Active entries
+  untouched); the two record-only hand-offs logged in `human_actions.md`
+  §11; the "roles deferred" phrasing needs no action (recorded there).
+  **Attribution ruling (owner, 2026-12-24, option a ratified — comment
+  on #23, 2026-12-23):** DD-0005 rides `(REQ-0001)` (roles-dominant
+  scope); its HLD-0002 §2 entry half is a recorded cross-chain exception;
+  DD-0006/0007 ride `(REQ-0002)`. Full record on #31. **Gap:** the
+  ruling also asks for a `REQ-0002.plan` work-state entry — outside this
+  slice's whitelist; recorded in `DD-0005.plan` Work State and handed to
+  the human, not made. Step 6: single closeout commit (self hash not
+  recorded here, per the DD-0005h precedent) + push to main; the push
+  outcome is recorded in the session report — the single-commit
+  constraint leaves no room for a DD-0004i-style push-record follow-up.
+  Exit gate: `git status` after push will still list the other session's
+  two dirty files (expected — not this slice's); `git log` shows the
+  closeout commit on main. DoD checkboxes left unchecked per the
+  slice-g/h precedent; gate results recorded as facts — no agent signs
+  off its own work.
+- 2026-12-25: **executed — completed (final dispatch, in-session).**
+  Resumed after the interruption above. Sequence: (1) a corrections
+  dispatch marked the 2026-12-24 entry INTERRUPTED/PARTIAL, corrected
+  the stale gate numbers, and logged the `human_actions.md` §11
+  hand-offs — but was itself interrupted before the `REQ-0001.plan`
+  edit (the claim about it in `DD-0005.plan` Work State did not land;
+  corrected there); (2) two subagent context crashes; (3) the final
+  dispatch ran directly, in-session. Gates re-measured green: pytest
+  **529 passed / 0 failed** (the morning's 7 transient apply_fixes
+  reds cleared when the parallel session landed the implementation —
+  `src/dod/fixes.py` now committed; the audit comments' honesty note
+  records that the 529 measurement was taken while it was still
+  uncommitted), ruff `All checks passed!`, mypy `Success: no issues
+  found in 20 source files`, check_specs `GATE PASS: 6 specs parse,
+  all cover happy+edge+failure, all scenarios tagged and structured`;
+  collateral surface `96 passed` (the `pytest -q` count-suppression
+  quirk stands; fallback `-p no:cacheprovider --tb=no` used). Step 3:
+  #23/#24 titles/bodies fixed (G9) — collateral parser + schema, real
+  modules (`src/dod/collateral.py`, `src/dod/collateral_schema.py`)
+  and tests (`tests/unit/test_collateral.py`,
+  `tests/unit/test_collateral_schema.py`), anchor UC-0004; #24's stale
+  `feat(DD-0005): …(#DD-0005)` commit style → the repo's actual
+  `<type>: <summary> (REQ-0001)`. Step 4: audit comments posted on both
+  (slice commits + gate results verbatim + the attribution-ruling
+  one-liner); #23 and #24 CLOSED 2026-12-25. Step 5: `REQ-0001.plan`
+  DD-0005 row + Next Move updated to final truth (the correction the
+  interrupted dispatch claimed had not landed); Active entries
+  untouched. Step 6: this commit — single closeout commit staging only
+  the whitelist (`docs/DD-0005.md`, the DD-0005 plan tree,
+  `REQ-0001.plan`, `human_actions.md`, `src/dod/collateral.py`); the
+  parallel session's dirty `OUTSTANDING-WORK.plan` left unstaged; push
+  outcome recorded in the session report (origin/main in sync at
+  dispatch start). Frontmatter flipped `in-progress` → `done` in this
+  commit. Exit gate as written: after push, `git status` still lists
+  the other session's dirty file(s) — expected, not this slice's;
+  `git log` shows the closeout commit on main.

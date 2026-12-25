@@ -6,10 +6,10 @@ fence scanning, per-block reuse of DD-0001's frozen
 ``parse_block(fence="+++")`` (one algorithm, two framings — G7), and
 ``FrontMatterError`` → ``CollateralError`` translation with absolute line
 numbers. Structural errors are collected, never raised (HLD-0002 §8.1; G6).
-``load_collateral`` stays stubbed until DD-0005h (sorted glob,
-missing-directory rule, per-file parse + validate), so its test slice
-(DD-0005g) fails behaviourally, never as a collection error (DD-0002b
-lesson). ``Entry`` has no ``type`` field: the value-signal fence is bare
+``load_collateral`` (DD-0005h) implements the amended §5 loader: sorted
+``*.md`` glob, missing directory → ``([], [])``, per-file parse plus one
+``validate`` over the union, errors collected in (file, index) order.
+``Entry`` has no ``type`` field: the value-signal fence is bare
 ``+++`` (HLD-0002 §2.1).
 
 Stdlib only, zero runtime dependencies (DD-0005.plan hard constraints).

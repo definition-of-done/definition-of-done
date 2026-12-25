@@ -160,3 +160,9 @@ landed); suite otherwise at baseline.
     (resolution is not this check's business).
   - Scope: only `tests/unit/test_collateral_schema.py` (new) and this
     plan edited; nothing outside them staged or committed.
+- 2026-12-24 (closeout, slice i): the five "Gaps for human review" above
+  resolved 2026-12-20 — the human approved the slice-f chosen next-step
+  wordings for all five categories ("all recommended working approved";
+  verbatim texts + rulings in `DD-0005f.plan` Work State, implemented
+  byte-exact in `src/dod/collateral_schema.py`). `docs/DD-0005.md` §6
+  carries the approved rows (added at closeout) + §9 the approval entry.
