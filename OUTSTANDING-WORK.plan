@@ -1169,6 +1169,30 @@ OW-13's REQ-0002 chain becomes the next campaign.
   (wording fixes: ARCH is v5, #25 blocker list stale) and B5 (CI bullet in
   #26) drew no objection in session — treated as confirmed, re-confirmed at
   closeout execution.
+- 2026-12-24 (OW-17 + OW-18 executed — owner rulings recorded): product-owner
+  rulings, in session 2026-12-24. **OW-17/PR-1**: flow-down is tracked in the
+  trace graph + plan trees, NOT enumerated in REQ text — a REQ naming all
+  downstream artifacts would pad it into unreadability; a REQ rarely quotes
+  downstream artifacts, down at most one or two levels. Check hosting = option
+  (a) convention: the "new REQ has ≥1 downstream UC/spec" verification (reads
+  front-matter `req:` edges; DD-0002 TraceGraph, DD-0003 owns the TR/COV
+  family) joins DD-0003's post-v0 extension batch — NO HLD §5 amendment.
+  **OW-18/PR-2**: the question shape (context + details with a human-readable
+  example + recommendation) binds interactive questions only, as a process
+  convention; warnings and errors take the message standard (problem + action
+  required to resolve) instead. HLD §9.3 amendment posed and DECLINED on
+  evidence — §9.3 already mandates that standard normatively (what happened →
+  where/why → what to do next; "a message missing a part is a defect like any
+  other"). The two binding global-rules rows (Flow-down tracked, not assumed /
+  Question shape) + the OW-17/18 outcome rows + sequencing note rode into the
+  tree inside parallel commit `f016ece` — a pathspec commit on this file swept
+  this session's uncommitted edits (the documented shared-index hazard; content
+  verified correct, provenance noted so that commit's diff reads honestly
+  tomorrow). This record + the DD-0003.plan tracking row commit 2026-12-25,
+  after two server restarts interrupted the recording dispatches. The OW-17
+  coverage check is tracked in `DD-0003.plan`'s Deferred table (G1-b: never
+  leave a row silently unowned), id to be coined + owner-approved at
+  implementation. `check_specs.py` PASS (docs-only change).
 
 ## Next move
 

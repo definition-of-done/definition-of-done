@@ -168,6 +168,7 @@ graph-wide dangling-edge check, mapping-table note).
 | `dod.docs.resolve` | 8 | W | Deferred past v0 — human ruling 2026-12-22 (OW-06): citation extraction from changelog/README is new machinery; stage-8 gate is the docs agent; no CLI group for stage 8 (`all` only). |
 | `dod.schema.legacy` | — | W | Closed — subsumed by FM002 (`dod.fm.degraded`) — human ruling 2026-12-22 (OW-06); §10 mapping note. Legacy bold-header artifacts are degraded artifacts (DD-0001 §4); FM002's WARN net is a strict superset. Implementation path: DD-0001 §4 (specified, deferred with check layer) + slice i. |
 | `dod.collateral.*` | 7 | — | DD-0005/6/7 (registered through this framework, specified there) |
+| (no HLD §5 row yet — id to be coined + owner-approved at implementation; OW-05 rule: coined names bind from first release) | — | — | Scheduled — DD-0003 extension, post-v0 (joins the OW-06-scheduled batches) — owner ruling 2026-12-24 (OW-17): REQ→downstream coverage check — every REQ has ≥1 downstream UC/spec, verified on front-matter `req:` edges (DD-0002 TraceGraph; DD-0003 owns the TR/COV family). Convention, not a gate row — no HLD §5 amendment. Owner: future DD-0003 extension work. |
 
 Observations recorded with the 2026-12-22 ruling (not decision items):
 - §2.2 completeness: field rules for UC/HLD/DD beyond `id` (status/priority
@@ -484,6 +485,12 @@ Observations recorded with the 2026-12-22 ruling (not decision items):
   lands (DD-0004 §1): apply fixes → re-run the FULL suite → report
   post-fix state → exit on post-fix results; workspace errors inside
   `--fix` (unwritable file) become findings, not crashes.
+- 2026-12-24 (OW-17 ruling recorded — source: product owner, in session): one
+  row added to the Deferred table for the PR-1 REQ→downstream coverage check
+  (every REQ has ≥1 downstream UC/spec, verified on front-matter `req:`
+  edges); scheduled as a DD-0003 post-v0 extension (joins the OW-06-scheduled
+  batches), id to be coined + owner-approved at implementation (OW-05 rule);
+  convention, no HLD §5 amendment.
 
 ## Next move
 1. ~~Slice a~~ DONE `344ca64`. ~~#19 breakdown~~ posted. ARCH-0001 amendment
