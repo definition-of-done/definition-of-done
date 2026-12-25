@@ -984,7 +984,7 @@ def _registry_restored() -> Iterator[None]:
 
     Why file-local (and no conftest — STD-0001 §7): the smoke test is the
     only test in this file that touches the global registry; without
-    snapshot/restore its 18 registrations would leak into later files
+    snapshot/restore its 19 registrations would leak into later files
     (test_gates.py's registry assertions expect a clean start). Mirrors
     test_gates.py's _restore_registry: in-place restore keeps the
     module-level list's identity.
@@ -995,12 +995,12 @@ def _registry_restored() -> Iterator[None]:
 
 
 # Trace: UC-0001, UC-0002, UC-0003
-def test_registry_smoke_covers_all_eighteen_checks(
+def test_registry_smoke_covers_all_nineteen_checks(
     _registry_restored: None,
 ) -> None:
     # Why: UC-0001 (gate pass/fail) — `dod check` only runs what the
     # registry holds, so a check missing from register_all() silently never
-    # runs; UC-0002 (trace checks) — the 18 substrate checks are the
+    # runs; UC-0002 (trace checks) — the 19 substrate checks are the
     # trace-contract enforcement surface; UC-0003 (approve, don't redo) —
     # this one test is the approval evidence: one call proves the whole
     # suite is wired, sorted, and canonical.
@@ -1011,9 +1011,10 @@ def test_registry_smoke_covers_all_eighteen_checks(
     registered = registry()
     ids = [check.id for check in registered]
     # The §10 mapping table is the public contract (DD-0003 §6): exactly
-    # these 18 canonical ids — transcribed from the approved table, never
+    # these 19 canonical ids — transcribed from the approved table, never
     # guessed; registration order must never leak (HLD-0001 §9.2 rule 5).
     assert set(ids) == {
+        "dod.artifact.fields",
         "dod.fm.load",
         "dod.fm.degraded",
         "dod.id.integrity",
@@ -1033,7 +1034,7 @@ def test_registry_smoke_covers_all_eighteen_checks(
         "dod.role.manifest",
         "dod.role.schema",
     }
-    assert len(ids) == 18
+    assert len(ids) == 19
     assert ids == sorted(ids)
     assert all(check_id.startswith("dod.") for check_id in ids)
 
@@ -1067,3 +1068,279 @@ def test_graph_orphan_rfc_node_without_edges_is_one_warn(tmp_path: Path) -> None
     assert finding.path.endswith("RFC-0001.md")
     assert "RFC-0001" in finding.message
     assert finding.fixable is False
+
+
+# ------------------------------------------------- #37: dod.artifact.fields (DD-0003 §10, owner ruling 2026-12-24/25)
+
+# Why this section: DD-0003 §10's 2026-12-25 #37 entry rules the §2.2
+# field-enforcement check to be built now (issue #37) — the loader enforces
+# `id` only (AR002), so every other §2.2 rule is unowned. Scope pinned by
+# the owner ruling: required-field presence beyond `id` per type (REQ
+# title/status/priority; UC req/status/priority; RFC req/status; HLD
+# req/arch/status; DD hld/status); format regex (`req` matches REQ-\d{4} on
+# UC/RFC, `hld` matches HLD-\d{4} on DD, `arch` presence-only); enums (REQ
+# status in {draft, approved, deprecated}; priority in {must, should, could}
+# wherever present — D-β makes UC status PRESENCE ONLY); single-valued
+# `req` (RFC) / `hld` (DD) cardinality (D1). Severity F ("FAIL") per
+# HLD-0001 §2.2/:70 ("missing required → FAIL"); stage None — cross-cutting,
+# runs via `all` (HLD-0001 §5 row; G9: the run_all equality filter cannot
+# represent a "—" stage).
+#
+# Short codes per the one-family-per-check convention (DD-0003-internal
+# aliases, named in comments only — Findings carry the canonical
+# `dod.artifact.fields`, never a short code): AF001 missing-required,
+# AF002 format, AF003 enum, AF004 cardinality.
+#
+# Guardrails (DD-0003 §10 #37): field RESOLUTION stays owned by
+# dod.trace.dangling/hld-per-req/dd-per-hld; structural rules (HLD sections,
+# REQ body sections) stay deferred (dod.design.sections / dod.req.structure);
+# spec tags stay in OW-06 batch 1 (dod.spec.tags); unknown-field WARN (D2)
+# is a recorded future extension. No fixture below may assert any of those.
+#
+# RED mechanism: checks.py is untouched by this slice, so the class is
+# imported lazily inside the test bodies (_artifact_fields_cls below) — the
+# failure is an ImportError in a test body, never a collection error
+# (DD-0001e/DD-0002c red discipline, echoed by test_fixes.py and
+# test_collateral_checks.py). DodArtifactFields follows the
+# Dod+CamelCase(canonical id) convention of the 18 existing classes.
+
+
+def _artifact_fields_cls():
+    """Lazily import DodArtifactFields so RED surfaces in the test body.
+
+    Why lazy: a module-level import of a not-yet-existing name would make
+    this file a COLLECTION error; the repo's red discipline is
+    red-behavioural-only (DD-0001e/DD-0002c precedent, echoed by
+    test_collateral_checks.py). The name follows the Dod+CamelCase(canonical
+    id) convention, so the implementation's class name is pinned here.
+    """
+    from dod.gates.checks import DodArtifactFields
+
+    return DodArtifactFields
+
+
+def _fields_ctx(tmp_path: Path) -> GateContext:
+    """A GateContext for field checks: real artifact layer, no graph build.
+
+    Why build=False: dod.artifact.fields reads front matter only — the
+    TraceGraph is irrelevant to its contract — and skipping the build keeps
+    the fixtures isolated from graph-rejection channels (DD-0003 §5's crash
+    channel is not the contract).
+    """
+    return _h1_ctx(tmp_path, build=False)
+
+
+# --- AF pins: id/severity/stage (#37; HLD-0001 §5 row) ---
+
+
+def test_artifact_fields_pins_id_severity_stage() -> None:
+    # Why: §6/§3 — the id/severity/stage attributes are the public contract.
+    # #37 fixes canonical id `dod.artifact.fields`, severity F = "FAIL"
+    # (HLD-0001 §2.2/:70: "missing required → FAIL"), stage None —
+    # cross-cutting, runs via `all` (G9: the equality filter cannot
+    # represent a "—" stage).
+    cls = _artifact_fields_cls()
+    assert cls.id == "dod.artifact.fields"
+    assert cls.severity == "FAIL"
+    assert cls.stage is None
+
+
+# --- PASS: well-formed front matter across the five kinds → silence ---
+
+
+def test_artifact_fields_valid_req_has_no_finding(tmp_path: Path) -> None:
+    # Why: §2.2's REQ row — id, title, status, priority all present and
+    # well-formed (status approved, priority must — both in-enum) → zero
+    # findings. The body is irrelevant to this check (§4.2's ARCH sections
+    # are dod.req.structure's, deferred — guardrail).
+    _write(tmp_path / "docs" / "REQ-0001.md",
+           "---\nid: REQ-0001\ntitle: Search must be fast\nstatus: approved\n"
+           "priority: must\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert result.findings == ()
+
+
+def test_artifact_fields_valid_uc_has_no_finding(tmp_path: Path) -> None:
+    # Why: §2.2's UC row minus the v6-pending `personas` — id, req (matches
+    # REQ-\d{4}), status (draft, in the presence-only vocabulary), priority
+    # (should, in-enum) → zero findings. The v6 personas amendment is DRAFT
+    # pending signoff and out of #37's scope (DD-0003 §10).
+    _write(tmp_path / "docs" / "UC-0001.md",
+           "---\nid: UC-0001\nreq: REQ-0001\nstatus: draft\n"
+           "priority: should\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert result.findings == ()
+
+
+def test_artifact_fields_valid_rfc_has_no_finding(tmp_path: Path) -> None:
+    # Why: §2.2's RFC row — id, req (REQ-\d{4}, single-valued per D1),
+    # status (draft, in-enum) → zero findings. Resolution of req to an
+    # existing REQ is dod.trace.dangling's, not this check's (guardrail).
+    _write(tmp_path / "docs" / "RFC-0001.md",
+           "---\nid: RFC-0001\nreq: REQ-0001\nstatus: draft\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert result.findings == ()
+
+
+def test_artifact_fields_valid_hld_has_no_finding(tmp_path: Path) -> None:
+    # Why: §2.2's HLD row — id, req (REQ-\d{4}), arch, status (approved) →
+    # zero findings. The arch value is a plain path, not an id: #37 pins
+    # `arch` as PRESENCE-ONLY (no format regex), so a non-id value must not
+    # FAIL.
+    _write(tmp_path / "docs" / "HLD-0001.md",
+           "---\nid: HLD-0001\nreq: REQ-0001\narch: ARCHITECTURE.md\n"
+           "status: approved\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert result.findings == ()
+
+
+def test_artifact_fields_valid_dd_has_no_finding(tmp_path: Path) -> None:
+    # Why: §2.2's DD row — id, hld (HLD-\d{4}, single-valued per D1),
+    # status (approved) → zero findings. DD's `hld` carries the same
+    # single-value cardinality rule as RFC's `req` (ARCH §4.1).
+    _write(tmp_path / "docs" / "DD-0001.md",
+           "---\nid: DD-0001\nhld: HLD-0001\nstatus: approved\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert result.findings == ()
+
+
+def test_artifact_fields_uc_status_is_presence_only_has_no_finding(
+    tmp_path: Path,
+) -> None:
+    # Why: D-β — UC `status` is PRESENCE ONLY: "in-review" is outside the
+    # REQ enum {draft, approved, deprecated}, yet the check must stay silent
+    # (the enum is REQ's; UC's status vocabulary is not pinned here). This
+    # fixture pins the asymmetry — a REQ with status: wip FAILs (AF003),
+    # a UC with it may not.
+    _write(tmp_path / "docs" / "UC-0003.md",
+           "---\nid: UC-0003\nreq: REQ-0003\nstatus: in-review\n"
+           "priority: could\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert result.findings == ()
+
+
+# --- FAIL: one finding per violation family (AF001-AF004) ---
+
+
+def test_artifact_fields_missing_required_field_is_one_fail(
+    tmp_path: Path,
+) -> None:
+    # Why: AF001 (missing-required) — §2.2's REQ row requires title, status,
+    # priority beyond `id`; this REQ omits `status` → exactly one FAIL naming
+    # the missing field. Granularity-agnostic pin: one missing field → one
+    # finding under either per-field or per-file reporting. fixable is False:
+    # DD-0003 §4's fixable list is exhaustive (IX003, degraded front matter,
+    # missing index) and a field-presence FAIL is what --fix cannot repair.
+    _write(tmp_path / "docs" / "REQ-0002.md",
+           "---\nid: REQ-0002\ntitle: Export must be auditable\n"
+           "priority: must\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.artifact.fields"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("REQ-0002.md")
+    assert "status" in finding.message
+    assert finding.fixable is False
+
+
+def test_artifact_fields_bad_format_is_one_fail(tmp_path: Path) -> None:
+    # Why: AF002 (format) — §2.2's UC row: `req` must match REQ-\d{4};
+    # "REQ-1" is not zero-padded → exactly one FAIL quoting the offending
+    # value. status/priority are valid here, so the format finding is the
+    # only one (resolution to an existing REQ is dod.trace.dangling's, not
+    # this check's — guardrail).
+    _write(tmp_path / "docs" / "UC-0002.md",
+           "---\nid: UC-0002\nreq: REQ-1\nstatus: draft\n"
+           "priority: could\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.artifact.fields"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("UC-0002.md")
+    assert "REQ-1" in finding.message
+    assert finding.fixable is False
+
+
+def test_artifact_fields_bad_enum_value_is_one_fail(tmp_path: Path) -> None:
+    # Why: AF003 (enum) — §2.2's REQ row: status in {draft, approved,
+    # deprecated} (the deferred dod.req.status vocabulary, subsumed per D3);
+    # "wip" is outside → exactly one FAIL quoting the offending value.
+    # priority: should is valid here, so the enum finding is the only one.
+    _write(tmp_path / "docs" / "REQ-0003.md",
+           "---\nid: REQ-0003\ntitle: Retention must be explicit\n"
+           "status: wip\npriority: should\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.artifact.fields"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("REQ-0003.md")
+    assert "wip" in finding.message
+    assert finding.fixable is False
+
+
+def test_artifact_fields_cardinality_violation_is_one_fail(
+    tmp_path: Path,
+) -> None:
+    # Why: AF004 (cardinality, D1) — ARCH §4.1's single-parent rule: RFC's
+    # `req` is single-valued (HLD-0001 §2.2's RFC row, v5 amendment
+    # 2026-12-24). The inline list parses to two well-formed REQ ids, so
+    # format and resolution are clean — only cardinality fires → exactly one
+    # FAIL naming the field. DD's `hld` carries the same rule (same family,
+    # same code).
+    _write(tmp_path / "docs" / "RFC-0001.md",
+           "---\nid: RFC-0001\nreq: [REQ-0001, REQ-0002]\n"
+           "status: draft\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.artifact.fields"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("RFC-0001.md")
+    assert "req" in finding.message
+    assert finding.fixable is False
+
+
+# --- SKIP: out-of-scope inputs stay silent (scope ruling, DD-0003 §10 #37)
+
+
+def test_artifact_fields_feature_file_is_skipped(tmp_path: Path) -> None:
+    # Why: scope ruling — the check covers REQ/UC/RFC/HLD/DD markdown WITH
+    # front matter; Gherkin specs are out (spec tags are OW-06 batch 1,
+    # dod.spec.tags). The feature lives under specs/ and never reaches the
+    # artifact walk, so the check must stay silent.
+    _write(tmp_path / "specs" / "UC-0001.feature", _FEATURE_OK)
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert result.findings == ()
+
+
+def test_artifact_fields_arch_legacy_bold_form_is_skipped(
+    tmp_path: Path,
+) -> None:
+    # Why: scope ruling — the legacy bold-header form (HLD-0001 §2.2's note:
+    # REQ-0001/0002, ARCHITECTURE.md) is FM002's channel, not this check's.
+    # With no front-matter block the loader raises AR002 (missing id) and
+    # records it in ws.problems — the file never becomes an artifact, so the
+    # check can never see it; this fixture pins that the check neither
+    # crashes on nor consumes the problems channel.
+    _write(tmp_path / "docs" / "ARCHITECTURE.md",
+           "# Architecture\n\n**ID:** ARCHITECTURE\n**Status:** approved\n\n"
+           "body text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert result.findings == ()
+
+
+def test_artifact_fields_artifact_without_front_matter_is_skipped(
+    tmp_path: Path,
+) -> None:
+    # Why: scope ruling — the check's scope is artifacts WITH front matter.
+    # A plain .md under docs/ with no front-matter block has no `id`, so the
+    # loader raises AR002 and records it in ws.problems — it never becomes an
+    # artifact, so the check can never see it. (Degraded WA001 files are
+    # likewise out of the check's kind scope.)
+    _write(tmp_path / "docs" / "REQ-0009.md",
+           "# REQ-0009\n\nPlain body with no front matter at all.\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert result.findings == ()
