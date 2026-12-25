@@ -1,0 +1,289 @@
+---
+id: RFC-0001
+kind: plan
+title: "RFC-0001 — work-state and orchestration research for REQ-0003 (options, incl. architecture change)"
+status: planned
+traces_to: [REQ-0003]
+date: 2026-12-25
+---
+
+# RFC-0001 — research plan (agent researches and writes; owner rules)
+
+**Deliverable:** one new file, `docs/RFC-0001.md`. Nothing else.
+**Owner directive 2026-12-25, verbatim:**
+
+> 1. the RFC should research multiple options, including options for changing
+>    the architecture. the intent is to continue obeting the REQs and HLDs but
+>    they did not consider concurrency and the difficulty of detecting stalled
+>    or deadlocked agents
+>
+> 2. I want an agnet to reseach the RFC and write it
+
+## Objective
+
+Produce `docs/RFC-0001.md`: a research artifact that lays out the option space
+for agent-orchestration work-state in this repo — resume, parallel background
+workers, and detection of stalled or deadlocked agents — with evidence and
+tradeoffs, and a recommendation. **It proposes; it does not decide.** The owner
+rules on it, and only then does REQ-0003 Stage 1 resume.
+
+The existing REQs and HLDs are **not being discarded.** The intent is to keep
+obeying them. But they were written without considering concurrency, and
+detecting a stalled or dead agent is hard. So the option space runs from "make
+the current architecture work" all the way to "amend the architecture", and
+options that amend it are explicitly in scope and expected.
+
+## Why this exists — the chain that unblocked it
+
+RFC-0001 could not be authored as a governed artifact until 2026-12-24, when
+the substrate learned the RFC kind. That chain is **complete and gate-green**;
+do not redo or reopen any of it:
+
+| Step | Commit | What landed |
+| --- | --- | --- |
+| 1 | `648aa98` + `94edacd` | `docs/ARCHITECTURE.md` §4.1 `REQ → RFC` row + §14 v5 amendment |
+| 2 | `8575bd9` | `docs/HLD-0001.md` §1 edge count 9→10, §2.2 `RFC-xxxx.md` row, §3.1 edge 12 |
+| 3 | `15c4275` + `d3e7953` | `docs/DD-0002.md` §1/§3/§10 **G12** + a factual correction |
+| 4 | `270400c` | six behavioural red tests |
+| 5 | `d69b5de` | `src/dod/trace.py` + `src/dod/gates/checks.py` |
+| — | `a771bea` | `DD-0002j.plan` closed, `status: done` |
+
+Consequences that are **load-bearing facts, not options to research**:
+
+- The edge `rfc_informs_req: ("RFC", "REQ")` exists. An `RFC-xxxx.md` with an
+  `req:` front-matter field now produces a real trace edge to its parent REQ.
+- **ORP001 (`dod.graph.orphan`) now checks RFC** — its kind tuple is
+  `("REQ", "UC", "HLD", "DD", "RFC")`. An RFC with no edges surfaces as a WARN.
+  WARN-only: it reports, it does not block a gate.
+- `_PROSE_RE` is unchanged (`\b(REQ|UC|HLD|DD)-\d{4}\b`) and
+  `_PROSE_EXCLUDED_KINDS = frozenset({"RFC"})` suppresses prose-derived edges
+  for RFC artifacts. **The front-matter `req:` field is the only source of an
+  RFC's parent edge.** A prose mention of a REQ inside an RFC body creates no
+  edge. DD and HLD keep their duplicate prose edges; that divergence is a
+  ruling, not an oversight (DD-0002 §10 G12).
+- The loader derives kind `RFC` from the id stem — `src/dod/artifact.py` is
+  kind-agnostic. **No code change is needed or permitted** to make RFC-0001
+  traceable.
+
+## Read first
+
+| File | Why |
+| --- | --- |
+| `docs/REQ-0003.md` | The requirement RFC-0001 informs. FR-1..FR-6, all DEFERRED. Read the deferral blockquote under the H1. |
+| `docs/ARCHITECTURE.md` | §2 (CLI and harness meet only through files), §3 (gates pure), §4.1 (trace graph), §8 (state is files in repo, no database), §12 (approval-locked §4–§9), §13–§14 (amendment precedent). |
+| `docs/HLD-0001.md` | §4 pins a **closed** CLI surface — `check`, `trace`, `init`, `pack`, `version`, "No other commands". §9.2 forbids dict-order leakage into human output. |
+| `docs/DD-0002.md` | §1 (edge table), §3 (roll-up order), §10 G12 (the RFC rulings). |
+| `AGENTS.md` | The operating contract. §4 Golden Rule, §6 role boundaries, §8 prohibitions, §9 working language. |
+| `OUTSTANDING-WORK.plan` | OW-24 and OW-25 place this work in the roadmap. **READ ONLY.** |
+
+## What the RFC must contain
+
+Required front-matter, pinned by `docs/HLD-0001.md` §2.2's `RFC-xxxx.md` row:
+
+- `id: RFC-0001` — must match `RFC-\d{4}`; **the filename stem must equal the
+  id** or an integrity gate complains.
+- `req: REQ-0003` — exactly one value (single-parent rule).
+- `status:` — mirror the house value used by other `docs/*.md` artifacts; do
+  not invent one.
+
+Optional: `author`, `date`. Include a `Traces to:` line pointing at REQ-0003,
+matching how other artifacts in `docs/` do it.
+
+For **each option**, state: what it is; evidence for and against (sourced — a
+doc URL, or a `file:line` in this repo); which approval-locked sections it
+would force the owner to amend; whether it satisfies each of REQ-0003's FRs;
+its cost in tokens and in human attention; **how it detects a stalled or dead
+agent, if at all**; and what breaks if it is wrong.
+
+Then a comparison, a recommendation with its reasoning, the alternatives
+rejected and why, and an explicit short list of **what the owner must rule on**
+to unblock REQ-0003 Stage 1.
+
+Address token cost head-on: N parallel workers cost roughly N× baseline
+because each starts with fresh context. Worker *count*, not command surface,
+drives cost. Any option that ignores this is not honest about its price.
+
+### Option space — a starting hypothesis, not a conclusion
+
+Derive the real option space from your evidence. Discard entries the evidence
+kills; add ones it reveals.
+
+- **A. Repo-files state model.** A work-item registry kept as files in the
+  repo. Satisfies ARCH §8 and §2 as written. Stall detection via a
+  started-but-not-finished marker plus timestamps. The question that decides
+  it: who writes the "started" marker, and what happens when the writer dies
+  mid-write?
+- **B. Harness-API state model.** Read work-state from the server's
+  session/job/status surface. Likely amends ARCH §8 and §2.
+- **C. Hybrid.** Files remain the source of truth; the harness is a liveness
+  feed only. Name the durability gap explicitly.
+- **D. Architecture change — a registry service or daemon.** Owns work-items,
+  spawns and resizes workers, detects stalls. Costs: a long-lived component, a
+  new failure mode, an ARCH amendment, and a dependency needing an architecture
+  note (AGENTS.md §8.6).
+- **E. Architecture change — relax §2 so the CLI may drive the harness.** This
+  is what would make `dod sessions 5` literal. Say precisely which boundary
+  breaks and what is lost by breaking it.
+- **F. Accept manual orchestration.** Nothing structural; agents coordinate by
+  convention. Cheapest, and probably fails the dead-agent requirement — say so
+  with evidence.
+
+Any option proposing an amendment must **name the section it amends.** That is
+not pedantry: ARCH §12 marks §4–§9 approval-locked, and the repo has precedent
+for amending them (§13 v4, §14 v5), so an amendment proposal is legitimate *if
+it is named*.
+
+## The requirements being researched
+
+REQ-0003's two orchestration requirements, owner verbatim:
+
+> (a) "agents should have a simple way to resume work e.g. skills that allow
+>     the user to type dod continue in opencode"
+>
+> (b) "agents should be able to spawn background tasks to implement work in
+>     parallel e.g. type dod sessions 5 in opencode"
+
+Plus the owner's note on (b): substantial work — **flag work started**,
+**detect work stalled on a killed agent**, **dynamically change worker count**,
+**view status across background workers** (e.g. `dod status`).
+
+`docs/REQ-0003.md` carries the authoritative FR-1..FR-6; the above is
+orientation, not the contract. **Do not relax or reinterpret any FR.**
+
+The names `dod continue` / `dod sessions 5` / `dod status` are **illustrative
+only** — the command surface was deliberately never pinned, and HLD-0001 §4's
+closed CLI currently forbids new subcommands. You may propose commands, but
+each proposal needs a §4 amendment and must say so.
+
+## Verified findings — a starting point, not a conclusion
+
+From a doc-cited investigation of the OpenCode v2 docs. Re-verify; cite what
+you confirm.
+
+- **No work-item registry exists.** OpenCode sessions are *conversations*, not
+  tasks. Nothing maps "session 5" to a unit of work.
+- **Nothing records "started."** This repo's `## Work state` plan sections
+  record completions *after the fact*. Stall detection needs a
+  started-but-not-finished signal, and no current artifact carries one.
+- **`Job.Status` has no "stalled" state**, and there is no N-worker spawn or
+  resize primitive.
+- **No child→parent correlation.** A session cannot enumerate "my" background
+  workers.
+- **The live-status HTTP surface is experimental**, with no event replay — so
+  anything built on it has no durability guarantee.
+- **Subagents run with fresh context**, so N workers cost roughly N× baseline.
+- **ARCH §2 constrains the answer:** `dod sessions 5` cannot be a `dod` CLI
+  command, because spawning means driving the harness. Only *state* verbs can
+  live in the CLI. Verify this holds. **If the owner's own example is not
+  implementable as written, say so plainly** — that is a finding, not a
+  failure.
+
+## Open questions — investigate, and mark what you cannot close
+
+- **A live discrepancy:** the v2 docs say subagents always run in the
+  background, but this deployment's own tool text says foreground is the
+  default with `background=true` opt-in. Which is true *here* changes what
+  `dod sessions 5` would mean. **Resolve it from documentation only** (see
+  research method). If you cannot, mark it `UNVERIFIED` — do not probe a live
+  server to settle it.
+- Stall-detection semantics: what signal separates "stalled" from "slow" from
+  "dead"? A killed agent may leave no trace at all.
+- N-worker spawn and resize: is there any primitive, or must it be simulated?
+- Child→parent enumeration: can a session list its descendants?
+- Whether child sessions inherit the `AGENTS.md` instruction chain. If they do
+  not, parallel workers may not be bound by the operating contract — which is
+  a governance problem the RFC must surface.
+
+## Research method
+
+1. **The public v2 documentation.** Start at `https://opencode.ai/v2/docs/`;
+   a machine-readable index is at `https://opencode.ai/v2/llms.txt`. Pages
+   likely to matter: the API reference, the client guide, the plugins guide
+   (hooks, tools, custom events, RPC), and the SDK guide. Follow the house
+   rule — **if V2 documentation is missing or contradictory, state the
+   uncertainty; do not fall back to V1.** Do not use `opencode.ai/docs/`,
+   which documents V1.
+2. **This repo's own code.** `src/dod/` is already a working consumer of the
+   ideas in play. Read `trace.py`, `collection.py`, `index.py` and
+   `gates/checks.py` to see what substrate exists. An option that reuses what
+   is built beats one that invents.
+
+**Out of scope without explicit owner approval:** running the OpenCode CLI or
+HTTP API against a live server — `opencode api …`, `opencode service …`, or
+any equivalent probing. The owner has not approved such calls. Documentation
+and repo reading are the sanctioned methods. If a finding genuinely requires
+empirical confirmation, record it as `UNVERIFIED` and list it under "what the
+owner must rule on" rather than probing.
+
+Where you do run something, report the command and its output. Write scratch
+files under `/tmp/opencode`, never into the working tree.
+
+## Hard constraints
+
+- **Write exactly one file: `docs/RFC-0001.md`.** Do not edit
+  `docs/ARCHITECTURE.md`, `docs/HLD-0001.md`, any `docs/DD-*.md`, any
+  `docs/REQ-*.md`, any `specs/*`, any `src/**`, any `tests/**`, or any
+  `*.plan` — including this one.
+- Do not amend an approval-locked section. Propose the amendment in the RFC;
+  the owner rules.
+- Do not relax or reinterpret REQ-0003's FRs.
+- **Mark every uncertain claim `UNVERIFIED` inline.** Do not smooth a gap with
+  plausible-sounding harness behaviour. AGENTS.md §1 names that failure mode:
+  *"A plausible, confident guess about something you were never told is
+  failure."* Precision about known versus assumed is the RFC's whole value.
+- Voice, per AGENTS.md §9: short sentences, concrete nouns, no hedging, no
+  marketing fog. State the finding, then the reason, then the alternative
+  rejected. Prefer tables and checklists over prose. Prefer one page over five
+  — a research paper may run longer, but cut anything that does not change a
+  decision.
+- Interpreter `.venv/bin/python`; bare `python` is 2.7.
+- Commit style `docs: <summary> (REQ-0003)`. Atomic, pathspec-only. Never
+  `git add -A`. Push-to-main is allowed for this project.
+- Parallel sessions are active. Re-run `git status --short` immediately before
+  committing. Never stage, revert, or commit anything that is not
+  `docs/RFC-0001.md`; leave swap files alone.
+
+## Verify before committing
+
+The point of these checks is to close the loop on the chain that landed
+2026-12-24. Actually run them and report real output.
+
+1. `.venv/bin/python scripts/check_specs.py` — must PASS (6 specs).
+2. Confirm the substrate sees the artifact and its edge. The CLI is
+   `.venv/bin/dod`, with subcommands `check`, `trace`, `init`, `pack`,
+   `version`. Verify two things:
+   - an `rfc_informs_req` edge exists from `RFC-0001` to `REQ-0003`;
+   - **ORP001 does not warn about RFC-0001** — its absence is the proof the
+     front-matter is right.
+3. `.venv/bin/python -m pytest -q` — report honestly. Parallel-session WIP may
+   cause unrelated failures; separate those from anything you caused. You
+   changed no code, so you should cause none.
+
+Commit:
+
+```
+git status --short
+git commit -m "docs: RFC-0001 — work-state and orchestration research (REQ-0003)" -- docs/RFC-0001.md
+git show --stat HEAD   # must show ONLY docs/RFC-0001.md
+```
+
+If the pathspec form fails, `git add` ONLY `docs/RFC-0001.md` (verify the
+index is otherwise empty first), then commit with the pathspec. Verify the
+file landed via shell against the committed blob
+(`git show HEAD:docs/RFC-0001.md | head -20`), not the read tool — this repo
+has a stale-read hazard.
+
+Do **not** update `OUTSTANDING-WORK.plan`; OW-25's status change is the
+owner's or a parallel session's to make. Report what it should become instead.
+
+## Work state
+
+- 2026-12-25: plan opened. The RFC-edge substrate chain is complete and
+  gate-green (`d69b5de`, plan closed `a771bea`); nothing in it needs reopening.
+  `docs/RFC-0001.md` not yet written. Next free action: research and author
+  `docs/RFC-0001.md` per the constraints above.
+- Owner rulings on the record: RFC is a child of a REQ (2026-12-22, "Rfc
+  should be a child of req"); edge name `rfc_informs_req` and the
+  artifacts-first chain (2026-12-24); ORP001 checks RFC, `_PROSE_RE` unchanged,
+  RFC at the roll-up tail as "RFCs" (2026-12-24, DD-0002 §10 G12); wide scope
+  including architecture-change options, agent researches and writes (2026-12-25).
