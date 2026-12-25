@@ -150,3 +150,40 @@ committed reds first.
   reds — zero regressions (the suite's former test_cli/test_pack reds
   are gone: DD-0004/DD-0007 closed, their lane, noted only).
   Commit: `test: red suite for the apply_fixes hook (REQ-0001)`.
+- 2026-12-25 (j2 - orchestrator takeover): the j2 dispatch was orphaned
+  by a second server restart after the implementer had already written
+  the full hook body (200 lines, test file untouched - containment
+  held). Per the takeover rule the orchestrator verified the landed
+  work directly: read the file end-to-end against the contract, fixed
+  one gate failure the interrupted write left behind (W292 missing
+  trailing newline), and ran the full chain. Landed behavior:
+  dispatch over the exhaustive §4 list only - `_INDEX_CHECKS`
+  frozenset routes both index ids to one `sync_index` call (create/
+  rewrite/append branches are DD-0002's, idempotent by construction);
+  `dod.fm.degraded` synthesizes via stem-id + preserved body through
+  `front_matter.render`; everything else ignored; `fixable=False`
+  skipped; snapshot iteration so hook-appended error results can never
+  re-enter dispatch; OSError -> one FAIL CheckResult appended in place
+  under the triggering check's id (no coined id), crash-note message
+  style. UNCLOSED-block choice (implementer guidance, ratified by
+  verification): a malformed block with no closing fence is
+  unrepairable - no write, one FAIL finding, manual repair named.
+  Gates: 7/7 reds green; full suite 529 passed / 0 failed; ruff clean
+  (src+tests); mypy strict clean (20 files); collect-only exit 0;
+  check_specs GATE PASS. Parallel-owned dirty files untouched and
+  unstaged (DD-0005 lane, collateral.py, human_actions.md).
+  Commit: `feat: land the apply_fixes hook (REQ-0001)`.
+- 2026-12-25 (j3 hand-off notes, for the human at close):
+  1. DD-0004 §1 re-run contract: the CLI pseudocode rebinds
+     `results = run_all(ctx)` after the hook, so error findings the
+     hook appends in place would not survive to the report. The
+     call-site wiring must emit pre+post or preserve them (boundary:
+     DD-0004-owned; recorded here, never edited here).
+  2. Unclosed-block refusal (no closing fence -> FAIL finding, no
+     write): implemented per the j2 guidance; ratify or overturn.
+  3. #37 interaction (`b0b41fd`, recorded-not-landed): when
+     `dod.artifact.fields` lands, a stem-id-synthesized block holds
+     only `id` - a synthesized REQ will then fail field-presence
+     FAILs that --fix cannot repair (titles/status are intent, not
+     formatting). Expected consequence of "never invent intent"; no
+     action now, noted so the future red is not a surprise.

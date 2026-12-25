@@ -452,6 +452,15 @@ Observations recorded with the 2026-12-22 ruling (not decision items):
   `tests/unit/test_fixes.py` (7 reds, all NotImplementedError at the
   call site); gates green (ruff/mypy/collect/specs; full suite 522
   passed + 7 new reds, zero regressions). j2 (hook body) is next.
+- 2026-12-25 (j2 landed - orchestrator takeover): the second dispatch
+  was orphaned after the implementer wrote the full hook body; the
+  orchestrator verified it end-to-end, fixed the one gate residue
+  (trailing newline), and the chain is green: 7/7 reds green, full
+  suite 529/0, ruff/mypy/collect/specs clean. Three hand-off notes
+  for j3 recorded in DD-0003j.plan's execution log (DD-0004 rebind
+  vs appended error findings; unclosed-block refusal ratification;
+  #37 field-check interaction with stem-id synthesis). j3 (closeout +
+  approve-and-hand: the CLI call site stays DD-0004-owned) is next.
 - 2026-12-22 (OW-06 executed — ruling recorded): human owner approved the
   11-row disposition brief as proposed (ruling 2026-12-22, in session):
   5 scheduled as DD-0003 extensions (batch 1 post-v0: `dod.spec.tags` +
