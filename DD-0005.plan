@@ -386,6 +386,16 @@ Also recorded in slice a (record-only, no DD-0005 action):
   the session report (origin/main in sync at dispatch start).
   `DD-0005i.plan` frontmatter flipped `in-progress` → `done` in that
   commit.
+- 2026-12-25 (signoff): **Stage-5 gate passed — human APPROVED
+  DD-0005** (via session chat, after the closeout above). Ratified as
+  landed: the amended value-signal contract (§1–§6 incl. the 1-based
+  ruling + the approved wordings) and its delivery (slices a–h; gates
+  green at closeout). `docs/DD-0005.md` §9 + `status_note` carry the
+  signoff record; `REQ-0001.plan` DD-0005 row updated. The DD-0005
+  workstream (slices a–i) is complete — no further DD-0005 moves; next
+  in dependency order: review #25, docs #26, Stage-8 #9. The
+  `human_actions.md` §11 items are unaffected and remain open human
+  items.
 
 ## Next move
 
