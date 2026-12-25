@@ -2,7 +2,7 @@
 id: DD-0003j
 kind: dd
 title: "DD-0003j — Land the §4 apply_fixes hook"
-status: executing
+status: done
 ---
 
 # DD-0003j — the `apply_fixes` hook (routes the 2026-12-24 human-direction OPEN ITEM)
@@ -187,3 +187,14 @@ committed reds first.
      FAILs that --fix cannot repair (titles/status are intent, not
      formatting). Expected consequence of "never invent intent"; no
      action now, noted so the future red is not a surprise.
+- 2026-12-25 (human signoff): APPROVED. Item 1 (DD-0004 rebind vs
+  appended error findings) stands as a recorded requirement on the
+  call-site wiring - approve-and-hand complete, nothing further owed
+  here. Item 2 (unclosed-block refusal: no write, one FAIL finding,
+  manual repair named) RATIFIED as landed behavior. Item 3 (#37
+  interaction with stem-id synthesis) acknowledged. Slice j closed;
+  the DD-0003 workstream (slices a-j) is complete. Index-plan status
+  flip HELD: DD-0003.plan carries parallel WIP at signoff time (the
+  #37 deferred-table row, uncommitted); the flip + work-state bullet
+  land in a follow-up commit once that commit is in - recorded here
+  so the hold is not mistaken for a forgotten step.
