@@ -115,6 +115,7 @@ only, no database or graph store. Forward edges prove coverage; reverse checks d
 | DD → test | test cites DD component | test with no DD component fails Stage 5 |
 | REQ → collateral | collateral tag `req:` | zero-collateral feature flagged at integration (REQ-0002) |
 | UC → docs | changelog/README cite UC IDs | shipped UC with no doc mention fails Stage 8 |
+| UC → PERSONA *(v6 amendment, 2026-12-25, DRAFT)* | UC front-matter `personas:` (list of `PERSONA-\d{4}` ids) | an unresolved `personas:` item is a dangling edge — TR001 (`dod.trace.dangling`) FAIL, instance coverage `dod.uc.personas`; a PERSONA no UC references is orphan-flagged |
 
 ## 5. Gate model (L1)
 
@@ -302,3 +303,55 @@ implementation baseline for Stage 5; changes to their interfaces require amendin
   `rfc_informs_req: ("RFC", "REQ")` and `_STRUCTURED_FIELDS` gains
   `"RFC": {"req": "rfc_informs_req"}`. Steps 2–5 are scheduled, NOT done by this
   commit.
+
+## 15. v6 amendment — PERSONA artifact kind (2026-12-25, DRAFT)
+
+- **Decision (DRAFT — pending human signoff):** personas get a canonical
+  home: a new artifact kind **PERSONA** with serial ids
+  (`docs/PERSONA-0001.md` onward), holding the definitions of Vera
+  (vibe coder), Priya (engineer), Marcus (marketer/solo founder), and Sam
+  (homegrown-stack engineer). Content is sourced later from UC body
+  `**Persona:**` lines (`docs/UC-000x.md:11`) + REQ-0001 §2; creating
+  those files is NOT this amendment's job. §4.1 gains an eleventh edge,
+  UC → PERSONA, extracted from the UC front-matter `personas:` list; the
+  trace-graph edge name is `uc_references_persona`, spelled
+  `("UC", "PERSONA")` in `docs/DD-0002.md` §1 — the canonical edge
+  table, copied verbatim by `src/dod/trace.py` (code follows artifacts
+  later). UC `personas:` flips Optional → Required (HLD-0001 §2.2) and
+  becomes id-valued: items must match `PERSONA-\d{4}` and resolve to an
+  existing PERSONA artifact. The new HLD §5 row `dod.uc.personas` rides
+  TR001 (`dod.trace.dangling`) instance coverage — zero new check code;
+  the id comes from the HLD §5 row itself, NOT a coined name, so no
+  OW-05 coined-name slot is burned (the binding count stays 14 after
+  #37).
+- **Reason:** personas are already declared in UC front-matter
+  (`personas:`), but today they are slugs with no artifact to resolve
+  to and no edge in the trace graph — no gate can prove a persona
+  exists or is used. List-valued structured fields are already
+  supported by the trace machinery (`src/dod/trace.py` `_field_targets`),
+  so resolution enforcement is zero new check code (TR001 instance),
+  and graph membership gives coverage/orphan proof per §4.1 — which a
+  standalone doc cannot.
+- **Rejected alternatives:** (i) a standalone ARCH-style
+  `docs/PERSONAS.md` + a bespoke membership check — rejected: burns the
+  15th OW-05 coined-name slot, bespoke parsing code, and personas stay
+  invisible to the trace graph (no coverage/orphan proof); (ii) an HLD
+  closed-slug vocabulary — rejected: the home ruling chose dedicated
+  artifacts; (iii) slug→artifact indirection — rejected: zero precedent
+  (every resolving front-matter field targets artifact ids).
+- **Signoff:** pending — human product owner. Source of every ruling
+  encoded here: human ruling 2026-12-25, product owner, in session
+  (OW-19). This amends §4.1, which §12 marks approval-locked: the human
+  director owns intent (AGENTS.md §6), and the Stage-1 gate rule is
+  satisfied because the amendment is recorded here; signoff is pending,
+  so this section is DRAFT, not operative.
+- **Chain (Golden Rule — artifacts first):** (1) this amendment; (2)
+  `docs/HLD-0001.md` §2.2 (UC row: `personas` Required + id-valued;
+  PROPOSED `PERSONA-xxxx.md` row), §3.1 (edge row 13), §5
+  (`dod.uc.personas` row); (3) `docs/DD-0002.md` §1 (edge table) + §10;
+  (4) `docs/DD-0003.md` §10 (TR001 instance coverage + revision entry);
+  (5) the PERSONA artifact files — a later slice; (6) the six approved
+  UC migrations to id-valued `personas:` — a later slice; (7) red
+  tests, then the code slice: `EDGE_TYPES` + `_STRUCTURED_FIELDS`
+  (DD-0002), ORP001 kind tuple + roll-up kind order (DD-0003). Steps
+  5–7 are scheduled, NOT done by this draft.
