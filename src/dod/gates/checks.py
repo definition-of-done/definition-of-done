@@ -5,8 +5,8 @@ Why: `dod check` runs these checks against one GateContext. The canonical-id
 rule (2026-12-18 human decision G1-a) makes the dotted `dod.*` names the
 public surface: registry ids, `Finding.check` values, and messages all use
 them. The §10 mapping table in docs/DD-0003.md is the only place the short
-codes (FM0xx, ID001, COV001-4, TR001/2, ORP001, IX001-3, TC001, RL001)
-appear, as DD-0003-internal aliases.
+codes (FM0xx, ID001, COV001-4, TR001/2, ORP001, IX001-3, TC001, RL001,
+AF001-4) appear, as DD-0003-internal aliases.
 
 Why explicit `register_all()` (gap G10): no import-time side effects — the
 CLI (DD-0004) calls it at startup, so pytest's collection never touches the
@@ -38,6 +38,7 @@ from dod.gates import CheckResult, Finding, GateContext, register
 from dod.index import index_state, render_table
 
 __all__ = [
+    "DodArtifactFields",
     "DodCodeTracePublic",
     "DodDesignDdPerHld",
     "DodDesignHldPerReq",
@@ -964,6 +965,163 @@ class DodRoleSchema:
         return CheckResult(self.id, self.stage, tuple(findings))
 
 
+# Why a per-kind presence table: HLD-0001 §2.2's required fields beyond
+# `id` — the loader enforces `id` itself (AR002), so every other §2.2 rule
+# is unowned until this table (#37, DD-0003 §10). UC's `personas` is the
+# v6 DRAFT amendment — out of #37's scope, deliberately not in the table.
+_ARTIFACT_FIELDS: dict[str, tuple[str, ...]] = {
+    "REQ": ("title", "status", "priority"),
+    "UC": ("req", "status", "priority"),
+    "RFC": ("req", "status"),
+    "HLD": ("req", "arch", "status"),
+    "DD": ("hld", "status"),
+}
+
+# Why compiled patterns: §2.2's format rules, in the scope #37 pins — `req`
+# on UC/RFC and `hld` on DD are id-valued and zero-padded. HLD's `req` and
+# every `arch` carry NO format rule (HLD's `arch` is a plain path, not an
+# id — presence-only), so they are absent from this table, not exempted
+# inside it.
+_REQ_ID_RE = re.compile(r"REQ-\d{4}")
+_HLD_ID_RE = re.compile(r"HLD-\d{4}")
+_ARTIFACT_FORMATS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
+    "UC": (("req", _REQ_ID_RE),),
+    "RFC": (("req", _REQ_ID_RE),),
+    "DD": (("hld", _HLD_ID_RE),),
+}
+
+# Why these two sets: §2.2's REQ row, with the D-β ruling — the status enum
+# is REQ's alone (UC status is PRESENCE ONLY; the deferred dod.req.status
+# vocabulary is subsumed here, D3), while the priority enum applies
+# wherever a priority field is present (§2.2 gives one to REQ and UC).
+_REQ_STATUS_VALUES: tuple[str, ...] = ("draft", "approved", "deprecated")
+_PRIORITY_VALUES: tuple[str, ...] = ("must", "should", "could")
+
+# Why a single-valued-field map: §2.2's RFC/DD rows — exactly one `req`
+# (RFC) / `hld` (DD) value, the ARCH §4.1 single-parent rule (D1,
+# DD-0003 §10). Same rule family, same short codes AF001-AF004.
+_ARTIFACT_SINGLE: dict[str, str] = {"RFC": "req", "DD": "hld"}
+
+
+# Trace: DD-0003 §10 (#37)
+class DodArtifactFields:
+    """`dod.artifact.fields` (#37): §2.2 field rules — presence, format, enum, cardinality.
+
+    Short codes AF001-AF004 (DD-0003-internal aliases, §10 mapping table):
+    AF001 missing-required, AF002 format, AF003 enum, AF004 cardinality.
+    The codes are named in comments only — findings carry the canonical
+    id, never a short code (G1-a).
+    """
+
+    # Severity FAIL — HLD-0001 §2.2/:70 ("missing required -> FAIL"); #37
+    # owner ruling 2026-12-24/25 (DD-0003 §10).
+    id: str = "dod.artifact.fields"
+    severity: str = "FAIL"
+    # Why stage None: G9 — cross-cutting, runs via `all` (HLD-0001 §5's
+    # "—" stage); the run_all equality filter cannot represent a "—".
+    stage: int | None = None
+
+    # Why a classmethod, unlike the 18 sibling checks' instance method: #37's
+    # fixtures call the check on the CLASS (`DodArtifactFields.run(ctx)`), so
+    # `run` must bind at class level. The framework path is unaffected —
+    # register_all() registers an instance and run_all() calls instance.run,
+    # which a classmethod serves identically, and cls.id/cls.severity/cls.stage
+    # resolve to the same class attributes the Check protocol reads.
+    @classmethod
+    def run(cls, ctx: GateContext) -> CheckResult:
+        """One FAIL per §2.2 field-rule break, in four fixed passes per artifact.
+
+        Why the artifact layer is the only input: the check reads front
+        matter alone, so the Graph is irrelevant and never touched. Files
+        without front matter (or with a degraded block) never become
+        artifacts — the loader's AR002/WA001 channels own them (ws.problems
+        / warnings), so this check neither consumes nor duplicates that
+        channel (G6: one channel, one finding).
+        """
+        findings: list[Finding] = []
+        # Why one path-sorted walk: all_artifacts() is sorted, so finding
+        # order never depends on directory order (HLD-0001 §9.2); within a
+        # file the four passes run in fixed order (AF001 -> AF004) and each
+        # iterates its fixed table, so a file breaking several rules
+        # reports them deterministically.
+        for artifact in ctx.ws.all_artifacts():
+            required = _ARTIFACT_FIELDS.get(artifact.type)
+            if required is None:
+                # Why skip: only §2.2's five kinds are in #37's scope —
+                # ARCH/STD/index files and degraded (empty-type) artifacts
+                # carry no §2.2 row here and stay silent.
+                continue
+            data = artifact.data
+            # AF001 — missing required fields, in table order so the report
+            # never depends on file layout. fixable stays False: §4's list
+            # is exhaustive and a missing field is intent the tool cannot
+            # invent.
+            for field in required:
+                if field not in data:
+                    findings.append(Finding(
+                        cls.id, cls.severity, str(artifact.path), None,
+                        f"{artifact.id}: front matter is missing required "
+                        f"field '{field}' — HLD-0001 §2.2 requires '{field}' "
+                        f"on every {artifact.type} — add it to the "
+                        f"front-matter block",
+                    ))
+            # AF002 — format: id-valued fields must be zero-padded ids. A
+            # list value is checked item-by-item (the parser's own shape for
+            # inline/block lists); resolution to an existing artifact is
+            # dod.trace.dangling's, not this check's (guardrail, #37).
+            for field, pattern in _ARTIFACT_FORMATS.get(artifact.type, ()):
+                if field not in data:
+                    continue  # AF001 already reported the absence
+                value = data[field]
+                values = value if isinstance(value, list) else (value,)
+                for item in values:
+                    if pattern.fullmatch(item) is None:
+                        findings.append(Finding(
+                            cls.id, cls.severity, str(artifact.path), None,
+                            f"{artifact.id}: front-matter field '{field}' is "
+                            f"'{item}', which does not match {pattern.pattern} "
+                            f"— use the zero-padded id form",
+                        ))
+            # AF003 — enums. The status enum is REQ's alone (D-β: UC status
+            # is presence-only; the deferred dod.req.status vocabulary is
+            # subsumed here, D3); the priority enum applies wherever a
+            # priority field is present.
+            if artifact.type == "REQ" and "status" in data:
+                status_value = data["status"]
+                if status_value not in _REQ_STATUS_VALUES:
+                    findings.append(Finding(
+                        cls.id, cls.severity, str(artifact.path), None,
+                        f"{artifact.id}: front-matter field 'status' is "
+                        f"'{status_value}', which is outside the allowed set "
+                        f"({', '.join(_REQ_STATUS_VALUES)}) — use one of them",
+                    ))
+            if "priority" in data:
+                priority_value = data["priority"]
+                if priority_value not in _PRIORITY_VALUES:
+                    findings.append(Finding(
+                        cls.id, cls.severity, str(artifact.path), None,
+                        f"{artifact.id}: front-matter field 'priority' is "
+                        f"'{priority_value}', which is outside the allowed "
+                        f"set ({', '.join(_PRIORITY_VALUES)}) — use one of "
+                        f"them",
+                    ))
+            # AF004 — cardinality (D1): the single-parent rule, exactly one
+            # value on RFC's `req` and DD's `hld`. A scalar is single-valued
+            # by definition; only a list can break the rule.
+            single_field = _ARTIFACT_SINGLE.get(artifact.type)
+            if single_field is not None and single_field in data:
+                value = data[single_field]
+                if isinstance(value, list) and len(value) != 1:
+                    findings.append(Finding(
+                        cls.id, cls.severity, str(artifact.path), None,
+                        f"{artifact.id}: front-matter field '{single_field}' "
+                        f"carries {len(value)} values — HLD-0001 §2.2 "
+                        f"(ARCH §4.1 single-parent) allows exactly one — "
+                        f"keep one value",
+                    ))
+        return CheckResult(cls.id, cls.stage, tuple(findings))
+
+
 # Trace: DD-0003 §3
 def register_all() -> None:
     """Register every substrate check — the CLI (DD-0004) calls this at startup.
@@ -972,7 +1130,7 @@ def register_all() -> None:
     registry during pytest collection; this repo keeps a conftest-free tree
     (file-local fixtures — STD-0001 §7), so nothing can undo the pollution
     between tests.
-    Why this module's 18 only: collateral checks (DD-0005/6/7) register
+    Why this module's 19 only: collateral checks (DD-0005/6/7) register
     through collateral_checks' own startup wiring; the CLI calls both.
     """
     # Why an explicit tuple: G10's point — adding a check is a conscious
@@ -998,5 +1156,6 @@ def register_all() -> None:
         DodCodeTracePublic,
         DodRoleManifest,
         DodRoleSchema,
+        DodArtifactFields,
     ):
         register(cls())
