@@ -115,3 +115,21 @@ first.
   529/0 green at plan time; hook import-ready (`src/dod/fixes.py`,
   `apply_fixes(ctx: GateContext, results: list[CheckResult]) -> None` —
   verbatim mirror pin). Next: j1.
+- 2026-12-25 (j1 landed): §1 amendment + §8 G20 entry committed `6bbc3dd`
+  (gates at commit: pytest 529/0, check_specs GATE PASS). Pushed with the
+  parallel session's shared-branch commits (origin re-measured at push).
+- 2026-12-26 (j2 dispatch — error record, not drift): first dispatch
+  interrupted by a server restart; second died on compaction-token
+  overflow — the fourth death of this failure mode (slice-h precedent:
+  session length, not prompt size). Fix per AGENTS §5 recorded in the
+  artifact: planner did the narrow pre-reads (fixture helpers
+  `_make_workspace`/`_write`/`_resolved_trace_tree`; `sync_index` writes
+  in place via `write_text` — no temp+rename; no CI exists, suite runs
+  as non-root `dj`) so the dispatch brief carries the mechanism choice
+  and gates, capping the subagent's context growth. Mechanism for the
+  preservation red (f-precedent, pre-picked): chmod 0o444 on the index
+  file — drift check reads it (finding fires), `sync_index`'s in-place
+  write raises PermissionError (OSError) → hook appends the crash-note;
+  root-safety caveat noted (test_fixes' directory-occupancy trick is
+  root-safe but breaks the pre-fix drift finding at CLI level — the
+  directory makes `index_state` non-ok, so the drift check skips).
