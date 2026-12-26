@@ -2,7 +2,7 @@
 # id: SPEC-UC-0006
 # uc: UC-0006
 # req: REQ-0001
-# status: Draft — Stage 3, awaiting human signoff
+# status: Approved — Stage 3 gate passed, human signoff 2026-12-26
 # ---
 # Behavior contract for UC-0006 — The gates don't care who wrote the code.
 # Rewritten 1:1 from docs/UC-0006.md per owner ruling 2026-12-26 (the #29
