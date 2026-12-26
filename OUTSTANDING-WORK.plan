@@ -249,12 +249,26 @@ and becomes id-valued (`PERSONA-\d{4}`, resolving); (3) graph-native
 shape — new edge `uc_references_persona` (UC → PERSONA); resolution rides
 TR001 (`dod.trace.dangling`) instance coverage via new §5 row
 `dod.uc.personas` — zero new check code, no OW-05 coined-name slot burned
-(binding count stays 14). v6 amendment DRAFT committed (`14fccb2`, gate
-PASS): ARCH §4.1+§15, HLD §2.2/§3.1/§5, DD-0002 §1/§10, DD-0003 §10 +
-TR001 row. Stage-1 signoff pending (Next move 2(d)); DRAFT markers flip
-on signoff. Chain after signoff: PERSONA-0001..0004 files → six
-approved-UC migrations → code slice (EDGE_TYPES/_STRUCTURED_FIELDS/ORP001
-tuple/roll-up order), red tests first. Supersedes the premature "Done"
+(binding count stays 14). v6 amendment committed (`14fccb2`, gate PASS):
+ARCH §4.1+§15, HLD §2.2/§3.1/§5, DD-0002 §1/§10, DD-0003 §10 + TR001 row —
+SIGNED OFF (human signoff 2026-12-26, product owner, in session); DRAFT
+markers flipped across all four docs in `6cf8df7` (gate PASS).
+PERSONA-0001..0004 files created (`82c1e11`, gate PASS): id+name
+front-matter only (status/date omitted — no signoff event exists for the
+content; self-approval barred by AGENTS §6); slug-mapping notes + source
+citations in each body. Chain remaining: six approved-UC migrations (owner
+signoff; UC-0005's `[marketer, engineer]` — `engineer` has no body
+support, owner call: drop it or map to Priya/Sam) → code slice
+(EDGE_TYPES/_STRUCTURED_FIELDS/ORP001 kind tuple/roll-up order), red tests
+first. Ordering constraint: migrations land BEFORE the code slice — slugs
+through a new `_STRUCTURED_FIELDS` entry would dangle every UC under TR001.
+Enforcement status (investigator, 2026-12-26): `dod.artifact.fields`
+(implemented `d5429ba`) deliberately excludes `personas` from
+`_ARTIFACT_FIELDS`/`_ARTIFACT_FORMATS` (checks.py:970 comment, written
+pre-signoff, never revisited) — the flip is contract-only; the six slug
+UCs pass as a blind spot, not a pass. Optional §2.2 enforcement slice
+after the code slice per the #37 handoff note (row+fixture+table edit,
+red first). Supersedes the premature "Done"
 line (`78a0a7b` — it recorded a §5 row and a home ruling that did not
 exist) and the 2026-12-25/26 IN-FLIGHT status note; the Context above is
 stale on three points (front-matter holds role slugs, not names; §2.2
@@ -1367,6 +1381,28 @@ OW-13's REQ-0002 chain becomes the next campaign.
   blocker list pruned (all five closed, verified); OW-15 evidence pack
   dispatch is Next move 1.
 
+- 2026-12-26 (OW-19: v6 SIGNED OFF — markers flipped `6cf8df7`; PERSONA
+  files landed `82c1e11`; enforcement status corrected): human signoff
+  2026-12-26 (product owner, in session) on the v6 amendment; DRAFT markers
+  flipped in `6cf8df7` (gate PASS); PERSONA-0001..0004 created in
+  `82c1e11` (id+name only — status/date omitted: no signoff event exists
+  for the content; self-approval barred by AGENTS §6). CORRECTION to the
+  OW-19 entry above and the "pending owner signoff" status in the
+  overnight/#37 work-state entry: the signoff landed. Further, #37's
+  builder landed the same day (`d5429ba`), so "dod.artifact.fields is
+  contract-only/unimplemented" is false in the literal sense — BUT the
+  implemented check deliberately excludes `personas` from
+  `_ARTIFACT_FIELDS`/`_ARTIFACT_FORMATS` (checks.py:970 comment, written
+  pre-signoff, never revisited), so the flip remains contract-only/
+  unenforced: `dod check all` shows zero personas findings (the 9 FAILs
+  are pre-existing owner-queue items). Green-on-personas is a blind spot,
+  not a pass. Chain remaining: six UC migrations (owner signoff; UC-0005
+  `engineer` slug has no body support — drop or map to Priya/Sam, owner
+  call) → code slice (EDGE_TYPES/_STRUCTURED_FIELDS/ORP001 kind tuple/
+  roll-up order), red tests first; optional §2.2 enforcement slice after
+  (#37 handoff: row+fixture+table edit, red first). Migrations must precede
+  the code slice (slugs would dangle under TR001).
+
 ## Next move
 
 1. OW-15 review (#25) — **the OW-16 critical path; dispatchable now.** All
@@ -1395,3 +1431,11 @@ OW-13's REQ-0002 chain becomes the next campaign.
    [human — script at `market-surveys/5th conversation script.md`, updated
    2026-12-25 for the runnable gate] → OW-16 execution (checklist in the
    brief's section C; B3–B5 ride the closeout commit).
+5. OW-19 chain continuation — owner decision needed on the six UC
+   migrations: (i) UC-0005's `engineer` slug has no body support (Marcus
+   only) — drop it, or map to Priya (PERSONA-0002) / Sam (PERSONA-0004);
+   (ii) confirm the mapping for the other five (UC-0001/0002→PERSONA-0001,
+   UC-0003/0004→PERSONA-0002, UC-0006→PERSONA-0004). Then: migrations →
+   code slice (EDGE_TYPES/_STRUCTURED_FIELDS/ORP001 kind tuple/roll-up
+   order), red tests first; optional §2.2 enforcement slice after (#37
+   handoff note). Migrations must land before the code slice.
