@@ -39,6 +39,7 @@ from pathlib import Path
 from dod.codescan import CodeIndex
 from dod.collection import Workspace
 from dod.errors import WorkspaceNotFound
+from dod.fixes import apply_fixes
 from dod.gates import GateContext, RunOptions, run_all
 from dod.gates.checks import register_all
 from dod.init import cmd_init
@@ -129,17 +130,34 @@ def cmd_check(args: argparse.Namespace, ws: Path) -> int:
         code=code,
         options=RunOptions(
             stage=_STAGE_BY_GROUP[args.stage],
-            # Why fix passes through without effect: the 2026-12-22 §8
-            # ruling declares the --fix pipeline a DECLARED GAP — no
-            # apply_fixes hook exists (importing one fails mypy) and no
-            # committed test exercises the real pipeline. The flag reaches
-            # RunOptions so checks can see the intent; application lands
-            # with the hook.
+            # Why fix still passes through: the field carries the user's
+            # intent into GateContext (DD-0003 §4's contract surface —
+            # checks read ctx, never argv), and the branch after the
+            # first run below is what makes the hook reachable. The
+            # 2026-12-22 declared gap is now wired (G20, DD-0004j — the
+            # hook landed via DD-0003 slice j, `30080bd`).
             fix=args.fix,
             json=args.json,
         ),
     )
+
+    # Trace: DD-0004 §1 (G20)
+    # Why snapshot-and-merge instead of a plain rebind: the hook appends
+    # its crash-note FAIL results IN PLACE to the caller's list — under
+    # the pinned `-> None` signature the list is the only window
+    # (fixes.py) — and run_all returns a FRESH list each call, so a bare
+    # `results = run_all(ctx)` would drop them. n_pre slices exactly
+    # what the hook appended; the merge carries them across the rebind
+    # so the report shows why a fix could not be applied (G20 — human
+    # hand-off DD-0003 §10 item 1, ratified 2026-12-25; f-precedent D1:
+    # preserve, not emit pre+post — §3's shape and goldens stay intact).
     results = run_all(ctx)
+    if args.fix:
+        n_pre = len(results)
+        apply_fixes(ctx, results)
+        hook_errors = results[n_pre:]
+        results = run_all(ctx)
+        results = results + hook_errors
 
     # Trace: DD-0004 §3
     # Why the stream is read HERE and only here: the TTY/NO_COLOR sniff is
