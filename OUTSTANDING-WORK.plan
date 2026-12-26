@@ -1604,6 +1604,43 @@ OW-13's REQ-0002 chain becomes the next campaign.
   real tree untouched). Signoff batch (PR-2) to the owner once the four
   reports land; execution sequential on main in briefing order (#38 →
   #39 → #40 → #41; #38/#40 share checks.py).
+- 2026-12-26 (all four #38–#41 investigations LANDED; amendments posted to
+  the issues; signoff batch assembled): HEAD drifted 1f96bb8 → 6771993 →
+  83fd3a4 → 537a2f0 mid-flight (src/dod byte-identical across the first
+  three; citations valid). **#38**: governing doc = DD-0003 §3+§10 ONLY
+  (no HLD §5 row — id coined in DD-0003, OW-05); exemption key = exact
+  (ARCH-0001, ARCHITECTURE.md) pair as frozen module constant; registry
+  stays 20; 4 red tests; delta −1 FAIL; ARCHITECTURE.md audited as the
+  ONLY stem≠id file in docs/. Amendment posted to #38. **#39**:
+  multiplicity CONFIRMED — `all_artifacts()` non-idempotent
+  (collection.py:180 appends to _problems per walk); 5 walks before
+  fm.load → 5 FAILs, collateral filter → 3, --fix double-run → 14 (all
+  measured); amendment = exact-path skip of docs_dir/index.md +
+  one-record-per-defect dedupe clause (DD-0002 §2+§10); front-matter-
+  presence rule REJECTED (indistinguishable from typo'd artifacts — would
+  weaken FM001+FM002); delta −5 FAIL, WARN delta 0; 8 red tests incl.
+  5/3/14 multiplicity regression. Amendment posted to #39. **#40**:
+  detection lives in TraceGraph.build prose scan (trace.py:400-452,
+  regex :81, code-span-blind); TR001 formats only. Survey: 830 bare / 92
+  span / 55 fenced body cites; 300 edges = 29 structured + 262 prose + 9
+  spec-header; repo-wide dangling = EXACTLY 1 (the false positive); 216
+  legal bare-prose edges, 0 dangling → real traces live as bare prose →
+  structured-only (a) and markers (c) rejected. Recommend (b) span+fence
+  exemption (zero true positives lost); sub-decisions: fences included,
+  TR002 side effect (14/110 silence) accepted. Governing doc DD-0002
+  §1+§10; locked Gherkin untouched. Decision brief posted to #40 — OWNER
+  RULING REQUIRED. **#41**: claimed DD-0006/0007 ownership conflict DOES
+  NOT EXIST (evidence-pack citations stale; docs agree — both disclaim,
+  DD-0004 §1 owns startup); correction posted to #41; fix = DD-0004 §1
+  one sentence + one wiring line in main()'s existing guard; first-run
+  delta measured: 2 WARNs (REQ-0001/0002 integrated-but-uncovered) → B3
+  closeout note; 4 red tests in test_cli.py. Cross-chain: #39+#40 both
+  amend DD-0002 (§2/§1 + §10 entries, sequential commits); #38 "hub
+  doc" ≠ #39 "non-artifact" — adjacency recorded in both amendments, no
+  shared mechanism. Measured baseline (83fd3a4): 8 FAIL + 18,411 WARN
+  (one REQ-0003 FAIL resolved in parallel — no-HLD remains). Cumulative
+  delta if all four green: FAIL 8→1, WARN −12 (TR002 −14, collateral
+  +2). Batch presented in session: 3 approve-as-drafted + 1 ruling (#40).
 
 ## Next move
 
@@ -1650,17 +1687,13 @@ OW-13's REQ-0002 chain becomes the next campaign.
    `5acd534`+`02a9660`; enforcement `721bd89`+`0f5da34`; whitelist-
    collision lesson in work state). v6 contract enforced end-to-end;
    no remaining OW-19 work.
-6. #38–#41 chains — **CLAIMED by this session** (owner directive 2026-12-26,
-   in session: "take on OW-38..41"; claim comments posted on all four
-   issues). Four read-only investigators in flight (incremental persistence
-   to /tmp/opencode/owNN-investigation.md per the known failure modes).
-   Execution order per the delivered briefing: **#38 → #39 → #40 → #41**,
-   sequential on main — #38 and #40 both land in checks.py, and parallel
-   implementers on one tree would collide. Per chain: contract amendment
-   drafted from the existing ruling → **owner signoff batch (PR-2, one
-   brief, four amendments)** → red tests → green; #40's narrative-vs-trace
-   design choice is expected to need an explicit owner ruling in that
-   batch. Gate deltas recorded per chain so the cumulative closeout delta
-   is auditable (#38: −1 ID001 FAIL; #39: −5 fm.load FAILs; #40: −1..−N
-   dangling FAILs per survey; #41: collateral surface activates, first-run
-   findings predicted in ow41 investigation).
+6. #38–#41 chains — **INVESTIGATIONS COMPLETE, SIGNOFF BATCH ASSEMBLED**
+   (owner directive 2026-12-26 "take on OW-38..41"; claim + amendment/
+   decision comments posted on all four issues; work state above). Awaiting
+   owner: approve #38/#39/#41 amendments as drafted + rule on #40 (option
+   (b) span+fence exemption; sub-decision 1 = fences included, sub-decision
+   2 = TR002 14/110 silence accepted). On signoff, execute sequential on
+   main: **#38 → #39 → #40 → #41**, each contract commit → red → green,
+   pathspec commits, gates verified per chain; cumulative expected delta
+   FAIL 8→1, WARN −12 (re-verify baseline at execution — parallel sessions
+   active).
