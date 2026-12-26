@@ -1526,6 +1526,25 @@ OW-13's REQ-0002 chain becomes the next campaign.
   REQ-0101 dangling [#40], 2× REQ-0003 by-design [deferred planner role,
   #34]; #38/#39/#40 ruled but implementations not started; #41 adds no
   FAILs — collateral vacuous).
+- 2026-12-26 (OW-19: code slice LANDED — chain steps 1–4 complete):
+  migration landed `de4dd68` (6 UC front-matter → PERSONA ids + 4 PERSONA
+  note refreshes; 10-file pathspec; check_specs PASS; zero slug remnants);
+  code slice red `5acd534` → green `02a9660`: EDGE_TYPES v6 entry verbatim
+  from DD-0002 §1 (table now 14 entries — the rename test pins it),
+  `_STRUCTURED_FIELDS["UC"]` += personas, ORP001 kind tuple += PERSONA,
+  TR001 zero new code per HLD §5 instance coverage. Scoped tests 135/135;
+  check_specs PASS; file-scoped mypy clean; `dod check` delta vs baseline =
+  ONLY +7 TC001 WARNs (the 7 new test functions — consistent with the 127+
+  existing test functions carrying no Trace comments; repo-content gates
+  show zero regression, same 9 pre-existing FAILs). FLAGGED FOR OWNER:
+  roll-up position — PERSONA placed immediately after UC in _ROLLUP_KINDS
+  and the ORP001 tuple (UC is its only citing kind, child-near-parent per
+  §3 convention; RFC stays tail-pinned per the G12 owner ruling);
+  unobservable in real `dod trace` output (PERSONA is never an edge
+  source, same as REQ's absence) — position pins totality for seeded
+  graphs only (G10). Remaining: §2.2 enforcement slice (removing #37's
+  stale pre-signoff `personas` exclusion, checks.py:970) — the planned
+  third step completing the signed-off v6 contract; owner-gated.
 
 ## Next move
 
@@ -1562,13 +1581,11 @@ OW-13's REQ-0002 chain becomes the next campaign.
    [human — script at `market-surveys/5th conversation script.md`, updated
    2026-12-25 for the runnable gate] → OW-16 execution (checklist in the
    brief's section C; B3–B5 ride the closeout commit).
-5. OW-19 chain IN FLIGHT — UC-0005 ruled (DROP; owner 2026-12-26;
-   analysis evidence one-sided, high confidence; work state above).
-   Migration dispatched (6 UC front-matter → PERSONA ids + 4 PERSONA
-   provenance-note updates, single commit; mapping final per the ruling).
-   Then: code slice (EDGE_TYPES/_STRUCTURED_FIELDS/ORP001 kind tuple/
-   roll-up order), red tests first, then green; §2.2 enforcement slice
-   (removing #37's stale pre-signoff `personas` exclusion, checks.py:970)
-   is the planned third step — dispatch on the owner's go-ahead at
-   code-slice landing. Migrations must land before the code slice (slugs
-   would dangle under TR001).
+5. OW-19 chain — steps 1–4 LANDED (signoff `6cf8df7`; PERSONA files
+   `82c1e11`; migration `de4dd68`; code slice `5acd534`+`02a9660`;
+   roll-up position flagged in work state). Remaining: §2.2 enforcement
+   slice (removing #37's stale pre-signoff `personas` exclusion,
+   checks.py:970 + table/fixture edits, red first) — dispatch on the
+   owner's go-ahead; it completes the signed-off v6 contract (personas
+   Required + `PERSONA-\d{4}` format enforced; resolution already rides
+   TR001).
