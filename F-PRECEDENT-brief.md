@@ -48,9 +48,26 @@ minimal, record verbatim, review at the slice report.**
 | Review at the slice report | The human sees every pick; approval closes, overturn amends | Review happens once, at a natural boundary |
 | Overturn path | Amend the governing artifact first (Golden Rule), then contract → test → code regenerates | A pick never becomes contract by being ignored |
 
-**Scope boundary.** f-precedent applies only to genuinely unpinned detail.
-Anything pinned anywhere (Gherkin, committed test, golden, contract text) is
-contract — editing it to fit code is a gate failure (AGENTS §8), not a pick.
+**Where the record lives.** The authoritative record is the slice plan's
+Decision items + the slice report — durable artifacts that survive code
+regeneration and get presented at a natural review boundary. The code's
+"why" comment (AGENTS §7) is a supplementary cross-reference, NOT the
+record: code is disposable (AGENTS §1), so a decision recorded only in a
+comment dies with the next regeneration and is never reviewed.
+
+**Scope boundary.** f-precedent applies only to genuinely unpinned *details*
+of contracted behavior. Two exclusions:
+
+- *Pinned detail* (Gherkin, committed test, golden, contract text) is
+  contract — editing it to fit code is a gate failure (AGENTS §8), not a pick.
+- A "detail" that is really a **product feature or selling point** — changes
+  *what* the feature is or *why* it exists, not merely *how* a contracted
+  feature behaves — is **intent, not a pick**. Intent is pinned upstream
+  (REQ → UC → Gherkin → DD) before any code exists; finding it unpinned at
+  implementation level is drift: stop, record, route back up the chain
+  (Golden Rule). The test: does the decision change *how* a contracted
+  feature works (→ f-precedent, recorded in the plan) or *what* the feature
+  is / *why* it exists (→ back to intent; a code comment never substitutes)?
 
 **How an item leaves the convention.** (a) Human approval at review →
 recorded, closed. (b) Human pinning (a batch ruling like G17–G19) → the item
