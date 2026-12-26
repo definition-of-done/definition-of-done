@@ -10,7 +10,8 @@ date: 2026-12-20
 # OUTSTANDING-WORK — progressive plan for all open items
 
 Snapshot 2026-12-20. Sources: GitHub issues (open as of 2026-12-26: #7, #11,
-#12, #25, #26, #31, #34; #6/#8/#19–#24/#29–#30/#32–#33/#35–#37 closed),
+#12, #25, #26, #31, #34, #38–#40; #6/#8/#19–#24/#29–#30/#32–#33/#35–#37
+closed),
 plan trees (`DD-0003.plan` … `DD-0007.plan`, `RFC-0001.plan`, `REQ-0001.plan`,
 `REQ-0002.plan`), `human_actions.md`, `docs/HLD-0002.md` §9. Re-verify state
 at execution — parallel sessions are active and commit mid-flight. Snapshot
@@ -1402,6 +1403,17 @@ OW-13's REQ-0002 chain becomes the next campaign.
   roll-up order), red tests first; optional §2.2 enforcement slice after
   (#37 handoff: row+fixture+table edit, red first). Migrations must precede
   the code slice (slugs would dangle under TR001).
+- 2026-12-26 (OW-19: migration chain APPROVED; UC-0005 evidence analysis
+  requested): owner approved the remaining chain (six-UC migration → code
+  slice; human approval 2026-12-26, product owner, in session) — but held
+  the UC-0005 `engineer`-slug decision pending analysis ("do more analysis
+  about which use cases are the best fix"). Evidence analysis dispatched
+  (read-only: all six UC bodies, git history of UC-0005's front-matter,
+  REQ §2 JTBD fit, PERSONA-file profiles). Migration will be a single
+  6-UC commit AFTER the analysis (splitting would strand UC-0005's slugs
+  red under TR001 once the code slice lands). The five body-derived
+  mappings (UC-0001/0002→PERSONA-0001, UC-0003/0004→PERSONA-0002,
+  UC-0006→PERSONA-0004) are approved pending the analysis's sanity check.
 
 ## Next move
 
@@ -1412,15 +1424,17 @@ OW-13's REQ-0002 chain becomes the next campaign.
    REQ-0001 + DD-0001..0005, flag gaps as findings; the human reviewer signs
    off — the agent never signs its own reading (AGENTS §6). Evidence-pack
    dispatch: investigator, 2026-12-26.
-2. Owner decision queue (flagged 2026-12-25/26, work state above; item (d)
-   the ARCH v6 PERSONA amendment is RESOLVED — human signoff 2026-12-26,
-   `6cf8df7` flipped the DRAFT markers): (a) the ID001-vs-ARCHITECTURE.md
-   collision — exempt / rename / amend-the-rule; (b) the index.md fm.load
-   over-capture + the REQ-0101 narrative-citation finding — file as one
-   issue or route separately (#37 is closed, so folding into it is off the
-   table); (c) the 18k-WARN volume observation (mostly
-   `dod.code.trace-public` on tests) — triage policy or ignore. Nothing here
-   blocks other work; (a) makes every `dod check` run red until ruled.
+2. Owner decision queue — **CLOSED 2026-12-26** (all four ruled, product
+   owner in session; full rulings in work state below): (a) ID001
+   collision → amend ID001 with a documented hub-doc exemption; vehicle
+   ruled = new issue → **#38 filed** (contract → red → code, DD-0003
+   extension pattern; until it lands every `dod check` run stays red on
+   ID001); (b) first-run findings → two separate issues → **#39 filed**
+   (discovery over-captures `docs/index.md`, 4× `dod.fm.load` FAIL) +
+   **#40 filed** (`dod.trace.dangling` false FAIL on the REQ-0101
+   narrative citation in UC-0001 S1); (c) 18k-WARN volume → record, defer
+   triage to post-v0 — no issue; the OW-16 closeout brief carries it;
+   (d) ARCH v6 → moot, resolved by the signoff itself (`6cf8df7`).
 3. OW-25 — `RFC-0001.plan` opened (`fb33336`) with the owner's directive
    (research multiple options incl. architecture amendments; an agent writes
    the paper). The research/writing dispatch is the next move there — re-check
