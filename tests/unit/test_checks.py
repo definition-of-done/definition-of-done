@@ -1344,3 +1344,103 @@ def test_artifact_fields_artifact_without_front_matter_is_skipped(
            "# REQ-0009\n\nPlain body with no front matter at all.\n")
     result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
     assert result.findings == ()
+
+
+# ------------------------------------------------- k: OW-19 PERSONA (DD-0002 §10; ruling 2026-12-25, signed off 2026-12-26)
+
+# Why this section: the v6 amendment (OW-19) lands the `uc_references_persona`
+# edge (DD-0002 §1, fourteenth entry) and the PERSONA kind in the trace graph.
+# HLD-0001 §5's `dod.uc.personas` row rides TR001 (`dod.trace.dangling`)
+# INSTANCE coverage — zero new check code, no new check id, the registry stays
+# at 19 (DD-0003 §10 OW-19: no OW-05 coined-name slot is burned). ORP001's
+# kind tuple gains "PERSONA": DD-0003 §10 names it "the silent-miss point — a
+# PERSONA node absent from it would orphan silently, so the code slice must
+# update it". Red today — the kind tuple in checks.py still excludes PERSONA
+# and the graph emits no personas edge — behavioural, never a collection error
+# (DD-0001e/DD-0002c discipline). The two silence pins below each pin the OTHER
+# half of a ruling (resolved ids never FAIL TR001; referenced PERSONAs never
+# orphan) so a partial implementation cannot pass: the TR001 one is green by
+# construction today and stays green; the ORP001 one is red today for a second
+# legitimate reason (with no personas edge, the fixture's UC-0001 itself
+# orphans) and turns green only when the edge lands.
+
+
+def test_trace_dangling_uc_personas_unresolved_target_is_one_fail(
+    tmp_path: Path,
+) -> None:
+    # Why: HLD-0001 §5's `dod.uc.personas` row is enforced as an INSTANCE of
+    # dod.trace.dangling (TR001) — no dedicated check class (DD-0003 §10
+    # OW-19, mirroring how `dod.uc.trace` is covered). A UC whose `personas:`
+    # names PERSONA-9999 with no such node yields exactly the finding shape
+    # of every other structured-field dangling target (mirror of
+    # test_trace_dangling_unresolved_target_is_one_fail above): one FAIL
+    # naming the citing file and the unresolved id, carrying the personas
+    # instance context (the citing UC and the target id) through the generic
+    # edge formatting — never re-detected (G6).
+    _write(tmp_path / "docs" / "UC-0001.md",
+           "---\nid: UC-0001\npersonas: [PERSONA-9999]\n---\nbody text\n")
+    result = DodTraceDangling().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    # Why this id: the instance's finding carries TR001's canonical id — the
+    # amendment burns no coined name, so a `dod.uc.personas` finding here
+    # would be the OW-05 violation DD-0003 §10 rules out.
+    assert finding.check == "dod.trace.dangling"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("UC-0001.md")
+    assert "UC-0001" in finding.message  # the citing side (instance context)
+    assert "PERSONA-9999" in finding.message  # the unresolved target
+    assert finding.fixable is False
+
+
+def test_trace_dangling_uc_personas_resolved_target_has_no_findings(
+    tmp_path: Path,
+) -> None:
+    # Why: the other half of the instance ruling — `personas: [PERSONA-0001]`
+    # with PERSONA-0001 present resolves to a real node, the edge is kept and
+    # NOT dangling, so TR001 is silent. This is the repo-state expectation
+    # for the landed amendment (all four PERSONA artifacts exist, every UC
+    # persona id resolves): ZERO new TR001 findings at green-landing time.
+    _write(tmp_path / "docs" / "PERSONA-0001.md",
+           "---\nid: PERSONA-0001\nname: Vera\n---\nbody text\n")
+    _write(tmp_path / "docs" / "UC-0001.md",
+           "---\nid: UC-0001\npersonas: [PERSONA-0001]\n---\nbody text\n")
+    assert DodTraceDangling().run(_h1_ctx(tmp_path)).findings == ()
+
+
+def test_graph_orphan_persona_node_without_edges_is_one_warn(
+    tmp_path: Path,
+) -> None:
+    # Why: DD-0003 §10 OW-19 — ORP001's kind tuple gains "PERSONA": a PERSONA
+    # artifact with zero edges of any type (nothing references it) must
+    # surface as one WARN rather than orphan silently — the exact mirror of
+    # test_graph_orphan_rfc_node_without_edges_is_one_warn above (the RFC
+    # precedent, DD-0002 §10 G12; §3's kind list is an implementation choice,
+    # never a §3 pin, per DD-0003 §10's ORP001 entry). The check's
+    # id/severity/stage are UNCHANGED — no new check class, registry stays 19.
+    _write(tmp_path / "docs" / "PERSONA-0001.md",
+           "---\nid: PERSONA-0001\nname: Vera\n---\nbody text\n")
+    result = DodGraphOrphan().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.graph.orphan"
+    assert finding.severity == "WARN"
+    assert finding.path.endswith("PERSONA-0001.md")
+    assert "PERSONA-0001" in finding.message
+    assert finding.fixable is False
+
+
+def test_graph_orphan_referenced_persona_is_not_flagged(tmp_path: Path) -> None:
+    # Why: the other half of the kind-tuple ruling — a PERSONA referenced by
+    # a UC's `personas:` field carries an incoming uc_references_persona edge
+    # and is NOT an orphan. Red today for a second legitimate reason: with no
+    # personas edge emitted, the fixture's UC-0001 itself orphans, so the
+    # check is not yet silent; once the tuple gains "PERSONA" AND the graph
+    # emits the edge, this pin is what keeps the referenced case out — it
+    # goes red again if the tuple grows without the edge, the exact
+    # partial-implementation the DD-0003 §10 guardrail forbids.
+    _write(tmp_path / "docs" / "PERSONA-0001.md",
+           "---\nid: PERSONA-0001\nname: Vera\n---\nbody text\n")
+    _write(tmp_path / "docs" / "UC-0001.md",
+           "---\nid: UC-0001\npersonas: [PERSONA-0001]\n---\nbody text\n")
+    assert DodGraphOrphan().run(_h1_ctx(tmp_path)).findings == ()

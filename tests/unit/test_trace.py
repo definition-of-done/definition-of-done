@@ -150,16 +150,20 @@ def test_spec_uc_header_yields_edge_while_req_tags_yield_none(tmp_path: Path) ->
     assert triples == [("spec_implements_uc", "SPEC-UC-0001", "UC-0001")]
 
 
-def test_edge_types_table_is_the_exact_thirteen_entry_dict() -> None:
+def test_edge_types_table_is_the_exact_fourteen_entry_dict() -> None:
     # Why: DD-0002 §1 — the table is REAL data and its names are frozen so
-    # edge names never change later; exact equality pins all thirteen
+    # edge names never change later; exact equality pins all fourteen
     # name → (from_kind, to_kind) pairs. The table grew from twelve to
     # thirteen because DD-0002 §10 G12 (owner ruling 2026-12-24, sanctioned
     # by the ARCH §4.1 v5 amendment) added `rfc_informs_req` — the edge name
     # alternatives `rfc_proposes_req` / `rfc_researches_req` were rejected
-    # in that same amendment. This pin is red against today's twelve-entry
-    # table until step 5 lands — the intended red (DD-0002j.plan: "The test
-    # that WILL break"; the rename pins the count in the name itself).
+    # in that same amendment. Thirteen grew to fourteen with the v6
+    # amendment (DD-0002 §10, OW-19: human ruling 2026-12-25, product owner,
+    # in session; signed off 2026-12-26): `uc_references_persona` — PERSONA
+    # is a new kind with one child→parent edge, so G10's acyclicity argument
+    # is unaffected there too. This pin is red against today's thirteen-entry
+    # table until the OW-19 code slice lands — the intended red (the rename
+    # pins the count in the name itself, the DD-0002j.plan precedent).
     assert EDGE_TYPES == {
         "uc_covers_req": ("UC", "REQ"),
         "spec_implements_uc": ("SPEC", "UC"),
@@ -174,8 +178,9 @@ def test_edge_types_table_is_the_exact_thirteen_entry_dict() -> None:
         "entry_supports": ("ENTRY", "REQ"),
         "entry_evidence": ("ENTRY", "CODE"),
         "rfc_informs_req": ("RFC", "REQ"),
+        "uc_references_persona": ("UC", "PERSONA"),
     }
-    assert len(EDGE_TYPES) == 13
+    assert len(EDGE_TYPES) == 14
 
 
 def test_edges_come_back_sorted_by_type_frm_to_file_line(tmp_path: Path) -> None:
@@ -1068,3 +1073,97 @@ def test_explain_rollup_reaches_rfc_last_with_word_rfc_s() -> None:
 
     data = json.loads(explain(graph, "REQ-0001", fmt="json"))
     assert data["reaches"] == {"UC": 1, "ENTRY": 1, "RFC": 1}
+
+
+# ---- PERSONA edge (DD-0002 §10 OW-19, ruled 2026-12-25; signed off 2026-12-26) ----
+
+# Why: these pins implement the PERSONA half of the v6 amendment recorded in
+# DD-0002 §10 (OW-19) — the fourteenth EDGE_TYPES entry `uc_references_persona`
+# (pinned in place above, renamed from thirteen), the UC `personas:` structured
+# field (list-valued: one edge per id — `_field_targets` already carries
+# lists, and HLD-0001 §2.2's UC row makes the field Required and id-valued),
+# and §4's keep-and-flag semantics for an unresolved PERSONA id. PERSONA stays
+# OUT of `_PROSE_RE` on the RFC precedent (DD-0002 §10): the front-matter
+# field is the only source of the edge; a prose mention is a reference, not
+# parenthood. All are behavioural reds against today's code — "no PERSONA
+# edge emitted" — never collection errors (DD-0001e/DD-0002c discipline).
+
+
+def test_uc_personas_field_yields_uc_references_persona_edge(tmp_path: Path) -> None:
+    # Why: DD-0002 §10 (OW-19) — `_STRUCTURED_FIELDS["UC"]` gains
+    # "personas": "uc_references_persona", so a UC's `personas:` field is a
+    # uc_references_persona edge running child → parent (UC → the PERSONA it
+    # references), the exact mirror of the UC `req:` case in the build section
+    # above. HLD-0001 §2.2's UC row (v6 amendment, signed off 2026-12-26)
+    # makes the field id-valued; PERSONA-0001 is a real node here so the edge
+    # cannot hide as a dangling one. TR001's silence for the resolved case is
+    # pinned at check level in test_checks.py (instance coverage, HLD §5's
+    # `dod.uc.personas` row).
+    _write(tmp_path, "docs/PERSONA-0001.md",
+           _md("PERSONA-0001", {"name": "Vera"}, "body text\n"))
+    _write(
+        tmp_path, "docs/UC-0001.md",
+        _md("UC-0001", {"personas": "[PERSONA-0001]"}, "body text\n"),
+    )
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    got = graph.edges()
+    assert [(e.type, e.frm, e.to) for e in got] == [
+        ("uc_references_persona", "UC-0001", "PERSONA-0001")
+    ]
+    assert got[0].line is None  # a field names no line (§1)
+    assert got[0].dangling is False  # PERSONA-0001 is a real node in the tree
+
+
+def test_uc_personas_list_yields_one_edge_per_id(tmp_path: Path) -> None:
+    # Why: §1's field grammar yields a scalar or a list and `_field_targets`
+    # normalizes one edge per id — the v6 amendment makes `personas:` a LIST
+    # (HLD-0001 §2.2: "list of PERSONA-xxxx ids"), so this pin proves the
+    # list path end to end through the new field: two ids, two edges, sorted
+    # by the edges() key, neither dangling. `_field_targets` needs no change
+    # (it already carries lists); this test is the regression guard that
+    # keeps it that way for the field the amendment makes Required.
+    _write(tmp_path, "docs/PERSONA-0001.md",
+           _md("PERSONA-0001", {"name": "Vera"}, "body text\n"))
+    _write(tmp_path, "docs/PERSONA-0002.md",
+           _md("PERSONA-0002", {"name": "Priya"}, "body text\n"))
+    _write(
+        tmp_path, "docs/UC-0001.md",
+        _md("UC-0001", {"personas": "[PERSONA-0001, PERSONA-0002]"}, "body text\n"),
+    )
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    got = graph.edges()
+    assert [(e.type, e.frm, e.to) for e in got] == [
+        ("uc_references_persona", "UC-0001", "PERSONA-0001"),
+        ("uc_references_persona", "UC-0001", "PERSONA-0002"),
+    ]
+    assert all(e.dangling is False for e in got)
+
+
+def test_uc_personas_field_citing_missing_persona_keeps_edge_marked_dangling(
+    tmp_path: Path,
+) -> None:
+    # Why: DD-0002 §4 applies to the personas field like every structured
+    # field (mirror of test_field_citing_missing_req_keeps_edge_marked_dangling
+    # above): `personas: [PERSONA-9999]` with no PERSONA-9999 node keeps the
+    # uc_references_persona edge, marked dangling and queryable via edges();
+    # build raises nothing. HLD-0001 §5's `dod.uc.personas` row rides TR001
+    # instance coverage (DD-0003 §10 OW-19): such an id surfaces as a
+    # dod.trace.dangling FAIL (pinned at check level in test_checks.py),
+    # never dropped at build.
+    _write(
+        tmp_path, "docs/UC-0001.md",
+        _md("UC-0001", {"personas": "[PERSONA-9999]"}, "body text\n"),
+    )
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))  # dangling must not raise at build
+
+    got = graph.edges(to="PERSONA-9999")  # dangling edges are queryable (§4)
+    assert [(e.type, e.frm, e.to) for e in got] == [
+        ("uc_references_persona", "UC-0001", "PERSONA-9999")
+    ]
+    assert all(e.dangling is True for e in got)
