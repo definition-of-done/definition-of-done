@@ -1589,6 +1589,21 @@ OW-13's REQ-0002 chain becomes the next campaign.
   (pathspec discipline held). Full OW-19 chain: `14fccb2` draft →
   `6cf8df7` signoff flip → `82c1e11` PERSONA files → `de4dd68` migration
   → `5acd534`+`02a9660` code slice → `721bd89`+`0f5da34` enforcement.
+- 2026-12-26 (#38–#41 taken on by this session — chains claimed,
+  investigators dispatched): owner directive (product owner, in session):
+  "take on OW-38..41". Claim comments posted on #38/#39/#40/#41 (parallel-
+  session duplication guard). Four read-only investigators dispatched
+  (background, incremental persistence to /tmp/opencode/owNN-investigation.md):
+  #38 ID001 hub-doc exemption (contract ownership + exemption-key options);
+  #39 discovery over-capture (multiplicity mechanism MUST be confirmed
+  before contract — 5 identical FAILs, one artifact; hub-doc concept
+  cross-ref with #38); #40 dangling narrative citations (design options
+  a–d + repo-wide citation survey; expected to need an explicit owner
+  ruling); #41 collateral wiring (DD-0006 vs DD-0007 ownership verified
+  against doc text + first-run collateral findings predicted in a sandbox,
+  real tree untouched). Signoff batch (PR-2) to the owner once the four
+  reports land; execution sequential on main in briefing order (#38 →
+  #39 → #40 → #41; #38/#40 share checks.py).
 
 ## Next move
 
@@ -1635,3 +1650,17 @@ OW-13's REQ-0002 chain becomes the next campaign.
    `5acd534`+`02a9660`; enforcement `721bd89`+`0f5da34`; whitelist-
    collision lesson in work state). v6 contract enforced end-to-end;
    no remaining OW-19 work.
+6. #38–#41 chains — **CLAIMED by this session** (owner directive 2026-12-26,
+   in session: "take on OW-38..41"; claim comments posted on all four
+   issues). Four read-only investigators in flight (incremental persistence
+   to /tmp/opencode/owNN-investigation.md per the known failure modes).
+   Execution order per the delivered briefing: **#38 → #39 → #40 → #41**,
+   sequential on main — #38 and #40 both land in checks.py, and parallel
+   implementers on one tree would collide. Per chain: contract amendment
+   drafted from the existing ruling → **owner signoff batch (PR-2, one
+   brief, four amendments)** → red tests → green; #40's narrative-vs-trace
+   design choice is expected to need an explicit owner ruling in that
+   batch. Gate deltas recorded per chain so the cumulative closeout delta
+   is auditable (#38: −1 ID001 FAIL; #39: −5 fm.load FAILs; #40: −1..−N
+   dangling FAILs per survey; #41: collateral surface activates, first-run
+   findings predicted in ow41 investigation).
