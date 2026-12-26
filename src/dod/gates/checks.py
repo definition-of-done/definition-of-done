@@ -172,6 +172,21 @@ class DodFmDegraded:
         return CheckResult(self.id, self.stage, tuple(findings))
 
 
+# Why this constant: DD-0003 §10's hub-doc exemption (owner ruling
+# 2026-12-26, issue #38) — the architecture hub doc is exempt from rule 2's
+# stem==id match ONLY, and only when BOTH sides hold: id ARCH-0001 at the
+# docs-root file ARCHITECTURE.md. Keyed (id, filename); the docs-root side
+# is compared against ctx.ws.docs_dir at the rule-2 call site because
+# Artifact.path inherits Workspace.root's rootedness (absolute under pytest
+# tmp_path, root-relative under a relative-root CLI invocation) — a
+# hard-coded path string would break one or the other (OW-38 investigation
+# §4). The shared hub-doc concept ({ARCHITECTURE.md/ARCH-0001; index.md})
+# is DEFINED in DD-0003 §10; index.md carries no artifact id, never reaches
+# ID001, and its hub status is implemented by #39's discovery skip — no
+# entry for it here (no dead exemption code).
+_HUB_DOC_EXEMPT = frozenset({("ARCH-0001", "ARCHITECTURE.md")})
+
+
 # Trace: DD-0003 §3
 class DodIdIntegrity:
     """`dod.id.integrity` (alias ID001): per-kind uniqueness, filename↔id match, zero-padding."""
@@ -217,7 +232,19 @@ class DodIdIntegrity:
         # Rule 2 — stem match: §3's filename↔id rule — the artifact stem must
         # equal the front-matter id; one FAIL per mismatched file, naming both
         # sides so a human can pick which one to change.
+        # Why the hub-doc skip: DD-0003 §10's exemption (ruling 2026-12-26,
+        # issue #38) covers THIS rule ONLY, and only for the exact pair in
+        # _HUB_DOC_EXEMPT — both sides must match AND the file must sit at the
+        # docs root (path compared against ctx.ws.docs_dir, never a hard-coded
+        # string, so the exemption holds under rooted CLI paths and absolute
+        # tmp_path fixture paths alike); every other (id, path) keeps the
+        # default rule unchanged.
         for artifact in artifacts:
+            if (
+                (artifact.id, artifact.path.name) in _HUB_DOC_EXEMPT
+                and artifact.path.parent == ctx.ws.docs_dir
+            ):
+                continue
             if artifact.path.stem != artifact.id:
                 findings.append(Finding(
                     self.id, self.severity, str(artifact.path), None,
