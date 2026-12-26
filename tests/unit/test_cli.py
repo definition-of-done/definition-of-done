@@ -1360,3 +1360,123 @@ def test_plain_trace_mid_chain_break_renders_unattached_tail_and_exits_1(
 
     payload = json.loads(captured.out)
     assert "SPEC-0001" not in payload["orphans"]  # G17: orphans = zero-edge only
+
+
+# ---- §1 --fix call site (DD-0004j, G20) — RED ----
+#
+# Why this section: DD-0004 closed (`3bd75f1`) with `--fix` a declared
+# gap — cmd_check passed the flag through to RunOptions only, the hook
+# was never called. The hook landed via DD-0003 slice j (`30080bd`) and
+# the human hand-off (DD-0003 §10 item 1, ratified at the slice-j
+# signoff 2026-12-25) recorded that §1's rebind (`results = run_all(ctx)`
+# after the hook) drops the crash-note error findings the hook appends
+# in place — the DD-0004-owned call site must preserve them (G20,
+# DD-0004 §8). These two tests pin the BEHAVIOR the wiring must have;
+# slice j (DD-0004j.plan, j3) lands the call site and turns them green.
+#
+# Fixture note: the drift-only workspace needs NO artifact files — the
+# registry's 19 checks fire nothing else on an empty tree (verified
+# 2026-12-26: 19 checks, 0 findings pre-drift). The index file carries
+# `id: index` so the stem==id integrity check stays quiet (variant
+# verified: any other id fires dod.id.integrity alongside the drift);
+# the front matter itself satisfies the loader's required `id` field.
+# chmod-based unwritability relies on non-root execution — the suite
+# runs as a normal user (no CI exists), and test_fixes.py records the
+# same caveat for its synthetic OSError test.
+
+
+# Trace: DD-0004 §1 (G20)
+def _drift_workspace(root: Path) -> Path:
+    """Workspace whose ONLY finding is fixable index drift.
+
+    Why this exact shape: `_make_workspace` gives the complete `.dod/`
+    marker (DD-0001 §2: discovery needs both docs/ and specs/), and the
+    paired sentinels around a WRONG table make `index_state` ok while
+    the table differs from render_table(graph) — the one condition
+    `dod.index.drift` fires on (DD-0003 §3; sibling checks skip
+    non-ok states). The fix for this drift is in §4's fixable list
+    (sync_index's paired-sentinel rewrite), which is what makes the
+    happy path below a real repair, not a no-op.
+    """
+    _make_workspace(root)
+    _write(
+        root, ".dod/docs/index.md",
+        "---\nid: index\n---\n"
+        "<!-- dod:index:begin -->\n| WRONG | table |\n"
+        "<!-- dod:index:end -->\n",
+    )
+    return root
+
+
+# Trace: DD-0004 §1 (G20)
+def test_check_fix_repairs_drift_and_reports_post_fix_state(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`dod check --fix` on a drift-only workspace exits 0 and the report
+    shows the POST-FIX state — §1: "re-runs the full suite after applying
+    fixes and reports the post-fix state (so the user sees what remains),
+    then exits on the post-fix results".
+
+    Why the absence pin: "reports the post-fix state" means the repaired
+    check is GONE from the report — a wiring that applied the fix but
+    emitted the pre-fix results would exit 1 here and fail the first
+    assert; a wiring that emits the post-fix results shows `-> PASS` and
+    no drift id at all.
+
+    Red state: cmd_check passes --fix through to RunOptions only — the
+    hook is never called, the drift FAIL survives the "re-run", exit 1
+    (both asserts fail behaviourally; DD-0004j j3 lands the wiring).
+    """
+    ws = _drift_workspace(tmp_path)
+
+    code = main(["check", "--fix", "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert code == 0
+    assert "-> PASS" in captured.out
+    assert "dod.index.drift" not in captured.out
+
+
+# Trace: DD-0004 §1 (G20)
+def test_check_fix_preserves_hook_error_findings_across_the_re_run(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """When the repair cannot be applied, the hook's appended crash-note
+    finding SURVIVES to the report: `dod check --fix` exits 1 and stdout
+    carries BOTH the surviving drift finding and the hook's error result
+    (FAIL under the triggering check's id, naming path + cause — G20 /
+    DD-0003 §10 item 1: the §1 rebind must not drop what the hook
+    appends in place).
+
+    Why chmod 0o444 on the index file: the drift check READS the file
+    (the finding fires), then sync_index's in-place write raises
+    PermissionError — an OSError the hook catches and appends as ONE new
+    FAIL CheckResult (fixes.py's documented error mechanics). Real
+    filesystem, no mocking (STD-0001); verified against the landed hook
+    2026-12-26 (crash note: "--fix could not repair <path>:
+    PermissionError(13, 'Permission denied')").
+
+    Why count==2 and not a message substring: the two same-id results
+    (surviving drift + crash note) render as adjacent blocks under the
+    stable (stage, check_id) sort — the count pins "alongside", while
+    the exact crash-note wording stays fixes.py's to pin (test_fixes.py
+    owns it). "Permission" pins that the CAUSE is named, per G20.
+
+    Red state: no hook call → no crash-note ever appended; the count
+    assert fails behaviourally (1 occurrence, no "Permission" anywhere).
+    The finally-block restores the mode so the tmp tree tears down
+    cleanly regardless of the outcome.
+    """
+    ws = _drift_workspace(tmp_path)
+    index = ws / ".dod" / "docs" / "index.md"
+    original_mode = index.stat().st_mode & 0o777
+    index.chmod(0o444)
+    try:
+        code = main(["check", "--fix", "--cwd", str(ws)])
+        captured = capsys.readouterr()
+    finally:
+        index.chmod(original_mode)
+
+    assert code == 1
+    assert captured.out.count("[dod.index.drift]") == 2
+    assert "Permission" in captured.out
