@@ -1545,6 +1545,19 @@ OW-13's REQ-0002 chain becomes the next campaign.
   graphs only (G10). Remaining: §2.2 enforcement slice (removing #37's
   stale pre-signoff `personas` exclusion, checks.py:970) — the planned
   third step completing the signed-off v6 contract; owner-gated.
+- 2026-12-26 (owner directives — OW-14 deferral + changelog written now):
+  (1) the 5th market-validation conversation will stay outstanding for a
+  few weeks (product owner, in session) → OW-16's execution window opens
+  after it; the OW-15 signoff (Q2) is independent and unaffected. (2) The
+  changelog may be written now, placeholder for the first release —
+  **CHANGELOG.md created** (Keep a Changelog shape; Unreleased placeholder
+  naming the CLI surface + registry + artifact-chain docs; no invented
+  commands — surface verified via `dod --help`; check count deliberately
+  NOT hardcoded: the registry moved 19→20 under the parallel TS001 session
+  `c21a7e3`/`de8d00c` mid-flight). Convention recorded in the file: this is
+  the changelog of record for release-facing changes; campaign rulings stay
+  in the plan + DD logs. Tree note: parallel WIP present
+  (`tests/unit/test_checks.py` modified) — untouched; pathspec commit only.
 
 ## Next move
 
@@ -1576,11 +1589,16 @@ OW-13's REQ-0002 chain becomes the next campaign.
    the paper). The research/writing dispatch is the next move there — re-check
    whether a writer is already running before spawning one. Gates REQ-0003
    Stage 1.
-4. OW-16 closeout — brief presented and ruled 2026-12-24. Remaining
-   critical path: OW-15 review (#25, item 1) → OW-14's 5th conversation
-   [human — script at `market-surveys/5th conversation script.md`, updated
-   2026-12-25 for the runnable gate] → OW-16 execution (checklist in the
-   brief's section C; B3–B5 ride the closeout commit).
+4. OW-16 closeout — brief presented and ruled 2026-12-24; changelog item
+    DONE EARLY (owner directive 2026-12-26: `CHANGELOG.md` created with
+    first-release placeholder; work state above). Remaining critical path:
+    OW-15 review (#25, item 1) → OW-14's 5th conversation [human — owner
+    deferred a few weeks, 2026-12-26; script at
+    `market-surveys/5th conversation script.md`] → OW-16 execution (5
+    remaining items: README quickstart, index.md consistency, REQ-0001
+    `status: done`, ARCH closeout amendment vs v6, `gates.yml`; B3–B5 ride
+    the closeout commit; closeout artifacts must not hardcode the check
+    count — registry is moving under parallel sessions).
 5. OW-19 chain — steps 1–4 LANDED (signoff `6cf8df7`; PERSONA files
    `82c1e11`; migration `de4dd68`; code slice `5acd534`+`02a9660`;
    roll-up position flagged in work state). Remaining: §2.2 enforcement
