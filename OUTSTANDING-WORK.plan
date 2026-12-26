@@ -1415,6 +1415,40 @@ OW-13's REQ-0002 chain becomes the next campaign.
   mappings (UC-0001/0002→PERSONA-0001, UC-0003/0004→PERSONA-0002,
   UC-0006→PERSONA-0004) are approved pending the analysis's sanity check.
 
+- 2026-12-26 (owner decision queue CLOSED — four rulings recorded; three
+  issues filed): product owner ruled in session on the first-run decision
+  queue (flagged 2026-12-25, entry above): **(a)** ID001-vs-ARCHITECTURE.md
+  collision → AMEND ID001 with a documented hub-doc exemption —
+  ARCHITECTURE.md exempt from stem==id, artifact id stays ARCH-0001, the
+  stem==id default is unchanged for every other artifact; rejected
+  alternatives: rename back to ARCH-0001.md (reverses the 2026-12-23
+  naming ruling, loses discoverability) / accept known-fail (erodes the
+  gate's signal). Implementation vehicle ruled = NEW ISSUE: **#38 filed**
+  (engineering + high priority; contract → red → code via the DD-0003
+  extension pattern, #37 as precedent; ID001 rule 2 only — rule 3's
+  serial-less exemption is untouched). **(b)** First-run findings (3)+(4)
+  → TWO SEPARATE ISSUES (owner chose separate over one-over-one or folding
+  into #37, which closed 2026-12-25 anyway): **#39 filed** (discovery
+  over-captures `docs/index.md` — a generated traceability table with no
+  front matter — producing 4× `dod.fm.load` FAIL; direction candidates:
+  discovery skip / loader tolerance / explicit scope declaration, contract
+  owner rules) + **#40 filed** (`dod.trace.dangling` false FAIL on the
+  `REQ-0101` narrative citation in UC-0001 S1 — the check cannot tell
+  scenario prose from trace edges; narrowing must keep structured-field
+  FAILs untouched). **(c)** 18k-WARN volume (mostly `dod.code.trace-public`
+  on test files) → RECORD, DEFER TRIAGE TO POST-V0 — no issue filed; the
+  OW-16 closeout brief carries the observation; the WARN vocabulary itself
+  is sound, the policy question deserves a design pass, not a rush.
+  **(d)** ARCH v6 PERSONA amendment → moot: resolved by the signoff itself
+  (entry above, `6cf8df7`; PERSONA files `82c1e11`; chain continuation now
+  rides the OW-19 migration analysis). Verified same pass: #37 CLOSED
+  (D-α/D-β ruled; red `7c24f09` → green `d5429ba`, 543/0 — chain recorded
+  in the entry above); OW-15 evidence-pack dispatch (investigator) in
+  flight per the parallel session's record; DD-0004j j1 landed (`6bbc3dd`),
+  j2 dispatch hit the known failure mode twice (server restart, then
+  compaction-token overflow — error record `e951be9`; fix per AGENTS §5:
+  planner pre-reads cap the dispatch brief's context growth).
+
 ## Next move
 
 1. OW-15 review (#25) — **the OW-16 critical path; dispatchable now.** All
