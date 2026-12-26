@@ -585,6 +585,70 @@ def test_id_integrity_clean_workspace_has_no_findings(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# --- ID001 hub-doc exemption: pair (docs-root ARCHITECTURE.md, id ARCH-0001) — #38, DD-0003 §3/§10 ---
+
+
+def test_id_integrity_hub_doc_exempt_is_no_fail(tmp_path: Path) -> None:
+    # Why: §3's hub-doc exemption (ruling 2026-12-26, §10 entry; issue #38) —
+    # rule 2's stem==id match does not apply to the pair (docs-root
+    # ARCHITECTURE.md, id ARCH-0001). The fixture mirrors the real hub shape
+    # (stem ARCHITECTURE, id ARCH-0001, zero-padded, unique), so the
+    # exemption is the only reason this workspace can be silent.
+    _write(tmp_path / "docs" / "ARCHITECTURE.md", "---\nid: ARCH-0001\n---\nbody text\n")
+    result = DodIdIntegrity().run(_h1_ctx(tmp_path))
+    assert result.findings == ()
+
+
+def test_id_integrity_exemption_does_not_leak_to_other_id_on_hub_name(tmp_path: Path) -> None:
+    # Why: the exemption binds BOTH sides of the pair (§3/§10) — it is not a
+    # filename whitelist: ARCHITECTURE.md carrying any other id still FAILs
+    # rule 2. One FAIL naming the file + the id found on it (§9.3).
+    _write(tmp_path / "docs" / "ARCHITECTURE.md", "---\nid: DD-9999\n---\nbody text\n")
+    result = DodIdIntegrity().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.id.integrity"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("ARCHITECTURE.md")
+    assert "DD-9999" in finding.message
+
+
+def test_id_integrity_exempt_id_at_other_path_still_fails(tmp_path: Path) -> None:
+    # Why: the exemption is path-bound, not id-bound (§3/§10) — id ARCH-0001
+    # at any OTHER path keeps the default stem==id rule. The fixture carries
+    # the exempt id at a non-docs-root path whose stem mismatches
+    # (docs/sub/ARCHITECTURE.md), so an id-only exemption — or a pair match
+    # that skips the docs-root check — would wrongly suppress the FAIL; this
+    # test pins that it does not.
+    _write(tmp_path / "docs" / "sub" / "ARCHITECTURE.md", "---\nid: ARCH-0001\n---\nbody text\n")
+    result = DodIdIntegrity().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.id.integrity"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("ARCHITECTURE.md")
+    assert "ARCH-0001" in finding.message
+
+
+def test_id_integrity_hub_doc_still_subject_to_uniqueness(tmp_path: Path) -> None:
+    # Why: §3's hub-doc exemption covers rule 2 ONLY — rules 1 and 3 apply
+    # to the hub doc unchanged. The hub fixture plus a second artifact
+    # claiming ARCH-0001 breaks uniqueness; exactly one FAIL (the collision,
+    # naming the hub as first claimant in path order) must remain.
+    # build=False: TraceGraph.build raises TraceBuildError on duplicate ids,
+    # so the finding must come from the check, not the fixture (same pattern
+    # as test_id_integrity_duplicate_id_is_one_fail).
+    _write(tmp_path / "docs" / "ARCHITECTURE.md", "---\nid: ARCH-0001\n---\nbody text\n")
+    _write(tmp_path / "docs" / "sub" / "ARCH-0001.md", "---\nid: ARCH-0001\n---\nbody text\n")
+    result = DodIdIntegrity().run(_h1_ctx(tmp_path, build=False))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.id.integrity"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("ARCHITECTURE.md")
+    assert "claimed by 2 artifacts" in finding.message
+
+
 # --- slice h1b: coverage checks (COV001-COV004, DD-0003 §3) ---
 
 _FEATURE_OK = (
