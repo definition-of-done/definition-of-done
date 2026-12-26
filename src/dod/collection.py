@@ -154,7 +154,10 @@ class Workspace:
 
         Why: the walk is the single door through which M3 commands read
         artifacts, so its determinism and its defect handling are contract:
-        recursive `*.md`, path-sorted, never fatal on one bad file.
+        recursive `*.md`, path-sorted, never fatal on one bad file. The one
+        exclusion is the generated index (`docs_dir/index.md`): it is the
+        traceability INDEX, never an artifact (owner ruling 2026-12-26,
+        #39 flag 2a/2b — see the skip's why-comment below).
         """
         artifacts: list[Artifact] = []
         if not self._docs_dir.is_dir():
@@ -162,11 +165,33 @@ class Workspace:
             # discovery already validated the root, and this view never
             # creates directories.
             return artifacts
+        # Why the index skip (owner ruling 2026-12-26, #39 flag 2a/2b):
+        # docs_dir/index.md is the traceability INDEX — a generated,
+        # sentinel-wrapped table (HLD-0001 §3, DD-0002 §2; `dod init`
+        # scaffolds it) — and NOT an artifact kind: HLD-0001 §2.2's
+        # required-fields table gives it no row, and the index will NEVER
+        # carry an `id`. Collected by the generic walk below, it would raise
+        # AR002 ("field 'id' is required") on every walk and the defect
+        # channel (problems → dod.fm.load) would report the index as a
+        # broken artifact. The skip is the EXACT path (#39 amendment:
+        # "exact-path skip of docs_dir/index.md") — narrower and truer than
+        # a stem/filename allowlist, which would silently swallow unexpected
+        # .md files (the defect class #39 rejected for the
+        # front-matter-presence rule): every other .md keeps the AR002 →
+        # problems channel, so nothing is silently skipped (HLD-0001 §9.2
+        # rule 2). A nested docs/sub/index.md is an ordinary file, not the
+        # index, and stays collectable.
+        index_path = self._docs_dir / "index.md"
         # Why rglob + sorted: §2 walks docs_dir/**/*.md — recursive, because
         # nested subdirectories carry artifacts too — and the path sort makes
         # the order deterministic (HLD-0001 §9.2: directory order never
         # leaks). Non-.md files are simply not matched.
         for path in sorted(self._docs_dir.rglob("*.md")):
+            if path == index_path:
+                # The generated index: not an artifact kind, never loaded
+                # (why above). Skipped before the try so its id-less body
+                # never reaches load_artifact's AR002 channel.
+                continue
             try:
                 artifacts.append(load_artifact(path))
             except InvalidArtifact as exc:
