@@ -20,10 +20,11 @@ courtesy. ``cmd_trace`` — discovery + the WS001/G16 refusal, the plain forest
 (text lines and the G17 JSON surface, the G15/G19 exit row), and
 ``--require``'s explain surface (G13, the G15/G18 exit row). ``cmd_pack`` is
 an honest refusal until DD-0007's audit lands (ruling #30): it exits 2 rather
-than faking success (G4). ``register_all()`` runs exactly once per process at
-startup, before dispatch
-(§1's G9 pin; never at import time). The internal-bug crash note (HLD §9.3 /
-G2) is still not added — not pinned by the committed tests; carried forward.
+than faking success (G4). ``register_all()`` and
+``register_collateral_checks()`` both run exactly once per process at
+startup, before dispatch (§1's G9 pin, extended 2026-12-26 for issue #41;
+never at import time). The internal-bug crash note (HLD §9.3 / G2) is
+still not added — not pinned by the committed tests; carried forward.
 """
 
 from __future__ import annotations
@@ -37,6 +38,7 @@ import time
 from pathlib import Path
 
 from dod.codescan import CodeIndex
+from dod.collateral_checks import register_collateral_checks
 from dod.collection import Workspace
 from dod.errors import WorkspaceNotFound
 from dod.fixes import apply_fixes
@@ -594,6 +596,12 @@ def main(argv: list[str] | None = None) -> int:
     global _checks_registered
     if not _checks_registered:
         register_all()
+        # Trace: DD-0004 §1 (issue #41 amendment), DD-0006 §7
+        # Why here: the same once-per-process guard covers BOTH
+        # registrations — collateral joins register_all() immediately
+        # (DD-0006 §7's prescribed location, via DD-0004 §1 as amended
+        # 2026-12-26); register()'s DuplicateCheckError is the backstop.
+        register_collateral_checks()
         _checks_registered = True
 
     # --cwd overrides the start directory (§1); init scaffolds relative to
