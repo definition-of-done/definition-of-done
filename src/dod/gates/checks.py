@@ -6,7 +6,7 @@ rule (2026-12-18 human decision G1-a) makes the dotted `dod.*` names the
 public surface: registry ids, `Finding.check` values, and messages all use
 them. The §10 mapping table in docs/DD-0003.md is the only place the short
 codes (FM0xx, ID001, COV001-4, TR001/2, ORP001, IX001-3, TC001, RL001,
-AF001-4) appear, as DD-0003-internal aliases.
+AF001-4, TS001) appear, as DD-0003-internal aliases.
 
 Why explicit `register_all()` (gap G10): no import-time side effects — the
 CLI (DD-0004) calls it at startup, so pytest's collection never touches the
@@ -53,6 +53,7 @@ __all__ = [
     "DodRoleSchema",
     "DodSpecFilePerUc",
     "DodSpecParse",
+    "DodTestNoSkipXfail",
     "DodTraceDangling",
     "DodTraceSelfEdge",
     "DodUcCoverage",
@@ -1129,6 +1130,76 @@ class DodArtifactFields:
         return CheckResult(cls.id, cls.stage, tuple(findings))
 
 
+# Why this exact regex: DD-0003 §10's 2026-12-26 TS001 ruling — pytest
+# skip/xfail markers are line-anchored decorator syntax, so the pattern is
+# anchored at the decorator position (the leading whitespace covers marks
+# indented inside a class body), the two marker names are matched exactly
+# (`skipif` is a different marker and stays out: the ruling is marker
+# detection only — no execution, no test-semantics parsing), and the
+# trailing \b keeps `skip` from matching inside a longer word.
+_TEST_SKIP_XFAIL_MARKER_RE = re.compile(
+    r"^\s*@pytest\.mark\.(?P<marker>skip|xfail)\b")
+
+
+# Trace: DD-0003 §10 (TS001)
+class DodTestNoSkipXfail:
+    """`dod.test.no-skip-xfail` (alias TS001): no skip/xfail markers under tests/.
+
+    AGENTS.md §7's "no skipped, flaky, or deleted tests" line, mechanised
+    for UC-0003-S3's goalpost-move path (owner ruling 2026-12-26): one
+    FAIL per pytest skip/xfail marker found under `tests/`, naming
+    file:line; a clean suite passes; non-skip marks (e.g. parametrize) are
+    not flagged. S3's other half — flagging writes outside a role's scope
+    as containment violations — is harness-level policy, owner-deferred
+    and out of dod's mechanical scope (§10).
+    """
+
+    # Canonical id — HLD-0001 §5 row; the 15th coined name against OW-05's
+    # binding 14, approved by owner ruling 2026-12-26 (DD-0003 §10).
+    id: str = "dod.test.no-skip-xfail"
+    # Severity FAIL — HLD-0001 §5 (sev F): the S3 scenario says the gate
+    # FAILS, because marking a failing test skipped/xfail is exactly the
+    # goalpost-move the scenario refuses.
+    severity: str = "FAIL"
+    # Why stage 6: synthesis — markers are written while tests are being
+    # synthesised; HLD-0001 §5 stages the row like TC001's (§3).
+    stage: int | None = 6
+
+    def run(self, ctx: GateContext) -> CheckResult:
+        """One FAIL per skip/xfail marker line under <root>/tests (§10 ruling).
+
+        Why a check-local walk and not the code scanner: the scanner is
+        Trace-citation-only (G11) and owns .dodignore as its single reader
+        (G12); TS001's tree is the workspace root's tests/ itself, and the
+        ruling's mechanism is a check-local regex over it — no test
+        execution, no collection, no test-semantics parsing. Sorted walk
+        so finding order never depends on directory order (HLD-0001 §9.2);
+        within a file, line order is the report order.
+        """
+        findings: list[Finding] = []
+        tests_dir = ctx.ws.root / "tests"
+        # Why the is_dir guard: a workspace without a tests/ tree
+        # (docs-only, or the CLI's drift fixtures) has nothing to flag —
+        # silence, never a crash and never an invented finding.
+        if not tests_dir.is_dir():
+            return CheckResult(self.id, self.stage, ())
+        for path in sorted(tests_dir.rglob("*.py")):
+            lines = path.read_text(encoding="utf-8").splitlines()
+            for lineno, line in enumerate(lines, start=1):
+                match = _TEST_SKIP_XFAIL_MARKER_RE.match(line)
+                if match is None:
+                    continue
+                findings.append(Finding(
+                    self.id, self.severity, str(path), lineno,
+                    f"{path}:{lineno} — pytest {match.group('marker')} "
+                    f"marker under tests/ — AGENTS.md §7 forbids "
+                    f"skipped/xfail tests (UC-0003-S3: silencing a failure "
+                    f"with a marker is the refused goalpost-move) — remove "
+                    f"the marker and make the test pass",
+                ))
+        return CheckResult(self.id, self.stage, tuple(findings))
+
+
 # Trace: DD-0003 §3
 def register_all() -> None:
     """Register every substrate check — the CLI (DD-0004) calls this at startup.
@@ -1137,7 +1208,7 @@ def register_all() -> None:
     registry during pytest collection; this repo keeps a conftest-free tree
     (file-local fixtures — STD-0001 §7), so nothing can undo the pollution
     between tests.
-    Why this module's 19 only: collateral checks (DD-0005/6/7) register
+    Why this module's 20 only: collateral checks (DD-0005/6/7) register
     through collateral_checks' own startup wiring; the CLI calls both.
     """
     # Why an explicit tuple: G10's point — adding a check is a conscious
@@ -1164,5 +1235,6 @@ def register_all() -> None:
         DodRoleManifest,
         DodRoleSchema,
         DodArtifactFields,
+        DodTestNoSkipXfail,
     ):
         register(cls())
