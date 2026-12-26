@@ -90,9 +90,9 @@ records, human reviews at the slice report."
 | 1 | DD-0005 slices d+f: translation + next-step wordings for the five unpinned §6 schema-error categories (tests assert structurally: count + `path:line` + named key/value) | `DD-0005.plan` work state 2026-12-20; verbatim in `DD-0005f.plan` | Presented at DD-0005 closeout (signoff `1c3345c`); no objection on record |
 | 2 | DD-0004 g gap notes 1–2: blank lines / separators between trees, empty-tail header, `unattached:` entry grammar (text-layout cosmetics) | `DD-0004g.plan` execution log; `DD-0004.plan` 2026-12-22 | Human dispositioned same day: stay f-precedent |
 | 3 | DD-0004 h: minimal picks on gap notes 1–2 + the `cmd_pack` refusal next-step wording beyond the "pack audit lands with DD-0007" marker (unpinned per ruling #30) | `DD-0004h.plan` execution log + slice report | Landed; DD-0004 closed (Stage-5 signoff `3bd75f1`); no objection on record |
-| 4 | **DD-0004 j D1 — preserve, not emit pre+post** | `DD-0004j.plan` Decision items (verbatim) | **Awaiting human review** |
-| 5 | **DD-0004 j D2 — snapshot-length merge** | `DD-0004j.plan` Decision items (verbatim) | **Awaiting human review** |
-| 6 | **DD-0004 j fixture mechanism — `chmod 0o444`** | `DD-0004j.plan` execution log (pre-picked at planning) | **Awaiting human review** |
+| 4 | **DD-0004 j D1 — preserve, not emit pre+post** | `DD-0004j.plan` Decision items (verbatim) | **Approved (human, 2026-12-26)** |
+| 5 | **DD-0004 j D2 — snapshot-length merge** | `DD-0004j.plan` Decision items (verbatim) | **Approved (human, 2026-12-26)** |
+| 6 | **DD-0004 j fixture mechanism — `chmod 0o444`** | `DD-0004j.plan` execution log (pre-picked at planning) | **Approved (human, 2026-12-26)** |
 
 ### Example A — cosmetic layout (closed; DD-0004 g → h)
 
@@ -182,11 +182,11 @@ non-ok, so the drift check skips.
 
 | # | Item | Recommendation | Rationale |
 |---|------|----------------|-----------|
-| R1 | D1 — preserve, not emit pre+post | **Approve** | Satisfies the ratified hand-off requirement (crash-notes survive the rebind); §3's shape / goldens / JSON schema stay intact; minimal diff; the rejected alternative is recorded |
-| R2 | D2 — snapshot-length merge | **Approve** | The only window under the pinned `-> None` signature; exact by construction; no hook-side change |
-| R3 | `chmod 0o444` fixture mechanism | **Approve** | Real FS per STD-0001 (no mocking); non-root reliance documented; the root-safe alternative breaks the pre-fix finding at CLI level |
-| R4 | Disposition recording | On approval: record in `DD-0004j.plan` work state + flip ledger rows 4–6 to closed | No code change needed — the picks are implemented and gated (suite 545/0; ruff + mypy --strict clean) |
-| R5 | Optional contract pin | If you want same-id adjacent-block rendering to be CONTRACT (not just test-pinned by count), a small `docs/DD-0004.md` §3/§8 amendment + a rendering-test pin. Recommend only if it matters to you | The convention deliberately left the rendering unpinned; this is the "human pins it" exit (section 1), not a precedent pick |
+| R1 | D1 — preserve, not emit pre+post | **Approved (human, 2026-12-26)** | Satisfies the ratified hand-off requirement (crash-notes survive the rebind); §3's shape / goldens / JSON schema stay intact; minimal diff; the rejected alternative is recorded |
+| R2 | D2 — snapshot-length merge | **Approved (human, 2026-12-26)** | The only window under the pinned `-> None` signature; exact by construction; no hook-side change |
+| R3 | `chmod 0o444` fixture mechanism | **Approved (human, 2026-12-26)** | Real FS per STD-0001 (no mocking); non-root reliance documented; the root-safe alternative breaks the pre-fix finding at CLI level |
+| R4 | Disposition recording | **Done (2026-12-26)** — recorded in `DD-0004j.plan` execution log + ledger rows 4–6 flipped to closed | No code change needed — the picks were implemented and gated at slice-j close (suite 545/0 at the time; ruff + mypy --strict clean) |
+| R5 | Optional contract pin | **Pending — full brief delivered 2026-12-26; human to decide.** Promote same-id adjacent-block rendering to CONTRACT (not just test-pinned by count)? | The convention deliberately left the rendering unpinned; this is the "human pins it" exit (section 1), not a precedent pick |
 
 **The ask.** For each live item (rows 4–6): approve (R1–R3) or overturn.
 On overturn: record it in `DD-0004j.plan`, amend `docs/DD-0004.md` §1/§8

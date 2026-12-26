@@ -174,3 +174,11 @@ first.
   this record; origin/main re-measured at push (parallel-session commits
   ride the shared branch if unpushed — recorded in DD-0004.plan). Slice
   CLOSED: `dod check --fix` is end-to-end reachable with G20 preservation.
+- 2026-12-26 (Human review — f-precedent dispositions): D1 (preserve, not
+  emit pre+post) APPROVED, D2 (snapshot-length merge) APPROVED, chmod 0o444
+  fixture mechanism APPROVED — all three f-precedent picks ratified as-is
+  (F-PRECEDENT-brief.md R1–R3). R4 executed: ledger rows 4–6 flipped to
+  closed. R5 (promote same-id adjacent-block rendering to contract) DEFERRED
+  — human requested a full brief with example + recommendation before
+  dispositioning; no contract change landed. Slice j's f-precedent review is
+  CLOSED except R5.
