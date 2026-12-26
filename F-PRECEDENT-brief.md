@@ -186,7 +186,7 @@ non-ok, so the drift check skips.
 | R2 | D2 — snapshot-length merge | **Approved (human, 2026-12-26)** | The only window under the pinned `-> None` signature; exact by construction; no hook-side change |
 | R3 | `chmod 0o444` fixture mechanism | **Approved (human, 2026-12-26)** | Real FS per STD-0001 (no mocking); non-root reliance documented; the root-safe alternative breaks the pre-fix finding at CLI level |
 | R4 | Disposition recording | **Done (2026-12-26)** — recorded in `DD-0004j.plan` execution log + ledger rows 4–6 flipped to closed | No code change needed — the picks were implemented and gated at slice-j close (suite 545/0 at the time; ruff + mypy --strict clean) |
-| R5 | Optional contract pin | **Pending — full brief delivered 2026-12-26; human to decide.** Promote same-id adjacent-block rendering to CONTRACT (not just test-pinned by count)? | The convention deliberately left the rendering unpinned; this is the "human pins it" exit (section 1), not a precedent pick |
+| R5 | Optional contract pin | **Leave as precedent (human, 2026-12-26)** — same-id adjacent-block rendering stays a recorded pick, test-pinned by count only; no contract amendment, no rendering-test pin | The convention deliberately left the rendering unpinned; adjacency is a robust consequence of the stable (stage, check_id) sort + the crash-note's id reuse, and the user-visible guarantee (crash-note visible, exit 1) is already pinned |
 
 **The ask.** For each live item (rows 4–6): approve (R1–R3) or overturn.
 On overturn: record it in `DD-0004j.plan`, amend `docs/DD-0004.md` §1/§8

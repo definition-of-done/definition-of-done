@@ -182,3 +182,13 @@ first.
   — human requested a full brief with example + recommendation before
   dispositioning; no contract change landed. Slice j's f-precedent review is
   CLOSED except R5.
+- 2026-12-26 (Human review — R5 disposition): R5 (promote same-id
+  adjacent-block crash-note rendering to contract) → **leave as precedent**
+  (human, after the full brief with example + recommendation). No contract
+  amendment, no rendering-test pin, no code change: the rendering stays a
+  recorded f-precedent pick, test-pinned by count only. Adjacency is a robust
+  consequence of the stable (stage, check_id) sort + the crash-note's id
+  reuse; the user-visible guarantee (crash-note visible, exit 1) is already
+  pinned. Slice j's f-precedent review is now FULLY CLOSED — D1, D2, chmod,
+  and R5 all dispositioned; `dod check --fix` ships with the G20 preservation
+  contract and no further open items.
