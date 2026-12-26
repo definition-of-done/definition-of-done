@@ -275,6 +275,14 @@ exist) and the 2026-12-25/26 IN-FLIGHT status note; the Context above is
 stale on three points (front-matter holds role slugs, not names; §2.2
 lists `personas` Optional, not required; named definitions live in UC
 bodies — REQ-0001 §2 carries only generic type references).
+CLOSED 2026-12-26 — chain fully landed: migration `de4dd68` (UC-0005
+`engineer` slug dropped per owner ruling 2026-12-26; evidence analysis
+one-sided, high confidence), code slice `5acd534`+`02a9660` (EDGE_TYPES 14
+entries; PERSONA rolls up after UC — flagged, no objection), §2.2
+enforcement `721bd89`+`0f5da34` (presence + per-item `PERSONA-\d{4}`
+format + PERSONA `name`; the checks.py:970 blind-spot exclusion removed,
+signoff cited). The v6 contract is enforced end-to-end; the
+green-by-blind-spot state noted above is resolved.
 
 ### OW-20 — Flow down PR-4: saved plans + decomposition as a binding rule  [agent]
 
@@ -1558,6 +1566,29 @@ OW-13's REQ-0002 chain becomes the next campaign.
   the changelog of record for release-facing changes; campaign rulings stay
   in the plan + DD logs. Tree note: parallel WIP present
   (`tests/unit/test_checks.py` modified) — untouched; pathspec commit only.
+- 2026-12-26 (OW-19: enforcement slice LANDED — chain CLOSED, OW-19
+  COMPLETE): §2.2 enforcement red `721bd89` → green `0f5da34`:
+  `_ARTIFACT_FIELDS["UC"]` += personas; `_ARTIFACT_FORMATS["UC"]` +=
+  per-item `PERSONA-\d{4}` (AF002's existing item-by-item list pass used
+  as-is, no mechanism change); `_ARTIFACT_FIELDS["PERSONA"] = ("name",)`
+  (id stays AR002's — loader-owned, dead code avoided); stale pre-signoff
+  exclusion comment replaced (ruling 2026-12-25 + signoff 2026-12-26
+  cited). Scoped pytest 93/93; check_specs PASS; file-scoped mypy clean;
+  `dod check` FAIL set identical, `dod.artifact.fields` = 0 findings,
+  delta +5 TC001 WARNs (the 5 new test functions — uniform convention).
+  The green-by-blind-spot gap is CLOSED: personas presence + format are
+  now enforced; resolution rides TR001 since `02a9660`. EXECUTION-LOG
+  LESSON (whitelist collision): the first dispatch STOPPED per instruction
+  — a parallel session's uncommitted TS001 WIP sat in the same checks.py
+  (registry 19→20 in flight, `c21a7e3` red committed, impl pending);
+  sequencing on TS001's landing (`de8d00c`) then re-dispatch to the SAME
+  session made the re-land cheap (fixtures pre-drafted, baseline
+  re-measured at `de8d00c`: 20 checks / 18412 findings). The implementer's
+  retained fixture edit (passes in every tree state) rode the red commit;
+  interleaved parallel docs commits (`5f1da67`, `0ac4ac4`) were NOT swept
+  (pathspec discipline held). Full OW-19 chain: `14fccb2` draft →
+  `6cf8df7` signoff flip → `82c1e11` PERSONA files → `de4dd68` migration
+  → `5acd534`+`02a9660` code slice → `721bd89`+`0f5da34` enforcement.
 
 ## Next move
 
@@ -1599,11 +1630,8 @@ OW-13's REQ-0002 chain becomes the next campaign.
     `status: done`, ARCH closeout amendment vs v6, `gates.yml`; B3–B5 ride
     the closeout commit; closeout artifacts must not hardcode the check
     count — registry is moving under parallel sessions).
-5. OW-19 chain — steps 1–4 LANDED (signoff `6cf8df7`; PERSONA files
-   `82c1e11`; migration `de4dd68`; code slice `5acd534`+`02a9660`;
-   roll-up position flagged in work state). Remaining: §2.2 enforcement
-   slice (removing #37's stale pre-signoff `personas` exclusion,
-   checks.py:970 + table/fixture edits, red first) — dispatch on the
-   owner's go-ahead; it completes the signed-off v6 contract (personas
-   Required + `PERSONA-\d{4}` format enforced; resolution already rides
-   TR001).
+5. OW-19 chain CLOSED 2026-12-26 — all five steps landed (signoff
+   `6cf8df7`; PERSONA files `82c1e11`; migration `de4dd68`; code slice
+   `5acd534`+`02a9660`; enforcement `721bd89`+`0f5da34`; whitelist-
+   collision lesson in work state). v6 contract enforced end-to-end;
+   no remaining OW-19 work.
