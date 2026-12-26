@@ -551,7 +551,14 @@ class DodGraphOrphan:
         # field carries zero edges and must surface rather than orphan
         # silently. ORP001 is WARN-only, so an RFC joins the auditable
         # chain's reporting without ever blocking a gate on its own.
-        for kind in ("REQ", "UC", "HLD", "DD", "RFC"):
+        # Why PERSONA joins here (DD-0003 §10 OW-19, signed off 2026-12-26):
+        # the kind tuple is the silent-miss point — a PERSONA node absent
+        # from it orphans silently; the same WARN-only reasoning as RFC.
+        # Position: immediately after UC, PERSONA's only citing kind (the
+        # §3 roll-up's child-near-parent convention, recorded in trace.py's
+        # _ROLLUP_KINDS comment); the tuple order is an implementation
+        # choice, never a §3 pin (DD-0003 §10's ORP001 entry).
+        for kind in ("REQ", "UC", "PERSONA", "HLD", "DD", "RFC"):
             for node_id in sorted(ctx.graph.orphans(kind)):
                 artifact = by_id.get(node_id)
                 if artifact is None:

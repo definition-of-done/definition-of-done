@@ -46,6 +46,10 @@ __all__ = [
 # manifests or collateral packs (DD-0005 owns collateral; roles deferred).
 # RFC joins with the other REQ-anchored kinds (DD-0002 §10 G12): research is
 # a child of the REQ it informs, never a peer of the delivery chain.
+# PERSONA joins with the v6 amendment (DD-0002 §10, OW-19: human ruling
+# 2026-12-25, product owner, in session; signed off 2026-12-26): the UC
+# `personas:` field references a PERSONA artifact. PERSONA is a new kind with
+# one child->parent edge, so G10's acyclicity argument is unaffected.
 EDGE_TYPES: dict[str, tuple[str, str]] = {
     "uc_covers_req": ("UC", "REQ"),
     "spec_implements_uc": ("SPEC", "UC"),
@@ -60,6 +64,10 @@ EDGE_TYPES: dict[str, tuple[str, str]] = {
     "role_enforces_req": ("ROLE", "REQ"),
     "entry_supports": ("ENTRY", "REQ"),
     "entry_evidence": ("ENTRY", "CODE"),
+    # v6 amendment (ruling 2026-12-25; signed off 2026-12-26 — human
+    # ruling 2026-12-25, product owner, in session, OW-19): UC
+    # `personas:` (list of PERSONA-\d{4} ids) → PERSONA artifact.
+    "uc_references_persona": ("UC", "PERSONA"),
 }
 
 # In plain terms: finds artifact names written in ordinary prose —
@@ -90,8 +98,15 @@ _PROSE_EXCLUDED_KINDS: frozenset[str] = frozenset({"RFC"})
 # SPEC `# uc:` is handled apart because a SpecHeader is not an Artifact
 # (§2). SPEC `# req:`/`@REQ-` tags yield NO edge: no (SPEC, REQ) pair
 # exists in the table (2026-12-17 amendment).
+# UC's second key, `personas`, joins with the v6 amendment (DD-0002 §10,
+# OW-19, signed off 2026-12-26; HLD-0001 §2.2's UC row): list-valued and
+# id-valued, one edge per id — `_field_targets` already carries lists, so
+# no change there. PERSONA stays out of `_PROSE_RE` on the RFC precedent:
+# the front-matter field is the only source of the edge; a prose mention
+# is a reference, not parenthood (and no (PERSONA, X) prose pair is legal
+# anyway — the filter drops it silently).
 _STRUCTURED_FIELDS: dict[str, dict[str, str]] = {
-    "UC": {"req": "uc_covers_req"},
+    "UC": {"req": "uc_covers_req", "personas": "uc_references_persona"},
     "HLD": {"req": "hld_fulfills_req"},
     "DD": {"req": "dd_fulfills_req", "hld": "dd_details_hld"},
     "RFC": {"req": "rfc_informs_req"},
@@ -111,8 +126,19 @@ for _name, (_src_kind, _dst_kind) in EDGE_TYPES.items():
 # in human-facing output: the words read as humans, the order never drifts.
 # RFC sits at the tail by owner ruling (DD-0002 §10 G12): "Put RFCs at the end.
 # They will be rarely used."
+# PERSONA's position is a code-slice choice, flagged for the owner: DD-0002
+# §10 (OW-19) names the roll-up order a code-slice consequence but pins no
+# position. Chosen: immediately after UC, PERSONA's only citing kind — the
+# §3 convention of keeping interacting kinds adjacent (child near parent).
+# The delivery chain (HLD..CODE), collateral (ROLE, ENTRY) and research (RFC,
+# tail-pinned by the G12 ruling) have no edge relation to PERSONA, and RFC
+# cannot move off the tail. Note: in a real build PERSONA never enters any
+# in-closure (PERSONA is never an edge source — the same reason REQ is absent
+# from this list), so the position only pins order totality for seeded graphs
+# (G10) and future kinds; it is unobservable in `dod trace` output today.
 _ROLLUP_KINDS: tuple[str, ...] = (
     "UC",
+    "PERSONA",
     "HLD",
     "DD",
     "SPEC",
@@ -123,6 +149,7 @@ _ROLLUP_KINDS: tuple[str, ...] = (
 )
 _ROLLUP_WORDS: dict[str, str] = {
     "UC": "UCs",
+    "PERSONA": "personas",
     "HLD": "HLDs",
     "DD": "DDs",
     "SPEC": "specs",
