@@ -1505,19 +1505,42 @@ OW-13's REQ-0002 chain becomes the next campaign.
   content legitimate, no loss; the parallel session subsequently committed
   its queue rulings as `a8b6258` (f016ece precedent: provenance recorded
   here).
+- 2026-12-26 (OW-15 Q1 ruled — F-1 filed as its own issue #41; Q2
+  signoff pending): owner ruling (product owner, in session): file the
+  collateral-wiring orphan as a NEW issue, not folded into #25. **#41
+  filed**: `register_collateral_checks()` exists at
+  `src/dod/collateral_checks.py:443` (tested) but `cmd_check` never calls
+  it → `dod check collateral` is vacuous. Contract-first direction in
+  #41: resolve the DD-0006 (§3 wiring) vs DD-0007 (§1 run_all/--fix call
+  sites) ownership conflict in the governing docs BEFORE code (recommend
+  DD-0006 §3 owns collateral wiring, DD-0007 owns invocation mechanics);
+  then red tests (non-vacuity fixture + once-per-process no-double-
+  register), one-line wiring beside `register_all()`, then re-run
+  `dod check all` to capture the first-ever collateral findings. Scope
+  guard recorded in #41: F-2/F-4 (no check registers `.dodignore`; 97% of
+  trace-public WARNs are `.venv/site-packages`) stay post-v0 policy items,
+  NOT #41 scope. Q2 (Stage-7 signoff) still open — owner requested a
+  briefing on the owner-pending FAILs before answering; briefing presented
+  in session 2026-12-26 (verified at `8c4be02`: 9 FAILs unchanged — 5×
+  index.md fm.load [#39], 1× ARCHITECTURE id.integrity [#38], 1× UC-0001
+  REQ-0101 dangling [#40], 2× REQ-0003 by-design [deferred planner role,
+  #34]; #38/#39/#40 ruled but implementations not started; #41 adds no
+  FAILs — collateral vacuous).
 
 ## Next move
 
-1. OW-15 review (#25) — **evidence pack COMPLETE + posted to #25; awaiting
-   the human reviewer's signoff** (pack + corrections in the work-state
-   entry 2026-12-26): no blockers against REQ-0001; matrix 20 IMPLEMENTED /
-   1 TRACKED-DEFERRED (PR-3, OW-19 live) / 4 OPEN-OWNER (§7 market
-   validation); gates 543/0 + specs PASS at `a8b6258` (docs-only delta to
-   `e7d0644`). Decisions on the table: F-1 scope (collateral group
-   orphaned — file its own issue [recommended] or fold into #25) and F-7
-   (signoff does not close §7 market validation); signoff names the
-   reviewed SHA (F-8). Then: OW-14's 5th conversation [human] → OW-16
-   execution.
+1. OW-15 review (#25) — **Q1 RULED; Q2 signoff pending**: Q1 (2026-12-26,
+   product owner in session) = F-1 collateral orphan → file its own issue →
+   **#41 filed** (contract-first: DD-0006/0007 ownership conflict resolved
+   in docs, then red → one-line wiring; work state entry above). Q2 open:
+   signoff must name the reviewed SHA (gates ran at `a8b6258`, docs-only
+   delta to `8c4be02`), acknowledge F-7 (signoff does NOT close §7 market
+   validation), PR-3 counts as tracked-deferred. Owner asked for a briefing
+   on the owner-pending FAILs before answering Q2 — delivered in session
+   2026-12-26 (all 9 FAILs accounted: 7 owner-pending via #38/#39/#40,
+   2× REQ-0003 by-design). Pending owner decision: kick off the #38/#39/
+   #40 (+ #41) implementation chains now? Then: OW-14's 5th conversation
+   [human] → OW-16 execution.
 2. Owner decision queue — **CLOSED 2026-12-26** (all four ruled, product
    owner in session; full rulings in work state below): (a) ID001
    collision → amend ID001 with a documented hub-doc exemption; vehicle
