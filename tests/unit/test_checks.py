@@ -1162,13 +1162,15 @@ def test_artifact_fields_valid_req_has_no_finding(tmp_path: Path) -> None:
 
 
 def test_artifact_fields_valid_uc_has_no_finding(tmp_path: Path) -> None:
-    # Why: §2.2's UC row minus the v6-pending `personas` — id, req (matches
-    # REQ-\d{4}), status (draft, in the presence-only vocabulary), priority
-    # (should, in-enum) → zero findings. The v6 personas amendment is DRAFT
-    # pending signoff and out of #37's scope (DD-0003 §10).
+    # Why: §2.2's UC row under the SIGNED-OFF v6 amendment — id, req
+    # (matches REQ-\d{4}), status (draft, in the presence-only vocabulary),
+    # priority (should, in-enum), personas ([PERSONA-0001], well-formed) →
+    # zero findings. The personas flip (Optional → Required, id-valued) was
+    # ruled 2026-12-25 and signed off 2026-12-26 (OW-19, HLD-0001 §2.2);
+    # this fixture pins the amended row's happy path.
     _write(tmp_path / "docs" / "UC-0001.md",
            "---\nid: UC-0001\nreq: REQ-0001\nstatus: draft\n"
-           "priority: should\n---\nbody text\n")
+           "priority: should\npersonas: [PERSONA-0001]\n---\nbody text\n")
     result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
     assert result.findings == ()
 
@@ -1445,3 +1447,115 @@ def test_graph_orphan_referenced_persona_is_not_flagged(tmp_path: Path) -> None:
     _write(tmp_path / "docs" / "UC-0001.md",
            "---\nid: UC-0001\npersonas: [PERSONA-0001]\n---\nbody text\n")
     assert DodGraphOrphan().run(_h1_ctx(tmp_path)).findings == ()
+
+
+# ------------------------------------------------- l: OW-19 §2.2 personas enforcement (#37 check; v6 signed off 2026-12-26)
+
+# Why this section: the v6 amendment's UC row (HLD-0001 §2.2, ruling
+# 2026-12-25, human signoff 2026-12-26, OW-19) flipped `personas`
+# Optional → Required and made it id-valued: every item must match
+# PERSONA-\d{4}. #37's tables deliberately held it out as DRAFT (the
+# pre-signoff comment in checks.py); the signoff closes that deferral, so
+# this slice enforces presence (AF001) and format (AF002) inside the
+# existing dod.artifact.fields — no new check id, the registry is untouched.
+# Resolution — the ids must point at existing PERSONA artifacts — stays
+# dod.trace.dangling's INSTANCE coverage (HLD-0001 §5's dod.uc.personas
+# row, live since 02a9660): no fixture below may assert it, and the valid
+# fixture needs no PERSONA file at all. The PERSONA row (Required `id` +
+# `name`, Optional `status`/`date`) joins the same presence table: `id` is
+# the loader's (AR002 — an id-less file never becomes an artifact), so
+# `name` is the only field this check owns for the kind.
+#
+# RED mechanism: behavioural, not an import error — DodArtifactFields
+# already exists (d5429ba), so the red tests fail because the tables do
+# not yet list `personas`/PERSONA (the presence/format passes stay
+# silent), never because a name is missing (DD-0001e/DD-0002c
+# discipline). The two PASS pins are green by construction today and
+# stay green: they pin the amended contract's happy paths, so a partial
+# implementation cannot claim the slice.
+
+# --- AF001/AF002: UC `personas` presence + format (v6 §2.2 UC row) ---
+
+
+def test_artifact_fields_uc_missing_personas_is_one_fail(tmp_path: Path) -> None:
+    # Why: AF001 (missing-required) — §2.2's UC row (v6 amendment, signed
+    # off 2026-12-26) requires `personas` beyond req/status/priority; this
+    # UC omits it → exactly one FAIL naming the missing field. The fixture
+    # is otherwise valid, so the presence finding is the only one — the
+    # same granularity-agnostic pin as the REQ status fixture above.
+    _write(tmp_path / "docs" / "UC-0007.md",
+           "---\nid: UC-0007\nreq: REQ-0001\nstatus: draft\n"
+           "priority: should\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.artifact.fields"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("UC-0007.md")
+    assert "personas" in finding.message
+    assert finding.fixable is False
+
+
+def test_artifact_fields_uc_bad_persona_format_is_one_fail(tmp_path: Path) -> None:
+    # Why: AF002 (format) — §2.2's UC row: every `personas` item must
+    # match PERSONA-\d{4}. "vibe-coder" is the pre-amendment slug form
+    # (de4dd68 migrated the six UCs off it), and it stays a list member:
+    # one FAIL quoting the offending item, while the well-formed
+    # PERSONA-0001 item beside it stays silent — the list is checked
+    # item-by-item (the parser's own shape; AF002's existing list
+    # semantics, unchanged by this slice).
+    _write(tmp_path / "docs" / "UC-0008.md",
+           "---\nid: UC-0008\nreq: REQ-0001\nstatus: draft\n"
+           "priority: should\npersonas: [PERSONA-0001, vibe-coder]\n"
+           "---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.artifact.fields"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("UC-0008.md")
+    assert "vibe-coder" in finding.message
+    assert finding.fixable is False
+
+
+def test_artifact_fields_uc_valid_personas_has_no_finding(tmp_path: Path) -> None:
+    # Why: the amended contract's happy path — `personas: [PERSONA-0001]`
+    # present and well-formed → zero findings. Resolution (the id must
+    # point at an existing PERSONA artifact) is dod.trace.dangling's
+    # (HLD-0001 §5's dod.uc.personas row), not this check's — so no
+    # PERSONA file exists here and none is needed.
+    _write(tmp_path / "docs" / "UC-0001.md",
+           "---\nid: UC-0001\nreq: REQ-0001\nstatus: draft\n"
+           "priority: should\npersonas: [PERSONA-0001]\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert result.findings == ()
+
+
+# --- AF001: PERSONA row — `name` presence (v6 §2.2 PERSONA row) ---
+
+
+def test_artifact_fields_persona_missing_name_is_one_fail(tmp_path: Path) -> None:
+    # Why: AF001 (missing-required) — §2.2's PERSONA row (v6 amendment,
+    # signed off 2026-12-26): Required `id` + `name`. `id` is the loader's
+    # (AR002 — an id-less file never reaches this check), so `name` is the
+    # field this check owns; omitting it → exactly one FAIL naming it.
+    _write(tmp_path / "docs" / "PERSONA-0009.md",
+           "---\nid: PERSONA-0009\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert len(result.findings) == 1
+    finding = result.findings[0]
+    assert finding.check == "dod.artifact.fields"
+    assert finding.severity == "FAIL"
+    assert finding.path.endswith("PERSONA-0009.md")
+    assert "name" in finding.message
+    assert finding.fixable is False
+
+
+def test_artifact_fields_persona_complete_has_no_finding(tmp_path: Path) -> None:
+    # Why: the PERSONA row's happy path — id + name present → silence.
+    # `status`/`date` are Optional on the row: their absence must not
+    # FAIL (the row lists them in the Optional column).
+    _write(tmp_path / "docs" / "PERSONA-0009.md",
+           "---\nid: PERSONA-0009\nname: Vera\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert result.findings == ()
