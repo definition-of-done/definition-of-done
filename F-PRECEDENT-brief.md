@@ -12,10 +12,21 @@ and records"). Sources: plan files cited per item.
 
 ## 1. Context
 
-**The problem.** A contract (Gherkin, DD, goldens) cannot pin every detail.
-Layout cosmetics, error-message wording, test-fixture mechanics, merge
-strategy — the spec leaves them unpinned. Each such gap is a decision surface:
-somebody decides, and the decision is visible only in the code that embeds it.
+**The problem, stated plainly.** The DD pins *behavior*; it cannot pin every
+*detail* — layout cosmetics, error wording, fixture mechanics, merge strategy.
+Those gaps are where the implementer must decide, and they are genuine
+choices, not boilerplate: two or more different answers all satisfy the
+contract (example B: §1's "report the post-fix state" is silent on what
+happens to the hook's crash-notes — emit pre+post and preserve both pass).
+Boilerplate is forced and needs no decision; a gap is where discretion lives.
+
+**The danger is silence, not location.** A decision landing in code is
+*correct* — a cosmetic choice does not deserve a DD amendment, and pushing
+one up is what cost slice h its gated-wait window (failure mode 2 below).
+The failure is discretion absorbed **without a record**: an unrecorded pick
+is invisible — a later reader cannot tell intentional from accidental, and
+cannot overturn it deliberately. The convention therefore keeps the decision
+at the code level (where it belongs) and makes it auditable instead.
 
 **Two failure modes without a convention.**
 
