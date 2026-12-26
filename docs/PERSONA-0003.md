@@ -22,10 +22,10 @@ body and ARCHITECTURE §15, not from a REQ JTBD entry.
 
 ## Slug mapping
 
-Referenced as `marketer` in docs/UC-0005.md:6 (front-matter `personas:` list); the UC body
-names Marcus (docs/UC-0005.md:11). The same front-matter line also lists `engineer`, which
-the UC body does not attribute to any named persona — its slug→id mapping is a later owner
-decision, surfaced here for auditability only.
+Referenced as `PERSONA-0003` in docs/UC-0005.md:6 (front-matter `personas:` list) — was
+`marketer` pre-migration (owner ruling 2026-12-26, OW-19); the UC body names Marcus
+(docs/UC-0005.md:11). The `engineer` slug previously on the same front-matter line was
+dropped in the same ruling — no body support; mapping final.
 
 ## Sources
 

@@ -19,8 +19,9 @@ exists — including whoever inherits her app.
 
 ## Slug mapping
 
-Referenced as `vibe-coder` in docs/UC-0001.md:6 and docs/UC-0002.md:6 (front-matter
-`personas:` lists); both UC bodies name Vera (docs/UC-0001.md:11, docs/UC-0002.md:11).
+Referenced as `PERSONA-0001` in docs/UC-0001.md:6 and docs/UC-0002.md:6 (front-matter
+`personas:` lists) — was `vibe-coder` pre-migration (owner ruling 2026-12-26, OW-19); both
+UC bodies name Vera (docs/UC-0001.md:11, docs/UC-0002.md:11).
 
 ## Sources
 

@@ -23,10 +23,11 @@ harness-agnostic product (docs/REQ-0001.md:60).
 
 ## Slug mapping
 
-Referenced as `engineer` in docs/UC-0006.md:6 (front-matter `personas:` list); the UC body
-names Sam (docs/UC-0006.md:11). `engineer` is a shared slug string: docs/UC-0003.md:6 and
-docs/UC-0004.md:6 also carry it (bodies name Priya, PERSONA-0002); docs/UC-0005.md:6 also
-carries it with no body attribution — a later owner decision.
+Referenced as `PERSONA-0004` in docs/UC-0006.md:6 (front-matter `personas:` list) — was
+`engineer` pre-migration (owner ruling 2026-12-26, OW-19); the UC body names Sam
+(docs/UC-0006.md:11). The shared `engineer` slug: docs/UC-0003.md:6 and docs/UC-0004.md:6
+mapped to Priya (PERSONA-0002); UC-0005's unattributed occurrence was dropped — resolved —
+owner ruling 2026-12-26: no body support; mapping final.
 
 ## Sources
 
