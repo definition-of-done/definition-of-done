@@ -1641,6 +1641,20 @@ OW-13's REQ-0002 chain becomes the next campaign.
   (one REQ-0003 FAIL resolved in parallel — no-HLD remains). Cumulative
   delta if all four green: FAIL 8→1, WARN −12 (TR002 −14, collateral
   +2). Batch presented in session: 3 approve-as-drafted + 1 ruling (#40).
+- 2026-12-26 (#38–#41 OWNER BATCH RULING, in session): owner replied to
+  the batch — **"#41 approved"** → implementer dispatched (contract →
+  red → green, in flight; pathspec discipline briefed). **#40**: owner
+  needs examples + a better explanation before ruling — re-explanation
+  composed from live repo cites (false positive: UC-0001.md:25 backticked
+  `REQ-0101`; bare real trace that must survive: DD-0001.md:242 +
+  HLD-0001.md:13; fenced literal: DD-0001.md:157 inside ```python fence)
+  and posted to #40. **#38 + #39**: approved WITH an exception — owner
+  wrote "index.md is also a stem" (#38) / "index.md is a stem" (#39).
+  Reading is ambiguous (at least two technical readings: index.md folded
+  into #38's hub-doc exemption set vs #39's exclusion keyed on the
+  `index.md` stem/filename rather than exact path) → **clarification
+  asked, not guessed** (AGENTS.md §1). #38/#39 chains HELD pending the
+  clarification; #41 execution unaffected.
 
 ## Next move
 
@@ -1687,13 +1701,11 @@ OW-13's REQ-0002 chain becomes the next campaign.
    `5acd534`+`02a9660`; enforcement `721bd89`+`0f5da34`; whitelist-
    collision lesson in work state). v6 contract enforced end-to-end;
    no remaining OW-19 work.
-6. #38–#41 chains — **INVESTIGATIONS COMPLETE, SIGNOFF BATCH ASSEMBLED**
-   (owner directive 2026-12-26 "take on OW-38..41"; claim + amendment/
-   decision comments posted on all four issues; work state above). Awaiting
-   owner: approve #38/#39/#41 amendments as drafted + rule on #40 (option
-   (b) span+fence exemption; sub-decision 1 = fences included, sub-decision
-   2 = TR002 14/110 silence accepted). On signoff, execute sequential on
-   main: **#38 → #39 → #40 → #41**, each contract commit → red → green,
-   pathspec commits, gates verified per chain; cumulative expected delta
-   FAIL 8→1, WARN −12 (re-verify baseline at execution — parallel sessions
-   active).
+6. #38–#41 chains — **#41 EXECUTING; #38/#39 HELD on owner
+   clarification; #40 re-explained, ruling pending**. Batch ruling
+   (2026-12-26, in session): #41 approved as corrected → implementer
+   in flight (contract → red → green). #38/#39 approved with exception
+   "index.md is a stem" — ambiguous, clarification asked; chains held.
+   #40: examples + better explanation delivered; owner ruling pending.
+   On each unblock: execute sequential on main (#38 → #39 → #40),
+   contract commit → red → green, pathspec commits, gates per increment.
