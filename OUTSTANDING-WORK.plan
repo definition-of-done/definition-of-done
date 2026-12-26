@@ -10,7 +10,7 @@ date: 2026-12-20
 # OUTSTANDING-WORK — progressive plan for all open items
 
 Snapshot 2026-12-20. Sources: GitHub issues (open as of 2026-12-26: #7, #11,
-#12, #25, #26, #31, #34, #37; #6/#8/#19–#24/#29–#30/#32–#33/#35–#36 closed),
+#12, #25, #26, #31, #34; #6/#8/#19–#24/#29–#30/#32–#33/#35–#37 closed),
 plan trees (`DD-0003.plan` … `DD-0007.plan`, `RFC-0001.plan`, `REQ-0001.plan`,
 `REQ-0002.plan`), `human_actions.md`, `docs/HLD-0002.md` §9. Re-verify state
 at execution — parallel sessions are active and commit mid-flight. Snapshot
@@ -80,15 +80,18 @@ trace-kind prerequisite for OW-25 landed (`d69b5de`, DD-0002j closed
 `a771bea`) — and `RFC-0001.plan` opened the same day (`fb33336`) with the
 owner's directive to research and write — OW-25 IN FLIGHT. #37's contract
 amendment landed (`b0b41fd`: HLD §5 row + DD-0003 §10 ruling, D1/D2/D3 scope
-rulings) and its artifact-conflict ruling executed as a migration (`1831f4b`:
-title/priority added to all three REQs); enum scoping still awaits the owner.
+rulings), its artifact-conflict ruling executed as a migration (`1831f4b`:
+title/priority added to all three REQs), and the chain completed green
+2026-12-26 (D-α/D-β ruled; red `7c24f09` → green `d5429ba`; #37 closed —
+work state).
 First end-to-end `dod check all` run recorded in work state — it is runnable
 TODAY and its findings feed the OW-14 5th-conversation script (updated same
 day). OW-12 CLOSED (`3d4ec6d`; Stage-5 signoff `1c3345c`; #23/#24 closed) —
 **OW-15 (#25 review) unblocked**. DD-0004j dispatched (`116f39b` slice plan +
 `6bbc3dd` G20 §1 amendment — wire the `--fix` call site with rebind
-preservation). OW-19's ARCH v6 PERSONA amendment is drafted in the working
-tree (uncommitted, DRAFT — pending owner signoff; another session's WIP).
+preservation). OW-19's ARCH v6 PERSONA amendment is signed off (human signoff 2026-12-26;
+`6cf8df7` flipped the DRAFT markers; drafted `14fccb2`, rulings recorded
+`e4480da`).
 
 Hard dependencies: OW-05 → OW-10 (slices g/h red tests pin the coined ids);
 OW-04 → OW-11 (slices e/f); OW-03 → OW-11 (slices g/h); OW-10+OW-11+OW-12 →
@@ -1334,32 +1337,61 @@ OW-13's REQ-0002 chain becomes the next campaign.
   _STRUCTURED_FIELDS/ORP001 kind tuple/roll-up order), red tests first.
   Supersedes the premature OW-19 "Done" line (`78a0a7b`) and its IN-FLIGHT
   status note (PR-5); Context corrections recorded in the OW-19 entry.
+- 2026-12-26 (#37 `dod.artifact.fields` — chain COMPLETE: contract →
+  migration → red → green; issue closed): owner rulings 2026-12-25 (product
+  owner, in session — "recommendations approved" on the D-α/D-β brief):
+  D-α = option (a) MIGRATE front matter per §2.2 (title from H1 minus
+  prefix; priority REQ-0001/0002 `must`, REQ-0003 `should`); D-β default
+  approved as stated — enums only where the contract pins them (REQ
+  `status` ∈ {draft, approved, deprecated}; `priority` ∈ {must, should,
+  could} wherever present; UC `status` presence-only). The optional
+  AGENTS.md §2 annotation question drew no answer — treated as ignore (B1
+  was a verified no-op anyway). Chain: `b0b41fd` (contract, signed off) →
+  `1831f4b` (migration, +2 keys × 3 REQs, suite 529/0 preserved) →
+  `7c24f09` (reds: 14 fixtures + registry smoke 18→19; all 15 red for the
+  right reason — missing-check / registry-list; baseline otherwise intact)
+  → `d5429ba` (green: `DodArtifactFields` + explicit `register_all` entry;
+  543/0, check_specs PASS, ruff + mypy strict clean). Short codes AF001
+  missing-required / AF002 format / AF003 enum / AF004 cardinality; the
+  DD-0003 §10 mapping row carries full approval provenance (14th coined
+  name against OW-05's binding 13). Implementation note: `run` is a
+  `@classmethod` (fixtures invoke the class directly) — documented
+  deviation from the 18 sibling classes; framework path unaffected
+  (register_all registers instances; Check protocol satisfied, mypy
+  strict). Dogfood: silent over the repo's own artifacts — 0 AF findings,
+  migrated chain conforms. Guardrails held: field resolution, structural
+  rules, spec tags, unknown-field WARN all out of scope (D2 = future
+  extension). **Hand-off note (OW-19):** §2.2 is now enforced by code — a
+  future §2.2 amendment (e.g. UC `personas:` Required) must ride the §2.2
+  row + fixture + per-type table edit together, red first. #25's stale
+  blocker list pruned (all five closed, verified); OW-15 evidence pack
+  dispatch is Next move 1.
 
 ## Next move
 
-1. #37 (`dod.artifact.fields`) — contract signed off (`b0b41fd`); the
-   artifact-conflict ruling executed as a MIGRATION (`1831f4b` — title +
-   priority added to REQ-0001/0002/0003 per §2.2); enum scoping still awaits
-   the owner's ruling (the #37 session's brief carries it). On ruling: red
-   fixtures (registry smoke 18→19, contract-driven) → checks implementation +
-   `register_all` → green gates. The apply-fixes hook landed (`30080bd`,
-   suite 529/0) — re-verify gate-module cleanliness at execution regardless.
-2. Owner decision queue (flagged 2026-12-25/26, work state above): (a) the
-   ID001-vs-ARCHITECTURE.md collision — exempt / rename / amend-the-rule;
-   (b) the index.md fm.load over-capture + the REQ-0101 narrative-citation
-   finding — one issue, or fold into #37's scoping; (c) the 18k-WARN volume
-   observation (mostly `dod.code.trace-public` on tests) — triage policy or
-   ignore; (d) the ARCH v6 PERSONA amendment (OW-19) — signoff or
-   amendments; committed as DRAFT (`14fccb2`, gate PASS), awaiting the owner. Nothing here blocks
-   other work; (a) makes every `dod check` run red until ruled.
+1. OW-15 review (#25) — **the OW-16 critical path; dispatchable now.** All
+   five former blockers closed (#16/#18/#20/#22 + #24 via the DD-0005
+   closeout `3d4ec6d`/`1c3345c`); #25's body updated. Build the traceability
+   evidence pack (REQ line → UC → spec scenario → test → code) against
+   REQ-0001 + DD-0001..0005, flag gaps as findings; the human reviewer signs
+   off — the agent never signs its own reading (AGENTS §6). Evidence-pack
+   dispatch: investigator, 2026-12-26.
+2. Owner decision queue (flagged 2026-12-25/26, work state above; item (d)
+   the ARCH v6 PERSONA amendment is RESOLVED — human signoff 2026-12-26,
+   `6cf8df7` flipped the DRAFT markers): (a) the ID001-vs-ARCHITECTURE.md
+   collision — exempt / rename / amend-the-rule; (b) the index.md fm.load
+   over-capture + the REQ-0101 narrative-citation finding — file as one
+   issue or route separately (#37 is closed, so folding into it is off the
+   table); (c) the 18k-WARN volume observation (mostly
+   `dod.code.trace-public` on tests) — triage policy or ignore. Nothing here
+   blocks other work; (a) makes every `dod check` run red until ruled.
 3. OW-25 — `RFC-0001.plan` opened (`fb33336`) with the owner's directive
    (research multiple options incl. architecture amendments; an agent writes
    the paper). The research/writing dispatch is the next move there — re-check
    whether a writer is already running before spawning one. Gates REQ-0003
    Stage 1.
 4. OW-16 closeout — brief presented and ruled 2026-12-24. Remaining
-   critical path: **OW-15 review (#25) — unblocked, dispatchable now** (OW-10/
-   11/12 all closed) → OW-14's 5th conversation [human — script at
-   `market-surveys/5th conversation script.md`, updated 2026-12-25 for the
-   runnable gate] → OW-16 execution (checklist in the brief's section C;
-   B3–B5 ride the closeout commit).
+   critical path: OW-15 review (#25, item 1) → OW-14's 5th conversation
+   [human — script at `market-surveys/5th conversation script.md`, updated
+   2026-12-25 for the runnable gate] → OW-16 execution (checklist in the
+   brief's section C; B3–B5 ride the closeout commit).
