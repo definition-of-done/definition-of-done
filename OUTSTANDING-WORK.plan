@@ -1655,6 +1655,21 @@ OW-13's REQ-0002 chain becomes the next campaign.
   `index.md` stem/filename rather than exact path) → **clarification
   asked, not guessed** (AGENTS.md §1). #38/#39 chains HELD pending the
   clarification; #41 execution unaffected.
+- 2026-12-26 (#38/#39 CLARIFICATION ANSWERED — owner, in session):
+  ruling = **"Both — one shared hub-doc concept"**. index.md joins
+  ARCHITECTURE.md in #38's hub-doc exemption set (declarative for
+  index.md — once #39's skip lands it never reaches ID001, it carries
+  no id; #38 tests cover the ARCHITECTURE.md pair + leak guards);
+  #39's discovery skip keys on the **index.md STEM** (any index.md,
+  any depth) — the drafted exact-path guardrail is REVERSED by owner
+  ruling, nested index.md now also skipped (owner accepted knowingly).
+  Shared concept defined once in DD-0003 §10 (#38's amendment); #39's
+  DD-0002 amendment cites it — no second concept. Clarification comments
+  posted to #38 + #39 (approval record). Chains un-held. Sequencing:
+  **#38 dispatched now** (DD-0003/checks.py/test_checks.py — no overlap
+  with in-flight #41's DD-0004/cli.py/test_cli.py); **#39 waits for #41**
+  (multiplicity regression lives in test_cli.py, #41 is editing it now);
+  #40 awaiting owner ruling on the posted re-explanation.
 
 ## Next move
 
@@ -1701,11 +1716,14 @@ OW-13's REQ-0002 chain becomes the next campaign.
    `5acd534`+`02a9660`; enforcement `721bd89`+`0f5da34`; whitelist-
    collision lesson in work state). v6 contract enforced end-to-end;
    no remaining OW-19 work.
-6. #38–#41 chains — **#41 EXECUTING; #38/#39 HELD on owner
-   clarification; #40 re-explained, ruling pending**. Batch ruling
-   (2026-12-26, in session): #41 approved as corrected → implementer
-   in flight (contract → red → green). #38/#39 approved with exception
-   "index.md is a stem" — ambiguous, clarification asked; chains held.
-   #40: examples + better explanation delivered; owner ruling pending.
-   On each unblock: execute sequential on main (#38 → #39 → #40),
-   contract commit → red → green, pathspec commits, gates per increment.
+6. #38–#41 chains — **#41 EXECUTING; #38 DISPATCHED; #39 QUEUED behind
+   #41; #40 awaiting ruling**. Batch ruling (2026-12-26, in session): #41
+   approved as corrected → implementer in flight. #38/#39 approved with
+   the index.md exception → clarification answered ("Both — one shared
+   hub-doc concept"): #38 un-held and dispatched now; #39's skip keys on
+   the index.md STEM (exact-path guardrail reversed by owner), queued
+   behind #41 (test_cli.py overlap). Shared concept defined once in
+   DD-0003 §10; #39 cites it. #40: re-explanation with examples posted to
+   the issue; owner ruling pending. Each chain: contract commit → red →
+   green, pathspec commits, gates per increment; re-verify baseline
+   (parallel sessions active).
