@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Trace: REQ-0001  (gates every UC spec; all six declare `req: REQ-0001`)
+# Trace: REQ-0001  (gates every UC spec: one spec per UC, whatever REQ it traces to)
 """Stage 3 gate (ARCHITECTURE.md §5): feature files parse; each UC has
 happy + edge + failure scenarios. Deterministic, no network, no LLM.
 Throwaway check for Stage 3 signoff; the permanent runner is issue #8."""
@@ -13,8 +13,16 @@ KINDS = {"happy", "edge", "failure"}
 errors = []
 specs = sorted(glob.glob("specs/UC-*.feature"))
 
-if len(specs) != 6:
-    errors.append(f"expected 6 spec files (one per UC), found {len(specs)}")
+# Why dynamic: the invariant is "one spec per UC" (COV002, DD-0003 §3), not a
+# fixed count — the count scales as UCs are added (REQ-0003 flow-down,
+# 2026-12-26). The old hardcoded 6 was incidental to the current UC count.
+ucs_on_disk = {p.rsplit("/", 1)[-1].removesuffix(".md")
+               for p in glob.glob("docs/UC-*.md")}
+if len(specs) != len(ucs_on_disk):
+    errors.append(
+        f"expected {len(ucs_on_disk)} spec files (one per UC), "
+        f"found {len(specs)}"
+    )
 
 covered_ucs = set()
 for path in specs:
@@ -74,7 +82,7 @@ for path in specs:
     if missing:
         errors.append(f"{path}: UC {uc} missing scenario kinds: {sorted(missing)}")
 
-expected = {f"UC-{i:04d}" for i in range(1, 7)}
+expected = ucs_on_disk
 for uc in sorted(expected - covered_ucs):
     errors.append(f"no spec file covers {uc}")
 
