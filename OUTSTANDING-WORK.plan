@@ -1670,6 +1670,31 @@ OW-13's REQ-0002 chain becomes the next campaign.
   with in-flight #41's DD-0004/cli.py/test_cli.py); **#39 waits for #41**
   (multiplicity regression lives in test_cli.py, #41 is editing it now);
   #40 awaiting owner ruling on the posted re-explanation.
+- 2026-12-26 (#38 chain LANDED + verified; #41 mid-chain; #39 CONFLICT —
+  unknown-session WIP in tree): **#38 complete**: `d2562dd` contract
+  (DD-0003 §3+§10, shared hub-doc concept defined) → `2102206` reds (4) →
+  `2a905e6` green (`_HUB_DOC_EXEMPT` pair constant keyed to
+  `ctx.ws.docs_dir`). Gates: 575 pytest passed / 0 skip, check_specs PASS,
+  ruff+mypy clean on chain files, registry pin stays 20. Delta exactly
+  −1 ID001 FAIL (ARCHITECTURE.md gone; zero ID001 findings remain).
+  Deviation flagged and accepted: report §5's literal R4 fixture was
+  self-contradictory (stem==id matches → 0 findings under any impl);
+  implementer's R4 = exempt id at non-docs-root path with stem mismatch →
+  catches id-only leaks AND pair-matches missing the docs-root check.
+  **#41 mid-chain**: contract `3f50d14` + reds `47eb25d` landed; green WIP
+  live in cli.py (registry line reads 25 checks = 20 + 5 collateral,
+  uncommitted). **#39 CONFLICT (dispatch HELD)**: uncommitted WIP in tree
+  — `collection.py` (M) + `tests/unit/test_index_exclusion.py`
+  (untracked), mtimes 20:23–20:25, ACTIVELY being edited by an unknown
+  session — implements #39 with the EXACT-PATH skip (the guardrail the
+  owner REVERSED in the 2026-12-26 clarification: "Both — one shared
+  hub-doc concept" = stem-based skip, any index.md) and cites an "owner
+  ruling (#39 flag 2a/2b)" that does NOT exist on #39 or #38 (no comments
+  after 19:30; verified via gh). Interleaved parallel docs commit
+  `db5c013` (REQ-0003 spec-tag alignment) — not ours, untouched. Per
+  AGENTS.md §1 (assume nothing unwritten) and §9 (drift, not mischief):
+  WIP untouched, #39 dispatch HELD, owner asked for provenance/ruling
+  alignment.
 
 ## Next move
 
