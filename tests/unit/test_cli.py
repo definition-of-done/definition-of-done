@@ -1375,8 +1375,8 @@ def test_plain_trace_mid_chain_break_renders_unattached_tail_and_exits_1(
 # slice j (DD-0004j.plan, j3) lands the call site and turns them green.
 #
 # Fixture note: the drift-only workspace needs NO artifact files — the
-# registry's 19 checks fire nothing else on an empty tree (verified
-# 2026-12-26: 19 checks, 0 findings pre-drift). The index file carries
+# registry's 20 checks fire nothing else on an empty tree (verified
+# 2026-12-26: 20 checks, 0 findings pre-drift). The index file carries
 # `id: index` so the stem==id integrity check stays quiet (variant
 # verified: any other id fires dod.id.integrity alongside the drift);
 # the front matter itself satisfies the loader's required `id` field.
