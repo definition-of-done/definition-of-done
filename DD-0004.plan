@@ -451,6 +451,29 @@ absorb `validate`. pyproject `requires-python = ">=3.11"` vs the HLD/STD
    behavioral reds → j3 `cmd_check` wiring → j4 records). f-precedent picks
    recorded verbatim in j-plan D1/D2 (preserve, not emit pre+post;
    snapshot-length merge). Suite 529/0 green at plan time. Next: j1.
+   - 2026-12-26 (latest): **slice j executed and CLOSED.** j1 `6bbc3dd`
+   (§1 amendment + §8 G20 entry); j2 `67d793b` (two behavioral reds —
+   drift repair exits 0 with `-> PASS` and no drift id post-fix;
+   preservation pins `count("[dod.index.drift]") == 2` + "Permission" —
+   the hook's crash-note rides the post-fix report alongside the
+   surviving finding); j3 `bff7e70` (cmd_check wiring: import
+   `apply_fixes`, n_pre snapshot → hook → re-run → merge; stale gap
+   comment deleted; the hook gates on `finding.fixable`, not
+   `ctx.options.fix` — the caller's `if args.fix:` is the gate). Suite
+   545/0 green at j3 — both j2 reds flipped (behavior executed, not
+   asserted); ruff + mypy --strict clean. f-precedent wordings verbatim
+   (human review at the slice report): D1 preserve, not emit pre+post
+   (§3's shape/goldens/JSON schema stay intact; same-id entries render
+   as adjacent blocks under the stable `(stage, check_id)` sort); D2
+   snapshot-length merge (`hook_errors = results[n_pre:]` — the hook's
+   in-place append-to-end is the caller's only window under the pinned
+   `-> None`); mechanism `Path.chmod(0o444)` on the index file,
+   finally-restored, non-root reliance noted (no CI; suite runs as dj).
+   Five dispatch deaths of the compaction/restart failure mode (full
+   record: DD-0004j.plan execution log) → j2/j3 executed directly by the
+   orchestrator, deviation recorded there per AGENTS §5. Push: origin
+   re-measured at push (chain + any parallel-session rides recorded in
+   DD-0004j.plan's j4 entry). `dod check --fix` end-to-end reachable.
 4. ~~Human pin needed before g/h rendering work~~ — resolved 2026-12-18:
    plain `dod trace` output shape approved as-is and pinned in HLD-0001
    §3.3/§4 (amendment note in the doc). Slice a records it in DD-0004 §8;

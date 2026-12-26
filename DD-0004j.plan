@@ -2,7 +2,7 @@
 id: DD-0004j
 kind: dd
 title: "DD-0004j — Wire the --fix call site (rebind preservation)"
-status: planned
+status: done
 ---
 
 # DD-0004j — Wire the `--fix` call site (rebind preservation)
@@ -133,3 +133,44 @@ first.
   root-safety caveat noted (test_fixes' directory-occupancy trick is
   root-safe but breaks the pre-fix drift finding at CLI level — the
   directory makes `index_state` non-ok, so the drift check skips).
+- 2026-12-26 (j2 — fifth dispatch death, executed directly): the slimmed
+  dispatch (carrying the pre-reads above) ALSO died on a server restart —
+  the fifth death of this environmental failure mode. Per the recorded
+  plan, j2 was executed DIRECTLY by the orchestrator: the increments were
+  single-file and the mechanism was already verified empirically (B′
+  fixture: `id: index` front matter keeps `dod.id.integrity` quiet — any
+  other id fires it alongside the drift; empty tree fires nothing else,
+  19 checks / 0 findings; chmod 0o444 on the index → the landed hook
+  appends `FAIL [dod.index.drift] <path>: --fix could not repair <path>:
+  PermissionError(13, 'Permission denied')`). Deviation from the
+  agent-workforce split recorded here (AGENTS §5: the fix goes in the
+  artifact) — context-length deaths, not scope drift; the briefs carried
+  full contracts and the work stayed inside j's whitelist.
+- 2026-12-26 (j2 landed): `67d793b` — two behavioral reds + the
+  `_drift_workspace` helper in tests/unit/test_cli.py (additive only;
+  suite 543→545, the 2 failures exactly the new reds, both failing for
+  the right reason: `assert 1 == 0` — drift survives without a hook call;
+  `assert 1 == 2` — no crash-note appended). Gates at commit: check_specs
+  GATE PASS, ruff clean. Preservation pin shape: `count("[dod.index.drift]")
+  == 2` (surviving drift + crash-note, adjacent under the stable sort) +
+  `"Permission" in out` (the cause is named) — the crash-note's exact
+  wording stays test_fixes.py's pin, not re-pinned here. chmod reliance
+  noted in the section banner (non-root execution; no CI exists).
+- 2026-12-26 (j3 landed): `bff7e70` — `cmd_check` wiring per the amended
+  §1 sketch: `from dod.fixes import apply_fixes` (alphabetical slot; no
+  cycle — fixes.py imports front_matter/gates/index only); the G20 branch
+  (`n_pre` snapshot → hook → `results[n_pre:]` → re-run → merge); the
+  stale declared-gap comment deleted. The hook does NOT consult
+  `ctx.options.fix` (verified: it gates on `finding.fixable`) — the
+  caller's `if args.fix:` is the gate; `fix=args.fix` still passes
+  through (DD-0003 §4's contract surface), comment corrected to say so.
+  Gates at commit: pytest 545/0 — BOTH j2 reds flipped green (the
+  behavior was executed, not asserted), check_specs GATE PASS, ruff
+  clean, mypy --strict clean on src/dod/cli.py.
+- 2026-12-26 (j4 — records + push): DD-0004.plan work-state entry (slice
+  j closed, f-precedent wordings verbatim), REQ-0001.plan Completed line
+  + Next move 2 resolved, this plan → done. Unpushed chain at push:
+  `e951be9` (dispatch error record) → `67d793b` (j2) → `bff7e70` (j3) →
+  this record; origin/main re-measured at push (parallel-session commits
+  ride the shared branch if unpushed — recorded in DD-0004.plan). Slice
+  CLOSED: `dod check --fix` is end-to-end reachable with G20 preservation.
