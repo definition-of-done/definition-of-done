@@ -1214,10 +1214,12 @@ def test_artifact_fields_uc_status_is_presence_only_has_no_finding(
     # REQ enum {draft, approved, deprecated}, yet the check must stay silent
     # (the enum is REQ's; UC's status vocabulary is not pinned here). This
     # fixture pins the asymmetry — a REQ with status: wip FAILs (AF003),
-    # a UC with it may not.
+    # a UC with it may not. The well-formed `personas` keeps the fixture
+    # valid under the signed-off v6 row (2026-12-26, OW-19) — the pin below
+    # is the status asymmetry only.
     _write(tmp_path / "docs" / "UC-0003.md",
            "---\nid: UC-0003\nreq: REQ-0003\nstatus: in-review\n"
-           "priority: could\n---\nbody text\n")
+           "priority: could\npersonas: [PERSONA-0002]\n---\nbody text\n")
     result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
     assert result.findings == ()
 
@@ -1250,12 +1252,13 @@ def test_artifact_fields_missing_required_field_is_one_fail(
 def test_artifact_fields_bad_format_is_one_fail(tmp_path: Path) -> None:
     # Why: AF002 (format) — §2.2's UC row: `req` must match REQ-\d{4};
     # "REQ-1" is not zero-padded → exactly one FAIL quoting the offending
-    # value. status/priority are valid here, so the format finding is the
+    # value. status/priority/personas are valid here (personas well-formed
+    # per the signed-off v6 row, 2026-12-26), so the format finding is the
     # only one (resolution to an existing REQ is dod.trace.dangling's, not
     # this check's — guardrail).
     _write(tmp_path / "docs" / "UC-0002.md",
            "---\nid: UC-0002\nreq: REQ-1\nstatus: draft\n"
-           "priority: could\n---\nbody text\n")
+           "priority: could\npersonas: [PERSONA-0001]\n---\nbody text\n")
     result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
     assert len(result.findings) == 1
     finding = result.findings[0]

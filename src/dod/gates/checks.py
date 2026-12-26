@@ -975,25 +975,35 @@ class DodRoleSchema:
 
 # Why a per-kind presence table: HLD-0001 §2.2's required fields beyond
 # `id` — the loader enforces `id` itself (AR002), so every other §2.2 rule
-# is unowned until this table (#37, DD-0003 §10). UC's `personas` is the
-# v6 DRAFT amendment — out of #37's scope, deliberately not in the table.
+# is unowned until this table (#37, DD-0003 §10). UC's `personas` joined
+# with the v6 amendment: ruled 2026-12-25, human signoff 2026-12-26
+# (OW-19) — §2.2's UC row lists it Required, so the OW-19 enforcement
+# slice (this one) enforces presence here. PERSONA's row joins the same
+# way: Required `id` + `name`, but `id` stays AR002's (the loader raises
+# before an artifact exists), so `name` is this table's half.
 _ARTIFACT_FIELDS: dict[str, tuple[str, ...]] = {
     "REQ": ("title", "status", "priority"),
-    "UC": ("req", "status", "priority"),
+    "UC": ("req", "status", "priority", "personas"),
     "RFC": ("req", "status"),
     "HLD": ("req", "arch", "status"),
     "DD": ("hld", "status"),
+    "PERSONA": ("name",),
 }
 
 # Why compiled patterns: §2.2's format rules, in the scope #37 pins — `req`
 # on UC/RFC and `hld` on DD are id-valued and zero-padded. HLD's `req` and
 # every `arch` carry NO format rule (HLD's `arch` is a plain path, not an
 # id — presence-only), so they are absent from this table, not exempted
-# inside it.
+# inside it. UC's `personas` joined with the v6 amendment (ruled
+# 2026-12-25, human signoff 2026-12-26, OW-19): every item of the list must
+# match PERSONA-\d{4} — AF002's existing item-by-item list pass (below)
+# applies unchanged; resolution of the ids stays dod.trace.dangling's
+# (HLD-0001 §5's dod.uc.personas row), not this table's.
 _REQ_ID_RE = re.compile(r"REQ-\d{4}")
 _HLD_ID_RE = re.compile(r"HLD-\d{4}")
+_PERSONA_ID_RE = re.compile(r"PERSONA-\d{4}")
 _ARTIFACT_FORMATS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
-    "UC": (("req", _REQ_ID_RE),),
+    "UC": (("req", _REQ_ID_RE), ("personas", _PERSONA_ID_RE)),
     "RFC": (("req", _REQ_ID_RE),),
     "DD": (("hld", _HLD_ID_RE),),
 }
@@ -1055,9 +1065,11 @@ class DodArtifactFields:
         for artifact in ctx.ws.all_artifacts():
             required = _ARTIFACT_FIELDS.get(artifact.type)
             if required is None:
-                # Why skip: only §2.2's five kinds are in #37's scope —
+                # Why skip: only the kinds §2.2 gives a row to — this
+                # table's six (PERSONA joined with the v6 amendment,
+                # signed off 2026-12-26, OW-19) — are in scope;
                 # ARCH/STD/index files and degraded (empty-type) artifacts
-                # carry no §2.2 row here and stay silent.
+                # carry no row here and stay silent.
                 continue
             data = artifact.data
             # AF001 — missing required fields, in table order so the report
