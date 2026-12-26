@@ -1483,6 +1483,28 @@ OW-13's REQ-0002 chain becomes the next campaign.
   §8 checklist"; the market-validation checklist is §7 (§8 is Rejected
   alternatives). F-8: gates ran at `a8b6258`; docs-only delta to `e7d0644`;
   signoff may name either SHA honestly.
+- 2026-12-26 (OW-19: UC-0005 owner-ruled — DROP the `engineer` slug;
+  migration mapping FINAL; migration dispatched): evidence analysis
+  (investigator, 2026-12-26 — all six UC bodies + git history + REQ fit +
+  PERSONA profiles) found the approved story Marcus-only (UC-0005:11-21 +
+  locked specs/UC-0005.feature:15-41 + REQ-0002:68-71); the `engineer`
+  slug is a draft-era token (1179bcc, 2026-11-07) that never acquired body
+  substance; neither engineer profile fits (Priya capture-side — no hook;
+  Sam no-agent-workforce — near-contradiction); dropping loses zero
+  coverage (UC-0005 maps to zero engineer JTBDs; UC-0004 carries REQ-0002's
+  engineer flavor). Owner ruling 2026-12-26 (product owner, in session,
+  re-confirmed after a server restart): DROP — UC-0005 → `personas:
+  [PERSONA-0003]`. Final mapping: UC-0001/0002→PERSONA-0001,
+  UC-0003/0004→PERSONA-0002, UC-0005→PERSONA-0003, UC-0006→PERSONA-0004.
+  Scope note: the owner's chain approval covers migration + code slice;
+  the §2.2 enforcement slice (removing #37's stale pre-signoff `personas`
+  exclusion, checks.py:970) is the planned third step completing the
+  signed-off v6 contract — dispatch on the owner's go-ahead when the code
+  slice lands. PROVENANCE: `d5185a3` swept two parallel-session hunks
+  (header issue list #38–#40; Next-move item 2 queue-closure rewrite);
+  content legitimate, no loss; the parallel session subsequently committed
+  its queue rulings as `a8b6258` (f016ece precedent: provenance recorded
+  here).
 
 ## Next move
 
@@ -1517,11 +1539,13 @@ OW-13's REQ-0002 chain becomes the next campaign.
    [human — script at `market-surveys/5th conversation script.md`, updated
    2026-12-25 for the runnable gate] → OW-16 execution (checklist in the
    brief's section C; B3–B5 ride the closeout commit).
-5. OW-19 chain continuation — owner decision needed on the six UC
-   migrations: (i) UC-0005's `engineer` slug has no body support (Marcus
-   only) — drop it, or map to Priya (PERSONA-0002) / Sam (PERSONA-0004);
-   (ii) confirm the mapping for the other five (UC-0001/0002→PERSONA-0001,
-   UC-0003/0004→PERSONA-0002, UC-0006→PERSONA-0004). Then: migrations →
-   code slice (EDGE_TYPES/_STRUCTURED_FIELDS/ORP001 kind tuple/roll-up
-   order), red tests first; optional §2.2 enforcement slice after (#37
-   handoff note). Migrations must land before the code slice.
+5. OW-19 chain IN FLIGHT — UC-0005 ruled (DROP; owner 2026-12-26;
+   analysis evidence one-sided, high confidence; work state above).
+   Migration dispatched (6 UC front-matter → PERSONA ids + 4 PERSONA
+   provenance-note updates, single commit; mapping final per the ruling).
+   Then: code slice (EDGE_TYPES/_STRUCTURED_FIELDS/ORP001 kind tuple/
+   roll-up order), red tests first, then green; §2.2 enforcement slice
+   (removing #37's stale pre-signoff `personas` exclusion, checks.py:970)
+   is the planned third step — dispatch on the owner's go-ahead at
+   code-slice landing. Migrations must land before the code slice (slugs
+   would dangle under TR001).
