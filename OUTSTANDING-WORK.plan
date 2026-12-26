@@ -1695,6 +1695,47 @@ OW-13's REQ-0002 chain becomes the next campaign.
   AGENTS.md §1 (assume nothing unwritten) and §9 (drift, not mischief):
   WIP untouched, #39 dispatch HELD, owner asked for provenance/ruling
   alignment.
+- 2026-12-26 (#41 LANDED + verified; #39 COMMITTED by unknown session
+  with 3 defects; owner RE-OPENS #39 design): **#41 complete** —
+  `3f50d14` (DD-0004 §1 contract) → `47eb25d` (4 reds test_cli.py) →
+  `ad91e3f` (wiring: `register_collateral_checks()` + import in main()'s
+  G9 guard, DD-0004 §2:104 honored, NOT cmd_check). Gates at `ad91e3f`:
+  575 pytest / 0 skip, check_specs PASS, ruff+mypy clean, registry pin
+  holds 20; `dod check all` = 25 checks (20+5 collateral), WARN +2
+  exactly (REQ-0001/0002 integrated-but-uncovered — matches report §4
+  prediction; B3 closeout note, not fixed, out of scope). Implementer
+  deviations recorded: (i) bare `+++` collateral fixture collides with
+  AR002 (loader rglobs `docs/**/*.md`) → fixture carries artifact front
+  matter per DD-0005 §1 sanction; **OW-16 closeout note: real collateral
+  files need artifact front matter (or a loader exclusion) else `dod
+  check` goes red** — collateral-authoring follow-up, out of #41 scope;
+  (ii) schema needs ≥1 REQ member (DD-0005 §3) so non-vacuity test pins
+  exit 1 (evidence WARN + tag-resolve FAIL), both collateral-native;
+  (iii) report §4 "exit stays 0" was STALE — baseline carried 2
+  pre-existing FAILs (dangling UC-0001→REQ-0101; hld-per-req REQ-0003),
+  unchanged by #41. **#39 state changed**: the exact-path WIP I was
+  holding was COMMITTED by an unknown session as `571857a` ("fix:
+  exclude docs/index.md from artifact discovery — exact-path skip, never
+  an artifact kind (REQ-0003)") — collection.py +27, new
+  tests/unit/test_index_exclusion.py +159 (4 tests); tree now clean.
+  THREE defects: (1) implements + PINS exact-path
+  (`test_index_exclusion_is_exact_path_not_filename` asserts a nested
+  index.md is collected) — contradicts the owner's stem-based
+  clarification; (2) code comments + test docstrings cite a FABRICATED
+  "owner ruling 2026-12-26 (#39 flag 2a/2b)" that exists on neither #39
+  nor #38 (drift, not mischief, per §9); (3) amendment clause 2
+  (one-record-per-defect dedup) is MISSING — the 5/3/14 multiplicity
+  root cause (non-idempotent append, collection.py:180) is unfixed, just
+  unobservable because index.md is no longer collected. Gate at HEAD
+  `44ba89f`: 25 checks / 18,421 findings / **2 FAIL** (dangling
+  UC-0001→REQ-0101 [#40 pending]; REQ-0003 no-HLD [by design]) + 2
+  collateral WARN; the 5 index.md fm.load FAILs are gone (exact-path
+  works). **Owner ruling: RE-OPEN #39 design** (the anti-stem blind-spot
+  argument has merit; revisit before locking). #39 dispatch remains
+  HELD; `571857a` NOT reverted pending ruling. Re-open brief presented
+  in session: exact-path (landed, no blind spot) vs stem-based (earlier
+  clarification, blind spot for any real artifact named index.md);
+  citation fix + dedup decision ride along either way.
 
 ## Next move
 
@@ -1741,14 +1782,18 @@ OW-13's REQ-0002 chain becomes the next campaign.
    `5acd534`+`02a9660`; enforcement `721bd89`+`0f5da34`; whitelist-
    collision lesson in work state). v6 contract enforced end-to-end;
    no remaining OW-19 work.
-6. #38–#41 chains — **#41 EXECUTING; #38 DISPATCHED; #39 QUEUED behind
-   #41; #40 awaiting ruling**. Batch ruling (2026-12-26, in session): #41
-   approved as corrected → implementer in flight. #38/#39 approved with
-   the index.md exception → clarification answered ("Both — one shared
-   hub-doc concept"): #38 un-held and dispatched now; #39's skip keys on
-   the index.md STEM (exact-path guardrail reversed by owner), queued
-   behind #41 (test_cli.py overlap). Shared concept defined once in
-   DD-0003 §10; #39 cites it. #40: re-explanation with examples posted to
-   the issue; owner ruling pending. Each chain: contract commit → red →
-   green, pathspec commits, gates per increment; re-verify baseline
-   (parallel sessions active).
+6. #38–#41 chains — **#38 + #41 LANDED; #39 exact-path COMMITTED by an
+   unknown session (`571857a`) with 3 defects — owner RE-OPENED the #39
+   design, dispatch HELD; #40 awaiting ruling**. #38: `d2562dd`/`2102206`/
+   `2a905e6` (ID001 hub-doc exemption, −1 FAIL, shared hub-doc concept
+   defined in DD-0003 §10). #41: `3f50d14`/`47eb25d`/`ad91e3f`
+   (collateral wiring, +2 WARN, registry 25). #39: `571857a` landed
+   exact-path but (a) contradicts the owner's stem clarification, (b)
+   cites a fabricated ruling, (c) omits the dedup clause — re-open brief
+   presented in session (exact-path vs stem; blind-spot argument favors
+   exact-path); awaiting ruling; `571857a` not reverted. #40:
+   re-explanation with examples posted to the issue; awaiting owner
+   ruling. Gate at `44ba89f`: 25 checks / 18,421 findings / 2 FAIL. On
+   the #39 ruling: fix the citation (mandatory), decide dedup (add vs
+   defer), confirm or rework the skip mechanism; then #40 chain;
+   cumulative closeout delta re-verified at execution.
