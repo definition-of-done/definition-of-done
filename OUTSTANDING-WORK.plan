@@ -920,7 +920,7 @@ on DD-0005 slices recorded honestly in work state.
 **Owner:** human product owner. **Depends on:** nothing (start anytime; can run in
 parallel with Phase 3). **Blocks:** OW-16.
 
-Context: REQ-0001 §8 checklist; 4 of 5 conversations run and scored as of
+Context: REQ-0001 §7 checklist; 4 of 5 conversations run and scored as of
 2026-12-23 (steve, AH, VV, AF — notes in `market-surveys/`, tally table + gap
 analysis in #7's 2026-12-23 agent comment). Pilot signal 4/4; zombie-app
 problem 3/4; unfixable-app 3/4; differentiation 1/4; **credibility 0/4 — the
@@ -1448,16 +1448,54 @@ OW-13's REQ-0002 chain becomes the next campaign.
   j2 dispatch hit the known failure mode twice (server restart, then
   compaction-token overflow — error record `e951be9`; fix per AGENTS §5:
   planner pre-reads cap the dispatch brief's context growth).
+- 2026-12-26 (OW-15 evidence pack COMPLETE — posted to #25; awaiting the
+  human reviewer's signoff): the investigator dispatch completed after two
+  failure-mode restarts (server restart orphaned the first dispatch; the
+  re-dispatch carried an incremental-persistence instruction — the pack was
+  written section by section so partial results survive a session failure).
+  Pack: `/tmp/opencode/ow15-evidence-pack.md`, full text posted to #25.
+  Gates verified at `a8b6258` (543/0 pytest; specs GATE PASS; `dod check
+  all` 19 checks / 9 FAILs — every FAIL owner-pending (#38/#39/#40) or
+  by-design (REQ-0003 ×2); the subsequent `e7d0644` is docs-only, tree
+  clean). Matrix: 20 IMPLEMENTED / 1 TRACKED-DEFERRED (PR-3 persona gate —
+  OW-19 chain live) / 4 OPEN-OWNER (§7 market validation, OW-14/16) / 5
+  Stage-0 CLOSED; **no untracked GAP rows**. Drift: D-1 `apply_fixes`
+  RESOLVED (`bff7e70` wiring + G20 tests); D-5 PERSONA pending by approved
+  sequencing; D-6 CLI surface = HLD §4 exact; D-7/D-8 clean; D-3 spot-check
+  CLOSED this pass (5 of the 7 unverified ids are OW-06 scheduled
+  deferrals with ruling provenance, DD-0003.plan:161-167; `dod.cli` +
+  `dod.schema.encoding` are not §5 registry rows — HLD:384 traceability
+  reference, HLD:329 encoding rule). Findings F-1..F-8, all NOTE severity,
+  zero blockers against REQ-0001 itself. Reviewer decision points: F-1
+  (collateral check group orphaned between DD-0006/0007/0004 —
+  `register_collateral_checks()` exists+tested but cli.py never calls it;
+  `dod check collateral` is a vacuous gate — file its own issue or scope it
+  into #25's closure) and F-7 (Stage-7 signoff does NOT close the §7
+  market-validation obligation). Corrections recorded: (1) F-3 — #39's
+  "4× fm.load" is 5 IDENTICAL FAIL lines naming ONE distinct artifact
+  (`docs/index.md`); correction comment posted to #39 (pin evidence to
+  `dod check all`; multiplicity mechanism unverified); (2) F-4 — the
+  "mostly on test files" WARN characterization was wrong: 17,811 of 18,282
+  `dod.code.trace-public` WARNs are `.venv/site-packages` (no root
+  `.dodignore`); tests = 511, src = 38 — matters for the post-v0 policy
+  pass; (3) F-5 (511 test-file Trace-comment WARNs) rides the same policy
+  pass; (4) F-6 fixed in this commit — the OW-14 section cited "REQ-0001
+  §8 checklist"; the market-validation checklist is §7 (§8 is Rejected
+  alternatives). F-8: gates ran at `a8b6258`; docs-only delta to `e7d0644`;
+  signoff may name either SHA honestly.
 
 ## Next move
 
-1. OW-15 review (#25) — **the OW-16 critical path; dispatchable now.** All
-   five former blockers closed (#16/#18/#20/#22 + #24 via the DD-0005
-   closeout `3d4ec6d`/`1c3345c`); #25's body updated. Build the traceability
-   evidence pack (REQ line → UC → spec scenario → test → code) against
-   REQ-0001 + DD-0001..0005, flag gaps as findings; the human reviewer signs
-   off — the agent never signs its own reading (AGENTS §6). Evidence-pack
-   dispatch: investigator, 2026-12-26.
+1. OW-15 review (#25) — **evidence pack COMPLETE + posted to #25; awaiting
+   the human reviewer's signoff** (pack + corrections in the work-state
+   entry 2026-12-26): no blockers against REQ-0001; matrix 20 IMPLEMENTED /
+   1 TRACKED-DEFERRED (PR-3, OW-19 live) / 4 OPEN-OWNER (§7 market
+   validation); gates 543/0 + specs PASS at `a8b6258` (docs-only delta to
+   `e7d0644`). Decisions on the table: F-1 scope (collateral group
+   orphaned — file its own issue [recommended] or fold into #25) and F-7
+   (signoff does not close §7 market validation); signoff names the
+   reviewed SHA (F-8). Then: OW-14's 5th conversation [human] → OW-16
+   execution.
 2. Owner decision queue — **CLOSED 2026-12-26** (all four ruled, product
    owner in session; full rulings in work state below): (a) ID001
    collision → amend ID001 with a documented hub-doc exemption; vehicle
