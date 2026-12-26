@@ -1480,3 +1480,183 @@ def test_check_fix_preserves_hook_error_findings_across_the_re_run(
     assert code == 1
     assert captured.out.count("[dod.index.drift]") == 2
     assert "Permission" in captured.out
+
+
+# ---- §1 startup collateral registration (issue #41) — RED ----
+#
+# Why this section: `register_collateral_checks()` (dod.collateral_checks,
+# DD-0006 §7) was never called by the CLI — main()'s G9 guard registered
+# only `register_all()`, so `dod check collateral` and `dod check all` ran
+# zero `dod.collateral.*` checks: vacuous zero findings (issue #41). The
+# contract amendment (DD-0004 §1, 2026-12-26 — product owner ruling, in
+# session) pins the second registration into the SAME once-per-process
+# guard, immediately after `register_all()`, inside main()'s path — never
+# at import time, never inside `cmd_check` (§2's pin covers both). These
+# four tests pin that contract through the CLI path only: the behavior of
+# the five checks themselves is test_collateral_checks.py's pins; the
+# registration wiring is DD-0004's.
+#
+# Fixture note: the CLI requires the `.dod/` layout (discovery, DD-0001
+# §2), so fixtures use _make_workspace — docs_dir is .dod/docs, and the
+# collateral file goes under .dod/docs/collateral/ (load_collateral's
+# sorted *.md glob, DD-0005 §5; the pack section's fixture precedent).
+# Two collision pins shape the file (both verified 2026-12-26 against
+# the live checks — the report §5's fixture plan assumed a bare entry;
+# the drift is recorded in the commit chain):
+#   1. The artifact loader (DD-0002 §2) rglobs docs_dir/**/*.md and
+#      requires `---` front matter with an id (AR002) — a BARE `+++`
+#      collateral file (test_pack.py's shape) fires dod.fm.load FAILs
+#      in EVERY group, because fm.load runs stage-less. DD-0005 §1
+#      sanctions the fix: "one file can hold both artifact front matter
+#      and collateral blocks". The front-matter id equals the file stem
+#      ("entries") so dod.id.integrity's stem==id rule stays quiet too.
+#   2. The collateral schema requires ≥1 REQ-NNNN member in tags
+#      (DD-0005 §3; collateral_schema.py's validate) — so a
+#      schema-clean entry in a tmp workspace WITHOUT a REQ artifact
+#      necessarily also fires one dod.collateral.tag-resolve FAIL
+#      (DD-0006 §3.3's dangling-tag row; a UC-only tag would instead
+#      fire a schema FAIL). Both findings are collateral-native; the
+#      substrate stays at ZERO findings on this fixture (verified).
+# Net shape: pre-wiring the fixture yields 0 findings / exit 0 (the
+# report §5's vacuity, literally); post-wiring exactly two collateral
+# findings — the evidence WARN (the pin) + the tag-resolve FAIL (the
+# schema's unavoidable companion) — and exit 1.
+
+
+# Trace: DD-0004 §1 (issue #41 amendment), DD-0006 §7
+def _collateral_seed_workspace(root: Path) -> Path:
+    """Workspace whose collateral findings are one evidence WARN + one
+    dangling-tag FAIL (both from the same seeded entry).
+
+    Why this exact shape: the entry is schema-clean (id/kind/claim/tags
+    per DD-0005 §3 — no schema FAIL to muddy the pin), the evidence path
+    does not exist under ws.root (resolve_evidence False → exactly one
+    `dod.collateral.evidence` WARN, DD-0006 §3.2's exact text), and the
+    REQ tag dangles (no REQ artifact in a tmp workspace → one
+    `dod.collateral.tag-resolve` FAIL, DD-0006 §3.3). Coverage stays
+    vacuous (no code files → no integrated REQs, DD-0006 §3.4) and the
+    file yields one entry (no empty WARN, §3.5). The `---` front matter
+    keeps the artifact loader (and dod.fm.load / dod.id.integrity)
+    quiet — see the section banner's collision pins.
+    """
+    _make_workspace(root)
+    _write(
+        root,
+        ".dod/docs/collateral/entries.md",
+        "---\nid: entries\n---\n\n"
+        "+++\nid: COL-0001\nkind: pro\nclaim: a claim\ntags: [REQ-0001]\n"
+        "evidence: docs/missing.md\n+++\n",
+    )
+    return root
+
+
+# Trace: DD-0004 §1 (issue #41 amendment), DD-0006 §3.2
+def test_check_collateral_non_vacuous(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`dod check collateral` on a seeded workspace is NON-VACUOUS: the
+    evidence-broken entry produces its `dod.collateral.evidence` WARN on
+    stdout, and the report's verdict is exit 1 — the dangling-tag FAIL
+    that accompanies it (the schema's ≥1-REQ-member rule, see the banner)
+    drives the exit per G2 (FAIL gates; WARN alone would exit 0).
+
+    This is the bug-existence pin for issue #41: today nothing registers
+    the collateral checks, so the fixture yields ZERO findings (verified:
+    the substrate stays silent on it) and exit 0 — the marker assert
+    fails for the RIGHT reason (the orphaned registration, not a broken
+    check). Green arrives with the one-line wiring in main()'s G9 guard
+    (DD-0004 §1 as amended).
+    """
+    ws = _collateral_seed_workspace(tmp_path)
+
+    code = main(["check", "collateral", "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert "[dod.collateral.evidence]" in captured.out
+    assert "evidence does not resolve" in captured.out
+    assert code == 1
+
+
+# Trace: DD-0004 §1 (issue #41 amendment), DD-0006 §7
+def test_main_registers_collateral_checks(tmp_path: Path) -> None:
+    """After ONE in-process `main()` call, all five `dod.collateral.*`
+    ids are in the gates registry (alongside the 20 substrate checks) —
+    DD-0006 §7's "five ids, one surface" pinned THROUGH the CLI path,
+    not by calling the registrar directly (test_collateral_checks.py
+    §7's registration pins do that; this pins DD-0004's call site).
+
+    Red today: the registry holds only register_all()'s 20 ids, so the
+    five collateral ids are absent — the direct regression pin for the
+    guard violation (a registration that main() never performs).
+    """
+    ws = _collateral_seed_workspace(tmp_path)
+
+    main(["check", "collateral", "--cwd", str(ws)])
+    collateral_ids = sorted(
+        check.id for check in _REGISTRY if check.id.startswith("dod.collateral.")
+    )
+
+    assert collateral_ids == [
+        "dod.collateral.coverage",
+        "dod.collateral.empty",
+        "dod.collateral.evidence",
+        "dod.collateral.schema",
+        "dod.collateral.tag-resolve",
+    ]
+
+
+# Trace: DD-0004 §1 (G9 once-per-process guard), DD-0006 §7
+def test_check_collateral_registers_once_per_process(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Two in-process `main()` calls share the process: the SECOND must
+    not raise `DuplicateCheckError` (register()'s backstop, DD-0003 §1)
+    and must report the same findings ONCE — no duplicated registrations
+    (exactly five collateral ids, not ten), no duplicated findings (one
+    evidence WARN per report) (G9's flag makes the §1 pin literally
+    once).
+
+    Why both calls in one test: the autouse fixture resets the flag only
+    BETWEEN tests, so within this test both calls share the real process
+    state — the guard is exercised for real (mirrors the file's flag-
+    honesty pin). Deviation from report §5, recorded: the report noted
+    this test "passes vacuously today"; the pin here asserts the guard's
+    FULL effect (five ids + one finding each), so it is red today too —
+    the ids assert fails because nothing registers — and turns green
+    only with the wiring. Same root reason as its siblings; strictly
+    stronger.
+    """
+    ws = _collateral_seed_workspace(tmp_path)
+
+    first = main(["check", "collateral", "--cwd", str(ws)])
+    out_first = capsys.readouterr().out
+    second = main(["check", "collateral", "--cwd", str(ws)])
+    out_second = capsys.readouterr().out
+
+    assert first == second  # the verdict is identical across both runs
+    ids = [check.id for check in _REGISTRY if check.id.startswith("dod.collateral.")]
+    assert len(ids) == 5  # registered once — a second registration duplicates
+    assert out_first.count("[dod.collateral.evidence]") == 1
+    assert out_second.count("[dod.collateral.evidence]") == 1
+
+
+# Trace: DD-0004 §1 (issue #41 amendment), DD-0004 §8 (G10 mapping)
+def test_check_all_includes_collateral_findings(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`dod check all` exercises the collateral surface too: the seeded
+    evidence WARN appears in the report (the report §3's recommendation —
+    a registration only `collateral` saw would recreate the same vacuity
+    in `all`; `_STAGE_BY_GROUP` already maps both groups, so one wiring
+    point exercises both commands).
+
+    Red today: `all` runs the 20 substrate checks + zero collateral —
+    the marker is absent. Green with the same one-line wiring.
+    """
+    ws = _collateral_seed_workspace(tmp_path)
+
+    main(["check", "all", "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert "[dod.collateral.evidence]" in captured.out
+    assert "evidence does not resolve" in captured.out
