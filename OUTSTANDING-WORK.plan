@@ -1736,6 +1736,33 @@ OW-13's REQ-0002 chain becomes the next campaign.
   in session: exact-path (landed, no blind spot) vs stem-based (earlier
   clarification, blind spot for any real artifact named index.md);
   citation fix + dedup decision ride along either way.
+- 2026-12-26 (UC-0006 divergence RESOLVED — owner ruling, MANIFESTO.md-
+  grounded; this is the UC-0006 authoritative-artifact decision point,
+  DISTINCT from the OW-15 Stage-7 signoff): owner stepped back to the
+  manifesto — a human, opencode, claude code, or any harness must be able
+  to write code that obeys it; on a bug, the coder updates the upstream
+  contract FIRST, then discards and regenerates the code; the contract
+  hierarchy exists to understand intent, not to get in the coder's way.
+  Applied: UC-0006's intent artifact is `docs/UC-0006.md` ("the gates
+  don't care who wrote the code" — producer-agnostic gates, the
+  manifesto's core value made concrete); the divergent
+  `specs/UC-0006.feature` (harness-portability theme) was a downstream
+  contract that drifted from it. **Ruling: UC doc authoritative; regenerate
+  the spec 1:1; NO split** — the manifesto also dissolves the split option
+  (harness portability is a structural consequence of gate purity [ARCH §3]
+  and the files+exit-codes interface [ARCH §8], not a separate job-to-be-
+  done; UC-0007/0008/0009 already exist for the REQ-0003 flow-down). Landed:
+  rewrite `44ba89f` (a CONTRACT pass, not a copy — S2's untestable
+  "identical to Claude Code/OpenCode" tightened to its testable core; S3's
+  deferred role-work clause demoted to a note; S4's Golden Rule kept as
+  guidance); **Stage 3 signoff `ba35eb7`** (owner in session; check_specs
+  GATE PASS after the flip, exact #29 sequence). Traceability-matrix
+  correction: UC-0006-S3 flips tracked-deferred → testable (air-gap: no
+  network in the gate path); S1/S4 GAPs take doc semantics and are unblocked
+  for test slices. No `UC-0006-Sx` anchors existed in tests (all
+  function-based); `test_index.py:214`'s "UC-0006 S4" prose citation and
+  `test_init.py`'s `# Trace: UC-0006` both remain valid under the rewrite.
+  GAP slice (S1/S4) dispatching; S3 inclusion pending owner.
 
 ## Next move
 
