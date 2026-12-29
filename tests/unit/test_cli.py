@@ -1660,3 +1660,45 @@ def test_check_all_includes_collateral_findings(
 
     assert "[dod.collateral.evidence]" in captured.out
     assert "evidence does not resolve" in captured.out
+
+
+# ---- fm.load multiplicity (issue #39: one defect, one FAIL per invocation) ----
+
+
+# Trace: DD-0002 §2 (issue #39 amendment), DD-0003 §3 (FM001)
+def test_fm_load_fail_count_is_invocation_independent(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """ONE id-less artifact → exactly ONE `dod.fm.load` FAIL in EVERY
+    invocation: `check all`, `check collateral`, and `check --fix` alike.
+
+    Why: #39's multiplicity class — the non-idempotent problems channel
+    re-appended the same AR002 on every walk (TraceGraph.build,
+    artifact.fields, the two design.* checks, fm.degraded), so ONE defect
+    reported 5 FAILs under `all`, 3 under `collateral`, and 14 under
+    `--fix` (measured 2026-12-26, issue #39) — the finding count was
+    invocation-dependent. DD-0002 §10's 2026-12-29 entry, clause 2, kills
+    that class: each distinct defect message is recorded at most once per
+    Workspace instance, so the count is 1 everywhere. Red reason: today the
+    count is 7/5/18 across the three invocations on this fixture (measured
+    2026-12-29; the real repo showed 5/3/14 — issue #39) — the append is
+    non-idempotent; the fixture shape (.dod/docs + one id-less artifact,
+    _make_workspace precedent) keeps every other check silent — fm.load is
+    the only consumer of the problems channel.
+    """
+    _make_workspace(tmp_path)
+    bad = _write(
+        tmp_path, ".dod/docs/REQ-9999.md", "---\ntitle: No id here\n---\nbody\n"
+    )
+
+    for argv in (
+        ["check", "all"],
+        ["check", "collateral"],
+        ["check", "--fix"],
+    ):
+        code = main([*argv, "--cwd", str(tmp_path)])
+        captured = capsys.readouterr()
+
+        assert code == 1  # the FAIL gates the run, every invocation
+        assert captured.out.count("[dod.fm.load]") == 1, argv
+        assert str(bad) in captured.out  # the FAIL names the defective file
