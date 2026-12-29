@@ -1893,21 +1893,52 @@ OW-13's REQ-0002 chain becomes the next campaign.
   F3's target (DD-0003 §10) was briefly dirty with parallel-session WIP;
   now committed (tree clean at `8c05277`). This entry's logging was held
   until the parallel tracker WIP committed (`746e9e6`); pathspec-only.
+- 2026-12-30 (OW-15 Q2 RULED + SIGNED OFF — #25 CLOSED; this session
+  executed the #25 post under direct owner ruling, superseding item (2)
+  above): owner ruling (in session, this agent; brief delivered
+  2026-12-29 evening, recorded at execution): three conditions —
+  (1) signoff on the re-baselined numbers, not the evidence pack's
+  (baseline `a8b6258`, 67 commits stale at ruling time); (2) market-
+  validation survey deferred but does NOT block REQ-0001 signoff — §7
+  boxes stay open, OW-14 continues independently; (3) PR-3 (personas)
+  signed as IMPLEMENTED — OW-19 closed 2026-12-26, superseding the
+  pack's tracked-deferred label. Overall: signoff with re-baseline
+  addendum. EXECUTED: census re-measured at `3022aba` (tree moved
+  42d81ea → 13cb177 → 2daa887/af7bb5a → 11521c5 → 3022aba during
+  prep — F-8 in live form; the record pins the measured SHA): pytest
+  588/0/0; check_specs PASS (9 specs); `dod check` 25 checks / 18,433
+  findings / 3 FAIL — (a) UC-0001.md:24 dangling REQ-0101 [#40 ruled
+  2026-12-29, chain serialized after F1–F4, in flight; line moved
+  25→24 via the `5330704` priority-field retirement]; (b) HLD-0003
+  dd-per-hld [REQ-0003 by design — draft HLD landed 2026-12-29, its DD
+  not yet authored]; (c) NEW: `docs/templates/BRIEF.md` fm.load — the
+  PR-7 template (`11521c5`) landed under `docs/` without artifact
+  front matter; the loader over-captures it (same class as #39's
+  index.md); `dod check` is red on this file at every tree containing
+  it. NOT a REQ-0001 defect; flagged for the PR-7 owning session —
+  fix vehicle (move out of `docs/` vs front-matter it vs loader
+  exclusion) is an owner decision, NOT filed unilaterally. Signoff
+  record posted to #25 (comment 8194836838) + #25 CLOSED — OW-15 Done
+  (findings resolved/acknowledged + signed off). F-6 verified resolved
+  (no stale "§8 checklist" citation remains in the plan). Coordination:
+  item (2)'s pending draft (file already absent from /tmp) is
+  superseded — the posted record says so on the issue; the parallel
+  session should stand down on #25. Parallel PR-7/warnings session was
+  active throughout execution (their plan edits landed as `3f14e33`
+  mid-run); pathspec-only commit. Bookkeeping owed cleared in the same
+  pass: issues #38/#39/#41 CLOSED (chains landed; all 9 chain SHAs
+  verified present before closing); #40 stays OPEN (chain approved
+  2026-12-29, not yet landed).
 
 ## Next move
 
-1. OW-15 review (#25) — **Q1 RULED; Q2 signoff pending**: Q1 (2026-12-26,
-   product owner in session) = F-1 collateral orphan → file its own issue →
-   **#41 filed** (contract-first: DD-0006/0007 ownership conflict resolved
-   in docs, then red → one-line wiring; work state entry above). Q2 open:
-   signoff must name the reviewed SHA (gates ran at `a8b6258`, docs-only
-   delta to `8c4be02`), acknowledge F-7 (signoff does NOT close §7 market
-   validation), PR-3 counts as tracked-deferred. Owner asked for a briefing
-   on the owner-pending FAILs before answering Q2 — delivered in session
-   2026-12-26 (all 9 FAILs accounted: 7 owner-pending via #38/#39/#40,
-   2× REQ-0003 by-design). Since then: #38/#39/#41 chains LANDED; #40 awaits the owner
-   ruling (item 6) — only those gate OW-16. Then: OW-14's 5th
-   conversation [human] → OW-16 execution.
+1. OW-15 review (#25) — **CLOSED 2026-12-30**. Q1 ruled 2026-12-26 (#41
+   filed, chain landed); Q2 ruled + signed off 2026-12-30 (work state
+   above): signoff record posted to #25 (comment 8194836838) naming
+   baseline `a8b6258` + re-verified `3022aba`, F-7 acknowledged
+   non-blocking, PR-3 signed as implemented; #25 CLOSED. The signoff does
+   NOT close #40, the BRIEF.md loader red, or OW-14 — those stay tracked
+   (items 4/6 + OW-14 row). No remaining OW-15 work.
 2. Owner decision queue — **CLOSED 2026-12-26** (all four ruled, product
    owner in session; full rulings in work state below): (a) ID001
    collision → amend ID001 with a documented hub-doc exemption; vehicle
@@ -1926,9 +1957,11 @@ OW-13's REQ-0002 chain becomes the next campaign.
    Stage 1.
 4. OW-16 closeout — brief presented and ruled 2026-12-24; changelog item
     DONE EARLY (owner directive 2026-12-26: `CHANGELOG.md` created with
-    first-release placeholder; work state above). Remaining critical path:
-    OW-15 review (#25, item 1) → OW-14's 5th conversation [human — owner
-    deferred a few weeks, 2026-12-26; script at
+    first-release placeholder; work state above). OW-15 (#25) CLOSED
+    2026-12-30 — the signoff record is OW-16's Stage-7 input. Remaining
+    critical path: #40 chain lands (item 6) + BRIEF.md loader red
+    resolved (owner picks the fix vehicle) → OW-14's 5th conversation
+    [human — owner deferred a few weeks, 2026-12-26; script at
     `market-surveys/5th conversation script.md`] → OW-16 execution (5
     remaining items: README quickstart, index.md consistency, REQ-0001
     `status: done`, ARCH closeout amendment vs v6, `gates.yml`; B3–B5 ride
@@ -1939,21 +1972,27 @@ OW-13's REQ-0002 chain becomes the next campaign.
    `5acd534`+`02a9660`; enforcement `721bd89`+`0f5da34`; whitelist-
    collision lesson in work state). v6 contract enforced end-to-end;
    no remaining OW-19 work.
-6. #38–#41 chains — **#38 + #41 + #39 LANDED; only #40 awaits the owner
-   ruling**. #38: `d2562dd`/`2102206`/`2a905e6` (ID001 hub-doc
-   exemption) — stem-coherence audited: ID001 never sees a nested
-   index.md (collection skips it first), so no code change; the
-   DD-0003 §3+§10 definition-precision amendment (any-depth, keyed by
-   file name/stem) is in flight. #41: `3f50d14`/`47eb25d`/`ad91e3f`
-   (collateral wiring, +2 WARN, registry 25). #39: DONE by the parallel
-   session — `861182a`/`dc1d228`/`0a0e178` (any-depth stem skip +
-   per-defect dedupe), all 3 `571857a` defects fixed, verified green at
-   `42d81ea`. #40: awaiting the owner ruling — option (b) code-span +
-   fence exemption recommended; re-explanation with live examples
-   posted (comment 8090227977). Gate at `42d81ea`: 25 checks / 18,429
-   findings / 2 FAIL (dangling #40 + REQ-0003 by design). Remaining:
-   land the DD-0003 amendment → re-verify gate → #40 chain on the
-   ruling → cumulative closeout delta re-verified at OW-16 execution.
+6. #38–#41 chains — **#38 + #41 + #39 LANDED (issues closed 2026-12-30);
+   #40 APPROVED, chain in flight**. #38: `d2562dd`/`2102206`/`2a905e6`
+   (ID001 hub-doc exemption; the DD-0003 §3+§10 amendment landed in
+   `d2562dd`; stem-coherence audited — ID001 never sees a nested
+   index.md). #41: `3f50d14`/`47eb25d`/`ad91e3f` (collateral wiring,
+   +2 WARN, registry 25). #39: `861182a`/`dc1d228`/`0a0e178` (any-depth
+   stem skip + per-defect dedupe), owner re-confirmed the stem landing
+   2026-12-29. #40: owner ruled 2026-12-29 — chain APPROVED, serialized
+   after the F1–F4 docs slice (F1–F4 NOT yet landed — verify before
+   dispatching; contract-first: DD-0003 §10 TR001 + DD-0002 §4
+   amendment → red → checks.py narrowing → pins; work-state 2026-12-29
+   entry). Gate census at `3022aba` (the #25 signoff measurement):
+   25 checks / 18,433 findings / 3 FAIL — dangling #40 + REQ-0003 by
+   design + NEW `docs/templates/BRIEF.md` fm.load (PR-7 collateral:
+   template landed under `docs/` without artifact front matter; the
+   loader over-captures it, same class as #39's index.md; fix vehicle —
+   move out of `docs/` vs front-matter vs loader exclusion — is an
+   owner decision, flagged on #25's signoff record, NOT filed
+   unilaterally). Remaining: F1–F4 docs slice → #40 chain → BRIEF.md
+   vehicle ruling → re-verify gate → cumulative closeout delta
+   re-verified at OW-16 execution.
 7. OW-26 landed 2026-12-29 — PR-7 (human-facing briefs self-contained +
    conversational) added to REQ-0001 §4; binding rule in AGENTS.md §9;
    `docs/templates/BRIEF.md` created; `human_actions.md` charter points at the
