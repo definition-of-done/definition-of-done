@@ -51,7 +51,7 @@ precedent).
 | Slice | What | Gate / owner | Status |
 | --- | --- | --- | --- |
 | S-a | Open this plan tree. | — | this commit |
-| S-b | Build the U1/U7 probe supervisor (scratch script, `/tmp/opencode` only; phased: attach → spawn throwaway child → U1 kill+observe → [gated] U7 crash+restart+inspect → report). BUILD ONLY — the crash phase is implemented but refuses to run without an explicit flag; no repo writes. | owner signal to run (S-d) | dispatched 2026-12-29 |
+| S-b | Build the U1/U7 probe supervisor (scratch script, `/tmp/opencode` only; phased: attach → spawn throwaway child → U1 kill+observe → [gated] U7 crash+restart+inspect → report). BUILD ONLY — the crash phase is implemented but refuses to run without an explicit flag; no repo writes. **ERROR 2026-12-29:** first dispatch killed by a server restart (ETIMEDOUT); scratch directory wiped, nothing recoverable. Re-dispatched same day. | owner approval to run (S-d) | re-dispatched 2026-12-29 |
 | S-c | Stage 1 architecture draft — **ERROR 2026-12-29**: first dispatch died mid-session (compaction summary hit the output token limit — task too large for one context). Nothing reached the repo (verified: no `docs/HLD-0003.md`, no commit). Per AGENTS.md §6 the fix goes into the dispatch artifact: S-c is split into S-c1 + S-c2 below. **COMPLETE** via S-c1 `0767cb0` + S-c2 `b26eccd`. | human architect signoff | complete; S-e gate open |
 | S-c1 | Draft skeleton + core state model: §1 artifact-shape proposal, §2 registry format + started-marker protocol, §3 stall-detection rules, §4 adapter boundary under ARCH §2. Repo artifacts only — NO web research, NO `OUTSTANDING-WORK.plan` read. §5–§10 land as one-line stubs. Target ≤350 lines — cut anything that does not change a decision. | human architect signoff | landed `0767cb0` 2026-12-29 |
 | S-c2 | Fill §5–§10: containment enforcement (r4), status view + precedence (r5), spawn/resize mechanics (U4), skills inventory (r2), signoff checklist, UNVERIFIED register. May use V2 docs (bounded: llms.txt index + ≤3 pages); builds on S-c1's committed decisions. | human architect signoff | landed `b26eccd` 2026-12-29 |
@@ -132,3 +132,10 @@ precedent).
   new). No error found in S-c1's §1–§4. Next: S-b build report → owner probe
   approval → S-d → S-e signoff (draft item 12 sequences probes first; owner
   may waive).
+- 2026-12-29 (S-b error; re-dispatched): the S-b supervisor build was killed
+  mid-flight by a server restart (ETIMEDOUT); `/tmp/opencode/probe-supervisor`
+  and all scratch under `/tmp/opencode` are gone — nothing recoverable. No
+  repo impact (S-b had no repo writes). Re-dispatched same day with a tight
+  scope. Note for resilience: the build report now returns verbatim in the
+  completion message, so a future restart costs only a rebuild, not the
+  findings.
