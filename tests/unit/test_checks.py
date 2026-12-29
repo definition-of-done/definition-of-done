@@ -1141,15 +1141,21 @@ def test_graph_orphan_rfc_node_without_edges_is_one_warn(tmp_path: Path) -> None
 # field-enforcement check to be built now (issue #37) — the loader enforces
 # `id` only (AR002), so every other §2.2 rule is unowned. Scope pinned by
 # the owner ruling: required-field presence beyond `id` per type (REQ
-# title/status/priority; UC req/status/priority; RFC req/status; HLD
-# req/arch/status; DD hld/status); format regex (`req` matches REQ-\d{4} on
-# UC/RFC, `hld` matches HLD-\d{4} on DD, `arch` presence-only); enums (REQ
-# status in {draft, approved, deprecated}; priority in {must, should, could}
-# wherever present — D-β makes UC status PRESENCE ONLY); single-valued
-# `req` (RFC) / `hld` (DD) cardinality (D1). Severity F ("FAIL") per
-# HLD-0001 §2.2/:70 ("missing required → FAIL"); stage None — cross-cutting,
-# runs via `all` (HLD-0001 §5 row; G9: the run_all equality filter cannot
-# represent a "—" stage).
+# title/status; UC req/status; RFC req/status; HLD req/arch/status; DD
+# hld/status); format regex (`req` matches REQ-\d{4} on UC/RFC, `hld`
+# matches HLD-\d{4} on DD, `arch` presence-only); enums (REQ status in
+# {draft, approved, deprecated} — D-β makes UC status PRESENCE ONLY);
+# single-valued `req` (RFC) / `hld` (DD) cardinality (D1). Severity F
+# ("FAIL") per HLD-0001 §2.2/:70 ("missing required → FAIL"); stage None —
+# cross-cutting, runs via `all` (HLD-0001 §5 row; G9: the run_all equality
+# filter cannot represent a "—" stage).
+#
+# RETIRED 2026-12-29 (DD-0003 §10 last entry, owner ruling): the `priority`
+# field left the artifact schema and this check's scope — not required, and
+# a `priority:` line present with ANY value (valid or not) is silently
+# ignored (the unknown-field WARN half of §2.2 is D2 — deferred and unbuilt,
+# so ignored stays silent). The pins below carry that contract; the
+# retirement removes enforcement and adds none — no check id, no name.
 #
 # Short codes per the one-family-per-check convention (DD-0003-internal
 # aliases, named in comments only — Findings carry the canonical
@@ -1214,13 +1220,15 @@ def test_artifact_fields_pins_id_severity_stage() -> None:
 
 
 def test_artifact_fields_valid_req_has_no_finding(tmp_path: Path) -> None:
-    # Why: §2.2's REQ row — id, title, status, priority all present and
-    # well-formed (status approved, priority must — both in-enum) → zero
-    # findings. The body is irrelevant to this check (§4.2's ARCH sections
-    # are dod.req.structure's, deferred — guardrail).
+    # Why: §2.2's REQ row — id, title, status present and well-formed
+    # (status approved, in-enum) → zero findings. No `priority:` line: the
+    # field is RETIRED (DD-0003 §10, owner ruling 2026-12-29) — no longer
+    # required, so a REQ without it must stay silent. The body is irrelevant
+    # to this check (§4.2's ARCH sections are dod.req.structure's, deferred
+    # — guardrail).
     _write(tmp_path / "docs" / "REQ-0001.md",
            "---\nid: REQ-0001\ntitle: Search must be fast\nstatus: approved\n"
-           "priority: must\n---\nbody text\n")
+           "---\nbody text\n")
     result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
     assert result.findings == ()
 
@@ -1228,13 +1236,14 @@ def test_artifact_fields_valid_req_has_no_finding(tmp_path: Path) -> None:
 def test_artifact_fields_valid_uc_has_no_finding(tmp_path: Path) -> None:
     # Why: §2.2's UC row under the SIGNED-OFF v6 amendment — id, req
     # (matches REQ-\d{4}), status (draft, in the presence-only vocabulary),
-    # priority (should, in-enum), personas ([PERSONA-0001], well-formed) →
-    # zero findings. The personas flip (Optional → Required, id-valued) was
-    # ruled 2026-12-25 and signed off 2026-12-26 (OW-19, HLD-0001 §2.2);
-    # this fixture pins the amended row's happy path.
+    # personas ([PERSONA-0001], well-formed) → zero findings. The personas
+    # flip (Optional → Required, id-valued) was ruled 2026-12-25 and signed
+    # off 2026-12-26 (OW-19, HLD-0001 §2.2); this fixture pins the amended
+    # row's happy path. No `priority:` line — the field is RETIRED (DD-0003
+    # §10, owner ruling 2026-12-29), so its absence must stay silent too.
     _write(tmp_path / "docs" / "UC-0001.md",
            "---\nid: UC-0001\nreq: REQ-0001\nstatus: draft\n"
-           "priority: should\npersonas: [PERSONA-0001]\n---\nbody text\n")
+           "personas: [PERSONA-0001]\n---\nbody text\n")
     result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
     assert result.findings == ()
 
@@ -1288,18 +1297,38 @@ def test_artifact_fields_uc_status_is_presence_only_has_no_finding(
     assert result.findings == ()
 
 
+def test_artifact_fields_priority_value_is_ignored_has_no_finding(
+    tmp_path: Path,
+) -> None:
+    # Why: retirement contract (2) — a `priority:` line PRESENT with ANY
+    # value, valid or not, yields zero findings: the field is silently
+    # ignored (DD-0003 §10, owner ruling 2026-12-29). "nonsense" was in no
+    # vocabulary that ever existed — the check must not FAIL an enum it no
+    # longer owns, and must not WARN either (the unknown-field WARN half of
+    # §2.2 is D2 — deferred and unbuilt, so ignored stays silent). The
+    # fixture's remaining fields are well-formed, so the silence is the
+    # priority pin alone.
+    _write(tmp_path / "docs" / "REQ-0004.md",
+           "---\nid: REQ-0004\ntitle: Ignore must be silent\nstatus: approved\n"
+           "priority: nonsense\n---\nbody text\n")
+    result = _artifact_fields_cls().run(_fields_ctx(tmp_path))
+    assert result.findings == ()
+
+
 # --- FAIL: one finding per violation family (AF001-AF004) ---
 
 
 def test_artifact_fields_missing_required_field_is_one_fail(
     tmp_path: Path,
 ) -> None:
-    # Why: AF001 (missing-required) — §2.2's REQ row requires title, status,
-    # priority beyond `id`; this REQ omits `status` → exactly one FAIL naming
-    # the missing field. Granularity-agnostic pin: one missing field → one
-    # finding under either per-field or per-file reporting. fixable is False:
-    # DD-0003 §4's fixable list is exhaustive (IX003, degraded front matter,
-    # missing index) and a field-presence FAIL is what --fix cannot repair.
+    # Why: AF001 (missing-required) — §2.2's REQ row requires title, status
+    # beyond `id` (priority is RETIRED, DD-0003 §10 owner ruling 2026-12-29:
+    # the fixture's `priority: must` line is silently ignored, not required);
+    # this REQ omits `status` → exactly one FAIL naming the missing field.
+    # Granularity-agnostic pin: one missing field → one finding under either
+    # per-field or per-file reporting. fixable is False: DD-0003 §4's
+    # fixable list is exhaustive (IX003, degraded front matter, missing
+    # index) and a field-presence FAIL is what --fix cannot repair.
     _write(tmp_path / "docs" / "REQ-0002.md",
            "---\nid: REQ-0002\ntitle: Export must be auditable\n"
            "priority: must\n---\nbody text\n")
@@ -1316,10 +1345,11 @@ def test_artifact_fields_missing_required_field_is_one_fail(
 def test_artifact_fields_bad_format_is_one_fail(tmp_path: Path) -> None:
     # Why: AF002 (format) — §2.2's UC row: `req` must match REQ-\d{4};
     # "REQ-1" is not zero-padded → exactly one FAIL quoting the offending
-    # value. status/priority/personas are valid here (personas well-formed
-    # per the signed-off v6 row, 2026-12-26), so the format finding is the
-    # only one (resolution to an existing REQ is dod.trace.dangling's, not
-    # this check's — guardrail).
+    # value. status/personas are valid here (personas well-formed per the
+    # signed-off v6 row, 2026-12-26; the `priority: could` line is
+    # RETIRED-ignored, DD-0003 §10 owner ruling 2026-12-29), so the format
+    # finding is the only one (resolution to an existing REQ is
+    # dod.trace.dangling's, not this check's — guardrail).
     _write(tmp_path / "docs" / "UC-0002.md",
            "---\nid: UC-0002\nreq: REQ-1\nstatus: draft\n"
            "priority: could\npersonas: [PERSONA-0001]\n---\nbody text\n")
@@ -1337,7 +1367,9 @@ def test_artifact_fields_bad_enum_value_is_one_fail(tmp_path: Path) -> None:
     # Why: AF003 (enum) — §2.2's REQ row: status in {draft, approved,
     # deprecated} (the deferred dod.req.status vocabulary, subsumed per D3);
     # "wip" is outside → exactly one FAIL quoting the offending value.
-    # priority: should is valid here, so the enum finding is the only one.
+    # priority is RETIRED (DD-0003 §10, owner ruling 2026-12-29) — the
+    # fixture's `priority: should` line is silently ignored, so the status
+    # enum finding is the only one.
     _write(tmp_path / "docs" / "REQ-0003.md",
            "---\nid: REQ-0003\ntitle: Retention must be explicit\n"
            "status: wip\npriority: should\n---\nbody text\n")
@@ -1546,10 +1578,12 @@ def test_graph_orphan_referenced_persona_is_not_flagged(tmp_path: Path) -> None:
 
 def test_artifact_fields_uc_missing_personas_is_one_fail(tmp_path: Path) -> None:
     # Why: AF001 (missing-required) — §2.2's UC row (v6 amendment, signed
-    # off 2026-12-26) requires `personas` beyond req/status/priority; this
-    # UC omits it → exactly one FAIL naming the missing field. The fixture
-    # is otherwise valid, so the presence finding is the only one — the
-    # same granularity-agnostic pin as the REQ status fixture above.
+    # off 2026-12-26) requires `personas` beyond req/status (priority is
+    # RETIRED, DD-0003 §10 owner ruling 2026-12-29 — the fixture's
+    # `priority: should` line is silently ignored, not required); this UC
+    # omits `personas` → exactly one FAIL naming the missing field. The
+    # fixture is otherwise valid, so the presence finding is the only one —
+    # the same granularity-agnostic pin as the REQ status fixture above.
     _write(tmp_path / "docs" / "UC-0007.md",
            "---\nid: UC-0007\nreq: REQ-0001\nstatus: draft\n"
            "priority: should\n---\nbody text\n")
