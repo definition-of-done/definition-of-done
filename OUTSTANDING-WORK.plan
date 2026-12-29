@@ -1763,6 +1763,33 @@ OW-13's REQ-0002 chain becomes the next campaign.
   function-based); `test_index.py:214`'s "UC-0006 S4" prose citation and
   `test_init.py`'s `# Trace: UC-0006` both remain valid under the rewrite.
   GAP slice (S1/S4) dispatching; S3 inclusion pending owner.
+- 2026-12-29 (UC-0006 GAP slice LANDED — every scenario now pinned;
+  closes the dispatch noted in the 2026-12-26 ruling entry above):
+  S1/S4 pins `42d81ea` — new tests/unit/test_producer_agnostic_gates.py,
+  8 pins mirroring cmd_check's direct-API construction (Workspace →
+  CodeIndex → TraceGraph → run_all, the CLI-less path): hand-authored
+  fixture (no roles/, no AGENTS.md, no .dod/) → exactly the canonical
+  20-check set, zero findings, byte-exact PASS footer; producer-
+  vocabulary + schema scans over both report surfaces (hit-list so a
+  failure names the offending word); determinism across fresh runs;
+  S4's untraced hack flagged exactly like an orphan (trace-public WARN,
+  verdict still PASS, producer-free bytes); forest JSON schema carries
+  no producer node/field. Owner ruled S3 INCLUDE, transitive (detailed
+  brief, in session): `13cb177` adds the air-gap pin — ast import-
+  graph BFS from dod.gates roots through first-party deps; forbidden
+  set = the spec's literal 4 names (widening = owner contract
+  amendment, noted in-code); anti-vacuity guards (roots + non-root
+  first-party modules visited, name union non-empty); unresolvable
+  dod.* edges fail loudly, never silently shrink the graph. Suite 587
+  green; check_specs GATE PASS; ruff/mypy clean. Traceability matrix:
+  UC-0006-S1..S4 all pinned or structurally enforced — the GAP rows
+  are CLOSED. Caveats recorded in the module docstring: S1's "tests
+  exist and pass" is not gate-pinnable (gates are files-only by
+  design; the traced/discovered/marker-clean proxy is what's pinned);
+  S4's flagging lives in dod.code.trace-public (G17: the forest never
+  carries code); the forest's exit-1 "unattached: PERSONA-0001" quirk
+  (G15/G19) was surfaced, deliberately NOT pinned — candidate
+  standalone issue, owner ruling pending.
 
 ## Next move
 
