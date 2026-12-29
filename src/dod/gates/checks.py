@@ -1009,8 +1009,8 @@ class DodRoleSchema:
 # way: Required `id` + `name`, but `id` stays AR002's (the loader raises
 # before an artifact exists), so `name` is this table's half.
 _ARTIFACT_FIELDS: dict[str, tuple[str, ...]] = {
-    "REQ": ("title", "status", "priority"),
-    "UC": ("req", "status", "priority", "personas"),
+    "REQ": ("title", "status"),
+    "UC": ("req", "status", "personas"),
     "RFC": ("req", "status"),
     "HLD": ("req", "arch", "status"),
     "DD": ("hld", "status"),
@@ -1035,12 +1035,14 @@ _ARTIFACT_FORMATS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
     "DD": (("hld", _HLD_ID_RE),),
 }
 
-# Why these two sets: §2.2's REQ row, with the D-β ruling — the status enum
-# is REQ's alone (UC status is PRESENCE ONLY; the deferred dod.req.status
-# vocabulary is subsumed here, D3), while the priority enum applies
-# wherever a priority field is present (§2.2 gives one to REQ and UC).
+# Why this set: §2.2's REQ row, with the D-β ruling — the status enum is
+# REQ's alone (UC status is PRESENCE ONLY; the deferred dod.req.status
+# vocabulary is subsumed here, D3). The priority enum that shared this
+# comment is RETIRED (DD-0003 §10, owner ruling 2026-12-29): `priority`
+# left the artifact schema and this check's scope — not required, and any
+# value present is silently ignored (the unknown-field WARN half of §2.2 is
+# D2 — deferred and unbuilt) — so status is the only enum left.
 _REQ_STATUS_VALUES: tuple[str, ...] = ("draft", "approved", "deprecated")
-_PRIORITY_VALUES: tuple[str, ...] = ("must", "should", "could")
 
 # Why a single-valued-field map: §2.2's RFC/DD rows — exactly one `req`
 # (RFC) / `hld` (DD) value, the ARCH §4.1 single-parent rule (D1,
@@ -1131,8 +1133,11 @@ class DodArtifactFields:
                         ))
             # AF003 — enums. The status enum is REQ's alone (D-β: UC status
             # is presence-only; the deferred dod.req.status vocabulary is
-            # subsumed here, D3); the priority enum applies wherever a
-            # priority field is present.
+            # subsumed here, D3). The priority enum that used to share this
+            # pass is RETIRED (DD-0003 §10, owner ruling 2026-12-29): not
+            # required, and a `priority:` line present with any value is
+            # silently ignored (the unknown-field WARN half of §2.2 is D2 —
+            # deferred and unbuilt), so no priority branch exists here.
             if artifact.type == "REQ" and "status" in data:
                 status_value = data["status"]
                 if status_value not in _REQ_STATUS_VALUES:
@@ -1141,16 +1146,6 @@ class DodArtifactFields:
                         f"{artifact.id}: front-matter field 'status' is "
                         f"'{status_value}', which is outside the allowed set "
                         f"({', '.join(_REQ_STATUS_VALUES)}) — use one of them",
-                    ))
-            if "priority" in data:
-                priority_value = data["priority"]
-                if priority_value not in _PRIORITY_VALUES:
-                    findings.append(Finding(
-                        cls.id, cls.severity, str(artifact.path), None,
-                        f"{artifact.id}: front-matter field 'priority' is "
-                        f"'{priority_value}', which is outside the allowed "
-                        f"set ({', '.join(_PRIORITY_VALUES)}) — use one of "
-                        f"them",
                     ))
             # AF004 — cardinality (D1): the single-parent rule, exactly one
             # value on RFC's `req` and DD's `hld`. A scalar is single-valued
