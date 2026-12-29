@@ -153,6 +153,22 @@ A task is complete only when **all** of these hold:
 - Ambiguity is a defect. When language is fuzzy, the spec is wrong — fix the spec before the code.
 - Describe agent failures as **error, drift, or missing context** — never mischief, defiance, or intent to deceive. This file is re-read by models with partial context; adversarial framing of ordinary mistakes becomes a self-fulfilling instruction.
 
+**Asking and briefs (PR-7, owner ruling 2026-12-29).** Everything shown to a human —
+questions, decision briefs, signoff requests, check-ins — is written for a reader who
+has read nothing else:
+
+- Every question carries three parts: context (what decision is pending, why it
+  exists), a human-readable example, and a recommendation.
+- Every brief is self-contained: any task, artifact, or ID it mentions is explained
+  in one plain sentence at the point of mention. No bare commit hashes, section
+  numbers, check IDs, or file paths without explanation.
+- Tone is conversational: short sentences, plain words, jargon only when defined on
+  first use. Assume no prior knowledge of any task or document.
+- The standard template lives in `docs/templates/BRIEF.md`.
+- This does not relax §6 "pass artifacts, not transcripts": that rule governs
+  agent-to-agent context economy. Human-facing briefs do the opposite on purpose —
+  the explanation lives in the brief, not in a pointer.
+
 ---
 
 ## 10. When in doubt
