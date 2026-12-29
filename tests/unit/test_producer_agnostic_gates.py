@@ -7,7 +7,9 @@ agents are optional producers). S1 (hand-written artifacts pass the same
 gates) and S4 (untraceable hand-written code is flagged with no producer
 assumption) were the GAP slice of the test suite: no existing file pins them
 end-to-end — test_gates.py pins the framework plumbing, test_checks.py pins
-per-check mechanisms, test_trace.py pins the graph build contract. These
+per-check mechanisms, test_trace.py pins the graph build contract. S3 (the
+air-gap clause: every gate passes or fails on local files alone) was added
+on the owner's 2026-12-29 ruling — INCLUDE, transitive reading. These
 tests PIN LIVE behavior: every assertion here must pass as written against
 the current code. A failing pin means contract-vs-code divergence and stops
 the slice — never fix code or weaken the contract to make a pin pass.
@@ -20,6 +22,14 @@ Scenario coverage:
   API): zero findings across exactly the 20 canonical checks, trace markers
   resolve, and the report's schema, text, and JSON carry no
   producer/author/model dimension.
+- S3 — the air-gap clause, pinned STATICALLY (owner ruling 2026-12-29:
+  INCLUDE, transitive reading): a first-party import-graph walk from the
+  gates package roots (dod.gates, dod.gates.checks) collects every
+  absolute top-level module name the gate path imports, transitively, and
+  the union must intersect the spec's literal forbidden set {socket,
+  urllib, requests, httpx} EMPTY. Violations are diagnostic (module,
+  importing file, line); an anti-vacuity guard pins that the walk actually
+  traversed the graph instead of passing on an empty visit set.
 - S4 — the same tree plus an untraced src/hacked.py: exactly one finding
   (dod.code.trace-public WARN), flagged exactly like an agent orphan — the
   same Finding schema, the same rendered report form, no producer
@@ -44,10 +54,26 @@ Mapping notes (an honest record of what the contract's wording maps to):
   UC cites it — but the REQ-root walk never prints it). That is a live
   forest-walk quirk (G15/G19) outside UC-0006's contract; pinning it would
   freeze behavior the spec never contracted.
+- S3's four THENs map as follows. Clause 1 ("every gate passes or fails on
+  local files alone") is enforced STRUCTURALLY: the S1 fixture tests run
+  the whole pipeline over tmp_path files and nothing else (test_s1_*).
+  Clause 2 ("the gate path makes no network calls") has exactly one static
+  enforcement point in Python — importing a network module — and the
+  import-graph scan IS that point; subprocess/ctypes workarounds are out
+  of contract scope. Clause 3 ("imports no network module") is pinned
+  literally on the spec's own four-name list, deliberately not widened
+  (see _FORBIDDEN_NETWORK_MODULES). Clause 4 ("the full suite completes
+  with no network access") is NOT unit-pinable without network isolation —
+  it stays documented rationale, with true dynamic verification being a
+  CI-level job (network-disabled container), explicitly out of scope here.
+  Scope of "gate path": per ARCH-0001 §3 the L1 verify layer is the gates
+  package plus its first-party transitive dependencies; cli.py is the §8
+  runtime wrapper and is OUT of this pin.
 """
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 from collections.abc import Iterator
@@ -436,6 +462,234 @@ def test_s1_pipeline_output_is_deterministic_across_fresh_runs(tmp_path: Path) -
     results_b, _ctx_b = _pipeline(tmp_path)
     assert results_a == results_b
     assert render_text(results_a, color=False) == render_text(results_b, color=False)
+
+
+# --- S3: every gate passes or fails on local files alone (air gap) ----------
+
+# Why this exact set: the spec's literal list — UC-0006 S3 THEN "the gate
+# path imports no network module (socket, urllib, requests, httpx)".
+# DELIBERATELY NOT WIDENED: http.client, urllib3, aiohttp, etc. are real
+# network modules too, but adding them would be a CONTRACT AMENDMENT for
+# the owner to rule on, not a test tweak — the spec's THEN list grows first
+# (Golden Rule), then this set. Until then, a gate importing http.client is
+# out of contract, not a hole this pin pretends to cover.
+_FORBIDDEN_NETWORK_MODULES = frozenset({"socket", "urllib", "requests", "httpx"})
+
+# Why the constant: every first-party edge in the scan is dod.*-rooted;
+# naming the package once keeps the resolver branches readable.
+_PKG = "dod"
+
+
+def _first_party_modules(repo_root: Path) -> dict[str, Path]:
+    """Walk src/dod/**/*.py → {module name: file}, the scan's universe.
+
+    Why a walk and not importlib: the pin is STATIC — it must describe the
+    source as it sits on disk, name the file for every edge, and not depend
+    on import order or site-packages layout. __init__.py maps to its
+    package name (src/dod/gates/__init__.py → dod.gates); every other .py
+    maps to its dotted path (src/dod/gates/checks.py → dod.gates.checks).
+    """
+    src = repo_root / "src"
+    modules: dict[str, Path] = {}
+    for py in sorted(src.rglob("*.py")):
+        parts = list(py.relative_to(src).with_suffix("").parts)
+        if parts[-1] == "__init__":
+            parts.pop()
+        modules[".".join(parts)] = py
+    return modules
+
+
+def _scan_module(
+    py_file: Path, module_name: str, first_party: dict[str, Path]
+) -> tuple[set[str], set[str], list[tuple[str, int]], list[tuple[Path, int, str]]]:
+    """One module's imports, parsed with ast — no imports executed.
+
+    Returns (absolute top-level names, first-party edges, absolute-import
+    (name, line) pairs, anomalies). The four pieces serve the pin:
+
+    - absolute top-level names feed the forbidden-set union (`import a.b.c`
+      contributes root "a"; `from a.b import c` contributes root "a").
+      Relative imports bind no absolute name. `from __future__ import ...`
+      is a compiler directive, not a module import — neither contributes.
+    - first-party edges are the BFS's adjacency list: dod.* names resolved
+      against *first_party*, relative imports resolved against the
+      importing module's own package (level 1 = the package, level 2 = its
+      parent, ...).
+    - (name, line) pairs let a violation name the importing line, not just
+      the module.
+    - anomalies are (file, line, statement) for dod.*-rooted absolute
+      imports that resolve to NO in-package module, and relative levels
+      that climb past the package root. Both would be ImportError at
+      runtime; a scan that silently dropped them would under-report the
+      graph, so the test fails on them instead of skipping (owner rule:
+      never silently skip an unresolvable first-party edge).
+    """
+    tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+    # Relative level 1 = the importing module's own package: a non-package
+    # module (dod.gates.checks) sits in package dod.gates; a package
+    # (__init__.py) IS its own base.
+    package = (
+        module_name
+        if py_file.name == "__init__.py"
+        else module_name.rsplit(".", 1)[0]
+    )
+
+    top_names: set[str] = set()
+    edges: set[str] = set()
+    abs_imports: list[tuple[str, int]] = []
+    anomalies: list[tuple[Path, int, str]] = []
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                root = alias.name.split(".", 1)[0]
+                top_names.add(root)
+                abs_imports.append((root, node.lineno))
+                if root == _PKG:
+                    # `import dod.x.y` binds the full dotted path; it must
+                    # exist as a module or the import is broken at runtime.
+                    if alias.name in first_party:
+                        edges.add(alias.name)
+                    else:
+                        anomalies.append(
+                            (py_file, node.lineno, f"import {alias.name}")
+                        )
+        elif isinstance(node, ast.ImportFrom):
+            stmt = (
+                f"from {'.' * node.level}{node.module or ''} "
+                f"import {', '.join(a.name for a in node.names)}"
+            )
+            if node.level == 0:
+                if node.module == "__future__":
+                    continue  # compiler directive, not a module import
+                # A level-0 import always carries a module path (parser
+                # guarantee); the root is what the union records.
+                root = node.module.split(".", 1)[0]
+                top_names.add(root)
+                abs_imports.append((root, node.lineno))
+                if root == _PKG:
+                    # `from dod.a.b import c`: c may itself be a submodule
+                    # (dod.a.b.c) or a symbol inside dod.a.b — the module
+                    # path must resolve; submodule hits join the edges too.
+                    cands = [node.module] + [
+                        f"{node.module}.{a.name}"
+                        for a in node.names
+                        if a.name != "*"
+                    ]
+                    hits = [c for c in cands if c in first_party]
+                    if not hits:
+                        anomalies.append((py_file, node.lineno, stmt))
+                    edges.update(hits)
+            else:
+                # Relative: level 1 = the package, level 2 = its parent, ...
+                parts = package.split(".")
+                drop = node.level - 1
+                if drop >= len(parts):
+                    anomalies.append(
+                        (py_file, node.lineno, stmt + " (climbs past the package root)")
+                    )
+                    continue
+                base = ".".join(parts[: len(parts) - drop])
+                if node.module is None:
+                    # `from . import x`: x is a submodule of base or a
+                    # symbol re-exported from base — either way the
+                    # dependency is on base itself, which is always
+                    # first-party (it is the package of a module being
+                    # scanned). No anomaly in the symbol case: the pattern
+                    # is legal and introduces no module edge beyond base.
+                    edges.add(base)
+                    for alias in node.names:
+                        if alias.name != "*" and f"{base}.{alias.name}" in first_party:
+                            edges.add(f"{base}.{alias.name}")
+                else:
+                    # `from .foo import bar`: foo is a module reference and
+                    # must resolve — dod.foo missing is an ImportError at
+                    # runtime, so it is an anomaly, not a silent skip.
+                    full = f"{base}.{node.module}"
+                    if full not in first_party:
+                        anomalies.append((py_file, node.lineno, stmt))
+                        continue
+                    edges.add(full)
+                    for alias in node.names:
+                        if alias.name != "*" and f"{full}.{alias.name}" in first_party:
+                            edges.add(f"{full}.{alias.name}")
+
+    return top_names, edges, abs_imports, anomalies
+
+
+def test_s3_gate_path_import_graph_has_no_network_modules() -> None:
+    # Why: S3's THEN clauses, pinned statically per the owner ruling
+    # (INCLUDE, transitive reading; clause mapping in the module docstring).
+    # Clause 3 — "the gate path imports no network module (socket, urllib,
+    # requests, httpx)" — has exactly one definitive enforcement point in
+    # Python: a network call requires importing a network module first. So
+    # the pin walks the gate path's import graph transitively (BFS from the
+    # gates package roots, first-party edges only), unions every absolute
+    # top-level module name it finds, and asserts the union intersects the
+    # forbidden set EMPTY. It is a pure regression guard today (zero
+    # network-module imports anywhere in src/): a future check that pulls
+    # in `requests` goes red at the ARCH-0001 §3 boundary. Clause 1
+    # ("passes or fails on local files alone") is enforced structurally by
+    # the S1 fixture tests; clause 2's runtime face IS this scan (a gate
+    # calling the network without importing a network module would be
+    # subprocess/ctypes shenanigans, out of contract scope); clause 4 is
+    # not unit-pinable and stays documented rationale (module docstring).
+    #
+    # Scope of "gate path": per ARCH-0001 §3 the L1 verify layer is the
+    # gates package plus its first-party transitive dependencies. cli.py is
+    # the §8 runtime wrapper and is deliberately OUT — and unreachable
+    # anyway: only cli imports the gates, never the reverse.
+    #
+    # Anti-vacuity: a walk that visits nothing passes every intersection
+    # check silently, so the guards below pin that the roots were visited,
+    # that real first-party edges were crossed (dod.trace is imported by
+    # dod.gates itself, dod.index by dod.gates.checks itself — neither is a
+    # root, so their presence proves the BFS left the roots in both
+    # directions), and that the name-collection half ran at all.
+    repo_root = Path(__file__).resolve().parents[2]
+    first_party = _first_party_modules(repo_root)
+
+    roots = ("dod.gates", "dod.gates.checks")
+    visited: dict[str, Path] = {}
+    union: set[str] = set()
+    violations: list[tuple[str, Path, int]] = []
+    anomalies: list[tuple[Path, int, str]] = []
+
+    queue = list(roots)
+    while queue:
+        name = queue.pop()
+        if name in visited:
+            continue
+        py_file = first_party[name]
+        visited[name] = py_file
+        top_names, edges, abs_imports, module_anomalies = _scan_module(
+            py_file, name, first_party
+        )
+        union |= top_names
+        anomalies.extend(module_anomalies)
+        violations.extend(
+            (mod, py_file, line) for mod, line in abs_imports
+            if mod in _FORBIDDEN_NETWORK_MODULES
+        )
+        queue.extend(edges)
+
+    # Anti-vacuity guards (read these before trusting a green result).
+    assert set(roots) <= set(visited)
+    assert {"dod.trace", "dod.index"} <= set(visited)
+    assert union, "name collection returned nothing — the scan itself is broken"
+
+    # Unresolvable first-party edges fail the pin instead of silently
+    # shrinking the graph (owner rule: never silently skip).
+    assert anomalies == [], f"unresolvable first-party import(s): {anomalies}"
+
+    # The contract: union of every absolute top-level module name on the
+    # gate path ∩ forbidden set = ∅. The message names module, file, line.
+    assert not violations, (
+        "gate path imports a network module (UC-0006 S3 / ARCH-0001 §3): "
+        + "; ".join(
+            f"{mod} imported at {path}:{line}" for mod, path, line in violations
+        )
+    )
 
 
 # --- S4: untraceable hand-written code is flagged with no producer assumption
