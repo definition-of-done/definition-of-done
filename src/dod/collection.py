@@ -154,10 +154,11 @@ class Workspace:
 
         Why: the walk is the single door through which M3 commands read
         artifacts, so its determinism and its defect handling are contract:
-        recursive `*.md`, path-sorted, never fatal on one bad file. The one
-        exclusion is the generated index (`docs_dir/index.md`): it is the
-        traceability INDEX, never an artifact (owner ruling 2026-12-26,
-        #39 flag 2a/2b — see the skip's why-comment below).
+        recursive `*.md`, path-sorted, never fatal on one bad file. Two
+        amendments shape it (§10, 2026-12-29 entry, issue #39): every
+        `index.md` at any depth is a hub doc — never an artifact candidate —
+        and each distinct defect message is recorded at most once per
+        Workspace instance. See the skip's and the dedupe's why-comments.
         """
         artifacts: list[Artifact] = []
         if not self._docs_dir.is_dir():
@@ -165,30 +166,36 @@ class Workspace:
             # discovery already validated the root, and this view never
             # creates directories.
             return artifacts
-        # Why the index skip (owner ruling 2026-12-26, #39 flag 2a/2b):
-        # docs_dir/index.md is the traceability INDEX — a generated,
-        # sentinel-wrapped table (HLD-0001 §3, DD-0002 §2; `dod init`
-        # scaffolds it) — and NOT an artifact kind: HLD-0001 §2.2's
-        # required-fields table gives it no row, and the index will NEVER
-        # carry an `id`. Collected by the generic walk below, it would raise
-        # AR002 ("field 'id' is required") on every walk and the defect
-        # channel (problems → dod.fm.load) would report the index as a
-        # broken artifact. The skip is the EXACT path (#39 amendment:
-        # "exact-path skip of docs_dir/index.md") — narrower and truer than
-        # a stem/filename allowlist, which would silently swallow unexpected
-        # .md files (the defect class #39 rejected for the
-        # front-matter-presence rule): every other .md keeps the AR002 →
-        # problems channel, so nothing is silently skipped (HLD-0001 §9.2
-        # rule 2). A nested docs/sub/index.md is an ordinary file, not the
-        # index, and stays collectable.
-        index_path = self._docs_dir / "index.md"
+        # Why the index skip (decision → reason → rejected alternative):
+        # DECISION — the skip keys on the `index.md` STEM: any index.md at
+        # any depth under docs_dir is a hub doc, never an artifact candidate.
+        # The hub-doc concept is the shared set DEFINED in DD-0003 §10
+        # (issue #38): {docs-root `ARCHITECTURE.md` id `ARCH-0001`;
+        # `index.md`} — cited here, never redefined. REASON — the index is
+        # the generated traceability table (HLD-0001 §3, DD-0002 §2); it
+        # carries no artifact id and will never have one (owner ruling
+        # 2026-12-26), so collected it raised AR002 on every walk and the
+        # fm.load channel reported a hub doc as a broken artifact. Ruling
+        # chain: issue #39 comments 2026-12-26 09:28 (draft), 09:59 (owner:
+        # "index.md is a stem"), 2026-12-29 re-confirmation (comment
+        # 8168657339); contract home: DD-0002 §10's 2026-12-29 entry. The
+        # nested blind spot is knowingly accepted (owner re-opened the
+        # design 2026-12-29): a real artifact named index.md anywhere is
+        # also skipped. REJECTED — the exact-path skip (571857a, the 09:28
+        # draft's guardrail, reversed at 09:59: it left nested index.md
+        # collectable and the AR002 noise alive at any depth); the
+        # front-matter-presence candidate rule (a typo'd real artifact is
+        # indistinguishable from a hub doc — it would silently drop
+        # malformed-but-intended artifacts, weakening FM001+FM002). Every
+        # other .md keeps the AR002 → problems channel (HLD-0001 §9.2
+        # rule 2: nothing else is silently skipped).
         # Why rglob + sorted: §2 walks docs_dir/**/*.md — recursive, because
         # nested subdirectories carry artifacts too — and the path sort makes
         # the order deterministic (HLD-0001 §9.2: directory order never
         # leaks). Non-.md files are simply not matched.
         for path in sorted(self._docs_dir.rglob("*.md")):
-            if path == index_path:
-                # The generated index: not an artifact kind, never loaded
+            if path.name == "index.md":
+                # A hub doc at any depth: not an artifact kind, never loaded
                 # (why above). Skipped before the try so its id-less body
                 # never reaches load_artifact's AR002 channel.
                 continue
@@ -202,7 +209,22 @@ class Workspace:
                 # report them). Degraded (WA001) files never raise here:
                 # load_artifact returns them with the warning attached, so
                 # they are collected as-is.
-                self._problems.append(str(exc))
+                # Why the dedupe (decision → reason → rejected alternative):
+                # DECISION — each distinct defect message is appended at
+                # most once per Workspace instance (DD-0002 §10, 2026-12-29
+                # entry, clause 2; issue #39 comments 09:28/09:59/2026-12-29
+                # re-confirmation). REASON — the channel was non-idempotent:
+                # every walk re-appended the same AR002, so ONE defect
+                # reported 5/3/14 fm.load FAILs across invocations (measured,
+                # issue #39) — the finding count was invocation-dependent,
+                # and DD-0003 §3's FM001 is "one FAIL per recorded defect".
+                # Dedupe keys on the exact message string; messages embed
+                # the path, so distinct files never collide. REJECTED —
+                # reset-per-walk: a consumer's view would depend on which
+                # checks ran last.
+                message = str(exc)
+                if message not in self._problems:
+                    self._problems.append(message)
         return artifacts
 
     # Trace: DD-0002 §2

@@ -1,5 +1,6 @@
 # Trace: DD-0002 §2
-"""Failing tests for the index.md exclusion — owner ruling 2026-12-26 (#39 flag 2a/2b).
+"""Failing tests for the index.md exclusion — owner ruling, issue #39
+(stem ruling 2026-12-26; design re-opened and re-confirmed 2026-12-29).
 
 Why: `docs/index.md` is the traceability INDEX — a generated, sentinel-wrapped
 table (HLD-0001 §3, DD-0002 §2; `dod init` scaffolds it) — and NOT an artifact
@@ -9,12 +10,19 @@ index "will NEVER have an `id`" (owner ruling 2026-12-26). The generic
 raised AR002 ("field 'id' is required") on every walk, the defect landed in
 `Workspace.problems`, and `dod.fm.load` reported the index as a broken
 artifact (5 copies on the real repo — the non-idempotent walk re-appends per
-call, measured 2026-12-26 in OUTSTANDING-WORK #39). The ruling: artifact
-discovery must EXCLUDE the index — an exact-path skip of `docs_dir/index.md`
-(#39 amendment), never a stem/filename allowlist (which would silently
-swallow unexpected .md files — the same defect class #39 rejected for the
-front-matter-presence rule). Red at import-time behaviour: the walk currently
-collects/flags index.md; green arrives with the collection.py skip.
+call, measured 2026-12-26 in OUTSTANDING-WORK #39).
+
+The live ruling (DD-0002 §10's 2026-12-29 entry; issue #39 comments 09:28
+draft + 09:59 clarification + 2026-12-29 re-confirmation, comment 8168657339):
+the discovery skip keys on the `index.md` STEM — any index.md at any depth
+under docs_dir is a hub doc (the shared set DEFINED in DD-0003 §10, issue
+#38), never an artifact candidate — and the problems channel records each
+distinct defect message at most once per Workspace instance. The 09:28
+draft's exact-path guardrail is REVERSED (its clause 2, the dedupe, rides
+along unchanged). This file pins the stem skip, the dedupe, and the
+gate-not-weakened pins; the three mechanism-independent tests (root-index
+exclusion, id-carried exclusion, fm.load silence) stood from the 571857a
+slice.
 """
 
 from __future__ import annotations
