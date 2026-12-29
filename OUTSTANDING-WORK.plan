@@ -1790,6 +1790,45 @@ OW-13's REQ-0002 chain becomes the next campaign.
   carries code); the forest's exit-1 "unattached: PERSONA-0001" quirk
   (G15/G19) was surfaced, deliberately NOT pinned — candidate
   standalone issue, owner ruling pending.
+- 2026-12-29 (#39 LANDED by the parallel session — owner's authoritative
+  answer "index.md is a STEM"; #38 stem-coherence audit; #40 still
+  pending): the owner gave the parallel session the authoritative ruling
+  on the re-opened #39 design — index.md is a stem (ruling chain: issue
+  #39 comments 2026-12-26 09:28 draft / 09:59 owner clarification /
+  2026-12-29 re-confirmation, comment 8168657339). That session landed
+  the full chain: `861182a` (contract DD-0002 §2+§10 — any-depth stem
+  skip + one-record-per-defect, citing the DD-0003 §10 hub-doc concept)
+  → `dc1d228` (reds) → `0a0e178` (green: `path.name == "index.md"` skip
+  at ANY depth under docs_dir + `_problems` dedupe keyed on the exact
+  message). ALL THREE `571857a` defects fixed: (1) stem mechanism
+  replaces exact-path — the nested blind spot is KNOWINGLY ACCEPTED
+  (owner re-opened then re-confirmed; the in-code why-comment records
+  decision→reason→rejected per §9); (2) the fabricated "flag 2a/2b"
+  citation is replaced by the real ruling chain; (3) dedup clause 2
+  landed — the 5/3/14 multiplicity root cause (non-idempotent append)
+  is gone. The old exact-path test is replaced by
+  `test_nested_index_md_is_also_skipped` (an id-carrying nested
+  index.md is still skipped — the skip keys on the file name, not on
+  front matter). VERIFIED at `42d81ea`: pytest all green; `dod check
+  all` = 25 checks / 18,429 findings / 2 FAIL — only UC-0001.md:25
+  dangling (#40 pending) + REQ-0003 hld-per-req (by design); the 5×
+  fm.load FAILs and the ID001 FAIL are gone; 2 collateral WARNs (B3
+  closeout note stands). **#38 stem-coherence audit** (investigator
+  report `/tmp/opencode/ow38-stem-coherence.md`): NO MUST-FIX
+  contradiction — ID001 consumes `all_artifacts()` (checks.py:213), so
+  a nested index.md never reaches ID001 (collection skips it first);
+  `_HUB_DOC_EXEMPT` root-pair-only is correct — no dead exemption code
+  needed. SHOULD-FIX dispatched: DD-0003 §3+§10 hub-doc definition to
+  state explicitly "any index.md at any depth, keyed by file name /
+  stem — not exact path, not front matter" (current text says generic
+  "index.md" + the content-flavored "carries no artifact id"). RESIDUE
+  left for the #39 session (their files, NOT touched by us):
+  tests/unit/test_index_exclusion.py:78 stale "#39 flag 2a/2b"
+  shorthand; :125 "exclusion is by PATH" wording. **#40**: gh api
+  confirms no owner ruling since the 2026-12-26 re-explanation
+  (comment 8090227977) — still pending. The parallel session also
+  landed the UC-0006 GAP slices (13cb177/42d81ea) and the REQ-0003
+  planner chain (db000b3/8b74d17/4bbf2d2) — not ours, monitored only.
 
 ## Next move
 
@@ -1802,9 +1841,9 @@ OW-13's REQ-0002 chain becomes the next campaign.
    validation), PR-3 counts as tracked-deferred. Owner asked for a briefing
    on the owner-pending FAILs before answering Q2 — delivered in session
    2026-12-26 (all 9 FAILs accounted: 7 owner-pending via #38/#39/#40,
-   2× REQ-0003 by-design). Pending owner decision: kick off the #38/#39/
-   #40 (+ #41) implementation chains now? Then: OW-14's 5th conversation
-   [human] → OW-16 execution.
+   2× REQ-0003 by-design). Since then: #38/#39/#41 chains LANDED; #40 awaits the owner
+   ruling (item 6) — only those gate OW-16. Then: OW-14's 5th
+   conversation [human] → OW-16 execution.
 2. Owner decision queue — **CLOSED 2026-12-26** (all four ruled, product
    owner in session; full rulings in work state below): (a) ID001
    collision → amend ID001 with a documented hub-doc exemption; vehicle
@@ -1836,18 +1875,18 @@ OW-13's REQ-0002 chain becomes the next campaign.
    `5acd534`+`02a9660`; enforcement `721bd89`+`0f5da34`; whitelist-
    collision lesson in work state). v6 contract enforced end-to-end;
    no remaining OW-19 work.
-6. #38–#41 chains — **#38 + #41 LANDED; #39 exact-path COMMITTED by an
-   unknown session (`571857a`) with 3 defects — owner RE-OPENED the #39
-   design, dispatch HELD; #40 awaiting ruling**. #38: `d2562dd`/`2102206`/
-   `2a905e6` (ID001 hub-doc exemption, −1 FAIL, shared hub-doc concept
-   defined in DD-0003 §10). #41: `3f50d14`/`47eb25d`/`ad91e3f`
-   (collateral wiring, +2 WARN, registry 25). #39: `571857a` landed
-   exact-path but (a) contradicts the owner's stem clarification, (b)
-   cites a fabricated ruling, (c) omits the dedup clause — re-open brief
-   presented in session (exact-path vs stem; blind-spot argument favors
-   exact-path); awaiting ruling; `571857a` not reverted. #40:
-   re-explanation with examples posted to the issue; awaiting owner
-   ruling. Gate at `44ba89f`: 25 checks / 18,421 findings / 2 FAIL. On
-   the #39 ruling: fix the citation (mandatory), decide dedup (add vs
-   defer), confirm or rework the skip mechanism; then #40 chain;
-   cumulative closeout delta re-verified at execution.
+6. #38–#41 chains — **#38 + #41 + #39 LANDED; only #40 awaits the owner
+   ruling**. #38: `d2562dd`/`2102206`/`2a905e6` (ID001 hub-doc
+   exemption) — stem-coherence audited: ID001 never sees a nested
+   index.md (collection skips it first), so no code change; the
+   DD-0003 §3+§10 definition-precision amendment (any-depth, keyed by
+   file name/stem) is in flight. #41: `3f50d14`/`47eb25d`/`ad91e3f`
+   (collateral wiring, +2 WARN, registry 25). #39: DONE by the parallel
+   session — `861182a`/`dc1d228`/`0a0e178` (any-depth stem skip +
+   per-defect dedupe), all 3 `571857a` defects fixed, verified green at
+   `42d81ea`. #40: awaiting the owner ruling — option (b) code-span +
+   fence exemption recommended; re-explanation with live examples
+   posted (comment 8090227977). Gate at `42d81ea`: 25 checks / 18,429
+   findings / 2 FAIL (dangling #40 + REQ-0003 by design). Remaining:
+   land the DD-0003 amendment → re-verify gate → #40 chain on the
+   ruling → cumulative closeout delta re-verified at OW-16 execution.
