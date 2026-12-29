@@ -1829,6 +1829,40 @@ OW-13's REQ-0002 chain becomes the next campaign.
   (comment 8090227977) — still pending. The parallel session also
   landed the UC-0006 GAP slices (13cb177/42d81ea) and the REQ-0003
   planner chain (db000b3/8b74d17/4bbf2d2) — not ours, monitored only.
+- 2026-12-29 (OW-15 follow-ups — owner ruled all three asks in session;
+  #25 post + forest issue both await owner go to post/file): (1) FOREST
+  quirk — option 1: file as its own issue; fix direction by owner ruling:
+  personas are children of the use case(s) that cite them (UCs are shared
+  and reused — a persona cited by N UCs renders under N parents; reuse,
+  not duplication), and a persona cited by NO use case "has no value" —
+  that is the real anomaly and stays flagged (G19 retargeted for PERSONA;
+  the amendment must resolve the G18 isolated-node exit-neutrality
+  tension — an isolated PERSONA is a defect, not neutral). Issue draft
+  presented in session; filing approval pending. Fix chain contract-first
+  (DD-0004 §1 amendment → red → cli.py walk/render fix → pins),
+  serialized after #40 and F1 (DD-0004 shared). (2) #25 CONSOLIDATED POST
+  — prep approved; draft complete at `/tmp/opencode/ow15-25-post-draft.md`.
+  Census at `88f0624`: 25 checks / 18,430 findings / 2 FAIL (UC-0001.md:25
+  dangling = #40, ruled; REQ-0003 hld-per-req = by design); check_specs
+  GATE PASS; pytest exit 0; all 20 decision-record SHAs verified present;
+  supersedes the `a8b6258`-era evidence (52 commits stale — 19 checks /
+  9 FAIL → 25 / 2). Posting needs explicit owner approval + a timing
+  decision (post now with the chains in flight, or re-pin after F1–F4/#40
+  land); on go, re-run the census at current HEAD. (3) F1–F4 DOCS SLICE +
+  #40 CHAIN — approved, serialized (F1–F4 first, then #40 contract-first:
+  DD-0003 §10 TR001 + DD-0002 §4 amendment so prose-sourced citations
+  never FAIL while structured/Trace citations keep FAILing → red →
+  checks.py narrowing → pins). Extraction of the authoritative F1–F4 list
+  from the #25 evidence pack re-dispatched after a transient network
+  failure (first dispatch ETIMEDOUT on the server restart; GitHub
+  confirmed reachable); must check whether `5330704` (drop priority field
+  from artifact validation) supersedes the D-β priority-enum record.
+  HEAD moved to `8c05277` during prep (parallel REQ-0003 chain + the
+  `5330704` code change + `af7bb5a` PR-7 brief-style rule recorded in
+  REQ-0001) — the post's census SHA must be re-pinned at posting time.
+  F3's target (DD-0003 §10) was briefly dirty with parallel-session WIP;
+  now committed (tree clean at `8c05277`). This entry's logging was held
+  until the parallel tracker WIP committed (`746e9e6`); pathspec-only.
 
 ## Next move
 
