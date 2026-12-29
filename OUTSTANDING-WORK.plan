@@ -44,14 +44,15 @@ annotated below; the `## Work state` section remains the authoritative record.
 | Prune on plan update (PR-5) | When a plan is updated, out-of-date or superfluous rows/content are retired in the same commit — plans stay honest without growing archaeology (precedent: OW-02's `human_actions.md` refresh retired the stale Stage-4 row instead of leaving it). |
 | Modular default (PR-6) | Prefer modular architecture unless the human requests otherwise; a deviation is an explicit human request (precedent: the DD module map, AGENTS.md §6 containment). Future ARCH/HLD/DD design artifacts cite PR-6 as the cited default for future design decisions; approved docs already embody the modular layout — verify alignment, no retroactive edits. |
 | Flow-down tracked, not assumed (PR-1) | A new requirement flows down to the artifacts and work it governs; flow-down is tracked in the trace graph + plan trees, NOT enumerated in REQ text. A REQ rarely quotes downstream artifacts — down at most one or two levels (owner ruling 2026-12-24). |
-| Question shape (PR-2) | Every interactive question posed to the user carries context, details with a human-readable example, and a recommendation. Warnings and errors do not take the question shape — they follow the message standard (problem + action required to resolve), which HLD-0001 §9.3 already mandates normatively (owner ruling 2026-12-24). |
+| Question shape (PR-2) | Every question posed to the user — interactive or written — carries context, details with a human-readable example, and a recommendation (scope extended from interactive-only by PR-7, 2026-12-29). Warnings and errors do not take the question shape — they follow the message standard (problem + action required to resolve), which HLD-0001 §9.3 already mandates normatively (owner ruling 2026-12-24). |
+| Human-facing briefs (PR-7) | Every brief (decision, signoff request, check-in) is self-contained and conversational: written for a reader who has read nothing else; any referenced task, artifact, or ID explained in one plain sentence at the point of mention; no bare hashes, section numbers, or check IDs. Template: `docs/templates/BRIEF.md`; rule text: AGENTS.md §9 (owner ruling 2026-12-29). |
 
 ## Sequencing at a glance
 
 ```
 Phase 0  (now):        OW-01 close #29 · OW-02 human_actions refresh
 Phase 0b (flow-down):  OW-17 PR-1 flow rule · OW-18 PR-2 question shape · OW-19 PR-3 persona gate
-                       OW-20 PR-4 plan-tree rule · OW-21 PR-5 prune duty · OW-23 PR-6 modular default
+                       OW-20 PR-4 plan-tree rule · OW-21 PR-5 prune duty · OW-23 PR-6 modular default · OW-26 PR-7 briefs
 Phase 1  (leverage):   OW-03 G10 · OW-04 G11 · OW-05 coined names · OW-06 deferred rows
 Phase 2  (scope):      OW-07 #12 · OW-08 #11 · OW-09 CI+#6+#8 · OW-24 REQ-0003 Stage 0 (approved;
                        Stage 1 blocked by OW-25) · OW-25 RFC-0001 work-state research
@@ -155,7 +156,7 @@ matching detail sections. `check_specs.py` PASS (work state 2026-12-20).
 
 ---
 
-## Phase 0b — process-requirement flow-down (REQ-0001 §4 PR-1..PR-6; quick docs work)
+## Phase 0b — process-requirement flow-down (REQ-0001 §4 PR-1..PR-7; quick docs work)
 
 ### OW-17 — Flow down PR-1: make the flow-down obligation operational  [human + agent brief]
 
@@ -356,6 +357,35 @@ default.
 Outcome (2026-12-24): executed — binding row added to the global-rules table;
 alignment check verified the approved docs already embody the modular layout
 (no retroactive edits; see work state).
+
+### OW-26 — Flow down PR-7: human-facing briefs are self-contained and conversational  [human + agent brief]
+
+**Owner:** agent records the rule; human signed off the template. **Depends on:**
+nothing. **Touches:** `docs/REQ-0001.md` §4; `AGENTS.md` §9; `human_actions.md`
+charter; new `docs/templates/BRIEF.md`; this plan's global-rules table.
+
+Context: PR-2's question shape (OW-18) bound interactive questions only, and lived in
+this plan's global-rules table rather than the canonical contract. No rule governed
+brief readability: plan briefs cite bare section numbers, commit hashes, and check
+IDs; `human_actions.md` rows quote raw exception names; even the model brief
+(`F-PRECEDENT-brief.md`, the worked example of a decision brief) assumes the reader
+already knows the artifact chain. Gap: nothing required a human to be able to act
+without reading every referenced document.
+
+Action: add PR-7 to REQ-0001 §4; write the binding rule into AGENTS.md §9 (Asking and
+briefs); create the brief template; point `human_actions.md`'s charter at the
+standard; extend the global-rules PR-2 row's scope and add a PR-7 row.
+
+Recommendation (approved by the owner 2026-12-29): full pipeline as described — REQ
+first, then AGENTS.md, template, human_actions, plan rows — following the PR-1
+flow-down precedent. HLD-0001 §9.3 stays untouched (OW-18's decline stands: §9.3 is
+CLI product surface; question/brief shape is process).
+
+Done: PR-7 in REQ-0001 §4; rule in AGENTS.md §9; `docs/templates/BRIEF.md` exists;
+`human_actions.md` charter cites the standard; plan rows updated.
+
+Outcome (2026-12-29): executed — owner ruling 2026-12-29 (in session): full pipeline
+approved and landed; HLD untouched; see work state.
 
 ---
 
@@ -1924,3 +1954,8 @@ OW-13's REQ-0002 chain becomes the next campaign.
    findings / 2 FAIL (dangling #40 + REQ-0003 by design). Remaining:
    land the DD-0003 amendment → re-verify gate → #40 chain on the
    ruling → cumulative closeout delta re-verified at OW-16 execution.
+7. OW-26 landed 2026-12-29 — PR-7 (human-facing briefs self-contained +
+   conversational) added to REQ-0001 §4; binding rule in AGENTS.md §9;
+   `docs/templates/BRIEF.md` created; `human_actions.md` charter points at the
+   standard; global-rules PR-2 row scope extended + PR-7 row added (owner ruling
+   2026-12-29, in session).
