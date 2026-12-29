@@ -33,7 +33,7 @@ precedent).
 | 4 | Spawned workers MUST inherit AGENTS.md + global rules. Stage 1 ENFORCES containment; it never assumes inheritance (U6 stays UNVERIFIED as a harness fact). | §10 r4 |
 | 5 | Precedence: files win on work identity, feed wins on liveness; disagreement is surfaced in the view, never silently merged. | §10 r5 |
 | 6 | RFC-0001 `delivered`; paper-wide signoff is a separate human act. | §10 r6 |
-| 7 | Probe method (owner raised 2026-12-29; recommendation pending owner confirmation): NO Claude Code cross-probe — the probes are deterministic lifecycle operations and an LLM witness adds nondeterminism; the only agent-witness question (U6) is dissolved by ruling 4. Instead: a deterministic supervisor metaprocess (start → spawn workload → kill child (U1) → crash server mid-run (U7) → restart → inspect) built in `/tmp/opencode`. BUILD now; CRASH-PHASE execution only in an owner-declared quiet window — a server crash kills every live session. Stage 1 design proceeds now with U1/U7 as UNVERIFIED premises; probes confirm or correct, they do not gate the draft. | owner chat 2026-12-29 |
+| 7 | Probe method — **CONFIRMED by owner 2026-12-29**: NO Claude Code cross-probe — the probes are deterministic lifecycle operations and an LLM witness adds nondeterminism; the only agent-witness question (U6) is dissolved by ruling 4. Instead: a deterministic supervisor metaprocess (start → spawn workload → kill child (U1) → crash server mid-run (U7) → restart → inspect) built in `/tmp/opencode`. BUILD now; CRASH-PHASE execution requires **human approval when it is ready** (owner direction 2026-12-29) — a server crash kills every live session. Stage 1 design proceeds now with U1/U7 as UNVERIFIED premises; probes confirm or correct, they do not gate the draft. | owner chat 2026-12-29; confirmation 2026-12-29 |
 
 ## Read first
 
@@ -53,7 +53,7 @@ precedent).
 | S-a | Open this plan tree. | — | this commit |
 | S-b | Build the U1/U7 probe supervisor (scratch script, `/tmp/opencode` only; phased: attach → spawn throwaway child → U1 kill+observe → [gated] U7 crash+restart+inspect → report). BUILD ONLY — the crash phase is implemented but refuses to run without an explicit flag; no repo writes. | owner signal to run (S-d) | dispatched 2026-12-29 |
 | S-c | Stage 1 architecture draft — Option C made concrete: work-state registry format; started-marker protocol; stall-detection rules; adapter boundary under ARCH §2; containment enforcement (r4); status view + precedence (r5); spawn/resize mechanics (U4: simulate, absence is the finding); skills inventory (ruling 2 names); artifact-shape proposal with reasoning; every U-dependent claim marked UNVERIFIED. Exactly one new file; no edits to existing docs; no amendment of locked sections. | human architect signoff | dispatched 2026-12-29 |
-| S-d | Run probes in an owner-declared quiet window; record verbatim results; correct or confirm S-c's premises. | owner | blocked: S-b built + owner quiet window |
+| S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | blocked: S-b built + owner approval at readiness |
 | S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. | human architect + owner | blocked: S-c draft, S-d results |
 | S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | blocked: S-e |
 | S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | blocked: S-f |
@@ -86,3 +86,7 @@ precedent).
   (supervisor build) and S-c (Stage 1 design draft) dispatched same day. Next
   free action: collect S-b build report; collect S-c draft for architect
   review; await owner confirmation of ruling 7 + quiet-window signal for S-d.
+- 2026-12-29 (owner confirmed ruling 7): supervisor route confirmed by the
+  owner (human, pappes, 2026-12-29); S-d crash phase requires human approval
+  when it is ready — no standing quiet-window signal. Ruling 7 + S-d gate
+  updated above. S-b/S-c still in flight.
