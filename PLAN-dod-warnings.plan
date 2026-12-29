@@ -1,0 +1,204 @@
+---
+id: PLAN-DOD-WARNINGS
+kind: plan
+title: "Remediation plan — clear the `dod check all` warning backlog, low-hanging fruit first"
+status: active
+traces_to: [REQ-0001]
+date: 2026-12-30
+---
+
+# PLAN-DOD-WARNINGS — remediate `dod check all` findings
+
+## What `dod check all` reports today (measured 2026-12-30)
+
+`dod check all` exits **FAIL** with **18,433 findings**: 4 FAIL, 18,429 WARN,
+0 auto-fixable. Grouped by check id:
+
+| Check | Severity | Count | What it means in plain words |
+| --- | --- | --- | --- |
+| `dod.code.trace-public` | WARN | 18,315 | A public function lacks a `# Trace: UC-xxxx` comment. **17,811 of these are inside `.venv/`** — third-party packages (mypy, pip) that the scanner should never look at. Only 504 are in our own `src/dod/` and `tests/`. |
+| `dod.trace.self-edge` | WARN | 113 | A document cites its own id (e.g. `DD-0003.md` mentioning "DD-0003" in its body). A self-citation carries no trace information. |
+| `dod.collateral.coverage` | WARN | 2 | REQ-0001 and REQ-0002 have no collateral entry (a recorded value signal) in `docs/collateral/`. |
+| `dod.trace.dangling` | FAIL | 1 | `docs/UC-0001.md` line 24 cites `REQ-0101`, which does not exist. It is a *fictional example id* inside a use-case scenario, not a real requirement. |
+| `dod.fm.load` | FAIL | 1 | `docs/templates/BRIEF.md` (the PR-7 human-facing brief template) has no `id:` front-matter field, so the artifact loader rejects it. |
+| `dod.design.dd-per-hld` | FAIL | 1 | HLD-0003 (orchestration core state model, REQ-0003) has no DD detailing it. True fact: HLD-0003 is a pending-signoff draft and its design-stage DD has not been written yet. |
+
+Root cause of the bulk: the repo's `.dodignore` is **empty**, so the code
+scanner walks the entire tree including `.venv/`.
+
+## Ground rules for every step (binding)
+
+- Golden Rule: artifacts first. W1–W4 and H1–H2 touch only docs/config/comments
+  under existing contracts — no contract weakening without an owner ruling.
+- Commit every verified increment, pathspec form: `git commit -m "..." -- <paths>`.
+  Never `git add -A`. Check `git status --short` first (parallel sessions active).
+- Verify each step with `.venv/bin/dod check all` (findings must only go down,
+  never sideways) and, for comment-only code steps, the pytest suite staying green.
+- Each step below is one task for one agent (or one human), scoped to the named
+  files only.
+
+---
+
+## Wave 1 — low-hanging fruit (config + one-line doc edits)
+
+### W1. Fill `.dodignore` so the scanner stops reading `.venv/` — removes ~17,811 WARN (97% of all findings)
+
+- **Change:** add patterns to the repo-root `.dodignore` (currently empty).
+  The scanner matches ignore patterns with `fnmatch` against the path relative
+  to the repo root, and `*` spans directory separators, so `.venv/*` is enough.
+  Suggested content (mirrors `.gitignore`):
+
+  ```
+  # scanner hygiene: never audit third-party or generated trees
+  .venv/*
+  ```
+
+- **Why this is legal with no spec change:** `.dodignore` support is an
+  existing, specced feature (codescan G7/G12). We are using it, not extending it.
+- **Verify:** `.venv/bin/dod check all` — `dod.code.trace-public` count drops
+  from 18,315 to 504; total findings ≈ 622. Exit code unchanged (still FAIL on
+  the 4 real FAILs) until W2–W4 land.
+- **Effort:** minutes. One file. One commit.
+
+### W2. Fix the dangling citation in `docs/UC-0001.md` — removes 1 FAIL
+
+- **Fact:** line 24, scenario S1, reads "the Product Analyst role drafts
+  `REQ-0101` for the project". `REQ-0101` is a made-up example id in prose;
+  no such requirement exists and none should be invented to satisfy the checker.
+- **Change:** reword the example to a non-resolvable placeholder that the trace
+  scanner does not treat as a citation — e.g. "drafts a new requirement
+  (`REQ-xxxx`)" — preserving the scenario's meaning exactly.
+- **Caution:** UC-0001 is an approved artifact. This is a wording fix to an
+  example, not a behavior change; note it in the commit message and in
+  OUTSTANDING-WORK work state. If the trace scanner still resolves `REQ-xxxx`
+  as an id pattern, pick a literal the scanner ignores (verify empirically in
+  the same step).
+- **Verify:** `dod check all` shows no `dod.trace.dangling` finding; UC-0001
+  scenarios unchanged in meaning.
+- **Effort:** minutes. One file. One commit.
+
+### W3. Resolve the `docs/templates/BRIEF.md` front-matter FAIL — removes 1 FAIL
+
+- **Fact:** the artifact loader requires an `id:` field in front matter of every
+  `.md` it loads; BRIEF.md is a *template* humans and agents copy, so giving it a real
+  id would pollute every copy made from it.
+- **Decision needed inside the step (agent investigates, owner approves if a
+  spec change is required):** the governing front-matter spec decides whether
+  (a) the loader should skip `docs/templates/` (spec amendment — needs owner
+  signoff), or (b) templates get a reserved id convention (e.g.
+  `id: TEMPLATE-BRIEF`) that the loader accepts and copy-workflow strips.
+- **Recommendation:** (a) templates are not artifacts; excluding them keeps the
+  loader honest. But confirm against the front-matter spec text first — do not
+  weaken a gate on a guess.
+- **Verify:** `dod check all` shows no `dod.fm.load` finding; BRIEF.md still
+  renders as a usable template.
+- **Effort:** under an hour including the spec read.
+
+### W4. Clear the 113 `dod.trace.self-edge` WARNs — split in two, because the check message does not fit all cases
+
+- **W4a — body self-citations (~105 findings): mechanical wording fix.**
+  Files: `docs/DD-0001..0007.md`, `docs/HLD-0001..0003.md`. Most flagged lines
+  are prose or table rows like `` `**Design:** HLD-0001 · DD-0001` `` inside
+  DD-0001 itself, or "this DD covers…" style sentences. Rewrite each so the
+  document does not cite its own id (use a generic placeholder like `DD-000X`
+  or rephrase to "this document"). One task per file; batch the seven DD files
+  in one agent pass, the three HLDs in another.
+  - **Verify after each file:** that file produces zero `self-edge` findings and
+    no new findings of any other kind (edge counts for real citations must not
+    change — self-edges carry no information by definition, so removal is
+    loss-free).
+- **W4b — title-line self-citations (~8 findings): needs an owner ruling first.**
+  The H1 title of every document contains its own id
+  (`# DD-0001 — Front-matter parser…`), and the check flags it. Deleting the id
+  from a title is wrong — the title *is* the document's name. The check's own
+  advice ("delete the mention") cannot apply here.
+  - **Options:** (a) amend the trace-check spec to exempt each document's own
+    H1 title (recommended — titles are legitimate self-identification);
+    (b) rewrite titles to omit the id (rejected: destroys document naming).
+  - Until ruled, leave these 8 WARNs standing; they are honest signal that the
+    check's advice text is wrong for titles.
+- **Effort:** W4a ~1–2 hours across two agent passes. W4b is a decision brief,
+  not code.
+
+---
+
+## Wave 2 — needs human input (agent prepares the brief, owner rules)
+
+### H1. Collateral coverage for REQ-0001 and REQ-0002 — removes 2 WARN
+
+- **Fact:** `dod.collateral.coverage` wants a value-signal entry per shipped
+  requirement in `docs/collateral/`. REQ-0001 (the `dod` pipeline tool) and
+  REQ-0002 are integrated but no one has recorded what value they delivered.
+- **Why this is human work:** a collateral entry is a claim about real-world
+  value ("what changed because this shipped"). An agent cannot invent one; the
+  owner supplies it, an agent may draft from evidence (usage, decisions,
+  outcomes recorded elsewhere in the repo) for approval.
+- **Step:** agent drafts one entry per REQ from recorded evidence, owner
+  approves or corrects, entry lands in `docs/collateral/`, check goes green.
+- **Effort:** one decision round per REQ.
+
+### H2. HLD-0003 has no DD — removes 1 FAIL, but only via the real pipeline
+
+- **Fact:** the check is *correct*: HLD-0003 (draft, pending architect
+  signoff, built on RFC-0001 rulings) has no detailed design yet. This is not
+  noise; it is the pipeline telling the truth.
+- **Recommended path (no gate weakening):** proceed with REQ-0003's design
+  stage — write the DD(s) detailing HLD-0003 per the normal stages. The FAIL
+  disappears when the DD exists. This work is presumably already queued in
+  REQ-0003.plan; confirm there before scheduling.
+- **Rejected alternative (recorded, not recommended):** amend the check to
+  WARN-only for draft HLDs. Weakening a gate to silence a true finding is a §8
+  violation unless the owner explicitly rules otherwise; if the owner wants it,
+  it goes through a spec amendment with its own rationale.
+- **Effort:** belongs to REQ-0003 execution, not to this cleanup.
+
+---
+
+## Wave 3 — mechanical bulk (simple, but many units)
+
+### T1. Add missing `# Trace:` comments to `src/dod/` public units — ~35 WARN
+
+- **Files and counts:** `gates/checks.py` (20), `errors.py` (5),
+  `collateral_checks.py` (5), `front_matter.py` (4), `artifact.py` (2),
+  `workspace.py` (1), `trace.py` (1), `codescan.py` (1) — plus whatever W1
+  leaves after re-run.
+- **Change:** one `# Trace: UC-xxxx` comment per public unit, citing the
+  artifact that governs it (comment-only; no behavior change). Where a unit
+  serves several artifacts, cite all per the codescan comma-list rule.
+- **Task shape:** one task per module, commit per module.
+- **Verify:** pytest green (comments cannot change behavior), `dod check all`
+  trace-public count drops by the module's count.
+
+### T2. Add missing `# Trace:` comments to `tests/` — ~469 WARN
+
+- **Files and counts (top):** `test_checks.py` (97), `test_trace.py` (47),
+  `test_pack.py` (40), `test_front_matter.py` (37), `test_collateral_schema.py`
+  (29), `test_report.py` (27), `test_codescan.py` (27), `test_collateral.py`
+  (23), `test_collateral_checks.py` (22), `test_gates.py` (18),
+  `test_artifact.py` (18), `test_index.py` (17), `test_cli.py` (17),
+  `test_collection.py` (14), `test_workspace.py` (10), others <10.
+- **Change:** comment-only, same rule as T1. The cited id is the UC/spec the
+  test was generated from (tests-first rule, AGENTS §5 stage 5) — where a test
+  pins several contracts, cite each.
+- **Task shape:** one task per test file; ~19 tasks. Batch 3–4 files per agent
+  session, commit per file.
+- **Verify:** pytest green after every file; findings count drops monotonically.
+
+---
+
+## Expected end state
+
+| Milestone | Findings | Exit |
+| --- | --- | --- |
+| Today | 18,433 (4 FAIL) | FAIL |
+| After W1 | ~622 | FAIL (3 real FAILs remain) |
+| After W2 + W3 + W4a | ~10 (8 title self-edge + 2 collateral) | FAIL → 1 FAIL (H2) |
+| After H1 + H2 + T1 + T2 | 0 | **PASS** |
+
+W4b (title exemption) and any collateral content are owner rulings; everything
+else is executable now within the scopes named above.
+
+## Work state
+
+- 2026-12-30: plan created from a measured `dod check all` run (18,433
+  findings). No remediation steps executed yet.
