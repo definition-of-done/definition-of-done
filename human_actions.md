@@ -4,6 +4,10 @@ Everything waiting on a human (you) right now, with exact steps. Ordered by urge
 When you finish an item, either comment on the linked issue or just say so in session —
 the agent records it. This file is kept current; delete rows as they land.
 
+Every action here follows the brief standard (AGENTS.md §9, `docs/templates/BRIEF.md`):
+context, example, recommendation — written so you can act without reading any other
+file first.
+
 | # | Action | Where | Urgency |
 | --- | --- | --- | --- |
 | 2 | Market validation — **4 of 5 conversations run and scored** (steve, AH, VV, AF; notes in `market-surveys/`, tally + gap analysis in #7's 2026-12-23 comment). The one unmet signal is "skeptical engineer calls gates credible" — three surveys independently ask to *see* it, not hear it. Cheapest close: offer a skeptical engineer a live repo (this one) to audit; their verdict on the artifact chain + `dod check` output is the missing signal. | [issue #7](https://github.com/definition-of-done/definition-of-done/issues/7) | Before OW-16 closeout |
