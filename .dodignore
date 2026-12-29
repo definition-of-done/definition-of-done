@@ -1,0 +1,2 @@
+# scanner hygiene: never audit third-party or generated trees
+.venv/*
