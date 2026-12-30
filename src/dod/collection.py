@@ -103,7 +103,7 @@ class Workspace:
     """
 
     # Trace: DD-0002 §2
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, include_templates: bool = False) -> None:
         # Why: resolve the layout once, at construction, so every accessor
         # sees the same directories for the life of the view. Completeness
         # means BOTH .dod/docs and .dod/specs exist — a half-created .dod/
@@ -118,6 +118,13 @@ class Workspace:
         else:
             self._docs_dir = root / "docs"
             self._specs_dir = root / "specs"
+        # Why the flag lives here (owner ruling 2026-12-30, issue #42): the
+        # templates exclusion is a property of the walk (§2), so its opt-in
+        # is a constructor knob — default False keeps every existing
+        # Workspace(root) caller unchanged; only `dod check` passes True
+        # (the ruling's named audit switch). See the skip's why-comment in
+        # all_artifacts() for the decision chain.
+        self._include_templates = include_templates
         self._problems: list[str] = []
 
     # Trace: DD-0002 §2
@@ -154,11 +161,13 @@ class Workspace:
 
         Why: the walk is the single door through which M3 commands read
         artifacts, so its determinism and its defect handling are contract:
-        recursive `*.md`, path-sorted, never fatal on one bad file. Two
-        amendments shape it (§10, 2026-12-29 entry, issue #39): every
-        `index.md` at any depth is a hub doc — never an artifact candidate —
+        recursive `*.md`, path-sorted, never fatal on one bad file. Three
+        amendments shape it (§10): the 2026-12-29 entry (issue #39) — every
+        `index.md` at any depth is a hub doc, never an artifact candidate,
         and each distinct defect message is recorded at most once per
-        Workspace instance. See the skip's and the dedupe's why-comments.
+        Workspace instance — and the 2026-12-30 entry (issue #42) — every
+        `.md` under `docs/templates/` is a golden document, excluded by
+        default. See the skips' and the dedupe's why-comments.
         """
         artifacts: list[Artifact] = []
         if not self._docs_dir.is_dir():
@@ -198,6 +207,33 @@ class Workspace:
                 # A hub doc at any depth: not an artifact kind, never loaded
                 # (why above). Skipped before the try so its id-less body
                 # never reaches load_artifact's AR002 channel.
+                continue
+            # Why the templates skip (decision → reason → rejected alternative):
+            # DECISION — any `.md` under `docs/templates/` (the first path
+            # segment relative to docs_dir is `templates`, any depth below)
+            # is a golden document: never an artifact candidate, skipped
+            # before the loader unless the caller opted in — `include_templates`
+            # (the `dod check --include-templates` audit switch, DD-0002 §2
+            # amendment 2026-12-30). REASON — templates operate outside the
+            # rules of other artifacts (owner ruling 2026-12-30, issue #42):
+            # the PR-7 brief template `docs/templates/BRIEF.md` (landed
+            # `11521c5`) is a human-facing writing template, not a governed
+            # artifact; collected by the generic walk it raised a
+            # `dod.fm.load` FAIL ("field 'id' is required") on every tree
+            # containing it (measured 2026-12-30 at `3022aba`: 1 of 3 FAILs).
+            # REJECTED — an fm.load-side filter (leaves `ws.problems`
+            # recording defects and moves exclusion knowledge into DD-0003;
+            # #39's 2026-12-29 entry rejected that placement); front-mattering
+            # the template (forces a fake `id`/`status` onto a non-artifact).
+            # First-segment rule ONLY: `docs/other/templates/` is an ordinary
+            # directory — the ruling names the docs/templates directory, so
+            # its files are collected like any other.
+            if not self._include_templates and (
+                path.relative_to(self._docs_dir).parts[0] == "templates"
+            ):
+                # A golden document at any depth under docs/templates/: not
+                # an artifact candidate, never loaded (why above). Skipped
+                # before the try, exactly like the hub-doc skip.
                 continue
             try:
                 artifacts.append(load_artifact(path))

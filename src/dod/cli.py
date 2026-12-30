@@ -116,7 +116,14 @@ def cmd_check(args: argparse.Namespace, ws: Path) -> int:
     # the protocol structurally — it is not itself iterable), so the graph
     # takes it as a one-tuple; the same index feeds GateContext.code. Two
     # scans would double the walk for nothing.
-    workspace = Workspace(root)
+    # Trace: DD-0002 §2
+    # Why the opt-in passes through here (owner ruling 2026-12-30, issue
+    # #42): `dod check` is the ruling's named consumer of the templates
+    # exclusion — golden documents under docs/templates/ stay excluded by
+    # default, and --include-templates collects them so their defects
+    # surface as usual (audit switch, not a weakened gate). Every other
+    # Workspace(root) call site keeps the default exclusion.
+    workspace = Workspace(root, include_templates=args.include_templates)
     code = CodeIndex.scan(root)
     graph = TraceGraph()
     graph.build(workspace, trace_sources=(code,))
@@ -546,6 +553,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     check.add_argument("--json", action="store_true", help="emit the JSON report")
     check.add_argument("--fix", action="store_true", help="apply fixable findings, then re-run")
+    # Trace: DD-0002 §2
+    # Why here, and on `check` only (owner ruling 2026-12-30, issue #42):
+    # docs/templates/ files are golden documents — they operate outside the
+    # rules of other artifacts — so discovery excludes them by default; the
+    # ruling names `dod check` as the carrier of the opt-in ("dod check can
+    # have an optional switch ..."). An AUDIT switch, not a weakened gate:
+    # under it, template defects surface as usual. No other subcommand gets
+    # the flag — trace, pack, collateral keep the default exclusion.
+    check.add_argument("--include-templates", action="store_true", help="also collect docs/templates/ golden documents (audit switch; excluded by default)")
     check.add_argument("--cwd", help=cwd_help)
 
     trace = sub.add_parser("trace", help="print the forward trace forest")
