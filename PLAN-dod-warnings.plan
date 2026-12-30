@@ -203,11 +203,36 @@ else is executable now within the scopes named above.
 | --- | --- | --- |
 | W1 | Approved | **DONE** — commit `9253881`; `.dodignore` now carries `.venv/*`; verified 18,433 → 622 findings, exactly as predicted. |
 | W2 | Hold | Another session is sorting the UC-0001 dangling citation. Do not touch `docs/UC-0001.md`. |
-| W3 | Hold | Another session may resolve the BRIEF.md template front-matter. Do not touch `docs/templates/`. |
-| W4a | Brief requested | Brief written: `BRIEF-W4a-self-edges.md` (PR-7 format). Awaiting owner ruling (a)/(b)/(c). |
-| W4b | **Approved** | Exempt each document's own H1 title from `dod.trace.self-edge`. Note: the title population is **22 lines** (DD×7, HLD×3, REQ×3, UC×9), not the ~8 estimated at plan creation — the scan at plan time had only inspected DD/HLD files. Implementation is artifact-first: (1) amend `docs/DD-0003.md` §10 TR002 row recording "human ruling 2026-12-30 — own-H1-title exemption"; (2) locate + amend the governing feature scenario (check `specs/UC-0001.feature` first; DD-0003 §10 owns the check); (3) failing test pinning "H1 title self-citation produces no finding"; (4) code in `src/dod/gates/checks.py` (`SelfEdgeCheck`, ~line 528) / `src/dod/trace.py` (`_prose_edges`, ~line 401) — decide in the design step whether the title is filtered at detection (trace.py) or at formatting (checks.py); DD-0003 §4 says DD-0002/trace.py detects and exposes, checks.py only formats — the exemption is a detection-rule change, so it belongs in trace.py unless the amendment says otherwise. |
+| W3 | Hold | **Resolved elsewhere** — commit `8da7670` excludes `docs/templates/` golden documents from discovery (+ `--include-templates` switch); the `dod.fm.load` FAIL on BRIEF.md is gone from `dod check`. |
+| W4a | Brief requested → **option (a) approved 2026-12-30** | Brief written: `BRIEF-W4a-self-edges.md`. Owner approved the three-move recommendation. **Executed same session** — see "W4a execution record" below. |
+| W4b | **Approved** | Exempt each document's own H1 title from `dod.trace.self-edge`. **Scope extended 2026-12-30 (owner approved W4a move 1):** the same amendment also exempts citations to *another* artifact whose name contains this id (`DD-0002.plan` ≠ `DD-0002`) — ~15 sibling-file references clear with it. Note: the title population is **22 lines** (DD×7, HLD×3, REQ×3, UC×9), not the ~8 estimated at plan creation — the scan at plan time had only inspected DD/HLD files. Implementation is artifact-first: (1) amend `docs/DD-0003.md` §10 TR002 row recording "human ruling 2026-12-30 — own-H1-title exemption + sibling-file-reference exemption"; (2) locate + amend the governing feature scenario (check `specs/UC-0001.feature` first; DD-0003 §10 owns the check); (3) failing test pinning "H1 title self-citation produces no finding" (+ sibling variant); (4) code in `src/dod/gates/checks.py` (`SelfEdgeCheck`, ~line 528) / `src/dod/trace.py` (`_prose_edges`, ~line 401) — decide in the design step whether the title is filtered at detection (trace.py) or at formatting (checks.py); DD-0003 §4 says DD-0002/trace.py detects and exposes, checks.py only formats — the exemption is a detection-rule change, so it belongs in trace.py unless the amendment says otherwise. |
 | H1 | Check OW / create if missing | **A matching OW exists: OW-22** (`OUTSTANDING-WORK.plan` §"OW-22 — Capture PR-1..PR-6 + REQ-0003 in marketing collateral (REQ-0002)", line ~913). Dependency satisfied (DD-0005 landed), dispatchable now. **Gap found:** OW-22's entries are tagged `REQ-0001` + PR ids and `REQ-0003`; the coverage WARN also wants an entry tagged `REQ-0002`, which no OW currently guarantees. `OUTSTANDING-WORK.plan` carries uncommitted parallel-session WIP, so it is NOT edited here — recommend the OW owner adds a REQ-0002-tagged entry to OW-22's action list, or OW-22 is dispatched as-is and the REQ-0002 coverage WARN is re-measured after. |
 | H2 | Being resolved elsewhere | Another session is on it (REQ-0003 design stage). Do not schedule. |
+
+## W4a execution record — 2026-12-30 (owner option (a) approved)
+
+Fresh `dod check all` measurement before editing (line numbers had shifted
+under a parallel session's DD-0002 commit, so all work was re-derived from a
+fresh run and every edit was content-matched, never line-matched):
+
+| Class | Count | Disposition |
+| --- | --- | --- |
+| In-scope body self-citations (clean DD files; titles, DD-0004, REQ-0003 excluded) | 66 | — |
+| **Rewritten — redundant prose, meaning preserved** | **7** | Committed: DD-0002 ×1 + DD-0006 ×2 + DD-0007 ×1 in `613ffbe`; DD-0003 ×3 in `8797794` (partial staging — the file carried a parallel session's uncommitted hunks; only this session's 3 hunks were staged and committed, verified by index diff before commit) |
+| Sibling-file references (`DD-000X.plan`, slice names like `DD-0005h`) | ~15 | Left standing — cleared by the W4b amendment (owner-approved move 1) |
+| Historical record (dated decision bullets, §10 catalog table owner column, signoff logs, issue-#30 discussion, an example inside a rejected-alternative paragraph) | ~44 | Left standing per move 3 — editing dated audit records to silence a linter falsifies the record |
+| REQ-0003.md body citations | 3 | Deferred — REQ-0003 session owns that artifact (H2 in flight there) |
+| DD-0004.md body citations | 21 | Deferred — file carried parallel-session WIP at execution time; revisit after that session commits |
+
+Correction to the brief's estimates: it projected ~55 redundant-prose rewrites,
+~18 sibling refs, ~17 records. Actual: 7 / ~15 / ~44. The record class is far
+larger than estimated — most DD prose is decision-log content. The residual
+record lines are a known, permanent set unless the owner later rules a
+record-section exemption in the checker (separate ruling, not planned).
+
+Verified after edits: `dod check all` 621 → 614 findings, self-edge 113 → 106,
+no new finding kinds. (Current reading after parallel activity: 615 findings,
+107 self-edge.)
 
 ## Work state
 
@@ -218,3 +243,11 @@ else is executable now within the scopes named above.
   Current `dod check all` state: 622 findings — 504 trace-public (Wave 3),
   113 self-edge (22 W4b + 90 W4a-pending), 2 collateral (H1/OW-22), 3 FAILs
   (W2 held, W3 held, H2 held).
+- 2026-12-30: owner approved W4a option (a). W4a move 2 executed (7 rewrites,
+  commits `613ffbe` + `8797794`; full record above). W3 resolved by a parallel
+  session (`8da7670`). W4b scope extended with the sibling-file exemption.
+  Current `dod check all`: 615 findings — 504 trace-public (Wave 3),
+  107 self-edge (22 titles + ~15 sibling refs cleared by W4b amendment + ~44
+  records standing + 24 deferred: DD-0004 ×21, REQ-0003 ×3), 2 collateral
+  (OW-22), 2 FAILs (W2 dangling — other session; H2 dd-per-hld — other
+  session).
