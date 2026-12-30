@@ -1929,6 +1929,31 @@ OW-13's REQ-0002 chain becomes the next campaign.
   pass: issues #38/#39/#41 CLOSED (chains landed; all 9 chain SHAs
   verified present before closing); #40 stays OPEN (chain approved
   2026-12-29, not yet landed).
+- 2026-12-30 (#40 OWNER RULING RE-OBTAINED IN THIS SESSION — option (b)
+  + both sub-decisions; execution ownership = owner call, Next move 6):
+  the pending #40 design decision was put to the owner directly in this
+  session (PR-7 self-contained brief: context + live example + options +
+  recommendation); ruling: **option (b)** — the trace scanner skips
+  citations inside inline code spans and fenced code blocks ("code
+  formatting is not prose"); sub-decision 1 (fences included, one rule)
+  and sub-decision 2 (TR002 self-WARN silencing, 14 of 110, accepted)
+  confirmed. Source: product owner, in session, 2026-12-30; ruling
+  record posted to issue #40 (comment 8200637911). Cross-session: the
+  parallel session already records #40 ruled 2026-12-29 with the chain
+  serialized after their F1–F4 docs slice (entries above) — same option
+  (b) content; ruled twice, no conflict in substance. **Discrepancy
+  flagged for the executing session**: the 2026-12-29 plan shorthand
+  ("prose-sourced citations never FAIL while structured/Trace citations
+  keep FAILing") is NOT option (b) — the ruling exempts only citations
+  inside code formatting; bare-prose citations still FAIL (guard test:
+  a bare REQ-9999 citation in prose must FAIL). Contract home per this
+  session's investigation: DD-0002 §1 + §10 entry, equal-length in-place
+  masking of spans/fences in trace.py `_prose_edges` before finditer
+  (line numbers preserved); the other plan cites DD-0003 §10 TR001 +
+  DD-0002 §4 — reconcile at execution. Collision guard: both sessions
+  share this working tree; the #40 files (DD-0002, trace.py, trace
+  tests) must not be edited concurrently. This session stands down on
+  #40 implementation pending the owner's ownership call.
 
 ## Next move
 
@@ -1979,7 +2004,10 @@ OW-13's REQ-0002 chain becomes the next campaign.
    index.md). #41: `3f50d14`/`47eb25d`/`ad91e3f` (collateral wiring,
    +2 WARN, registry 25). #39: `861182a`/`dc1d228`/`0a0e178` (any-depth
    stem skip + per-defect dedupe), owner re-confirmed the stem landing
-   2026-12-29. #40: owner ruled 2026-12-29 — chain APPROVED, serialized
+   2026-12-29. #40: owner ruled 2026-12-29, re-obtained 2026-12-30 in the owner
+   session (option (b) + sub-decisions, comment 8200637911; work-state
+   entry there flags the shorthand discrepancy + the ownership call
+   pending) — chain APPROVED, serialized
    after the F1–F4 docs slice (F1–F4 NOT yet landed — verify before
    dispatching; contract-first: DD-0003 §10 TR001 + DD-0002 §4
    amendment → red → checks.py narrowing → pins; work-state 2026-12-29
