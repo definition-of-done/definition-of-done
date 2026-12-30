@@ -161,3 +161,23 @@ precedent).
   — the marker protocol is the primary channel, as drafted. Final
   correction/confirmation of §3/§4/§10 remains S-d's job after owner
   decisions on the two remaining probe questions.
+- 2026-12-31 (owner-reported crash event, investigated): owner reported
+  "opencode just crashed (and resumed) all sessions" ~2026-12-30 23:45
+  local, asked whether it was a side effect of the U1 probe work. LOG
+  ANALYSIS — NOT US, and not a server crash at all: server pid 2668
+  (`opencode serve --service`) had continuous uptime since 2026-12-30
+  20:09 local, spanning the whole window — no server crash, no restart
+  entry. What the log shows at 23:06:24 local (13:06:24Z): a CLIENT
+  (`opencode -c`, pid 18844) started — i.e. the client side died and
+  reconnected; during that reconnect the server logged a burst of
+  schema-rejection WARNs (`Expected a string starting with "ses" at
+  ["sessionID"]`/`["parentID"]`) on the session-resume calls, then
+  sessions resumed. Our last commands in the window are logged at
+  23:15 local — 9 minutes AFTER the client restart — two read-only
+  `--help` invocations; the throwaway U1 session (spawned ~23:15) ran
+  clean and completed DONE-SLEEP. The U7 crash phase was never passed
+  its gates. U7-adjacent evidence harvested: the client resume path is
+  partly schema-strict and sessions are server-side durable across a
+  client death; recorded for §10 when S-d closes. U1 session-kill test
+  itself still pending (first throwaway completed naturally before the
+  deletion step could run).
