@@ -107,16 +107,15 @@ scanner walks the entire tree including `.venv/`.
     no new findings of any other kind (edge counts for real citations must not
     change — self-edges carry no information by definition, so removal is
     loss-free).
-- **W4b — title-line self-citations (~8 findings): needs an owner ruling first.**
+- **W4b — title-line self-citations (22 findings): owner ruling 2026-12-30 — APPROVED (exempt own-H1-title).**
   The H1 title of every document contains its own id
   (`# DD-0001 — Front-matter parser…`), and the check flags it. Deleting the id
   from a title is wrong — the title *is* the document's name. The check's own
-  advice ("delete the mention") cannot apply here.
-  - **Options:** (a) amend the trace-check spec to exempt each document's own
-    H1 title (recommended — titles are legitimate self-identification);
-    (b) rewrite titles to omit the id (rejected: destroys document naming).
-  - Until ruled, leave these 8 WARNs standing; they are honest signal that the
-    check's advice text is wrong for titles.
+  advice ("delete the mention") cannot apply here. Ruling: amend the
+  trace-check spec to exempt each document's own H1 title; implementation
+  steps recorded in the "Owner rulings — 2026-12-30" table below. The 22
+  affected lines: DD-0001..0007 line 10, HLD-0001..0003 line 11,
+  REQ-0001..0003 line 13, UC-0001..0009 line 8.
 - **Effort:** W4a ~1–2 hours across two agent passes. W4b is a decision brief,
   not code.
 
@@ -198,7 +197,24 @@ scanner walks the entire tree including `.venv/`.
 W4b (title exemption) and any collateral content are owner rulings; everything
 else is executable now within the scopes named above.
 
+## Owner rulings — 2026-12-30 (this session, owner via orchestrator)
+
+| Step | Ruling | Disposition |
+| --- | --- | --- |
+| W1 | Approved | **DONE** — commit `9253881`; `.dodignore` now carries `.venv/*`; verified 18,433 → 622 findings, exactly as predicted. |
+| W2 | Hold | Another session is sorting the UC-0001 dangling citation. Do not touch `docs/UC-0001.md`. |
+| W3 | Hold | Another session may resolve the BRIEF.md template front-matter. Do not touch `docs/templates/`. |
+| W4a | Brief requested | Brief written: `BRIEF-W4a-self-edges.md` (PR-7 format). Awaiting owner ruling (a)/(b)/(c). |
+| W4b | **Approved** | Exempt each document's own H1 title from `dod.trace.self-edge`. Note: the title population is **22 lines** (DD×7, HLD×3, REQ×3, UC×9), not the ~8 estimated at plan creation — the scan at plan time had only inspected DD/HLD files. Implementation is artifact-first: (1) amend `docs/DD-0003.md` §10 TR002 row recording "human ruling 2026-12-30 — own-H1-title exemption"; (2) locate + amend the governing feature scenario (check `specs/UC-0001.feature` first; DD-0003 §10 owns the check); (3) failing test pinning "H1 title self-citation produces no finding"; (4) code in `src/dod/gates/checks.py` (`SelfEdgeCheck`, ~line 528) / `src/dod/trace.py` (`_prose_edges`, ~line 401) — decide in the design step whether the title is filtered at detection (trace.py) or at formatting (checks.py); DD-0003 §4 says DD-0002/trace.py detects and exposes, checks.py only formats — the exemption is a detection-rule change, so it belongs in trace.py unless the amendment says otherwise. |
+| H1 | Check OW / create if missing | **A matching OW exists: OW-22** (`OUTSTANDING-WORK.plan` §"OW-22 — Capture PR-1..PR-6 + REQ-0003 in marketing collateral (REQ-0002)", line ~913). Dependency satisfied (DD-0005 landed), dispatchable now. **Gap found:** OW-22's entries are tagged `REQ-0001` + PR ids and `REQ-0003`; the coverage WARN also wants an entry tagged `REQ-0002`, which no OW currently guarantees. `OUTSTANDING-WORK.plan` carries uncommitted parallel-session WIP, so it is NOT edited here — recommend the OW owner adds a REQ-0002-tagged entry to OW-22's action list, or OW-22 is dispatched as-is and the REQ-0002 coverage WARN is re-measured after. |
+| H2 | Being resolved elsewhere | Another session is on it (REQ-0003 design stage). Do not schedule. |
+
 ## Work state
 
 - 2026-12-30: plan created from a measured `dod check all` run (18,433
   findings). No remediation steps executed yet.
+- 2026-12-30: W1 executed + verified (18,433 → 622; commit `9253881`). Owner
+  rulings recorded above. W4a brief written (`BRIEF-W4a-self-edges.md`).
+  Current `dod check all` state: 622 findings — 504 trace-public (Wave 3),
+  113 self-edge (22 W4b + 90 W4a-pending), 2 collateral (H1/OW-22), 3 FAILs
+  (W2 held, W3 held, H2 held).
