@@ -55,7 +55,7 @@ precedent).
 | S-c | Stage 1 architecture draft — **ERROR 2026-12-29**: first dispatch died mid-session (compaction summary hit the output token limit — task too large for one context). Nothing reached the repo (verified: no `docs/HLD-0003.md`, no commit). Per AGENTS.md §6 the fix goes into the dispatch artifact: S-c is split into S-c1 + S-c2 below. **COMPLETE** via S-c1 `0767cb0` + S-c2 `b26eccd`. | human architect signoff | complete; S-e gate open |
 | S-c1 | Draft skeleton + core state model: §1 artifact-shape proposal, §2 registry format + started-marker protocol, §3 stall-detection rules, §4 adapter boundary under ARCH §2. Repo artifacts only — NO web research, NO `OUTSTANDING-WORK.plan` read. §5–§10 land as one-line stubs. Target ≤350 lines — cut anything that does not change a decision. | human architect signoff | landed `0767cb0` 2026-12-29 |
 | S-c2 | Fill §5–§10: containment enforcement (r4), status view + precedence (r5), spawn/resize mechanics (U4), skills inventory (r2), signoff checklist, UNVERIFIED register. May use V2 docs (bounded: llms.txt index + ≤3 pages); builds on S-c1's committed decisions. | human architect signoff | landed `b26eccd` 2026-12-29 |
-| S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | blocked: S-b built + owner approval at readiness |
+| S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | IN PROGRESS: U1 resolved 2026-12-31 (see work state); U7 pending owner approval; then fold findings into HLD-0003 §3/§4/§10 |
 | S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 sequences S-d BEFORE signoff (resolve §10's UNVERIFIED register against probe results first); owner may waive and sign off on the premises instead. | human architect + owner | blocked: S-d (or owner waiver) |
 | S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | blocked: S-e |
 | S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | blocked: S-f |
@@ -181,3 +181,36 @@ precedent).
   client death; recorded for §10 when S-d closes. U1 session-kill test
   itself still pending (first throwaway completed naturally before the
   deletion step could run).
+- 2026-12-31 (U1 RESOLVED — live-session probe executed, owner-approved):
+  spawned a throwaway subagent (mid-`sleep 240`), deleted it via
+  `DELETE /api/session/{id}` (exit 0), observed 60s across every channel.
+  Verbatim results (full log `/tmp/opencode/u1-session-probe/` — NOTE:
+  scratch is not durable in this environment; probe-supervisor/ was wiped
+  once already, so the record below is authoritative):
+  1. Deletion is IMMEDIATE and SILENT: entry gone from session list within
+     5s; `GET /api/session/{id}` → 404 `SessionNotFoundError` within 82ms.
+  2. Transcript dies with the session: `GET /api/session/{id}/log` → 404
+     immediately. Work evidence is NOT retained after deletion — the file
+     marker protocol (HLD-0003 §2) is the only surviving record, confirmed.
+  3. In-flight tool processes ARE reaped: the target's `sleep 240` (pid
+     49519) was alive at t0 and gone within 82ms of deletion. No orphans —
+     cleanup semantics better than feared.
+  4. ZERO death-signal entries in the server log over 60s: the only log
+     lines mentioning the id were the probe's own CLI calls and 404s. No
+     "deleted", no "reaped", no error event. Combined with the build's
+     local-process SIGKILL result (yesterday, also zero signal): the harness
+     NEVER proactively announces a worker's death on any observable channel.
+  5. The ONLY signal exists, and only for the SPAWNER: the spawner session
+     received a "Subagent cancelled" notice. Third-party observers see
+     nothing. Design consequence: a status view cannot rely on feed events
+     for identity — ruling 5's "files win identity" is not just policy, it
+     is the only thing that works.
+  6. Side facts for §6: session.list defaults to newest 50 (explicit `limit`
+     param available); a session's parent/child links are in the list
+     payload (parentID field) — the spawn join has a harness-side anchor.
+  Scope note: this tested the API-deletion path. Abrupt/involuntary session
+  death (server crash mid-session) remains U7 — the owner's crash-probe
+  approval still pending. U1 conclusion as far as it can be proven without
+  crashing the server: no proactive signal, spawner-only notice, files are
+  the record. S-d's remaining work: U7 (gated), then fold all findings into
+  HLD-0003 §3/§4/§10 before S-e signoff.
