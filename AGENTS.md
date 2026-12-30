@@ -159,6 +159,16 @@ has read nothing else:
 
 - Every question carries three parts: context (what decision is pending, why it
   exists), a human-readable example, and a recommendation.
+- Interactive questions split across two surfaces (owner refinement 2026-12-30):
+  the explanation — context, example, why the decision exists — goes into the
+  session text first, where it scrolls and can be re-read. The pinned question
+  widget is small, does not scroll, and silently hides anything that does not
+  fit; it carries only short options. The question plus its session text together
+  satisfy the three-parts rule above.
+- Every option set includes "Repeat the explanation" as its first option: some
+  surfaces (the opencode Telegram plugin) show only the options, and a user
+  answering from there must be able to retrieve the full explanation without
+  leaving the widget.
 - Every brief is self-contained: any task, artifact, or ID it mentions is explained
   in one plain sentence at the point of mention. No bare commit hashes, section
   numbers, check IDs, or file paths without explanation.

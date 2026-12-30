@@ -15,6 +15,21 @@ rewrite the sentence.
 | **Recommendation** | The agent's preferred option and why, with the alternatives named and why they were rejected. |
 | **The ask** | The exact action the human takes: approve, overturn, choose, or sign off. |
 
+## Interactive questions (question tool)
+
+The pinned question widget is small and does not scroll — anything that does not
+fit is invisible. An interactive question uses the same three parts as a brief,
+split across two surfaces:
+
+1. Write the explanation into the session text FIRST: subject, context, example,
+   recommendation. It scrolls and can be re-read.
+2. Ask with short options only: a one-line question, labels of 1–5 words,
+   descriptions of at most two sentences each.
+3. Make "Repeat the explanation" the first option, e.g. label
+   `Repeat the explanation` with description "Agent writes the full context and
+   example into the session text so you can read it here, or switch sessions."
+   Option-only surfaces (the opencode Telegram plugin) need this to be usable.
+
 ## Rules
 
 1. Self-contained: no bare commit hashes, section numbers, check IDs, or file paths
