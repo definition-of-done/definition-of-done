@@ -2001,7 +2001,25 @@ OW-13's REQ-0002 chain becomes the next campaign.
   −17,811 third-party trace WARNs) + their W4a rephrase — NOT this
   chain. #42 CLOSED. Collision note: DD-0002 was concurrently edited
   by the parallel session (§4, `613ffbe`) — implementer re-checked
-  `git status` before each commit, pathspec-only, no sweep.
+- 2026-12-31 (#40 OWNERSHIP REVERSED — THIS SESSION EXECUTES the chain;
+  owner ruling, in session, question/answer in the OW-40 session): the
+  2026-12-30 ownership call (parallel session executes; this session
+  stands down — entry above + `d1ba0a0`) is REVERSED by the product
+  owner. Trigger: deadlock found — the parallel session's
+  PLAN-dod-warnings W2 item (the same UC-0001 dangling FAIL) is on Hold
+  with the note "another session is sorting the UC-0001 dangling
+  citation", while this session stood down per the 2026-12-30 ruling;
+  neither was executing. Reversal posted to issue #40 (comment
+  8225878713). Dispatch state: read-only investigation of the chain
+  brief running (contract-home reconciliation — DD-0002 §1+§10 vs
+  DD-0003 §10 TR001 + DD-0002 §4; equal-length masking design; red-test
+  plan incl. the bare-REQ-9999 guard). Collision gate for the contract
+  amendment: waits until the parallel session's W4a rephrasing commits
+  (docs/DD-0002.md + docs/DD-0003.md dirty at dispatch;
+  src/dod/trace.py + tests/unit/test_trace.py clean). This chain does
+  NOT edit docs/UC-0001.md — option (b) fixes the scanner, not the
+  document; the parallel session's W2 hold stays correct and W2 needs
+  no separate action once this chain lands.
 
 ## Next move
 
@@ -2055,8 +2073,9 @@ OW-13's REQ-0002 chain becomes the next campaign.
    stem skip + per-defect dedupe), owner re-confirmed the stem landing
    2026-12-29. #40: owner ruled 2026-12-29, re-obtained 2026-12-30 in the owner
    session (option (b) + sub-decisions, comment 8200637911; work-state
-   entry there flags the shorthand discrepancy; ownership called
-   2026-12-30 — parallel session executes, this session owns closeout) — chain APPROVED, serialized
+   entry there flags the shorthand discrepancy; ownership REVERSED
+   2026-12-31 — this session executes the chain, issue comment
+   8225878713; work-state entry 2026-12-31) — chain APPROVED, serialized
    after the F1–F4 docs slice (F1–F4 NOT yet landed — verify before
    dispatching; contract-first: DD-0003 §10 TR001 + DD-0002 §4
    amendment → red → checks.py narrowing → pins; work-state 2026-12-29
