@@ -1953,7 +1953,18 @@ OW-13's REQ-0002 chain becomes the next campaign.
   DD-0002 §4 — reconcile at execution. Collision guard: both sessions
   share this working tree; the #40 files (DD-0002, trace.py, trace
   tests) must not be edited concurrently. This session stands down on
-  #40 implementation pending the owner's ownership call.
+  #40 implementation. **Ownership called (owner, 2026-12-30, in session):
+  the parallel session executes** — it holds the 2026-12-29 approval + the
+  post-F1–F4 queue slot; handoff + discrepancy flag posted to #40 (comment
+  8210050924). This session owns closeout verification: on landing, re-run
+  the gate, verify the delta (UC-0001 dangling FAIL resolves; TR002
+  self-WARN −14; no new findings — attribute any concurrent #42/F1–F4
+  deltas to their chains), record the result. **Audit note:** the DD-0003
+  §3/§10 stem refinement (hub-doc definition keyed by filename/any-depth)
+  landed in `f0782a0` — a bundled commit whose message covers only the
+  priority-field retirement; traceability-by-message impaired there, content
+  verified correct by this session's implementer (STOP-and-report run,
+  2026-12-30).
 
 ## Next move
 
@@ -2006,8 +2017,8 @@ OW-13's REQ-0002 chain becomes the next campaign.
    stem skip + per-defect dedupe), owner re-confirmed the stem landing
    2026-12-29. #40: owner ruled 2026-12-29, re-obtained 2026-12-30 in the owner
    session (option (b) + sub-decisions, comment 8200637911; work-state
-   entry there flags the shorthand discrepancy + the ownership call
-   pending) — chain APPROVED, serialized
+   entry there flags the shorthand discrepancy; ownership called
+   2026-12-30 — parallel session executes, this session owns closeout) — chain APPROVED, serialized
    after the F1–F4 docs slice (F1–F4 NOT yet landed — verify before
    dispatching; contract-first: DD-0003 §10 TR001 + DD-0002 §4
    amendment → red → checks.py narrowing → pins; work-state 2026-12-29
