@@ -1972,6 +1972,36 @@ OW-13's REQ-0002 chain becomes the next campaign.
   priority-field retirement; traceability-by-message impaired there, content
   verified correct by this session's implementer (STOP-and-report run,
   2026-12-30).
+- 2026-12-30 (#42 LANDED — golden-document templates exclusion +
+  --include-templates switch; owner ruled in session, this session
+  executed): owner ruling (verbatim): "add an exemption for anything
+  in the docs/templates directory. templates should be considered as
+  golden documents that can operate outside the rules of other
+  artefacts. dod check can have an optional switch to include the
+  tempaltes directory e.g. doc check --include-templates". Problem:
+  PR-7 template `docs/templates/BRIEF.md` (`11521c5`) over-captured
+  by the generic `docs/**/*.md` walk → `dod.fm.load` FAIL on every
+  tree (measured 1 of 3 FAILs at `3022aba`); same over-capture class
+  as #39's index.md. Issue #42 filed (contract + chain). Chain
+  contract-first, three atomic commits: `aa2a673` (DD-0002 §2
+  golden-document rule + §10 entry: first-segment `templates/` skip,
+  any depth below; opt-in flag on `dod check` only; rejected
+  alternatives: front-matter the template, fm.load-side filter) →
+  `003a349` (6 red pins, `tests/unit/test_templates_exclusion.py`,
+  mirroring `test_index_exclusion.py`) → `8da7670`
+  (`Workspace(include_templates=False)` skip in `all_artifacts()` +
+  `check.add_argument("--include-templates")` + `cmd_check` wiring).
+  INDEPENDENTLY VERIFIED at `613ffbe` (dirty tree = parallel session
+  WIP, same caveat as all prior censuses): pytest 594/0/0 (588 + 6
+  pins); check_specs PASS (9 specs); `dod check all` = 25 checks /
+  615 findings / 2 FAIL — dangling #40 + HLD-0003 by design; BRIEF.md
+  FAIL GONE; `--include-templates` reproduces it (opt-in proven
+  end-to-end). Finding-count delta 18,433 → 615 attributed to
+  parallel session's `9253881` (`.venv` code-scan exclusion,
+  −17,811 third-party trace WARNs) + their W4a rephrase — NOT this
+  chain. #42 CLOSED. Collision note: DD-0002 was concurrently edited
+  by the parallel session (§4, `613ffbe`) — implementer re-checked
+  `git status` before each commit, pathspec-only, no sweep.
 
 ## Next move
 
@@ -2002,8 +2032,9 @@ OW-13's REQ-0002 chain becomes the next campaign.
     DONE EARLY (owner directive 2026-12-26: `CHANGELOG.md` created with
     first-release placeholder; work state above). OW-15 (#25) CLOSED
     2026-12-30 — the signoff record is OW-16's Stage-7 input. Remaining
-    critical path: #40 chain lands (item 6) + BRIEF.md loader red
-    resolved (owner picks the fix vehicle) → OW-14's 5th conversation
+    critical path: #40 chain lands (item 6 — parallel session
+    executes; BRIEF.md loader red RESOLVED by the #42 chain
+    2026-12-30) → OW-14's 5th conversation
     [human — owner deferred a few weeks, 2026-12-26; script at
     `market-surveys/5th conversation script.md`] → OW-16 execution (5
     remaining items: README quickstart, index.md consistency, REQ-0001
@@ -2031,14 +2062,17 @@ OW-13's REQ-0002 chain becomes the next campaign.
    amendment → red → checks.py narrowing → pins; work-state 2026-12-29
    entry). Gate census at `3022aba` (the #25 signoff measurement):
    25 checks / 18,433 findings / 3 FAIL — dangling #40 + REQ-0003 by
-   design + NEW `docs/templates/BRIEF.md` fm.load (PR-7 collateral:
-   template landed under `docs/` without artifact front matter; the
-   loader over-captures it, same class as #39's index.md; fix vehicle —
-   move out of `docs/` vs front-matter vs loader exclusion — is an
-   owner decision, flagged on #25's signoff record, NOT filed
-   unilaterally). Remaining: F1–F4 docs slice → #40 chain → BRIEF.md
-   vehicle ruling → re-verify gate → cumulative closeout delta
-   re-verified at OW-16 execution.
+   design + BRIEF.md fm.load (RESOLVED 2026-12-30 by #42 — owner
+   ruled golden-document exclusion + `--include-templates` switch;
+   chain `aa2a673`/`003a349`/`8da7670`, independently verified at
+   `613ffbe`: FAIL 3→2, opt-in reproduces the template FAIL;
+   work-state entry above). Gate census at `613ffbe`: 25 checks /
+   615 findings / 2 FAIL — dangling #40 + REQ-0003 by design (the
+   18,433→615 drop is the parallel session's `9253881` `.venv` scan
+   exclusion, not a chain delta). Remaining: F1–F4 docs slice → #40
+   chain (parallel session executes) → this session's closeout
+   verification of #40 per the ownership record above → cumulative
+   closeout delta re-verified at OW-16 execution.
 7. OW-26 landed 2026-12-29 — PR-7 (human-facing briefs self-contained +
    conversational) added to REQ-0001 §4; binding rule in AGENTS.md §9;
    `docs/templates/BRIEF.md` created; `human_actions.md` charter points at the
