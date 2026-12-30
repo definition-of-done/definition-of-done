@@ -45,7 +45,7 @@ annotated below; the `## Work state` section remains the authoritative record.
 | Modular default (PR-6) | Prefer modular architecture unless the human requests otherwise; a deviation is an explicit human request (precedent: the DD module map, AGENTS.md §6 containment). Future ARCH/HLD/DD design artifacts cite PR-6 as the cited default for future design decisions; approved docs already embody the modular layout — verify alignment, no retroactive edits. |
 | Flow-down tracked, not assumed (PR-1) | A new requirement flows down to the artifacts and work it governs; flow-down is tracked in the trace graph + plan trees, NOT enumerated in REQ text. A REQ rarely quotes downstream artifacts — down at most one or two levels (owner ruling 2026-12-24). |
 | Question shape (PR-2) | Every question posed to the user — interactive or written — carries context, details with a human-readable example, and a recommendation (scope extended from interactive-only by PR-7, 2026-12-29). Warnings and errors do not take the question shape — they follow the message standard (problem + action required to resolve), which HLD-0001 §9.3 already mandates normatively (owner ruling 2026-12-24). |
-| Human-facing briefs (PR-7) | Every brief (decision, signoff request, check-in) is self-contained and conversational: written for a reader who has read nothing else; any referenced task, artifact, or ID explained in one plain sentence at the point of mention; no bare hashes, section numbers, or check IDs. Template: `docs/templates/BRIEF.md`; rule text: AGENTS.md §9 (owner ruling 2026-12-29). |
+| Human-facing briefs (PR-7) | Every brief (decision, signoff request, check-in) is self-contained and conversational: written for a reader who has read nothing else; any referenced task, artifact, or ID explained in one plain sentence at the point of mention; no bare hashes, section numbers, or check IDs. Template: `docs/templates/BRIEF.md`; rule text: AGENTS.md §9 (owner ruling 2026-12-29). Interactive questions split: explanation in session text (scrolls), short options in the pinned widget; "Repeat the explanation" is always the first option for option-only surfaces (owner refinement 2026-12-30). |
 
 ## Sequencing at a glance
 
@@ -386,6 +386,13 @@ Done: PR-7 in REQ-0001 §4; rule in AGENTS.md §9; `docs/templates/BRIEF.md` exi
 
 Outcome (2026-12-29): executed — owner ruling 2026-12-29 (in session): full pipeline
 approved and landed; HLD untouched; see work state.
+
+Refinement (2026-12-30): owner reported the pinned question widget hides overflow
+text without scrolling (opencode TUI), and the Telegram plugin shows options only.
+Ruled: interactive questions split — explanation in session text, short options in
+the widget, "Repeat the explanation" first option. Landed in AGENTS.md §9,
+docs/templates/BRIEF.md, REQ-0001 §4 PR-7 parenthetical, and the global-rules
+PR-7 row.
 
 ---
 
@@ -2037,3 +2044,8 @@ OW-13's REQ-0002 chain becomes the next campaign.
    `docs/templates/BRIEF.md` created; `human_actions.md` charter points at the
    standard; global-rules PR-2 row scope extended + PR-7 row added (owner ruling
    2026-12-29, in session).
+8. OW-26 refinement landed 2026-12-30 — question-split rule added after owner
+   reported the pinned question widget hides overflow text (opencode TUI) and the
+   Telegram plugin shows options only: explanation in session text, short options
+   in the widget, "Repeat the explanation" first option (AGENTS.md §9,
+   docs/templates/BRIEF.md, REQ-0001 §4, global-rules PR-7 row).
