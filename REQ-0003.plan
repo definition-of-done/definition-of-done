@@ -56,7 +56,7 @@ precedent).
 | S-c1 | Draft skeleton + core state model: §1 artifact-shape proposal, §2 registry format + started-marker protocol, §3 stall-detection rules, §4 adapter boundary under ARCH §2. Repo artifacts only — NO web research, NO `OUTSTANDING-WORK.plan` read. §5–§10 land as one-line stubs. Target ≤350 lines — cut anything that does not change a decision. | human architect signoff | landed `0767cb0` 2026-12-29 |
 | S-c2 | Fill §5–§10: containment enforcement (r4), status view + precedence (r5), spawn/resize mechanics (U4), skills inventory (r2), signoff checklist, UNVERIFIED register. May use V2 docs (bounded: llms.txt index + ≤3 pages); builds on S-c1's committed decisions. | human architect signoff | landed `b26eccd` 2026-12-29 |
 | S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | COMPLETE 2026-12-31: U1 + U7 resolved, evidence folded into HLD-0003 `0d842ab`; one draft contradiction found + corrected (§7.2 kill primitive) |
-| S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 (resolve §10 against probes) DONE via S-d — signoff unblocked. | human architect + owner | READY — owner review of docs/HLD-0003.md §9 (12 items) |
+| S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 (resolve §10 against probes) DONE via S-d — signoff unblocked. Owner review done: two scope gaps registered (U15/U16, `ddf5d45`). | human architect + owner | READY — awaiting owner ruling on §9 (12 items) |
 | S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | blocked: S-e |
 | S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | blocked: S-f |
 | S-h | Stage 4 design — HLD/DD for the orchestration substrate. Skills-only ⇒ no HLD-0001 §4 amendment. | peer review + owner | blocked: S-g |
@@ -268,3 +268,23 @@ precedent).
   drain). §3/§4 premises corroborated exactly as drafted. S-d item 12 of the
   §9 checklist (resolve §10 against probes) is now satisfied. S-e READY:
   owner review of docs/HLD-0003.md, §9 checklist (12 items).
+- 2026-12-31 (owner review of the signoff brief — two scope gaps registered,
+  S-e re-presented): owner asked three design questions before ruling:
+  (1) how is "actively in progress vs owning session dead" determined — does
+  the design touch plans or write timestamps into them? (2) how are deadlocks
+  (A waits on B, B waits on A) detected? (3) how are multiple cloud clients
+  without shared filesystems handled? Answers from the document: liveness =
+  marker (written once at start, carries `started`) + feed (continuous
+  `{ts, session, state}` observations); plan files are never touched by
+  detection (§2.2, §3.4). Deadlock = no cycle detection exists — §5.2's
+  one-level pin forbids harness-level cross-worker waiting; plan-level cycles
+  surface as paired Suspect rows and a human resolves (§3.1, §6.4).
+  Multi-host = out of scope; single-host by construction (machine-local
+  feed/liveness; only committed declared-side state crosses machines via git).
+  OWNER RULING: register both gaps in the document, then sign off. Recorded:
+  preamble scope note + §10 entries U15 (circular-dependency detection out of
+  scope) and U16 (single-host assumption), commit `ddf5d45` (+14/-1, single
+  file; gates clean — only the two known attributed findings). §9's 12 items
+  re-presented for ruling; items 10 (attributed DD red) and 11 (boundary-table
+  entries for agents/skills) carry the owner's judgment; 1-9 and 12 recommended
+  confirm-as-drafted.
