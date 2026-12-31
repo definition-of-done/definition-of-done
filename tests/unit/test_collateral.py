@@ -57,6 +57,7 @@ def _doc(*lines: str) -> str:
 # ---------------------------------------------------------------- happy path
 
 
+# Trace: UC-0004
 def test_parse_entries_happy_path_returns_entries_in_document_order() -> None:
     # Why: DD-0005 §2/§7 — prose, a ``---`` front-matter block, and three
     # valid ``+++`` blocks coexist in one file. The front matter is ignored
@@ -145,6 +146,7 @@ def test_parse_entries_happy_path_returns_entries_in_document_order() -> None:
 # ------------------------------------------------------------ fence scanning
 
 
+# Trace: UC-0004
 def test_parse_entries_only_bare_plus_plus_lines_are_fences() -> None:
     # Why: DD-0005 §1 — a block begins at a line whose content is exactly
     # ``+++`` (bare fence, no type word). Near-fence lines (``+++ widget``,
@@ -179,6 +181,7 @@ def test_parse_entries_only_bare_plus_plus_lines_are_fences() -> None:
     }
 
 
+# Trace: UC-0004
 def test_parse_entries_empty_and_prose_only_files_are_valid_zero_entry_files() -> None:
     # Why: DD-0005 §1/§6 — everything outside blocks is prose; a file with
     # zero blocks is valid (HLD-0002 §8.3 spirit) and yields ([], []).
@@ -189,6 +192,7 @@ def test_parse_entries_empty_and_prose_only_files_are_valid_zero_entry_files() -
     assert parse_entries("+++ widget\n++++\n---\n", PATH) == ([], [])
 
 
+# Trace: UC-0004
 def test_parse_entries_fence_lines_tolerate_surrounding_whitespace() -> None:
     # Why: G7 — fence recognition reuses parse_block's strip semantics
     # (DD-0001 §1 steps 1-2 tolerate trailing whitespace; the frozen parser
@@ -210,6 +214,7 @@ def test_parse_entries_fence_lines_tolerate_surrounding_whitespace() -> None:
 # --------------------------------------------------------- unclosed blocks
 
 
+# Trace: UC-0004
 def test_parse_entries_unclosed_block_collects_one_error_at_the_opening_fence() -> None:
     # Why: DD-0005 §6 row 1 — a block opened and never closed yields one
     # collected error at EOF naming the opening fence, message verbatim.
@@ -241,6 +246,7 @@ def test_parse_entries_unclosed_block_collects_one_error_at_the_opening_fence() 
     assert errors[0].loc == "docs/collateral/trace-graph.md:12"
 
 
+# Trace: UC-0004
 def test_parse_entries_entries_before_an_unclosed_block_are_still_returned() -> None:
     # Why: HLD-0002 §8.1 / DD-0005 §2 — one bad entry never hides the rest
     # of the file: the valid block before the unclosed one is still returned.
@@ -282,6 +288,7 @@ def test_parse_entries_entries_before_an_unclosed_block_are_still_returned() -> 
 # ------------------------------------------------- comments and blank lines
 
 
+# Trace: UC-0004
 def test_parse_entries_ignores_comments_and_blank_lines_in_blocks() -> None:
     # Why: DD-0001 §1 step 2 (reused under fence="+++"): comments and blank
     # lines are ignored everywhere — including inside a block list, where
@@ -357,6 +364,7 @@ def test_parse_entries_ignores_comments_and_blank_lines_in_blocks() -> None:
         (["id: COL-0001", "", "# c", "kind: pro"], {"id": "COL-0001", "kind": "pro"}),
     ],
 )
+# Trace: UC-0004
 def test_parse_entries_grammar_matches_the_front_matter_framing(
     interior: list[str], expected: dict[str, str | list[str]]
 ) -> None:
@@ -378,6 +386,7 @@ def test_parse_entries_grammar_matches_the_front_matter_framing(
 # ---------------------------------------------------- collecting shape (G6)
 
 
+# Trace: UC-0004
 def test_parse_entries_duplicate_key_message_renders_the_pinned_text() -> None:
     # Why: DD-0005 §6 row 2 verbatim — the fixture reproduces the pinned
     # geometry exactly: opening fence on line 12, duplicate 'id' on line 14
@@ -409,6 +418,7 @@ def test_parse_entries_duplicate_key_message_renders_the_pinned_text() -> None:
     assert errors[0].loc == "docs/collateral/trace-graph.md:14"
 
 
+# Trace: UC-0004
 def test_parse_entries_bad_block_between_good_blocks_collects_one_error() -> None:
     # Why: G6 / HLD-0002 §8.1 — the bad block never hides the rest: blocks 1
     # and 3 are returned, exactly one error is collected for block 2, and
@@ -460,6 +470,7 @@ def test_parse_entries_bad_block_between_good_blocks_collects_one_error() -> Non
     assert errors[0].loc == "docs/collateral/trace-graph.md:19"
 
 
+# Trace: UC-0004
 def test_parse_entries_two_bad_blocks_collect_two_errors_in_document_order() -> None:
     # Why: G6 — errors accumulate in document order (§6: entries numbered in
     # document order; HLD-0002 §8.5 ordering). The bad blocks are entries 1
@@ -503,6 +514,7 @@ def test_parse_entries_two_bad_blocks_collect_two_errors_in_document_order() -> 
 # ------------------------------------------------- error translation (G7)
 
 
+# Trace: UC-0004
 def test_parse_entries_translated_error_carries_absolute_line_and_block_framing() -> None:
     # Why: DD-0005 §2 wrapper mechanics — a FrontMatterError from parse_block
     # surfaces as a CollateralError whose .loc is the absolute line
@@ -538,6 +550,7 @@ def test_parse_entries_translated_error_carries_absolute_line_and_block_framing(
 # ------------------------------------------- defaults and determinism
 
 
+# Trace: UC-0004
 def test_parse_entries_default_path_is_text() -> None:
     # Why: DD-0005 §2 — the path parameter defaults to "<text>"; entries and
     # collected errors carry it in loc()/messages like any other path.
@@ -569,6 +582,7 @@ def test_parse_entries_default_path_is_text() -> None:
     )
 
 
+# Trace: UC-0004
 def test_parse_entries_same_input_twice_yields_identical_output() -> None:
     # Why: HLD-0002 §8.5 determinism — no wall-clock, no run state, no
     # ordering dependence: the same input renders the same entries and the
@@ -599,6 +613,7 @@ def test_parse_entries_same_input_twice_yields_identical_output() -> None:
 # ------------------------------------------- data shapes (green by design)
 
 
+# Trace: UC-0004
 def test_entry_loc_renders_path_and_line() -> None:
     # Why: DD-0005 §2 — Entry is a real frozen dataclass (slice b) and
     # loc() is 'path:line', carried in every message (HLD-0002 §8).
@@ -606,6 +621,7 @@ def test_entry_loc_renders_path_and_line() -> None:
     assert entry.loc() == f"{PATH}:12"
 
 
+# Trace: UC-0004
 def test_entry_is_frozen() -> None:
     # Why: DD-0005 §2 pins @dataclass(frozen=True) — entries are immutable
     # values once parsed.
@@ -614,6 +630,7 @@ def test_entry_is_frozen() -> None:
         entry.line = 2
 
 
+# Trace: UC-0004
 def test_collateral_error_carries_message_and_loc() -> None:
     # Why: DD-0005 §2 — CollateralError is a ValueError whose str() is the
     # message alone (FrontMatterError precedent, DD-0001 §1); .loc carries
@@ -739,6 +756,7 @@ def _broken_pack(tmp_path: Path) -> Path:
 # ------------------------------------------------------- 1. happy path (§5)
 
 
+# Trace: UC-0004
 def test_load_collateral_happy_path_returns_entries_in_file_index_order(
     tmp_path: Path,
 ) -> None:
@@ -831,6 +849,7 @@ def test_load_collateral_happy_path_returns_entries_in_file_index_order(
 # --------------------------------------------- 2. missing dir (HLD-0002 §8.3)
 
 
+# Trace: UC-0004
 def test_load_collateral_missing_directory_returns_no_entries_and_no_errors(
     tmp_path: Path,
 ) -> None:
@@ -846,6 +865,7 @@ def test_load_collateral_missing_directory_returns_no_entries_and_no_errors(
 # ------------------------------------------ 3. zero-block files (DD-0005 §6)
 
 
+# Trace: UC-0004
 def test_load_collateral_zero_block_files_contribute_nothing_and_stay_silent(
     tmp_path: Path,
 ) -> None:
@@ -869,6 +889,7 @@ def test_load_collateral_zero_block_files_contribute_nothing_and_stay_silent(
 # -------------------------------------------- 4. glob semantics (DD-0005 §5)
 
 
+# Trace: UC-0004
 def test_load_collateral_reads_only_md_files_in_sorted_order(tmp_path: Path) -> None:
     # Why: DD-0005 §5 — the loader globs ``*.md`` only: ``notes.txt`` and
     # ``notes.markdown`` in the same dir are ignored. The decoys hold
@@ -923,6 +944,7 @@ def test_load_collateral_reads_only_md_files_in_sorted_order(tmp_path: Path) -> 
 # --------------------------------- 5. golden broken pack (G10, the centerpiece)
 
 
+# Trace: UC-0004
 def test_load_collateral_broken_pack_collects_the_exact_error_list(
     tmp_path: Path,
 ) -> None:
@@ -1009,6 +1031,7 @@ def test_load_collateral_broken_pack_collects_the_exact_error_list(
 # ------------------------------------------- 6. byte-stable output (§8.5)
 
 
+# Trace: UC-0004
 def test_load_collateral_same_tree_twice_yields_identical_output(
     tmp_path: Path,
 ) -> None:
