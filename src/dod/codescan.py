@@ -14,6 +14,7 @@ no multi-line block-comment parsing exists — which is exactly why the `*`
 continuation style is a valid marker on its own.
 
 The scanner stays pure — it collects Trace comments only (gap G11); TC001's
+# Trace: DD-0003 §2
 def detection is check-local over `files()`. And it is the single reader of
 `.dodignore` (gap G12): `ignore`/`warnings` carry the patterns and WARNs, so
 no check ever re-reads the file (no double reads, no duplicate WARNs).
