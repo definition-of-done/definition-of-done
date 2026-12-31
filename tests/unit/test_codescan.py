@@ -43,6 +43,7 @@ def _write(path: Path, text: str) -> None:
 # ------------------------------------------------- TRACE_RE: the five comment styles
 
 
+# Trace: UC-0002
 def test_trace_re_matches_c_like_line_comment() -> None:
     # Why: §2 lists `//` first among the five comment styles; the doc example
     # is the contract instance, verbatim.
@@ -52,6 +53,7 @@ def test_trace_re_matches_c_like_line_comment() -> None:
     assert match.group("ids") == "UC-0001"
 
 
+# Trace: UC-0002
 def test_trace_re_matches_scripting_line_comment() -> None:
     # Why: the `#` style serves scripting languages — one regex for every
     # language the repo ships examples for (REQ-0001 §2.3 harness-agnosticism).
@@ -61,6 +63,7 @@ def test_trace_re_matches_scripting_line_comment() -> None:
     assert match.group("ids") == "UC-0001"
 
 
+# Trace: UC-0002
 def test_trace_re_matches_markup_comment() -> None:
     # Why: the `<!--` style carries the trailing `-->` outside the ids group —
     # the match ends at the last id, never at the comment's closing text.
@@ -70,6 +73,7 @@ def test_trace_re_matches_markup_comment() -> None:
     assert match.group("ids") == "UC-0001"
 
 
+# Trace: UC-0002
 def test_trace_re_matches_block_comment_opener() -> None:
     # Why: the `/*` style pins the opener; the `*` continuation below covers
     # the lines after it (§2: each line is scanned independently).
@@ -79,6 +83,7 @@ def test_trace_re_matches_block_comment_opener() -> None:
     assert match.group("ids") == "UC-0001"
 
 
+# Trace: UC-0002
 def test_trace_re_matches_block_continuation() -> None:
     # Why: a lone `*` line is a valid marker — no multi-line block parsing
     # exists (§2), which is exactly why the continuation style is needed.
@@ -91,6 +96,7 @@ def test_trace_re_matches_block_continuation() -> None:
 # ------------------------------------------------- TRACE_RE: position and whitespace
 
 
+# Trace: UC-0002
 def test_trace_re_matches_indented_comment() -> None:
     # Why: §2 — position is "anywhere in the line, not anchored"; leading
     # indentation is part of "anywhere".
@@ -99,6 +105,7 @@ def test_trace_re_matches_indented_comment() -> None:
     assert match.group("ids") == "UC-0001"
 
 
+# Trace: UC-0002
 def test_trace_re_matches_mid_line_after_code() -> None:
     # Why: unanchored again — a Trace comment trailing real code on the same
     # line still matches (the common `def f(): ...  # Trace: UC-0001` form).
@@ -107,6 +114,7 @@ def test_trace_re_matches_mid_line_after_code() -> None:
     assert match.group("ids") == "UC-0001"
 
 
+# Trace: UC-0002
 def test_trace_re_matches_with_or_without_whitespace_around_keyword() -> None:
     # Why: §2 — "whitespace around the marker and the colon is optional";
     # both spellings cite the same id.
@@ -119,6 +127,7 @@ def test_trace_re_matches_with_or_without_whitespace_around_keyword() -> None:
 # ------------------------------------------------- TRACE_RE: the id list
 
 
+# Trace: UC-0002
 def test_trace_re_captures_comma_separated_ids_with_space_after_comma() -> None:
     # Why: §2 — one comment may cite several ids; whitespace after a comma is
     # optional but allowed.
@@ -127,6 +136,7 @@ def test_trace_re_captures_comma_separated_ids_with_space_after_comma() -> None:
     assert match.group("ids") == "UC-0001, UC-0002"
 
 
+# Trace: UC-0002
 def test_trace_re_captures_comma_separated_ids_without_space_after_comma() -> None:
     # Why: the other half of §2's comma rule — the tight spelling matches too.
     match = TRACE_RE.search("// Trace: UC-0001,UC-0002")
@@ -134,6 +144,7 @@ def test_trace_re_captures_comma_separated_ids_without_space_after_comma() -> No
     assert match.group("ids") == "UC-0001,UC-0002"
 
 
+# Trace: UC-0002
 def test_trace_re_space_before_comma_stops_id_list() -> None:
     # Why: §2 — whitespace is allowed AFTER a comma, not before one; the id
     # list ends at UC-0001 because " ," cannot start the continuation group.
@@ -145,17 +156,20 @@ def test_trace_re_space_before_comma_stops_id_list() -> None:
 # ------------------------------------------------- TRACE_RE: negatives
 
 
+# Trace: UC-0002
 def test_trace_re_rejects_lowercase_id() -> None:
     # Why: ids are uppercase kinds with four digits (§2's `[A-Z]+-\d{4}`);
     # a lowercase citation is not a Trace comment.
     assert TRACE_RE.search("// Trace: uc-0001") is None
 
 
+# Trace: UC-0002
 def test_trace_re_rejects_three_digit_id() -> None:
     # Why: the id grammar demands exactly four digits — UC-001 is not one.
     assert TRACE_RE.search("// Trace: UC-001") is None
 
 
+# Trace: UC-0002
 def test_trace_re_rejects_trace_keyword_without_comment_marker() -> None:
     # Why: a match requires one of the five comment markers; "Trace:" inside
     # a plain string is prose, not a citation (§2's marker-first encoding).
@@ -165,6 +179,7 @@ def test_trace_re_rejects_trace_keyword_without_comment_marker() -> None:
 # ------------------------------------------------- scan: include globs
 
 
+# Trace: UC-0002
 def test_scan_default_include_globs_skip_markdown_files(tmp_path: Path) -> None:
     # Why: §2's signature defaults to ("*.py", "*.ts", "*.js") — a .md file
     # is outside the walk until a caller opts it in with include.
@@ -175,6 +190,7 @@ def test_scan_default_include_globs_skip_markdown_files(tmp_path: Path) -> None:
     assert "UC-0002" not in index.traces
 
 
+# Trace: UC-0002
 def test_scan_custom_include_globs_scan_markup_files(tmp_path: Path) -> None:
     # Why: include=("*.md",) opts markup into the walk — this is the `<!--`
     # comment style at scan level; the default globs are replaced, so the
@@ -190,6 +206,7 @@ def test_scan_custom_include_globs_scan_markup_files(tmp_path: Path) -> None:
 # ------------------------------------------------- scan: .traces and .files()
 
 
+# Trace: UC-0002
 def test_scan_traces_list_citations_in_path_line_order(tmp_path: Path) -> None:
     # Why: HLD-0001 §9.2 — no walk-order leakage: each id's citation list is
     # sorted by (path, line), so two runs over the same tree are equal lists.
@@ -205,6 +222,7 @@ def test_scan_traces_list_citations_in_path_line_order(tmp_path: Path) -> None:
     ]
 
 
+# Trace: UC-0002
 def test_scan_line_citing_two_ids_appears_under_both(tmp_path: Path) -> None:
     # Why: §2's id list lets one comment cite several ids (DD-0003 §6:
     # "multiple ids per comment") — each id's list carries the same
@@ -215,6 +233,7 @@ def test_scan_line_citing_two_ids_appears_under_both(tmp_path: Path) -> None:
     assert index.traces["UC-0002"] == [(tmp_path / "app.py", 1)]
 
 
+# Trace: UC-0002
 def test_scan_files_returns_exactly_the_scanned_files(tmp_path: Path) -> None:
     # Why: TC001's check-local def pass runs over files() (§2, G11) — it must
     # see exactly the include-glob matches: the three default extensions in,
@@ -234,6 +253,7 @@ def test_scan_files_returns_exactly_the_scanned_files(tmp_path: Path) -> None:
 # ------------------------------------------------- scan: the 1 MiB limit
 
 
+# Trace: UC-0002
 def test_scan_file_over_limit_is_skipped_and_warned(tmp_path: Path) -> None:
     # Why: §2 — generated bundles are not hand-traced: a file over the 1 MiB
     # limit is skipped with a WARN naming the file, its size, the limit, and
@@ -253,6 +273,7 @@ def test_scan_file_over_limit_is_skipped_and_warned(tmp_path: Path) -> None:
     assert ".dodignore" in warning  # the silencer §2's text names
 
 
+# Trace: UC-0002
 def test_scan_file_at_limit_is_scanned(tmp_path: Path) -> None:
     # Why: §2 skips files OVER the limit — a file at exactly 1 MiB is not
     # over it, so it is scanned and the scanner stays silent about it.
@@ -267,6 +288,7 @@ def test_scan_file_at_limit_is_scanned(tmp_path: Path) -> None:
 # ------------------------------------------------- scan: .dodignore (G7/G12)
 
 
+# Trace: UC-0002
 def test_scan_dodignore_globs_and_comments_parse_into_ignore(tmp_path: Path) -> None:
     # Why: G12's single-reader rule — CodeIndex.scan reads <root>/.dodignore
     # exactly once; glob lines become .ignore patterns, `#` lines are
@@ -277,6 +299,7 @@ def test_scan_dodignore_globs_and_comments_parse_into_ignore(tmp_path: Path) -> 
     assert set(index.ignore) == {"bundle.js", "vendor/*"}
 
 
+# Trace: UC-0002
 def test_scan_skips_files_matching_dodignore_globs(tmp_path: Path) -> None:
     # Why: §2 — .dodignore is a skip hint for the scan itself: an ignored
     # file's citations never enter .traces, while the un-ignored files are
@@ -290,6 +313,7 @@ def test_scan_skips_files_matching_dodignore_globs(tmp_path: Path) -> None:
     assert index.traces["UC-0001"] == [(tmp_path / "app.py", 1)]
 
 
+# Trace: UC-0002
 def test_scan_unreadable_dodignore_warns_and_scan_proceeds(tmp_path: Path) -> None:
     # Why: §5/G7 — an unreadable .dodignore (here: a directory placed in its
     # stead) WARNs naming the path and the cause, is treated as empty, and
@@ -309,6 +333,7 @@ def test_scan_unreadable_dodignore_warns_and_scan_proceeds(tmp_path: Path) -> No
 # ------------------------------------------------- scan: missing/empty code tree
 
 
+# Trace: UC-0002
 def test_scan_missing_root_yields_empty_index_and_silence(tmp_path: Path) -> None:
     # Why: §5 — a missing code dir (e.g. no src/) is a legal docs-only repo:
     # CodeIndex empty, no crash, no WARN. The "no code files" WARN is
@@ -319,6 +344,7 @@ def test_scan_missing_root_yields_empty_index_and_silence(tmp_path: Path) -> Non
     assert index.warnings == ()
 
 
+# Trace: UC-0002
 def test_scan_empty_root_yields_empty_index_and_silence(tmp_path: Path) -> None:
     # Why: the same §5 row for an existing-but-empty tree — an empty walk is
     # still no code files, and the scanner stays silent about it.
@@ -331,6 +357,7 @@ def test_scan_empty_root_yields_empty_index_and_silence(tmp_path: Path) -> None:
 # ------------------------------------------------- CodeIndex: TraceSource shape
 
 
+# Trace: UC-0002
 def test_code_index_traces_annotation_matches_trace_source_protocol() -> None:
     # Why: DD-0002 §1/G2 — CodeIndex satisfies TraceSource structurally via
     # its traces attribute, so `dod trace` consumes code edges without
