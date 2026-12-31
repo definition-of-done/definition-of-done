@@ -21,6 +21,7 @@ import re
 __all__ = ["FrontMatterError", "parse", "parse_block", "render"]
 
 
+# Trace: UC-0003
 class FrontMatterError(ValueError):
     """Malformed block. .line holds the 1-based line number when known.
 
@@ -173,6 +174,7 @@ def _list_under(data: dict[str, str | list[str]], key: str) -> list[str]:
     return current if isinstance(current, list) else []
 
 
+# Trace: UC-0003
 def parse_block(text: str, fence: str = "---") -> tuple[dict[str, str | list[str]], int]:
     """Parse a fenced front-matter block; return ``(data, consumed_lines)``.
 
@@ -238,6 +240,7 @@ def parse_block(text: str, fence: str = "---") -> tuple[dict[str, str | list[str
     )
 
 
+# Trace: UC-0003
 def parse(text: str, fence: str = "---") -> tuple[dict[str, str | list[str]], str]:
     """Split a document into ``(data, body)``, bytes preserved exactly.
 
@@ -298,6 +301,7 @@ def _render_scalar(value: str) -> str:
     return f'"{escaped}"'
 
 
+# Trace: UC-0003
 def render(data: dict[str, str | list[str]], body: str) -> str:
     """Render front matter and body back to document text.
 
