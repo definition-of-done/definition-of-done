@@ -68,6 +68,7 @@ def _complete_dod(root: Path) -> Path:
 # --------------------------------------------------- layout: directory resolution
 
 
+# Trace: UC-0002
 def test_complete_dod_layout_wins_over_root_dirs(tmp_path: Path) -> None:
     # Why: DD-0002 §2 (G7) — a COMPLETE .dod/ (both docs/ and specs/) wins over
     # root docs/ + specs/, so .dod/-layout workspaces keep their directories.
@@ -80,6 +81,7 @@ def test_complete_dod_layout_wins_over_root_dirs(tmp_path: Path) -> None:
     assert ws.specs_dir == tmp_path / ".dod" / "specs"
 
 
+# Trace: UC-0002
 def test_bare_workspace_uses_root_dirs(tmp_path: Path) -> None:
     # Why: with no .dod/ at all the layout is the root docs/ + specs/ (DD-0002 §2).
     (tmp_path / "docs").mkdir()
@@ -89,6 +91,7 @@ def test_bare_workspace_uses_root_dirs(tmp_path: Path) -> None:
     assert ws.specs_dir == tmp_path / "specs"
 
 
+# Trace: UC-0002
 def test_incomplete_dod_falls_back_to_root_dirs(tmp_path: Path) -> None:
     # Why: DD-0002 §2 — completeness requires BOTH .dod/docs AND .dod/specs. A
     # .dod/ holding only docs/ is incomplete, so root docs/ + specs/ win and the
@@ -102,6 +105,7 @@ def test_incomplete_dod_falls_back_to_root_dirs(tmp_path: Path) -> None:
     assert ws.docs_dir != tmp_path / ".dod" / "docs"
 
 
+# Trace: UC-0002
 def test_missing_dirs_yield_empty_walks(tmp_path: Path) -> None:
     # Why: DD-0002 §2 — a missing docs/ or specs/ directory is an empty result,
     # not an error; the walks must return [] and never raise.
@@ -111,6 +115,7 @@ def test_missing_dirs_yield_empty_walks(tmp_path: Path) -> None:
     assert ws.all_specs() == []
 
 
+# Trace: UC-0002
 def test_workspace_root_matches_discover(tmp_path: Path) -> None:
     # Why: Workspace is a thin frozen view over an ALREADY-discovered root
     # (DD-0002 §2, G4 — no discovery logic inside), so composing it with
@@ -126,6 +131,7 @@ def test_workspace_root_matches_discover(tmp_path: Path) -> None:
 # ------------------------------------------------------------- all_artifacts() walk
 
 
+# Trace: UC-0002
 def test_all_artifacts_returns_sorted_markdown_only(tmp_path: Path) -> None:
     # Why: DD-0002 §2 — the walk covers docs_dir/**/*.md (recursive, so a nested
     # subdir .md is included), skips non-.md files, and returns a deterministic
@@ -141,6 +147,7 @@ def test_all_artifacts_returns_sorted_markdown_only(tmp_path: Path) -> None:
     assert set(paths) == {req, uc, nested}  # .txt excluded, nested .md included
 
 
+# Trace: UC-0002
 def test_degraded_artifact_is_included_with_wa001_warning(tmp_path: Path) -> None:
     # Why: DD-0002 §2 (WA001) — a malformed front-matter block degrades the file
     # (degraded=True, one WA001 warning) but is still COLLECTED; it is neither
@@ -156,6 +163,7 @@ def test_degraded_artifact_is_included_with_wa001_warning(tmp_path: Path) -> Non
     assert by_path[good].degraded is False
 
 
+# Trace: UC-0002
 def test_id_less_file_lands_in_problems_and_walk_continues(tmp_path: Path) -> None:
     # Why: DD-0002 §2 (G8, HLD-0001 §9.2 rule 2) — an id-less file raises AR002,
     # which the walk records in problems and moves past; it never aborts the walk
@@ -170,6 +178,7 @@ def test_id_less_file_lands_in_problems_and_walk_continues(tmp_path: Path) -> No
     assert ws.problems == [AR002.format(path=id_less, field="id")]  # the AR002 message
 
 
+# Trace: UC-0002
 def test_problems_starts_empty_on_a_clean_tree(tmp_path: Path) -> None:
     # Why: DD-0002 §2 — problems accumulates only defects; a clean tree leaves it
     # empty before AND after the walk.
@@ -184,6 +193,7 @@ def test_problems_starts_empty_on_a_clean_tree(tmp_path: Path) -> None:
 # ---------------------------------------------------------- all_specs() header scan
 
 
+# Trace: UC-0002
 def test_full_commented_header_is_extracted(tmp_path: Path) -> None:
     # Why: DD-0002 §2 (G5) — feature headers are COMMENTED (# id:, # uc:,
     # # req:), which load_artifact cannot read; the scanner extracts them into a
@@ -209,6 +219,7 @@ def test_full_commented_header_is_extracted(tmp_path: Path) -> None:
     assert header.reqs == ["REQ-0001"]
 
 
+# Trace: UC-0002
 def test_missing_id_falls_back_to_filename_stem(tmp_path: Path) -> None:
     # Why: DD-0002 §2 — when '# id:' is absent the id falls back to the filename
     # stem (UC-0002.feature -> UC-0002), never to an empty value.
@@ -223,6 +234,7 @@ def test_missing_id_falls_back_to_filename_stem(tmp_path: Path) -> None:
     assert headers[0].id == "UC-0002"
 
 
+# Trace: UC-0002
 def test_req_tags_merge_with_req_header_dedup_and_sort(tmp_path: Path) -> None:
     # Why: DD-0002 §2 — reqs is the '# req:' value PLUS every @REQ-xxxx tag in
     # the file, deduplicated and sorted; REQ-0002 (header and tag) appears once.
@@ -244,6 +256,7 @@ def test_req_tags_merge_with_req_header_dedup_and_sort(tmp_path: Path) -> None:
     assert headers[0].reqs == ["REQ-0001", "REQ-0002", "REQ-0003"]
 
 
+# Trace: UC-0002
 def test_headerless_feature_yields_empty_uc_and_tag_reqs(tmp_path: Path) -> None:
     # Why: DD-0002 §2 — a feature file with NO header keys still yields a
     # SpecHeader (missing keys -> empty values, never raise): id falls back to the
@@ -264,6 +277,7 @@ def test_headerless_feature_yields_empty_uc_and_tag_reqs(tmp_path: Path) -> None
     assert header.reqs == ["REQ-0005"]  # only from the @REQ tag
 
 
+# Trace: UC-0002
 def test_all_specs_sorted_by_id(tmp_path: Path) -> None:
     # Why: DD-0002 §2 — all_specs() is deterministic, sorted by SpecHeader.id
     # (not filename), so report order never depends on directory order.
