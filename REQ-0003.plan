@@ -55,8 +55,8 @@ precedent).
 | S-c | Stage 1 architecture draft — **ERROR 2026-12-29**: first dispatch died mid-session (compaction summary hit the output token limit — task too large for one context). Nothing reached the repo (verified: no `docs/HLD-0003.md`, no commit). Per AGENTS.md §6 the fix goes into the dispatch artifact: S-c is split into S-c1 + S-c2 below. **COMPLETE** via S-c1 `0767cb0` + S-c2 `b26eccd`. | human architect signoff | complete; S-e gate open |
 | S-c1 | Draft skeleton + core state model: §1 artifact-shape proposal, §2 registry format + started-marker protocol, §3 stall-detection rules, §4 adapter boundary under ARCH §2. Repo artifacts only — NO web research, NO `OUTSTANDING-WORK.plan` read. §5–§10 land as one-line stubs. Target ≤350 lines — cut anything that does not change a decision. | human architect signoff | landed `0767cb0` 2026-12-29 |
 | S-c2 | Fill §5–§10: containment enforcement (r4), status view + precedence (r5), spawn/resize mechanics (U4), skills inventory (r2), signoff checklist, UNVERIFIED register. May use V2 docs (bounded: llms.txt index + ≤3 pages); builds on S-c1's committed decisions. | human architect signoff | landed `b26eccd` 2026-12-29 |
-| S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | PROBES COMPLETE 2026-12-31: U1 resolved, U7 resolved (owner fired the crash); remaining: fold findings into HLD-0003 §3/§4/§7/§10, then S-e signoff |
-| S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 sequences S-d BEFORE signoff (resolve §10's UNVERIFIED register against probe results first); owner may waive and sign off on the premises instead. | human architect + owner | blocked: S-d (or owner waiver) |
+| S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | COMPLETE 2026-12-31: U1 + U7 resolved, evidence folded into HLD-0003 `0d842ab`; one draft contradiction found + corrected (§7.2 kill primitive) |
+| S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 (resolve §10 against probes) DONE via S-d — signoff unblocked. | human architect + owner | READY — owner review of docs/HLD-0003.md §9 (12 items) |
 | S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | blocked: S-e |
 | S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | blocked: S-f |
 | S-h | Stage 4 design — HLD/DD for the orchestration substrate. Skills-only ⇒ no HLD-0001 §4 amendment. | peer review + owner | blocked: S-g |
@@ -252,3 +252,19 @@ precedent).
     spawn join).
   - §10 register: U1 RESOLVED, U7 RESOLVED (clean case), mid-execution
     behavior stays open; permission-pending state is crash-durable.
+- 2026-12-31 (probe evidence folded — S-d COMPLETE): HLD-0003 amended in
+  place `0d842ab` (+41 lines; single file; gates clean — only the two known
+  attributed findings). Sections touched: status_note, §3.1 (U1 premise →
+  probe-verified), §4.2 (best-effort feed now demonstrated), §6.2 (50-cap +
+  limit param + parentID anchor), §7.2 (CORRECTED — see below), new §7.4
+  (client-supervised recovery; server-down first-class; session.background
+  exists, unprobed), §10 restructured (RESOLVED: U1, U7(a); OPEN: U2-U6,
+  U7(b), U8, U11-U13 + new U14 mid-tool-execution crash presentation).
+  CONTRADICTION FOUND AND FIXED: the draft's §7.2 claimed "no kill primitive
+  is documented" — the probes proved `DELETE /api/session/{id}` (session.remove)
+  exists, OpenAPI-verified, and was the U1 probe's own kill method. Corrected
+  in place; the drain-not-kill stance is reinforced, not weakened (deletion is
+  silent to observers and destroys transcripts — graceful resize still prefers
+  drain). §3/§4 premises corroborated exactly as drafted. S-d item 12 of the
+  §9 checklist (resolve §10 against probes) is now satisfied. S-e READY:
+  owner review of docs/HLD-0003.md, §9 checklist (12 items).
