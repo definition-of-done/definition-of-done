@@ -115,6 +115,7 @@ dod:
 # ------------------------------------------------- TC001: dod.code.trace-public pins
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_public_pins_id_severity_stage() -> None:
     # Why: §6 — check ids/severities are the public contract. The severity is
     # asserted via the module constant, never the literal: §3's planned
@@ -128,6 +129,7 @@ def test_trace_public_pins_id_severity_stage() -> None:
 # ------------------------------------------------- TC001: the def-level window (§3, G11)
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_public_def_with_trace_in_window_has_no_finding(tmp_path: Path) -> None:
     # Why: §3's happy path — a public def with a `# Trace:` comment within the
     # 3 preceding lines passes.
@@ -139,6 +141,7 @@ def test_trace_public_def_with_trace_in_window_has_no_finding(tmp_path: Path) ->
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_public_def_without_trace_is_flagged(tmp_path: Path) -> None:
     # Why: §3 — a public def with no Trace comment in the 3 preceding lines
     # gets one finding (§9.3: file:line, the def, the next step).
@@ -153,6 +156,7 @@ def test_trace_public_def_without_trace_is_flagged(tmp_path: Path) -> None:
     assert "run" in finding.message
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_public_trace_exactly_three_lines_above_passes(tmp_path: Path) -> None:
     # Why: §3's window boundary — "the literal 3 preceding lines" is inclusive:
     # a Trace comment 3 lines above the def is still in the window.
@@ -164,6 +168,7 @@ def test_trace_public_trace_exactly_three_lines_above_passes(tmp_path: Path) -> 
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_public_trace_four_lines_above_is_flagged(tmp_path: Path) -> None:
     # Why: the other side of the boundary — a Trace comment 4 lines above is
     # outside the literal 3-line window, so the def is still flagged.
@@ -176,6 +181,7 @@ def test_trace_public_trace_four_lines_above_is_flagged(tmp_path: Path) -> None:
     assert result.findings[0].line == 5
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_public_private_def_is_not_flagged(tmp_path: Path) -> None:
     # Why: G11 — public means the name is not `_`-prefixed; private defs need
     # no Trace comment (§3).
@@ -187,6 +193,7 @@ def test_trace_public_private_def_is_not_flagged(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_public_ts_function_and_class_are_flagged(tmp_path: Path) -> None:
     # Why: G11 — ts/js `function`/`class` defs get the same check-local def
     # pass as python; each untraced one is flagged.
@@ -201,6 +208,7 @@ def test_trace_public_ts_function_and_class_are_flagged(tmp_path: Path) -> None:
     assert any("Beta" in message for message in messages)
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_public_js_trace_comment_counts(tmp_path: Path) -> None:
     # Why: §3 — the check reads the same 3-line window regardless of comment
     # style; a `// Trace:` above a js def satisfies it (and pins the export
@@ -213,6 +221,7 @@ def test_trace_public_js_trace_comment_counts(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_public_export_variants_are_flagged(tmp_path: Path) -> None:
     # Why: G11 — the `export` variants of function/class are public defs too,
     # flagged the same way.
@@ -227,6 +236,7 @@ def test_trace_public_export_variants_are_flagged(tmp_path: Path) -> None:
     assert any("Epsilon" in message for message in messages)
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_public_init_py_is_excluded(tmp_path: Path) -> None:
     # Why: §3/G11 — `__init__.py` is excluded from TC001's def pass (the HLD
     # `dod.code.trace` precedent), so its untraced public defs stay silent even
@@ -236,6 +246,7 @@ def test_trace_public_init_py_is_excluded(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_public_empty_code_index_has_no_findings(tmp_path: Path) -> None:
     # Why: §5 — a docs-only repo has an empty CodeIndex (the zero-argument
     # call yields it); TC001 finds nothing and does not crash — the
@@ -244,6 +255,7 @@ def test_trace_public_empty_code_index_has_no_findings(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_public_dodignore_listed_file_never_scanned(tmp_path: Path) -> None:
     # Why: G12 — .dodignore has exactly one reader (the scanner); a listed
     # file never enters ctx.code.files(), so its untraced defs produce no
@@ -259,6 +271,7 @@ def test_trace_public_dodignore_listed_file_never_scanned(tmp_path: Path) -> Non
 # ------------------------------------------------- RL001: graduated role classes (§3) pins
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_role_schema_pins_id_severity_stage() -> None:
     # Why: §6/§3 — `dod.role.schema` is HLD-0001 §6's existing id, kept
     # operative by the 2026-12-20 graduated ruling; §6 makes it public contract.
@@ -267,6 +280,7 @@ def test_role_schema_pins_id_severity_stage() -> None:
     assert DodRoleSchema.stage == 1
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_role_manifest_pins_id_severity_stage() -> None:
     # Why: §3/§10 — `dod.role.manifest` is the coined structural FAIL id; §6
     # makes the exact id/severity the public contract.
@@ -275,6 +289,7 @@ def test_role_manifest_pins_id_severity_stage() -> None:
     assert DodRoleManifest.stage == 1
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_role_valid_manifest_has_no_findings(tmp_path: Path) -> None:
     # Why: §3's pass case — a well-formed SKILL.md in HLD-0001 §6's exact shape
     # produces no findings from either graduated class.
@@ -284,6 +299,7 @@ def test_role_valid_manifest_has_no_findings(tmp_path: Path) -> None:
     assert DodRoleManifest().run(ctx).findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_role_schema_unknown_key_is_one_warn(tmp_path: Path) -> None:
     # Why: HLD-0001 §6's verbatim rule — "No other `dod:` keys (unknown key →
     # WARN `dod.role.schema`)"; the 2026-12-20 ruling keeps this the soft class
@@ -300,6 +316,7 @@ def test_role_schema_unknown_key_is_one_warn(tmp_path: Path) -> None:
     assert "chatty" in finding.message
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_role_manifest_missing_required_key_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 — structural malformation: a `dod:` block without the required
     # `stage` key is malformed (every stage rule presupposes the key's presence).
@@ -314,6 +331,7 @@ def test_role_manifest_missing_required_key_is_one_fail(tmp_path: Path) -> None:
     assert "stage" in finding.message
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_role_manifest_stage_out_of_range_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 — `stage` outside 0-8 is structural malformation (AGENTS.md §5's
     # stages end at 8; 9 is outside). One FAIL naming the rule broken.
@@ -327,6 +345,7 @@ def test_role_manifest_stage_out_of_range_is_one_fail(tmp_path: Path) -> None:
     assert "stage" in finding.message
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_role_manifest_stage_non_int_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 — a non-int `stage` is structural malformation; both the stage
     # filter and the containment whitelist need an int.
@@ -340,6 +359,7 @@ def test_role_manifest_stage_non_int_is_one_fail(tmp_path: Path) -> None:
     assert "stage" in finding.message
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_role_manifest_stage_upper_bound_is_valid(tmp_path: Path) -> None:
     # Why: §3 — the range is inclusive ("outside 0-8"): stage 8 is the boundary
     # and a well-formed manifest carrying it must not be flagged.
@@ -349,6 +369,7 @@ def test_role_manifest_stage_upper_bound_is_valid(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_role_manifest_may_touch_not_a_list_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 — `may_touch` must be a list; a bare scalar is structural
     # malformation (the harness-side containment whitelist is generated from it).
@@ -364,6 +385,7 @@ def test_role_manifest_may_touch_not_a_list_is_one_fail(tmp_path: Path) -> None:
     assert "may_touch" in finding.message
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_role_manifest_forbidden_not_a_list_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 — `forbidden` must be a list too; the belt-and-braces statement
     # is only meaningful as a list of globs.
@@ -379,6 +401,7 @@ def test_role_manifest_forbidden_not_a_list_is_one_fail(tmp_path: Path) -> None:
     assert "forbidden" in finding.message
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_role_no_roles_dir_has_no_findings(tmp_path: Path) -> None:
     # Why: §5's missing-code-dir row mirrored for roles — the repo itself has
     # no roles/ yet ("roles deferred", DD-0002); with no directory, both
@@ -417,6 +440,7 @@ def _h1_ctx(
 # ------------------------------------------------- h1a pins: FM001/FM002/ID001 id/severity/stage (§3)
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_fm_load_pins_id_severity_stage() -> None:
     # Why: §6/§3 — `dod.fm.load` is the canonical id; §3 (amended e035f6e)
     # fixes FAIL severity and stage None: the load channel runs at every stage.
@@ -425,6 +449,7 @@ def test_fm_load_pins_id_severity_stage() -> None:
     assert DodFmLoad.stage is None
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_fm_degraded_pins_id_severity_stage() -> None:
     # Why: §3/§6 — `dod.fm.degraded` is the coined companion id (FM002);
     # WARN severity, stage None (§3's WA001 degraded channel).
@@ -433,6 +458,7 @@ def test_fm_degraded_pins_id_severity_stage() -> None:
     assert DodFmDegraded.stage is None
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_id_integrity_pins_id_severity_stage() -> None:
     # Why: §3/§10 — `dod.id.integrity` is the coined id (ID001); severity
     # FAIL by human ruling 2026-12-19 (gap G14); stage None per G9 (the
@@ -445,6 +471,7 @@ def test_id_integrity_pins_id_severity_stage() -> None:
 # ------------------------------------------------- FM001: dod.fm.load — the ws.problems channel (§3 amended, G6)
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_fm_load_clean_workspace_has_no_findings(tmp_path: Path) -> None:
     # Why: §3's pass case — a well-formed block loads cleanly; the loader
     # records nothing in ws.problems, so FM001 stays silent.
@@ -453,6 +480,7 @@ def test_fm_load_clean_workspace_has_no_findings(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_fm_load_missing_id_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 (amended e035f6e, G6) — the loader never propagates
     # FrontMatterError: hard defects are caught during the ws.all_artifacts()
@@ -470,6 +498,7 @@ def test_fm_load_missing_id_is_one_fail(tmp_path: Path) -> None:
     assert "id" in finding.message
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_fm_load_dirty_id_is_one_fail(tmp_path: Path) -> None:
     # Why: §3's other hard-defect class, AR003: an id outside the grammar
     # `[A-Za-z][A-Za-z0-9_-]*` ("0001" starts with a digit). Same
@@ -491,6 +520,7 @@ def test_fm_load_dirty_id_is_one_fail(tmp_path: Path) -> None:
 # ------------------------------------------------- FM002: dod.fm.degraded — the WA001 channel (§3, §4)
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_fm_degraded_malformed_block_is_one_fixable_warn(tmp_path: Path) -> None:
     # Why: §3 — a malformed-but-present block is WA001's degraded channel,
     # FM002's, not FM001's: load_artifact returns the file with
@@ -510,6 +540,7 @@ def test_fm_degraded_malformed_block_is_one_fixable_warn(tmp_path: Path) -> None
     assert finding.fixable
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_fm_degraded_plain_doc_without_block_is_not_degraded(tmp_path: Path) -> None:
     # Why: §3 — WA001 fires only on malformed-but-present blocks; a plain
     # document with no front-matter block at all is not degraded, so FM002
@@ -519,6 +550,7 @@ def test_fm_degraded_plain_doc_without_block_is_not_degraded(tmp_path: Path) -> 
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_fm_degraded_clean_workspace_has_no_findings(tmp_path: Path) -> None:
     # Why: §3's pass case — a well-formed block is not degraded; no finding.
     _write(tmp_path / "docs" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
@@ -529,6 +561,7 @@ def test_fm_degraded_clean_workspace_has_no_findings(tmp_path: Path) -> None:
 # ------------------------------------------------- ID001: dod.id.integrity — uniqueness, stem match, padding (§3, G9/G14)
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_id_integrity_stem_mismatch_is_one_fail(tmp_path: Path) -> None:
     # Why: §3's filename↔id rule — the artifact stem must equal the
     # front-matter id; docs/REQ-0002.md carrying id REQ-0001 breaks it.
@@ -543,6 +576,7 @@ def test_id_integrity_stem_mismatch_is_one_fail(tmp_path: Path) -> None:
     assert "REQ-0002" in finding.message
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_id_integrity_duplicate_id_is_one_fail(tmp_path: Path) -> None:
     # Why: §3's per-kind uniqueness — two artifacts claiming id REQ-0001.
     # The fixture isolates the collision rule: both stems match their id and
@@ -563,6 +597,7 @@ def test_id_integrity_duplicate_id_is_one_fail(tmp_path: Path) -> None:
     assert "REQ-0001" in finding.message
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_id_integrity_unpadded_id_is_one_fail(tmp_path: Path) -> None:
     # Why: §3's zero-padding rule — ids are 4-digit zero-padded (REQ-0001,
     # not REQ-1); docs/REQ-1.md with id REQ-1 loads fine, so the broken
@@ -577,6 +612,7 @@ def test_id_integrity_unpadded_id_is_one_fail(tmp_path: Path) -> None:
     assert "REQ-1" in finding.message
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_id_integrity_clean_workspace_has_no_findings(tmp_path: Path) -> None:
     # Why: §3's pass case — unique, stem-matched, zero-padded ids produce no
     # findings.
@@ -588,6 +624,7 @@ def test_id_integrity_clean_workspace_has_no_findings(tmp_path: Path) -> None:
 # --- ID001 hub-doc exemption: pair (docs-root ARCHITECTURE.md, id ARCH-0001) — #38, DD-0003 §3/§10 ---
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_id_integrity_hub_doc_exempt_is_no_fail(tmp_path: Path) -> None:
     # Why: §3's hub-doc exemption (ruling 2026-12-26, §10 entry; issue #38) —
     # rule 2's stem==id match does not apply to the pair (docs-root
@@ -599,6 +636,7 @@ def test_id_integrity_hub_doc_exempt_is_no_fail(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_id_integrity_exemption_does_not_leak_to_other_id_on_hub_name(tmp_path: Path) -> None:
     # Why: the exemption binds BOTH sides of the pair (§3/§10) — it is not a
     # filename whitelist: ARCHITECTURE.md carrying any other id still FAILs
@@ -613,6 +651,7 @@ def test_id_integrity_exemption_does_not_leak_to_other_id_on_hub_name(tmp_path: 
     assert "DD-9999" in finding.message
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_id_integrity_exempt_id_at_other_path_still_fails(tmp_path: Path) -> None:
     # Why: the exemption is path-bound, not id-bound (§3/§10) — id ARCH-0001
     # at any OTHER path keeps the default stem==id rule. The fixture carries
@@ -630,6 +669,7 @@ def test_id_integrity_exempt_id_at_other_path_still_fails(tmp_path: Path) -> Non
     assert "ARCH-0001" in finding.message
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_id_integrity_hub_doc_still_subject_to_uniqueness(tmp_path: Path) -> None:
     # Why: §3's hub-doc exemption covers rule 2 ONLY — rules 1 and 3 apply
     # to the hub doc unchanged. The hub fixture plus a second artifact
@@ -666,6 +706,7 @@ _FEATURE_OK = (
 )
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_uc_coverage_pins_id_severity_stage() -> None:
     # Why: §3 pins dod.uc.coverage (COV001) at stage 2, FAIL severity.
     assert DodUcCoverage.id == "dod.uc.coverage"
@@ -673,6 +714,7 @@ def test_uc_coverage_pins_id_severity_stage() -> None:
     assert DodUcCoverage.stage == 2
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_uc_no_req_pins_id_severity_stage() -> None:
     # Why: §3 pins dod.uc.no-req (COV001 companion) at stage 2, FAIL.
     assert DodUcNoReq.id == "dod.uc.no-req"
@@ -680,6 +722,7 @@ def test_uc_no_req_pins_id_severity_stage() -> None:
     assert DodUcNoReq.stage == 2
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_spec_file_per_uc_pins_id_severity_stage() -> None:
     # Why: §3 pins dod.spec.file-per-uc (COV002) at stage 3, FAIL.
     assert DodSpecFilePerUc.id == "dod.spec.file-per-uc"
@@ -687,6 +730,7 @@ def test_spec_file_per_uc_pins_id_severity_stage() -> None:
     assert DodSpecFilePerUc.stage == 3
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_spec_parse_pins_id_severity_stage() -> None:
     # Why: §3 pins dod.spec.parse (COV003) at stage 3, FAIL.
     assert DodSpecParse.id == "dod.spec.parse"
@@ -694,6 +738,7 @@ def test_spec_parse_pins_id_severity_stage() -> None:
     assert DodSpecParse.stage == 3
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_design_hld_per_req_pins_id_severity_stage() -> None:
     # Why: §3 pins dod.design.hld-per-req (COV004) at stage 4, FAIL.
     assert DodDesignHldPerReq.id == "dod.design.hld-per-req"
@@ -701,6 +746,7 @@ def test_design_hld_per_req_pins_id_severity_stage() -> None:
     assert DodDesignHldPerReq.stage == 4
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_design_dd_per_hld_pins_id_severity_stage() -> None:
     # Why: §3 pins dod.design.dd-per-hld (COV004) at stage 4, FAIL.
     assert DodDesignDdPerHld.id == "dod.design.dd-per-hld"
@@ -708,6 +754,7 @@ def test_design_dd_per_hld_pins_id_severity_stage() -> None:
     assert DodDesignDdPerHld.stage == 4
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_cov_parse_gherkin_api_shape() -> None:
     # Why: pins the COV003 runtime API shape before slice i implements the
     # body — the official parser returns a dict (feature/comments keys) and
@@ -721,6 +768,7 @@ def test_cov_parse_gherkin_api_shape() -> None:
         Parser().parse("just prose, not gherkin\n")
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_uc_coverage_uncovered_req_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 COV001 — every REQ needs a covering UC (uc_covers_req edge).
     # docs/REQ-0002.md has none. Fixable is False: the tool cannot invent
@@ -736,6 +784,7 @@ def test_uc_coverage_uncovered_req_is_one_fail(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_uc_no_req_missing_req_field_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 COV001 — a UC with no req: field forms no uc_covers_req edge;
     # it covers nothing. Fixable False (§4).
@@ -750,6 +799,7 @@ def test_uc_no_req_missing_req_field_is_one_fail(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_full_chain_has_no_coverage_findings(tmp_path: Path) -> None:
     # Why: §3 — the full REQ→UC→HLD→DD chain plus a matching feature file
     # satisfies every COV rule; all six coverage checks stay silent.
@@ -767,6 +817,7 @@ def test_full_chain_has_no_coverage_findings(tmp_path: Path) -> None:
     assert DodDesignDdPerHld().run(ctx).findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_spec_file_per_uc_missing_feature_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 COV002 — every UC needs a matching feature file
     # (docs/UC-0001.md ↔ specs/UC-0001.feature). Missing → FAIL naming the UC.
@@ -782,6 +833,7 @@ def test_spec_file_per_uc_missing_feature_is_one_fail(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_spec_file_per_uc_with_feature_is_none(tmp_path: Path) -> None:
     # Why: §3 COV002 — the matching feature file satisfies the rule.
     _write(tmp_path / "docs" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
@@ -791,6 +843,7 @@ def test_spec_file_per_uc_with_feature_is_none(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_spec_parse_bad_feature_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 COV003 — every feature file must parse with the official
     # gherkin parser. Prose is not gherkin. Fixable False (§4).
@@ -805,6 +858,7 @@ def test_spec_parse_bad_feature_is_one_fail(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_design_hld_per_req_missing_hld_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 COV004 — every REQ needs an HLD fulfilling it
     # (hld_fulfills_req edge). REQ-0002 has none. Fixable False (§4).
@@ -819,6 +873,7 @@ def test_design_hld_per_req_missing_hld_is_one_fail(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_design_dd_per_hld_missing_dd_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 COV004 — every HLD needs a DD detailing it
     # (dd_details_hld edge). HLD-0001 has none. Fixable False (§4).
@@ -834,6 +889,7 @@ def test_design_dd_per_hld_missing_dd_is_one_fail(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_design_dd_per_hld_draft_hld_is_exempt(tmp_path: Path) -> None:
     # Why: owner ruling 2026-12-30 — an HLD with `status: draft` is
     # exempt from dd-per-hld until promoted; a draft awaiting architect
@@ -845,6 +901,7 @@ def test_design_dd_per_hld_draft_hld_is_exempt(tmp_path: Path) -> None:
     assert len(result.findings) == 0
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_design_dd_per_hld_approved_hld_without_dd_still_fails(tmp_path: Path) -> None:
     # Why: only the literal string `draft` exempts — `status: approved`
     # is a promoted HLD, so the DD requirement returns (owner ruling
@@ -860,6 +917,7 @@ def test_design_dd_per_hld_approved_hld_without_dd_still_fails(tmp_path: Path) -
 # ------------------------------------------------- h2 pins: TR/ORP/IX id/severity/stage (§3)
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_dangling_pins_id_severity_stage() -> None:
     # Why: §3 pins dod.trace.dangling (TR001) at every stage (stage None),
     # FAIL — a trace that resolves to nothing is a lie (ARCH §4.2).
@@ -868,6 +926,7 @@ def test_trace_dangling_pins_id_severity_stage() -> None:
     assert DodTraceDangling.stage is None
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_self_edge_pins_id_severity_stage() -> None:
     # Why: §3 pins dod.trace.self-edge (TR002) at every stage, WARN.
     assert DodTraceSelfEdge.id == "dod.trace.self-edge"
@@ -875,6 +934,7 @@ def test_trace_self_edge_pins_id_severity_stage() -> None:
     assert DodTraceSelfEdge.stage is None
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_graph_orphan_pins_id_severity_stage() -> None:
     # Why: §3 pins dod.graph.orphan (ORP001) at every stage — §3 names no
     # stage, so it runs at all of them — WARN.
@@ -883,6 +943,7 @@ def test_graph_orphan_pins_id_severity_stage() -> None:
     assert DodGraphOrphan.stage is None
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_index_sentinel_pins_id_severity_stage() -> None:
     # Why: §3 pins dod.index.sentinel (IX001) at stage 8, FAIL.
     assert DodIndexSentinel.id == "dod.index.sentinel"
@@ -890,6 +951,7 @@ def test_index_sentinel_pins_id_severity_stage() -> None:
     assert DodIndexSentinel.stage == 8
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_index_expected_pins_id_severity_stage() -> None:
     # Why: §3 pins dod.index.expected (IX002) at stage 8, WARN.
     assert DodIndexExpected.id == "dod.index.expected"
@@ -897,6 +959,7 @@ def test_index_expected_pins_id_severity_stage() -> None:
     assert DodIndexExpected.stage == 8
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_index_drift_pins_id_severity_stage() -> None:
     # Why: §3 pins dod.index.drift (IX003) at stage 8, FAIL.
     assert DodIndexDrift.id == "dod.index.drift"
@@ -914,6 +977,7 @@ _IDX_BEGIN = "<!-- dod:index:begin -->"
 _IDX_END = "<!-- dod:index:end -->"
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_dangling_unresolved_target_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 TR001 — a front-matter target with no node stays a dangling
     # edge (kept, never dropped); DD-0003 FORMATS it as one FAIL naming the
@@ -932,6 +996,7 @@ def test_trace_dangling_unresolved_target_is_one_fail(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_self_edge_citation_is_one_warn(tmp_path: Path) -> None:
     # Why: §3 TR002 — a body-prose citation of the artifact's own id is
     # dropped at build and recorded as (path, line, id); the check surfaces
@@ -952,6 +1017,7 @@ def test_trace_self_edge_citation_is_one_warn(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_graph_orphan_unconnected_node_is_one_warn(tmp_path: Path) -> None:
     # Why: §3 ORP001 — a node with zero edges of any type is an orphan:
     # one WARN. UC-0002 carries no req: field and nothing cites it.
@@ -967,6 +1033,7 @@ def test_graph_orphan_unconnected_node_is_one_warn(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_graph_orphan_ignore_exclusion_has_no_findings(tmp_path: Path) -> None:
     # Why: §3 ORP001 — exclusions consume ctx.code.ignore (G12 single
     # reader, never a re-read of .dodignore): a node whose path matches an
@@ -977,6 +1044,7 @@ def test_graph_orphan_ignore_exclusion_has_no_findings(tmp_path: Path) -> None:
     assert DodGraphOrphan().run(ctx).findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_graph_orphan_full_chain_has_no_findings(tmp_path: Path) -> None:
     # Why: §3 ORP001 — the full chain connects every node (uc_covers_req,
     # hld_fulfills_req, dd_details_hld); no orphans remain in any kind.
@@ -990,6 +1058,7 @@ def test_graph_orphan_full_chain_has_no_findings(tmp_path: Path) -> None:
     assert DodGraphOrphan().run(_h1_ctx(tmp_path)).findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_index_sentinel_unpaired_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 IX001 — begin without end: index_state 'unpaired', one FAIL
     # carrying §3's exemplar wording ("index block start without end
@@ -1006,6 +1075,7 @@ def test_index_sentinel_unpaired_is_one_fail(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_index_sentinel_synced_is_none(tmp_path: Path) -> None:
     # Why: §3 IX001 — a paired block (as sync_index writes it) is 'ok':
     # no sentinel findings.
@@ -1015,6 +1085,7 @@ def test_index_sentinel_synced_is_none(tmp_path: Path) -> None:
     assert DodIndexSentinel().run(ctx).findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_index_expected_plain_check_passes(tmp_path: Path) -> None:
     # Why: §3 IX002 — a missing index only WARNs when --fix was requested
     # (the "existing index is expected" trigger has no RunOptions surface
@@ -1022,6 +1093,7 @@ def test_index_expected_plain_check_passes(tmp_path: Path) -> None:
     assert DodIndexExpected().run(_h1_ctx(tmp_path)).findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_index_expected_missing_under_fix_is_one_warn(tmp_path: Path) -> None:
     # Why: §3 IX002 + §4 — with --fix requested, a missing index WARNs and
     # is fixable: §4's fixable list includes "missing index (create)".
@@ -1036,6 +1108,7 @@ def test_index_expected_missing_under_fix_is_one_warn(tmp_path: Path) -> None:
     assert finding.fixable is True
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_index_drift_wrong_table_is_one_fail(tmp_path: Path) -> None:
     # Why: §3 IX003 — paired sentinels whose table content differs from
     # render_table(graph) byte-for-byte: one FAIL. Fixable: §4 lists IX003
@@ -1053,6 +1126,7 @@ def test_index_drift_wrong_table_is_one_fail(tmp_path: Path) -> None:
     assert finding.fixable is True
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_index_drift_synced_is_none(tmp_path: Path) -> None:
     # Why: §3 IX003 — the table sync_index just wrote matches
     # render_table(graph) byte-for-byte: no drift.
@@ -1136,6 +1210,7 @@ def test_registry_smoke_covers_all_twenty_checks(
 # excludes RFC — behavioural, never a collection error (DD-0002j.plan).
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_graph_orphan_rfc_node_without_edges_is_one_warn(tmp_path: Path) -> None:
     # Why: DD-0002 §10 G12 ruling 3 — exact mirror of
     # test_graph_orphan_unconnected_node_is_one_warn above, same mechanics,
@@ -1227,6 +1302,7 @@ def _fields_ctx(tmp_path: Path) -> GateContext:
 # --- AF pins: id/severity/stage (#37; HLD-0001 §5 row) ---
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_pins_id_severity_stage() -> None:
     # Why: §6/§3 — the id/severity/stage attributes are the public contract.
     # #37 fixes canonical id `dod.artifact.fields`, severity F = "FAIL"
@@ -1242,6 +1318,7 @@ def test_artifact_fields_pins_id_severity_stage() -> None:
 # --- PASS: well-formed front matter across the five kinds → silence ---
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_valid_req_has_no_finding(tmp_path: Path) -> None:
     # Why: §2.2's REQ row — id, title, status present and well-formed
     # (status approved, in-enum) → zero findings. No `priority:` line: the
@@ -1256,6 +1333,7 @@ def test_artifact_fields_valid_req_has_no_finding(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_valid_uc_has_no_finding(tmp_path: Path) -> None:
     # Why: §2.2's UC row under the SIGNED-OFF v6 amendment — id, req
     # (matches REQ-\d{4}), status (draft, in the presence-only vocabulary),
@@ -1271,6 +1349,7 @@ def test_artifact_fields_valid_uc_has_no_finding(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_valid_rfc_has_no_finding(tmp_path: Path) -> None:
     # Why: §2.2's RFC row — id, req (REQ-\d{4}, single-valued per D1),
     # status (draft, in-enum) → zero findings. Resolution of req to an
@@ -1281,6 +1360,7 @@ def test_artifact_fields_valid_rfc_has_no_finding(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_valid_hld_has_no_finding(tmp_path: Path) -> None:
     # Why: §2.2's HLD row — id, req (REQ-\d{4}), arch, status (approved) →
     # zero findings. The arch value is a plain path, not an id: #37 pins
@@ -1293,6 +1373,7 @@ def test_artifact_fields_valid_hld_has_no_finding(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_valid_dd_has_no_finding(tmp_path: Path) -> None:
     # Why: §2.2's DD row — id, hld (HLD-\d{4}, single-valued per D1),
     # status (approved) → zero findings. DD's `hld` carries the same
@@ -1303,6 +1384,7 @@ def test_artifact_fields_valid_dd_has_no_finding(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_uc_status_is_presence_only_has_no_finding(
     tmp_path: Path,
 ) -> None:
@@ -1320,6 +1402,7 @@ def test_artifact_fields_uc_status_is_presence_only_has_no_finding(
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_priority_value_is_ignored_has_no_finding(
     tmp_path: Path,
 ) -> None:
@@ -1341,6 +1424,7 @@ def test_artifact_fields_priority_value_is_ignored_has_no_finding(
 # --- FAIL: one finding per violation family (AF001-AF004) ---
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_missing_required_field_is_one_fail(
     tmp_path: Path,
 ) -> None:
@@ -1365,6 +1449,7 @@ def test_artifact_fields_missing_required_field_is_one_fail(
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_bad_format_is_one_fail(tmp_path: Path) -> None:
     # Why: AF002 (format) — §2.2's UC row: `req` must match REQ-\d{4};
     # "REQ-1" is not zero-padded → exactly one FAIL quoting the offending
@@ -1386,6 +1471,7 @@ def test_artifact_fields_bad_format_is_one_fail(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_bad_enum_value_is_one_fail(tmp_path: Path) -> None:
     # Why: AF003 (enum) — §2.2's REQ row: status in {draft, approved,
     # deprecated} (the deferred dod.req.status vocabulary, subsumed per D3);
@@ -1406,6 +1492,7 @@ def test_artifact_fields_bad_enum_value_is_one_fail(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_cardinality_violation_is_one_fail(
     tmp_path: Path,
 ) -> None:
@@ -1431,6 +1518,7 @@ def test_artifact_fields_cardinality_violation_is_one_fail(
 # --- SKIP: out-of-scope inputs stay silent (scope ruling, DD-0003 §10 #37)
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_feature_file_is_skipped(tmp_path: Path) -> None:
     # Why: scope ruling — the check covers REQ/UC/RFC/HLD/DD markdown WITH
     # front matter; Gherkin specs are out (spec tags are OW-06 batch 1,
@@ -1441,6 +1529,7 @@ def test_artifact_fields_feature_file_is_skipped(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_arch_legacy_bold_form_is_skipped(
     tmp_path: Path,
 ) -> None:
@@ -1457,6 +1546,7 @@ def test_artifact_fields_arch_legacy_bold_form_is_skipped(
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_artifact_without_front_matter_is_skipped(
     tmp_path: Path,
 ) -> None:
@@ -1490,6 +1580,7 @@ def test_artifact_fields_artifact_without_front_matter_is_skipped(
 # orphans) and turns green only when the edge lands.
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_dangling_uc_personas_unresolved_target_is_one_fail(
     tmp_path: Path,
 ) -> None:
@@ -1518,6 +1609,7 @@ def test_trace_dangling_uc_personas_unresolved_target_is_one_fail(
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_trace_dangling_uc_personas_resolved_target_has_no_findings(
     tmp_path: Path,
 ) -> None:
@@ -1533,6 +1625,7 @@ def test_trace_dangling_uc_personas_resolved_target_has_no_findings(
     assert DodTraceDangling().run(_h1_ctx(tmp_path)).findings == ()
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_graph_orphan_persona_node_without_edges_is_one_warn(
     tmp_path: Path,
 ) -> None:
@@ -1555,6 +1648,7 @@ def test_graph_orphan_persona_node_without_edges_is_one_warn(
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_graph_orphan_referenced_persona_is_not_flagged(tmp_path: Path) -> None:
     # Why: the other half of the kind-tuple ruling — a PERSONA referenced by
     # a UC's `personas:` field carries an incoming uc_references_persona edge
@@ -1599,6 +1693,7 @@ def test_graph_orphan_referenced_persona_is_not_flagged(tmp_path: Path) -> None:
 # --- AF001/AF002: UC `personas` presence + format (v6 §2.2 UC row) ---
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_uc_missing_personas_is_one_fail(tmp_path: Path) -> None:
     # Why: AF001 (missing-required) — §2.2's UC row (v6 amendment, signed
     # off 2026-12-26) requires `personas` beyond req/status (priority is
@@ -1620,6 +1715,7 @@ def test_artifact_fields_uc_missing_personas_is_one_fail(tmp_path: Path) -> None
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_uc_bad_persona_format_is_one_fail(tmp_path: Path) -> None:
     # Why: AF002 (format) — §2.2's UC row: every `personas` item must
     # match PERSONA-\d{4}. "vibe-coder" is the pre-amendment slug form
@@ -1642,6 +1738,7 @@ def test_artifact_fields_uc_bad_persona_format_is_one_fail(tmp_path: Path) -> No
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_uc_valid_personas_has_no_finding(tmp_path: Path) -> None:
     # Why: the amended contract's happy path — `personas: [PERSONA-0001]`
     # present and well-formed → zero findings. Resolution (the id must
@@ -1658,6 +1755,7 @@ def test_artifact_fields_uc_valid_personas_has_no_finding(tmp_path: Path) -> Non
 # --- AF001: PERSONA row — `name` presence (v6 §2.2 PERSONA row) ---
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_persona_missing_name_is_one_fail(tmp_path: Path) -> None:
     # Why: AF001 (missing-required) — §2.2's PERSONA row (v6 amendment,
     # signed off 2026-12-26): Required `id` + `name`. `id` is the loader's
@@ -1675,6 +1773,7 @@ def test_artifact_fields_persona_missing_name_is_one_fail(tmp_path: Path) -> Non
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0002, UC-0003
 def test_artifact_fields_persona_complete_has_no_finding(tmp_path: Path) -> None:
     # Why: the PERSONA row's happy path — id + name present → silence.
     # `status`/`date` are Optional on the row: their absence must not
