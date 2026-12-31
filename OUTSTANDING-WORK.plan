@@ -2113,6 +2113,35 @@ OW-13's REQ-0002 chain becomes the next campaign.
   role instruction, template, or scaffold references it — docs/templates/
   has no collateral template, and `dod init` never creates
   docs/collateral/.
+- 2027-01-01 (OW-22 design answer LANDED — collateral front-matter analysis
+  re-run after the restart loss; owner signoff pending, amendment NOT yet
+  executed): the design analysis lost in the 2026-12-31 server restart was
+  re-dispatched by the PR-7 brief session and completed 2027-01-01; full
+  report at /tmp/opencode/collateral-frontmatter-analysis.md (164 lines;
+  /tmp is volatile — key findings durable here). VERDICT: DESIGN change — a
+  small corrective amendment, not a redesign. HLD-0002 §2.1's stated reason
+  for forbidding a file-level `---` id (parser collision, L59–60) is
+  empirically FALSE: artifact front matter (`---`) and collateral entries
+  (`+++`) coexist in one file — pinned by test_collateral.py L60–128 and
+  anticipated by DD-0005 §1's own `+++` rationale. Implementation cost ~zero:
+  the fm.load and id.integrity gates already enforce conformance the moment
+  a file carries an `id`; all five collateral checks ignore the file header;
+  210 collateral/collection/pack/index tests pass at HEAD 938c21f. The
+  two-class boundary already exists: publishable marketing packs live under
+  marketing/packs/, outside the docs/**/*.md walk, so the discovery
+  exclusion the owner rejected is moot for that class. RECOMMENDED
+  AMENDMENT (pipeline order): (1) HLD-0002 §2.1 — library collateral files
+  REQUIRE file-level front matter (`id` = filename-stem slug; traceability
+  tags flow from ENTRY tags, so header `tags` stay optional/graph-inert);
+  correct the collision sentence; state the two-class boundary; record owner
+  ruling 2026-12-31. (2) DD-0005 §1/§9 note closing the "no check defined"
+  handoff. (3) Zero code change. (4) One artifact-layer pinning test (a
+  collateral file with `---` id + `+++` entries loads clean, stem==id green,
+  `dod trace` exit-neutral). (5) Optional: `dod init` scaffold for
+  docs/collateral/. After items 1–2, OW-22 is UNBLOCKED. STATUS: presented
+  to owner 2027-01-01 for signoff. The PR-7 selling-point entry (2026-12-31
+  entry above) still needs an owner call: fold into OW-22 or a follow-up OW
+  item.
 
 ## Next move
 
