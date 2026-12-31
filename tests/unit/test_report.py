@@ -183,6 +183,7 @@ def _now_ms() -> int:
 # ------------------------------------------------------ render_text: content
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_text_renders_each_finding_as_the_pinned_line_format() -> None:
     # Why: §3 pins the finding line as `path:line: SEVERITY [id] message`, and
     # HLD-0001 §9.3 pins messages to render verbatim (the report never rewrites
@@ -194,6 +195,7 @@ def test_render_text_renders_each_finding_as_the_pinned_line_format() -> None:
             assert _finding_line(finding) in text
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_text_groups_findings_of_one_check_in_a_contiguous_block() -> None:
     # Why: §3 — "grouped by check id": one check's findings form one block,
     # never interleaved with another check's. The block layout itself is
@@ -206,6 +208,7 @@ def test_render_text_groups_findings_of_one_check_in_a_contiguous_block() -> Non
     assert max(alpha) < min(zulu)
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_text_orders_findings_by_stage_check_id_path_and_line() -> None:
     # Why: HLD-0001 §9.2 rule 5 — output follows (stage, check_id, path, line)
     # regardless of input order; the scrambled input runs against that order.
@@ -220,6 +223,7 @@ def test_render_text_orders_findings_by_stage_check_id_path_and_line() -> None:
     assert positions == sorted(positions)
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_text_of_reversed_input_builds_renders_identically() -> None:
     # Why: determinism (HLD-0001 §9.2) — the same findings in a different input
     # order must render byte-identically; input order never leaks into output.
@@ -229,6 +233,7 @@ def test_render_text_of_reversed_input_builds_renders_identically() -> None:
     assert forward == backward
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_text_footer_passes_when_every_result_is_ok() -> None:
     # Why: §3 pins the footer `n checks, m findings (k fixable) -> PASS|FAIL`;
     # PASS holds iff every CheckResult.ok (no FAIL findings anywhere).
@@ -236,6 +241,7 @@ def test_render_text_footer_passes_when_every_result_is_ok() -> None:
     assert "2 checks, 3 findings (1 fixable) -> PASS" in text
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_text_footer_fails_when_any_result_carries_a_fail_finding() -> None:
     # Why: one FAIL finding anywhere flips the verdict to FAIL — the WARN-only
     # run above passes with identical counts, so the verdict tracks severity.
@@ -243,6 +249,7 @@ def test_render_text_footer_fails_when_any_result_carries_a_fail_finding() -> No
     assert "2 checks, 3 findings (1 fixable) -> FAIL" in text
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_text_empty_results_render_the_footer_alone() -> None:
     # Why: §3 — `dod check` on a clean repo prints one line, not a shrug: the
     # footer alone, with nothing above it.
@@ -254,6 +261,7 @@ def test_render_text_empty_results_render_the_footer_alone() -> None:
 # -------------------------------------------------------- render_text: color
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_text_without_color_emits_no_ansi_escapes() -> None:
     # Why: §3 — ANSI is opt-in (color=True); plain output must carry no escape
     # at all (CI logs, redirected output, non-TTY runs).
@@ -261,6 +269,7 @@ def test_render_text_without_color_emits_no_ansi_escapes() -> None:
         assert "\x1b" not in render_text(results, color=False)
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_text_with_color_anchors_warn_yellow_fail_red_pass_green() -> None:
     # Why: §3 pins the mapping WARN yellow / FAIL red / PASS green. The SGR
     # codes 33/31/32 are the ANSI standard for exactly those three colors, so
@@ -273,6 +282,7 @@ def test_render_text_with_color_anchors_warn_yellow_fail_red_pass_green() -> Non
     assert "\x1b[32m" in clean  # PASS green
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_text_contains_no_glyphs_in_either_color_mode() -> None:
     # Why: §3 — no glyphs (Windows terminals, CI logs); every character of the
     # output must be plain ASCII in both color modes.
@@ -284,6 +294,7 @@ def test_render_text_contains_no_glyphs_in_either_color_mode() -> None:
 # -------------------------------------------------------- render_json: schema
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_json_schema_version_1_freezes_the_key_sets() -> None:
     # Why: §7's snapshot hook — the version-1 key set is frozen public surface
     # (additive-only contract, §3): removing or renaming a pinned key fails
@@ -302,6 +313,7 @@ def test_render_json_schema_version_1_freezes_the_key_sets() -> None:
         assert len(entry["findings"]) == len(result.findings)
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_json_sorts_the_keys_of_every_object() -> None:
     # Why: §3 — keys sorted (sort_keys). json.loads' plain dict preserves
     # document order, so list(...) reads the raw key order off the wire.
@@ -311,6 +323,7 @@ def test_render_json_sorts_the_keys_of_every_object() -> None:
         assert list(entry) == sorted(entry)
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_json_uses_lf_endings_and_has_no_trailing_whitespace() -> None:
     # Why: §3 — LF line endings, no trailing whitespace (byte-level contract
     # under HLD-0001 §9.2 determinism).
@@ -323,6 +336,7 @@ def test_render_json_uses_lf_endings_and_has_no_trailing_whitespace() -> None:
 # ------------------------------------------------------ render_json: timing
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_json_duration_ms_is_a_non_negative_int() -> None:
     # Why: G11 pins `duration_ms` to the monotonic-clock difference — an int
     # of integer milliseconds, never a float and never negative.
@@ -331,6 +345,7 @@ def test_render_json_duration_ms_is_a_non_negative_int() -> None:
     assert duration >= 0
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_json_duration_ms_derives_from_the_passed_started_ms() -> None:
     # Why: G11 pins `duration_ms = int(time.monotonic() * 1000) - started_ms`
     # (both ends integer ms of the same monotonic clock). The range assertion
@@ -347,6 +362,7 @@ def test_render_json_duration_ms_derives_from_the_passed_started_ms() -> None:
 # ---------------------------------------------------- render_json: determinism
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_json_is_byte_stable_across_renders_after_duration_normalization() -> None:
     # Why: G11 ruling (2026-12-20, DD-0004 §8) — `render_json` derives
     # `duration_ms` from the end clock inside the call, so two renders of the
@@ -364,6 +380,7 @@ def test_render_json_is_byte_stable_across_renders_after_duration_normalization(
     assert _normalize_duration(first) == _normalize_duration(second)
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_json_of_reversed_input_builds_renders_identically_after_normalization() -> None:
     # Why: HLD-0001 §9.2 rule 5 — the same findings in a different input order
     # must produce identical output; `duration_ms` is normalized per G11 (the
@@ -374,6 +391,7 @@ def test_render_json_of_reversed_input_builds_renders_identically_after_normaliz
     assert _normalize_duration(forward) == _normalize_duration(backward)
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_json_orders_check_entries_by_stage_and_id() -> None:
     # Why: §9.2 rule 5's sort key leads with (stage, check_id) — the checks
     # array must follow it, or the output would depend on input order (the
@@ -487,6 +505,7 @@ def _stageless_results() -> list[CheckResult]:
 # ---------------------------------------------------- G13: JSON element keys
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_json_finding_elements_mirror_the_finding_dataclass_fields() -> None:
     # Why: G13 ruled 2026-12-20 (DD-0004 §8) — the element shape inside
     # `findings: [...]` mirrors the `Finding` dataclass fields verbatim:
@@ -525,6 +544,7 @@ def test_render_json_finding_elements_mirror_the_finding_dataclass_fields() -> N
 # ------------------------------------------------ G14: None rendering + sort
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_text_renders_a_lineless_finding_without_a_line_component() -> None:
     # Why: G14 ruled 2026-12-20 (DD-0004 §8) — a `line=None` finding renders
     # `path: SEVERITY [id] message`: the line component is OMITTED. Neither
@@ -544,6 +564,7 @@ def test_render_text_renders_a_lineless_finding_without_a_line_component() -> No
     assert ":0:" not in text
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_text_sorts_a_lineless_finding_before_numbered_lines() -> None:
     # Why: G14 ruled 2026-12-20 (DD-0004 §8) — None ranks FIRST: a None `line`
     # sorts before any int (before 1). HLD-0001 §9.2 rule 5's within-check key
@@ -557,6 +578,7 @@ def test_render_text_sorts_a_lineless_finding_before_numbered_lines() -> None:
     assert none_pos < first_pos < second_pos
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_text_of_reversed_input_builds_renders_identically_with_none_cases() -> None:
     # Why: determinism (HLD-0001 §9.2) — the same results in a different input
     # order must render byte-identically; input order never leaks into output.
@@ -569,6 +591,7 @@ def test_render_text_of_reversed_input_builds_renders_identically_with_none_case
     assert forward == backward
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_json_renders_a_lineless_finding_with_a_null_line() -> None:
     # Why: G14 ruled 2026-12-20 (DD-0004 §8) — `Finding.line=None` is real
     # (file-level findings exist, HLD-0001 §9.2 rule 3) and renders as JSON
@@ -595,6 +618,7 @@ def test_render_json_renders_a_lineless_finding_with_a_null_line() -> None:
     assert element["line"] is None
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_json_renders_a_stageless_check_with_a_null_stage() -> None:
     # Why: G14 ruled 2026-12-20 (DD-0004 §8) — `CheckResult.stage=None`
     # renders as `"stage": null`. The per-check key set {id, stage, ok,
@@ -606,6 +630,7 @@ def test_render_json_renders_a_stageless_check_with_a_null_stage() -> None:
     assert by_id["TST.mike"]["stage"] is None
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_json_sorts_stageless_check_entries_first() -> None:
     # Why: G14 ruled 2026-12-20 (DD-0004 §8) — a None `stage` ranks before any
     # stage number (before 0): stage-less checks lead their group. The input
@@ -616,6 +641,7 @@ def test_render_json_sorts_stageless_check_entries_first() -> None:
     assert order == [(None, "TST.mike"), (2, "TST.alpha"), (5, "TST.zulu")]
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_json_sorts_lineless_findings_first_within_a_check() -> None:
     # Why: G14 ruled 2026-12-20 (DD-0004 §8) — within one check, a None `line`
     # leads the findings array (None ranks first; file-level findings lead
@@ -628,6 +654,7 @@ def test_render_json_sorts_lineless_findings_first_within_a_check() -> None:
     assert [element["line"] for element in by_id["TST.zulu"]["findings"]] == [None, 3]
 
 
+# Trace: DD-0004 §3, UC-0003
 def test_render_json_of_reversed_input_builds_renders_identically_with_none_cases() -> None:
     # Why: HLD-0001 §9.2 rule 5 — the same results in a different input order
     # must produce identical output; `duration_ms` is normalized per G11 (the
