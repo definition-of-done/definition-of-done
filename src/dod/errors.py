@@ -18,22 +18,27 @@ __all__ = [
 ]
 
 
+# Trace: UC-0003
 class DodError(RuntimeError):
     """Base for expected, user-reportable failures."""
 
 
+# Trace: UC-0003
 class WorkspaceNotFound(DodError):
     """WS001 — no workspace marker in this or any parent directory."""
 
 
+# Trace: UC-0003
 class ArtifactNotFound(DodError):
     """AR001 — the artifact file does not exist."""
 
 
+# Trace: UC-0003
 class InvalidArtifact(DodError):
     """AR002 — the artifact exists but is missing a required field."""
 
 
+# Trace: UC-0003
 class InvalidId(DodError):
     """AR003 — the artifact's id is present but is not a clean token
     (DD-0001 §3: edge spaces stripped, then letters/digits/'-'/'_',
