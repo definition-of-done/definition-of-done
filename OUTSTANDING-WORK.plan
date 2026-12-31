@@ -2090,6 +2090,29 @@ OW-13's REQ-0002 chain becomes the next campaign.
   "Remaining" line is stale in two places ("(parallel session
   executes)" + "F1–F4 NOT yet landed") — superseded by `dd28999` and
   this entry; their text left untouched (append-only discipline).
+- 2026-12-31 (PR-7 selling point — user-uttered value signal, recorded here
+  so it is not lost; formal collateral entry still pending): owner said in
+  session that the PR-7 brief system — the rule that human-facing questions
+  and briefs are self-contained and conversational, and that interactive
+  questions split between scrollable session text and the small pinned
+  question widget — "is working exceptionally well and will be a selling
+  point of the final application." Per REQ-0002 FR-1 (roles record value
+  signals as a side effect of normal work), this is a collateral claim with
+  evidence = the utterance + landed artifacts (AGENTS.md §9 "Asking and
+  briefs"; docs/templates/BRIEF.md; commits af7bb5a + 2daa887 + 11521c5 =
+  the PR-7 rule and template; 32e2a08 + 34287ce = the question-split
+  refinement). Two gaps recorded: (1) OW-22 (the collateral-capture chain
+  for PR-1..PR-6 + REQ-0003) does not list PR-7 — capturing these entries
+  needs an owner call (fold into OW-22, or a follow-up OW item); (2) all
+  collateral capture is blocked on the file-level front-matter design
+  question the OW-22 dispatch-prep entry above records — and that question's
+  analysis report, dispatched 2026-12-31, was lost in the server restart
+  (never written to /tmp/opencode/collateral-frontmatter-analysis.md;
+  re-dispatch required, do not wait for it). Structural why-not-captured-
+  so-far: the capture rule lives in ARCHITECTURE.md §7 and DD-0005, but no
+  role instruction, template, or scaffold references it — docs/templates/
+  has no collateral template, and `dod init` never creates
+  docs/collateral/.
 
 ## Next move
 
