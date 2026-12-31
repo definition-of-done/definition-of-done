@@ -65,6 +65,8 @@ Four layers, dependencies point downward only. One module, one concern (AGENTS.m
 | L2 orchestrate | `roles` | Ship each role as a standard Agent Skill (`SKILL.md` + YAML front-matter): stage, inputs, write scope, forbidden actions, stop condition. | `artifacts` |
 | L3 adapt | `adapters/*` | Install skills into each harness's native layout (subagent files, plugin dirs); generic fallback is AGENTS.md. | `roles` |
 | L4 surface | `cli` | `dod new/check/trace/gate/run-stage` commands; human- and CI-readable output. Every message a human could see is actionable — problem, cause, next step (HLD-0001 §9.3). | all above |
+| harness side | orchestration adapter (HLD-0003 §4) | Reads opencode-server session state into `.work/feed.jsonl`; observation only, decides nothing. Outside the `dod` package — unrelated to the `adapters/*` module above. | — (harness API, read-only) |
+| harness side | worker agents + skills (HLD-0003 §5, §8) | `.opencode/agents/` definitions and the `dod-continue` / `dod-sessions` / `dod-status` skills: model-executed workflows over the marker protocol. Outside the `dod` package. | — |
 
 **Boundary rules**
 
@@ -76,6 +78,11 @@ Four layers, dependencies point downward only. One module, one concern (AGENTS.m
   in `roles` or `gates`.
 - The artifact files themselves are the API between us and the world. Schema changes follow
   semver; a v1 repo must stay readable by v2 tooling.
+- The two harness-side rows are listed per the REQ-0003 Stage-1 gate requirement (HLD-0003
+  §9 items 4 and 11, signed off 2026-12-31): they import nothing from the `dod` package, and
+  the `dod` package gains nothing from them. Naming note: the orchestration adapter READS
+  server state; the `adapters/*` module INSTALLS skills into harness layouts — same word,
+  different things (HLD-0003 §4).
 
 ## 4. The artifact substrate (L0)
 
