@@ -2142,6 +2142,20 @@ OW-13's REQ-0002 chain becomes the next campaign.
   to owner 2027-01-01 for signoff. The PR-7 selling-point entry (2026-12-31
   entry above) still needs an owner call: fold into OW-22 or a follow-up OW
   item.
+- 2027-01-01 (collateral front-matter amendment LANDED; OW-22 UNBLOCKED):
+  owner signed off the analysis above 2027-01-01 (in session, "execute
+  here"); the amendment is landed in two commits. `788bcf0` amends the
+  contract documents: HLD-0002 §2.1 now requires every library collateral
+  file to carry a file-level front-matter block whose `id` equals the
+  feature slug, corrects the old false "parser collision" sentence, and
+  states the library-vs-packs two-class boundary; DD-0005 records the same
+  note in §1 and closes the "no check defined" handoff in its §9 log.
+  `015529b` adds the regression pin: a new test file proves a collateral
+  file with front matter + `+++` entries loads clean through the artifact
+  layer and stays trace-neutral (3 tests, suite green: 213 passed).
+  OW-22 is UNBLOCKED — the other session may now author `docs/collateral/`
+  files with the required header. Still open for the owner: the PR-7
+  selling-point fold-in question (fold into OW-22 vs a follow-up OW item).
 
 ## Next move
 
