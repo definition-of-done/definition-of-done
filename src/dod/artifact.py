@@ -63,6 +63,7 @@ _ID_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
 _SERIAL_RE = re.compile(r"-?\d+$")
 
 
+# Trace: UC-0003
 @dataclass(frozen=True)
 class Artifact:
     """One artifact file: its front-matter fields, body, and warnings.
@@ -81,6 +82,7 @@ class Artifact:
     degraded: bool = False
 
 
+# Trace: UC-0003
 def load_artifact(path: Path) -> Artifact:
     """Read one artifact file (DD-0001 §3).
 
