@@ -631,6 +631,7 @@ def _explain_json(
     in_edges: list[Edge],
     counts: dict[str, int],
 ) -> str:
+    # Trace: UC-0002
     def edge_object(edge: Edge) -> dict[str, object]:
         return {
             "type": edge.type,
