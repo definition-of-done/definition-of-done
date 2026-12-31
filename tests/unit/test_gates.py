@@ -81,6 +81,7 @@ class _TstCheck:
         self._raises = raises
         self.runs = 0
 
+    # Trace: UC-0001
     def run(self, ctx: GateContext) -> CheckResult:
         self.runs += 1
         if self._raises is not None:
@@ -125,6 +126,7 @@ def _make_ctx(tmp_path: Path, *, stage: int | None = None) -> GateContext:
 # --------------------------------------------------------------- registry: register/registry
 
 
+# Trace: UC-0001
 def test_register_accepts_check_and_registry_returns_it() -> None:
     # Why: explicit registration is the contract (gap G10) — the CLI calls
     # register_all() at startup; tests register TST stubs through the same
@@ -134,6 +136,7 @@ def test_register_accepts_check_and_registry_returns_it() -> None:
     assert [c.id for c in registry()] == ["TST.alpha"]
 
 
+# Trace: UC-0001
 def test_registry_returns_checks_sorted_by_id() -> None:
     # Why: sorted-by-id is the determinism rule (DD-0003 §1) — registration
     # order must never leak into run order (HLD-0001 §9.2 rule 5).
@@ -143,6 +146,7 @@ def test_registry_returns_checks_sorted_by_id() -> None:
     assert [c.id for c in registry()] == ["TST.alpha", "TST.mike", "TST.zulu"]
 
 
+# Trace: UC-0001
 def test_registry_is_stable_across_calls() -> None:
     # Why: registry() is a read-only surface — repeated calls must return
     # the same tuple (DD-0003 §1: "sorted by id, deterministic"), so nothing
@@ -154,6 +158,7 @@ def test_registry_is_stable_across_calls() -> None:
     assert first == second
 
 
+# Trace: UC-0001
 def test_register_duplicate_id_raises_duplicate_check_error() -> None:
     # Why: check ids are public surface (HLD-0001 §5); a silent collision
     # would make CI results depend on import order, so the second
@@ -166,6 +171,7 @@ def test_register_duplicate_id_raises_duplicate_check_error() -> None:
     assert "TST.alpha" in str(excinfo.value)
 
 
+# Trace: UC-0001
 def test_duplicate_check_error_is_dod_error() -> None:
     # Why: the CLI catches the DodError base class only; the hierarchy is
     # contractual (DD-0001 §5, DD-0003 §1 G8 — module-local subclass).
@@ -175,12 +181,14 @@ def test_duplicate_check_error_is_dod_error() -> None:
 # --------------------------------------------------------------- CheckResult.ok (real shape)
 
 
+# Trace: UC-0001
 def test_check_result_ok_is_true_for_zero_findings() -> None:
     # Why: §1 defines ok as "no FAIL findings" — the empty case is ok.
     result = CheckResult(check_id="TST.ok", stage=None, findings=())
     assert result.ok is True
 
 
+# Trace: UC-0001
 def test_check_result_ok_is_true_for_warn_only_findings() -> None:
     # Why: §1 — WARN findings do not fail the gate; only FAIL does.
     result = CheckResult(
@@ -191,6 +199,7 @@ def test_check_result_ok_is_true_for_warn_only_findings() -> None:
     assert result.ok is True
 
 
+# Trace: UC-0001
 def test_check_result_ok_is_false_when_any_fail_finding_present() -> None:
     # Why: §1 — one FAIL finding anywhere fails the result, even alongside
     # WARN findings.
@@ -205,6 +214,7 @@ def test_check_result_ok_is_false_when_any_fail_finding_present() -> None:
 # --------------------------------------------------------------- run_all: stage filter
 
 
+# Trace: UC-0001
 def test_run_all_runs_check_whose_stage_matches_options_stage(tmp_path: Path) -> None:
     # Why: §1's filter is equality — a check runs when its stage equals the
     # run's stage.
@@ -215,6 +225,7 @@ def test_run_all_runs_check_whose_stage_matches_options_stage(tmp_path: Path) ->
     assert check.runs == 1
 
 
+# Trace: UC-0001
 def test_run_all_skips_check_whose_stage_differs_from_options_stage(tmp_path: Path) -> None:
     # Why: the other half of §1's iff — a stage-mismatched check does not
     # run and contributes no result.
@@ -225,6 +236,7 @@ def test_run_all_skips_check_whose_stage_differs_from_options_stage(tmp_path: Pa
     assert check.runs == 0
 
 
+# Trace: UC-0001
 def test_run_all_runs_stage_none_check_at_every_stage(tmp_path: Path) -> None:
     # Why: stage None means "every stage" (G9 — the equality filter cannot
     # represent a range); ID001-style integrity checks depend on this.
@@ -235,6 +247,7 @@ def test_run_all_runs_stage_none_check_at_every_stage(tmp_path: Path) -> None:
     assert check.runs == 2
 
 
+# Trace: UC-0001
 def test_run_all_with_stage_none_runs_every_registered_check(tmp_path: Path) -> None:
     # Why: G12, human ruling 2026-12-23 (DD-0004 §8) — options.stage=None is
     # "no filter — run everything" per HLD §5 ("`all` runs everything"), not
@@ -249,6 +262,7 @@ def test_run_all_with_stage_none_runs_every_registered_check(tmp_path: Path) -> 
 # --------------------------------------------------------------- run_all: order
 
 
+# Trace: UC-0001
 def test_run_all_returns_results_in_registry_id_order(tmp_path: Path) -> None:
     # Why: §1 pins execution to registry order (id-sorted), so report order
     # never depends on registration order — registered zulu-then-alpha here.
@@ -261,6 +275,7 @@ def test_run_all_returns_results_in_registry_id_order(tmp_path: Path) -> None:
 # --------------------------------------------------------------- run_all: crash isolation
 
 
+# Trace: UC-0001
 def test_run_all_crashed_check_becomes_crash_note_and_neighbors_still_run(
     tmp_path: Path,
 ) -> None:
@@ -300,6 +315,7 @@ def test_run_all_crashed_check_becomes_crash_note_and_neighbors_still_run(
 # --------------------------------------------------------------- RunOptions / GateContext
 
 
+# Trace: UC-0001
 def test_run_options_defaults_are_constructible_without_args() -> None:
     # Why: §1 pins RunOptions to stage/fix/only/json as data shape only
     # (CLI flags are DD-0004's, G3); all four must default so a bare
@@ -311,6 +327,7 @@ def test_run_options_defaults_are_constructible_without_args() -> None:
     assert options.json is False
 
 
+# Trace: UC-0001
 def test_gate_context_construction_with_minimal_real_values_succeeds(
     tmp_path: Path,
 ) -> None:
@@ -331,6 +348,7 @@ def test_gate_context_construction_with_minimal_real_values_succeeds(
     assert ctx.options is options
 
 
+# Trace: UC-0001
 def test_gate_context_field_set_excludes_collateral() -> None:
     # Why: gap G3 defers collateral to DD-0005/6/7 — the framework must NOT
     # carry a collateral field; the open registry is what keeps collateral
