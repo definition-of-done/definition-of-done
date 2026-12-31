@@ -194,6 +194,7 @@ class DodCollateralSchema:
     severity: str = "FAIL"
     stage: int | None = 7
 
+    # Trace: DD-0006
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per collected error; `path`/`line` from `loc` (DD §3.1)."""
         # Why self-load (ruling G8): GateContext is frozen and gains no
@@ -221,6 +222,7 @@ class DodCollateralEvidence:
     severity: str = "WARN"
     stage: int | None = 7
 
+    # Trace: DD-0006
     def run(self, ctx: GateContext) -> CheckResult:
         """One WARN per unresolvable evidence value (DD §3.2, §6 exact text)."""
         # Why per-entry resolve against ctx.ws.root: evidence is
@@ -268,6 +270,7 @@ class DodCollateralTagResolve:
     severity: str = "FAIL"
     stage: int | None = 7
 
+    # Trace: DD-0006
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per dangling REQ member, entry-then-tag order (DD §3.3)."""
         # Why the REQ-id set from all_artifacts: the pinned query (DD §4)
@@ -329,6 +332,7 @@ class DodCollateralCoverage:
     severity: str = "WARN"
     stage: int | None = 7
 
+    # Trace: DD-0006
     def run(self, ctx: GateContext) -> CheckResult:
         """One WARN per uncovered integrated REQ, sorted by id (DD §3.4)."""
         # Why the id->path map AND the id set from one walk: the pinned
@@ -403,6 +407,7 @@ class DodCollateralEmpty:
     severity: str = "WARN"
     stage: int | None = 7
 
+    # Trace: DD-0006
     def run(self, ctx: GateContext) -> CheckResult:
         """One WARN per zero-entry file, sorted glob order (DD §3.5, §6)."""
         # Why parse_entries and not load_collateral: this check is per-file,
