@@ -2050,6 +2050,46 @@ OW-13's REQ-0002 chain becomes the next campaign.
   selling-point-in-library tension); report to
   /tmp/opencode/collateral-frontmatter-analysis.md. OW-22 entry drafting
   is SEQUENCED AFTER the design answer (Golden Rule: contract first).
+- 2026-12-31 (OW-15 follow-ups — F1–F4 LANDED + pushed; forest issue
+  FILED as #43; #40 ownership settled — OW-40 session executes):
+  (1) F1–F4 docs slice landed `be801fe` (5 whitelisted files:
+  DD-0004 emit pin + §8 entry, DD-0001 degraded_fields status + §9
+  entry, DD-0003 #37 enum-pointer polish, DD-0002 --format citations
+  + §10 entry, report.py docstring). Gates: pytest exit 0; check_specs
+  GATE PASS; post-edit FAIL set identical to the re-captured baseline
+  — 2 FAILs (UC-0001:24 dangling = #40; HLD-0003 dd-per-hld = by
+  design); the legacy 3rd FAIL (BRIEF.md fm.load) was removed by #42
+  `8da7670` before the slice started, so the implementer re-captured
+  at current HEAD instead of comparing against the stale 3-FAIL list.
+  Hygiene: two F4 hunks were absorbed into the parallel W4a commit
+  `613ffbe` (byte-identical — content preserved); DD-0003 was
+  partial-staged (git apply --cached) to avoid sweeping the parallel
+  session's in-flight D2 entry (they later committed it as `2fb0f95`).
+  Pushed; origin/main synced through `2fb0f95`. (2) Forest issue
+  FILED as **#43** (owner ruling 2026-12-30, in session: "file it as
+  drafted") — the presented draft is the filed body verbatim. Fix
+  chain contract-first (DD-0004 §1 G15/G19 amendment → red tests →
+  cli.py walk/render fix → pins → real `dod trace` re-run, expect
+  exit 0 / empty tail) stays QUEUED behind #40 per the serialization
+  ruling — not dispatched. Scope guard stands: graph.orphans already
+  correct, do not touch. (3) #40 ownership settled, no contradiction:
+  the OW-40 session executes (reversal `dd28999` + comment
+  8225878713); the OW-15 follow-up session re-confirmed to the owner
+  in session 2026-12-31 and stands down — same outcome as the
+  recorded reversal. Closeout-verification reading: the 2026-12-30
+  handoff (comment 8210050924) gave verification to the standing-down
+  session; post-reversal that is this session — on #40 landing,
+  re-run the gate and verify the delta (UC-0001 dangling FAIL
+  resolves, TR002 self-WARN −14, no new findings); flagged for
+  correction if the OW-40 session claims it instead. Status at this
+  entry: the OW-40 session has NOT started editing #40 files (no
+  commits touching DD-0002 / trace.py / trace tests since `be801fe`);
+  the only WIP in the tree is the REQ-0003 draft-HLD dd-per-hld chain
+  (docs `674980f` + red pin `cf495d3` landed; checks.py implementation
+  in flight) — zero #40 file overlap. NOTE: Next-move item 6's
+  "Remaining" line is stale in two places ("(parallel session
+  executes)" + "F1–F4 NOT yet landed") — superseded by `dd28999` and
+  this entry; their text left untouched (append-only discipline).
 
 ## Next move
 
