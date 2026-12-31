@@ -2020,6 +2020,36 @@ OW-13's REQ-0002 chain becomes the next campaign.
   NOT edit docs/UC-0001.md — option (b) fixes the scanner, not the
   document; the parallel session's W2 hold stays correct and W2 needs
   no separate action once this chain lands.
+- 2026-12-31 (OW-22 dispatch prep — owner direction in session; design
+  analysis dispatched): owner ruled "dispatch OW-22 now" (collateral
+  capture of PR-1..PR-6 + REQ-0003; clears the 2 coverage WARNs).
+  H1 approval-round split applies — agent drafts, owner approves or
+  corrects, then the entry lands; the OW-22 chain owns `docs/collateral/`
+  to avoid a two-writer collision with PLAN-dod-warnings H1. Prep found
+  a LATENT CONTRACT CONFLICT: artifact discovery (DD-0002 §2 walk,
+  docs/**/*.md, skips only index.md + templates) over-captures collateral
+  files — they carry `+++` entries and no front-matter id (HLD-0002 §2;
+  DD-0005 schema frozen), so each would land a dod.fm.load FAIL (probe
+  2026-12-31: scratch-workspace collateral file → problems channel
+  "field 'id' is required" → fm.load, FAIL severity, all groups). Latent
+  because `docs/collateral/` does not exist yet — OW-22 would create the
+  first files. Owner REJECTED the plain discovery-exclusion
+  recommendation (in session): the collateral library SHOULD carry
+  conformant front matter — traceability helps in future — and there are
+  TWO classes of collateral: (1) playbook/library — internal, traceable,
+  evidence-backed (the audited entries); (2) publishable marketing
+  artifacts — external audience, disconnected from the project — must NOT
+  carry full traceability front matter (the existing compiled-pack layer,
+  HLD-0002 "Marketing bot consumption", already models this class).
+  Owner's open question: is conformant front matter on collateral files a
+  DESIGN change or an IMPLEMENTATION change (retain value-add
+  functionality, or remove selling points from the library)? Investigator
+  dispatched 2026-12-31 to answer with evidence (parser ---/+++ 
+  coexistence; artifact kind + id grammar + id.integrity stem==id impact;
+  DD-0005 frozen-schema + five-checks blast radius; retrofit cost;
+  selling-point-in-library tension); report to
+  /tmp/opencode/collateral-frontmatter-analysis.md. OW-22 entry drafting
+  is SEQUENCED AFTER the design answer (Golden Rule: contract first).
 
 ## Next move
 
