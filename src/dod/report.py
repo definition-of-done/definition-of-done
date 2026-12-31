@@ -133,7 +133,7 @@ def render_text(results: list[CheckResult], *, color: bool) -> str:
     no glyphs. Empty results render the footer alone.
 
     Why the caller owns `color`: §3 puts the TTY/NO_COLOR decision on the
-    CLI side (DD-0004 §2's `emit`, slice h) — this function reads nothing
+    CLI side (DD-0004 §2's dispatch pin — inlined in cmd_check, slice h) — this function reads nothing
     but its inputs (no env, no TTY probe), so rendering stays testable.
     """
     lines = [
