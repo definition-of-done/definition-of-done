@@ -73,6 +73,7 @@ def _feature(rel: str, headers: dict[str, str], body: str) -> str:
 # ---- build ----
 
 
+# Trace: UC-0002
 def test_uc_req_field_yields_uc_covers_req_edge(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — a UC's structured `req:` field is a uc_covers_req
     # edge running child → parent (UC → the REQ it covers), and nothing
@@ -86,6 +87,7 @@ def test_uc_req_field_yields_uc_covers_req_edge(tmp_path: Path) -> None:
     assert triples == [("uc_covers_req", "UC-0001", "REQ-0001")]
 
 
+# Trace: UC-0002
 def test_hld_req_field_yields_hld_fulfills_req_edge(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — an HLD's `req:` field is hld_fulfills_req (HLD →
     # REQ), child → parent like every structured edge.
@@ -98,6 +100,7 @@ def test_hld_req_field_yields_hld_fulfills_req_edge(tmp_path: Path) -> None:
     assert triples == [("hld_fulfills_req", "HLD-0001", "REQ-0001")]
 
 
+# Trace: UC-0002
 def test_dd_hld_field_yields_dd_details_hld_edge(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — a DD's `hld:` field is dd_details_hld (DD → HLD).
     _write(tmp_path, "docs/HLD-0001.md", _md("HLD-0001", {}, "body text\n"))
@@ -112,6 +115,7 @@ def test_dd_hld_field_yields_dd_details_hld_edge(tmp_path: Path) -> None:
     assert triples == [("dd_details_hld", "DD-0001", "HLD-0001")]
 
 
+# Trace: UC-0002
 def test_dd_req_field_yields_dd_fulfills_req_edge(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — a DD's `req:` field is dd_fulfills_req (DD → REQ);
     # a DD may carry both hld: and req: fields, each yielding its own edge.
@@ -127,6 +131,7 @@ def test_dd_req_field_yields_dd_fulfills_req_edge(tmp_path: Path) -> None:
     assert triples == [("dd_fulfills_req", "DD-0001", "REQ-0001")]
 
 
+# Trace: UC-0002
 def test_spec_uc_header_yields_edge_while_req_tags_yield_none(tmp_path: Path) -> None:
     # Why: DD-0002 §1 (amended 2026-12-17) — SPEC `# uc:` is spec_implements_uc
     # (SPEC → UC), but `# req:` and @REQ- tags yield NO graph edge: no
@@ -150,6 +155,7 @@ def test_spec_uc_header_yields_edge_while_req_tags_yield_none(tmp_path: Path) ->
     assert triples == [("spec_implements_uc", "SPEC-UC-0001", "UC-0001")]
 
 
+# Trace: UC-0002
 def test_edge_types_table_is_the_exact_fourteen_entry_dict() -> None:
     # Why: DD-0002 §1 — the table is REAL data and its names are frozen so
     # edge names never change later; exact equality pins all fourteen
@@ -183,6 +189,7 @@ def test_edge_types_table_is_the_exact_fourteen_entry_dict() -> None:
     assert len(EDGE_TYPES) == 14
 
 
+# Trace: UC-0002
 def test_edges_come_back_sorted_by_type_frm_to_file_line(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — edges() is deterministic: sorted by (type, frm, to,
     # file, line), so report order never depends on walk order or dict order.
@@ -217,6 +224,7 @@ def test_edges_come_back_sorted_by_type_frm_to_file_line(tmp_path: Path) -> None
     assert got == sorted(got, key=lambda e: (e.type, e.frm, e.to, e.file, e.line))
 
 
+# Trace: UC-0002
 def test_two_builds_over_the_same_populated_tree_are_equal(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — build is a pure function of tree contents, so two
     # builds over the identically populated tree must give == edge lists.
@@ -233,6 +241,7 @@ def test_two_builds_over_the_same_populated_tree_are_equal(tmp_path: Path) -> No
     assert first.edges() == second.edges()
 
 
+# Trace: UC-0002
 def test_reversed_front_matter_field_order_yields_the_same_sorted_list(
     tmp_path: Path,
 ) -> None:
@@ -262,6 +271,7 @@ def test_reversed_front_matter_field_order_yields_the_same_sorted_list(
     assert before == after
 
 
+# Trace: UC-0002
 def test_duplicate_node_id_raises_error_naming_both_paths_and_the_fix(
     tmp_path: Path,
 ) -> None:
@@ -284,6 +294,7 @@ def test_duplicate_node_id_raises_error_naming_both_paths_and_the_fix(
     assert "delete" in message.lower()
 
 
+# Trace: UC-0002
 def test_degraded_artifact_is_skipped_and_build_does_not_raise(tmp_path: Path) -> None:
     # Why: DD-0002 §1 with §2's WA001 — a malformed '---' block degrades the
     # file (degraded=True) and build skips it as a node: the build must not
@@ -325,6 +336,7 @@ def _full_tree(root: Path) -> None:
     )
 
 
+# Trace: UC-0002
 def test_edges_filter_by_type_frm_and_to(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — edges(type=, frm=, to=) select from the sorted list;
     # each single filter returns exactly the matching subset, still sorted.
@@ -346,6 +358,7 @@ def test_edges_filter_by_type_frm_and_to(tmp_path: Path) -> None:
     ]
 
 
+# Trace: UC-0002
 def test_edges_filter_combinations_and_empty_result_is_empty_list(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — filters combine (AND), and a filter matching nothing
     # returns [] — never None — so callers never special-case absence.
@@ -380,6 +393,7 @@ class _FakeTraceSource:
         self.traces = traces
 
 
+# Trace: UC-0002
 def test_uc_body_mentioning_req_yields_uc_covers_req_edge(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — a `\b(REQ|UC|HLD|DD)-\d{4}\b` candidate in a UC body
     # is typed by kind-pair legality against the source node's kind: (UC, REQ)
@@ -397,6 +411,7 @@ def test_uc_body_mentioning_req_yields_uc_covers_req_edge(tmp_path: Path) -> Non
     assert triples == [("uc_covers_req", "UC-0001", "REQ-0001")]
 
 
+# Trace: UC-0002
 def test_dd_body_mentioning_req_yields_dd_fulfills_req_edge(tmp_path: Path) -> None:
     # Why: DD-0002 §1 with §5 — a DD body mentioning REQ-0001 is kept as
     # dd_fulfills_req ((DD, REQ) is legal, child → parent), the mirror of the
@@ -414,6 +429,7 @@ def test_dd_body_mentioning_req_yields_dd_fulfills_req_edge(tmp_path: Path) -> N
     assert triples == [("dd_fulfills_req", "DD-0001", "REQ-0001")]
 
 
+# Trace: UC-0002
 def test_uc_body_mentioning_another_uc_is_dropped_silently(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — EDGE_TYPES has no (UC, UC) pair, so a UC body
     # mentioning UC-0002 matches no legal edge type and is dropped silently:
@@ -428,6 +444,7 @@ def test_uc_body_mentioning_another_uc_is_dropped_silently(tmp_path: Path) -> No
     assert graph.edges() == []
 
 
+# Trace: UC-0002
 def test_uc_body_mentioning_hld_is_dropped(tmp_path: Path) -> None:
     # Why: DD-0002 §5 pins this exact hook — a UC body mentioning HLD-0001 is
     # dropped: no (UC, HLD) pair exists in EDGE_TYPES. HLD-0001 is a real node
@@ -440,6 +457,7 @@ def test_uc_body_mentioning_hld_is_dropped(tmp_path: Path) -> None:
     assert graph.edges() == []
 
 
+# Trace: UC-0002
 def test_self_citations_are_dropped_at_build_and_recorded_with_exact_lines(
     tmp_path: Path,
 ) -> None:
@@ -470,6 +488,7 @@ def test_self_citations_are_dropped_at_build_and_recorded_with_exact_lines(
     ]
 
 
+# Trace: UC-0002
 def test_body_citing_missing_req_keeps_edge_marked_dangling(tmp_path: Path) -> None:
     # Why: DD-0002 §4 — a body citing REQ-9999 when no such node exists keeps
     # the edge, marked dangling and queryable via edges(); build raises
@@ -485,6 +504,7 @@ def test_body_citing_missing_req_keeps_edge_marked_dangling(tmp_path: Path) -> N
     assert all(e.dangling is True for e in got)
 
 
+# Trace: UC-0002
 def test_field_citing_missing_req_keeps_edge_marked_dangling(tmp_path: Path) -> None:
     # Why: DD-0002 §4 applies to structured fields too: `req: REQ-9999` with
     # no REQ-9999 node keeps the edge, marked dangling and queryable via
@@ -499,6 +519,7 @@ def test_field_citing_missing_req_keeps_edge_marked_dangling(tmp_path: Path) -> 
     assert all(e.dangling is True for e in got)
 
 
+# Trace: UC-0002
 def test_trace_source_under_tests_citing_dd_yields_test_covers_dd(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — cited ids coming from TraceSources are typed by the
     # citing file's location + target kind: a file under tests/ citing DD-0001
@@ -516,6 +537,7 @@ def test_trace_source_under_tests_citing_dd_yields_test_covers_dd(tmp_path: Path
     assert got[0].to == "DD-0001"
 
 
+# Trace: UC-0002
 def test_trace_source_under_tests_citing_uc_yields_test_covers_uc(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — the other tests/-location type: a file under tests/
     # citing UC-0002 is CODE → UC, i.e. test_covers_uc. UC-0002 is a real node
@@ -532,6 +554,7 @@ def test_trace_source_under_tests_citing_uc_yields_test_covers_uc(tmp_path: Path
     assert got[0].to == "UC-0002"
 
 
+# Trace: UC-0002
 def test_trace_source_outside_tests_citing_dd_yields_code_implements_dd(
     tmp_path: Path,
 ) -> None:
@@ -551,6 +574,7 @@ def test_trace_source_outside_tests_citing_dd_yields_code_implements_dd(
     assert got[0].to == "DD-0001"
 
 
+# Trace: UC-0002
 def test_trace_source_citing_pair_without_legal_type_is_dropped_silently(
     tmp_path: Path,
 ) -> None:
@@ -568,6 +592,7 @@ def test_trace_source_citing_pair_without_legal_type_is_dropped_silently(
     assert graph.edges() == []
 
 
+# Trace: UC-0002
 def test_default_trace_sources_yield_no_code_edges(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — trace_sources defaults to (), so a build over a tree
     # with no source files produces zero CODE edges yet still builds all the
@@ -585,6 +610,7 @@ def test_default_trace_sources_yield_no_code_edges(tmp_path: Path) -> None:
     assert all(e.type not in code_types for e in got)
 
 
+# Trace: UC-0002
 def test_prose_edge_carries_citing_file_and_line(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — prose edges carry the citing file and line "so
     # findings can name them (HLD-0001 §9.2 rule 3)": for a prose edge the
@@ -603,6 +629,7 @@ def test_prose_edge_carries_citing_file_and_line(tmp_path: Path) -> None:
     assert got[0].line == uc_doc.splitlines().index("Traces to REQ-0001 here.") + 1
 
 
+# Trace: UC-0002
 def test_trace_source_edges_carry_citing_file_and_line(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — source-derived edges carry the citing file and line
     # from the TraceSource dict itself (HLD-0001 §9.2 rule 3), so a finding
@@ -744,6 +771,7 @@ def _golden_edges() -> list[Edge]:
     ]
 
 
+# Trace: UC-0002
 def test_reachable_out_follows_frm_to_along_the_chain() -> None:
     # Why: §1 — direction='out' follows frm→to: from the chain's tail
     # (SPEC-UC-0001) both successors are reached via ≥1 edge. The start node
@@ -754,6 +782,7 @@ def test_reachable_out_follows_frm_to_along_the_chain() -> None:
     assert graph.reachable("SPEC-UC-0001", direction="out") == {"UC-0001", "REQ-0001"}
 
 
+# Trace: UC-0002
 def test_reachable_in_follows_to_frm_along_the_chain() -> None:
     # Why: §1 — direction='in' follows to→frm, the mirror: from the chain's
     # head (REQ-0001 — a sink: no legal edge type runs FROM a REQ) both
@@ -762,6 +791,7 @@ def test_reachable_in_follows_to_frm_along_the_chain() -> None:
     assert graph.reachable("REQ-0001", direction="in") == {"UC-0001", "SPEC-UC-0001"}
 
 
+# Trace: UC-0002
 def test_reachable_types_filter_restricts_traversal_to_named_types() -> None:
     # Why: §1 — types= restricts traversal to the named edge types. From the
     # chain tail, allowing only spec_implements_uc reaches UC-0001 but not
@@ -775,6 +805,7 @@ def test_reachable_types_filter_restricts_traversal_to_named_types() -> None:
     assert graph.reachable("SPEC-UC-0001", direction="out", types={"uc_covers_req"}) == set()
 
 
+# Trace: UC-0002
 def test_reachable_terminates_on_seeded_cycle_and_includes_start() -> None:
     # Why: §5 demands cycle termination (visited set) — and no build can
     # supply a cycle: all 12 edge types run child→parent, so the kind graph
@@ -791,6 +822,7 @@ def test_reachable_terminates_on_seeded_cycle_and_includes_start() -> None:
     assert graph.reachable("UC-0001", direction="in") == {"UC-0001", "UC-0002"}
 
 
+# Trace: UC-0002
 def test_reachable_unknown_node_returns_empty_set() -> None:
     # Why: §1 (pinned by G9) — an unknown node yields the empty set in both
     # directions. DD-0002e.plan left "itself only or empty" open; §1's
@@ -801,6 +833,7 @@ def test_reachable_unknown_node_returns_empty_set() -> None:
     assert graph.reachable("NO-SUCH-NODE", direction="in") == set()
 
 
+# Trace: UC-0002
 def test_orphans_returns_the_deliberate_orphan_not_connected_same_kind(
     tmp_path: Path,
 ) -> None:
@@ -814,6 +847,7 @@ def test_orphans_returns_the_deliberate_orphan_not_connected_same_kind(
     assert graph.orphans("UC") == {"UC-0002"}
 
 
+# Trace: UC-0002
 def test_orphans_never_contains_other_kinds_nodes(tmp_path: Path) -> None:
     # Why: §1 — "nodes of *kind*": foreign kinds never appear, even when
     # they are orphans too. HLD-0001 is an orphan HLD; the fixture's UC/REQ
@@ -827,6 +861,7 @@ def test_orphans_never_contains_other_kinds_nodes(tmp_path: Path) -> None:
     assert {"UC-0001", "UC-0002", "REQ-0001"}.isdisjoint(hld_orphans)
 
 
+# Trace: UC-0002
 def test_explain_text_golden() -> None:
     # Why: DD-0002e.plan inventory — the explain text golden. The fixture is
     # seeded (hermetic, exact counts): one node with a real and a dangling
@@ -837,6 +872,7 @@ def test_explain_text_golden() -> None:
     assert explain(graph, "UC-0001") == _GOLDEN_EXPLAIN
 
 
+# Trace: UC-0002
 def test_explain_json_shape_keys_and_sorted_edge_objects() -> None:
     # Why: §3 — fmt="json" emits {"node", "out", "in", "reaches"}; out/in
     # list edges as {"type", "frm", "to", "file", "line", "dangling"} objects
@@ -872,6 +908,7 @@ def test_explain_json_shape_keys_and_sorted_edge_objects() -> None:
         assert set(edge) == {"type", "frm", "to", "file", "line", "dangling"}
 
 
+# Trace: UC-0002
 def test_explain_json_is_byte_stable_and_edges_sorted_like_edges() -> None:
     # Why: §3 + HLD-0001 §9.2 — the JSON string is byte-stable across calls
     # and carries json.dumps(..., sort_keys=True) semantics, so two runs
@@ -902,6 +939,7 @@ def test_explain_json_is_byte_stable_and_edges_sorted_like_edges() -> None:
     assert len(data["out"]) == 2 and len(data["in"]) == 1  # non-vacuous
 
 
+# Trace: UC-0002
 def test_explain_unknown_id_raises_trace_not_found_with_closest_ids() -> None:
     # Why: §3 — an unknown id raises TraceNotFound whose message carries the
     # pinned sentence VERBATIM plus the closest ids from
@@ -927,6 +965,7 @@ def test_explain_unknown_id_raises_trace_not_found_with_closest_ids() -> None:
         assert candidate in message
 
 
+# Trace: UC-0002
 def test_explain_unknown_id_on_empty_graph_raises_trace_not_found() -> None:
     # Why: §3 — the same behaviour on an empty graph: the verbatim sentence,
     # and the closest list may be empty (DD-0002e.plan) because there is
@@ -937,6 +976,7 @@ def test_explain_unknown_id_on_empty_graph_raises_trace_not_found() -> None:
     assert _NOT_FOUND_SENTENCE in str(excinfo.value)
 
 
+# Trace: UC-0002
 def test_explain_degraded_artifact_id_raises_trace_not_found(tmp_path: Path) -> None:
     # Why: §1 admission with G8 — a degraded (WA001) artifact is skipped as a
     # node: it "has no key" (the loader returns id="" for a malformed '---'
@@ -967,6 +1007,7 @@ def test_explain_degraded_artifact_id_raises_trace_not_found(tmp_path: Path) -> 
 # "RFC missing from the roll-up" — never collection errors (DD-0002j.plan).
 
 
+# Trace: UC-0002
 def test_rfc_req_field_yields_rfc_informs_req_edge(tmp_path: Path) -> None:
     # Why: DD-0002 §10 G12 ruling 2 (2026-12-24) — `_STRUCTURED_FIELDS`
     # gains "RFC": {"req": "rfc_informs_req"}, so an RFC-xxxx's `req:` field
@@ -991,6 +1032,7 @@ def test_rfc_req_field_yields_rfc_informs_req_edge(tmp_path: Path) -> None:
     assert got[0].dangling is False  # REQ-0001 is a real node in the tree
 
 
+# Trace: UC-0002
 def test_rfc_req_field_citing_missing_req_keeps_edge_marked_dangling(
     tmp_path: Path,
 ) -> None:
@@ -1015,6 +1057,7 @@ def test_rfc_req_field_citing_missing_req_keeps_edge_marked_dangling(
     assert all(e.dangling is True for e in got)
 
 
+# Trace: UC-0002
 def test_rfc_body_mentioning_req_yields_only_the_structured_edge(
     tmp_path: Path,
 ) -> None:
@@ -1044,6 +1087,7 @@ def test_rfc_body_mentioning_req_yields_only_the_structured_edge(
     assert got[0].dangling is False
 
 
+# Trace: UC-0002
 def test_explain_rollup_reaches_rfc_last_with_word_rfc_s() -> None:
     # Why: DD-0002 §3 as amended by §10 G12 ruling 3 (2026-12-24) — the
     # roll-up kind order becomes UC, HLD, DD, SPEC, CODE, ROLE, ENTRY, RFC
@@ -1089,6 +1133,7 @@ def test_explain_rollup_reaches_rfc_last_with_word_rfc_s() -> None:
 # edge emitted" — never collection errors (DD-0001e/DD-0002c discipline).
 
 
+# Trace: UC-0002
 def test_uc_personas_field_yields_uc_references_persona_edge(tmp_path: Path) -> None:
     # Why: DD-0002 §10 (OW-19) — `_STRUCTURED_FIELDS["UC"]` gains
     # "personas": "uc_references_persona", so a UC's `personas:` field is a
@@ -1116,6 +1161,7 @@ def test_uc_personas_field_yields_uc_references_persona_edge(tmp_path: Path) -> 
     assert got[0].dangling is False  # PERSONA-0001 is a real node in the tree
 
 
+# Trace: UC-0002
 def test_uc_personas_list_yields_one_edge_per_id(tmp_path: Path) -> None:
     # Why: §1's field grammar yields a scalar or a list and `_field_targets`
     # normalizes one edge per id — the v6 amendment makes `personas:` a LIST
@@ -1143,6 +1189,7 @@ def test_uc_personas_list_yields_one_edge_per_id(tmp_path: Path) -> None:
     assert all(e.dangling is False for e in got)
 
 
+# Trace: UC-0002
 def test_uc_personas_field_citing_missing_persona_keeps_edge_marked_dangling(
     tmp_path: Path,
 ) -> None:
