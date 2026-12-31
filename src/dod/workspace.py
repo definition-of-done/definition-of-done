@@ -31,6 +31,7 @@ def _is_dod_workspace(path: Path) -> bool:
     return dod.is_dir() and (dod / "docs").is_dir() and (dod / "specs").is_dir()
 
 
+# Trace: UC-0003
 def discover(start: Path) -> Path:
     """Return the workspace root at or above *start*.
 
