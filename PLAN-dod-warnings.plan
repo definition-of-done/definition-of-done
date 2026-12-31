@@ -235,6 +235,40 @@ Verified after edits: `dod check all` 621 → 614 findings, self-edge 113 → 10
 no new finding kinds. (Current reading after parallel activity: 615 findings,
 107 self-edge.)
 
+## Wave 3 execution record — 2026-12-31 (owner "mirror all" ruling)
+
+Scope at execution: 506 `dod.code.trace-public` findings / 26 files (39 src +
+467 tests), measured fresh immediately before the run.
+
+Method: script-assisted insertion (throwaway script in /tmp, not committed).
+For each flagged def, the file's own file-level `# Trace:` line is mirrored
+verbatim directly above the def (above any ≤2-line decorator block, keeping the
+citation inside the checker's 3-line window). Safety rails, all of which fired
+at least once:
+
+- **Per-def content verification** against a fresh check run before each
+  insert — line drift aborts the file (no drift occurred).
+- **Dirty-file guard** — files with uncommitted parallel-session WIP are
+  skipped, never edited: `src/dod/gates/checks.py` (20 findings) deferred.
+- **Audit gate before commit** — per file: zero deleted lines, every added
+  line matches `# Trace:`, `py_compile` passes. This gate caught a real trap:
+  `git diff --name-only` lists the deferred dirty file too, so a commit loop
+  driven off it would have swept the parallel session's `checks.py` hunks into
+  this workstream. Fixed by driving audit+commit from the script's own INSERT
+  lines (explicit file list), never from `git diff`.
+
+Result: **486 insertions / 25 files committed** — src: 7 files, 19 findings
+(`33153a9`…`e0f5cfa`); tests: 18 files, 467 findings (`3c50f91`…`6133f40`).
+pytest green after each batch. Multi-id headers mirrored verbatim (e.g.
+`# Trace: UC-0001, UC-0003`) — consistent with T2's "cite each" rule; no
+per-def judgment was required anywhere.
+
+Verified after: `dod check all` 625 → 139 findings; trace-public 506 → 20
+(all 20 = deferred `gates/checks.py`); no new finding kinds.
+
+**Deferred follow-up:** `src/dod/gates/checks.py` (20 findings) once the
+parallel session's WIP commits — same method, ~1 minute of work.
+
 ## Work state
 
 - 2026-12-30: plan created from a measured `dod check all` run (18,433
@@ -252,3 +286,16 @@ no new finding kinds. (Current reading after parallel activity: 615 findings,
   records standing + 24 deferred: DD-0004 ×21, REQ-0003 ×3), 2 collateral
   (OW-22), 2 FAILs (W2 dangling — other session; H2 dd-per-hld — other
   session).
+- 2026-12-31: Wave 3 executed under the "mirror all" ruling (full record
+  above): 486 Trace citations across 25 files, 25 commits, pytest green per
+  batch; `gates/checks.py` deferred (parallel WIP). Current `dod check all`:
+  **139 findings** — 111 self-edge (W4b amendment would clear titles +
+  sibling refs; the title population may have grown with the parallel
+  session's new UC-0010..0013 docs — re-measure at W4b execution), 20
+  trace-public (checks.py deferred), 3 collateral.coverage (REQ-0001/0002/0003
+  — OW-22 scope, plus the REQ-0002-tagged gap noted under H1), 5 FAILs:
+  1 dangling (W2: UC-0001 → nonexistent REQ-0101, other session) + 4 new
+  `dod.spec.file-per-uc` (UC-0010/0011/0012/0013 have no `.feature` spec —
+  the parallel session's new UCs; that session owns those artifacts, not in
+  this plan's scope). H2's `dd-per-hld` FAIL was resolved externally — gone
+  from the check.
