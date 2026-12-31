@@ -57,7 +57,7 @@ precedent).
 | S-c2 | Fill §5–§10: containment enforcement (r4), status view + precedence (r5), spawn/resize mechanics (U4), skills inventory (r2), signoff checklist, UNVERIFIED register. May use V2 docs (bounded: llms.txt index + ≤3 pages); builds on S-c1's committed decisions. | human architect signoff | landed `b26eccd` 2026-12-29 |
 | S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | COMPLETE 2026-12-31: U1 + U7 resolved, evidence folded into HLD-0003 `0d842ab`; one draft contradiction found + corrected (§7.2 kill primitive) |
 | S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 (resolve §10 against probes) DONE via S-d — signoff unblocked. Owner review done: two scope gaps registered (U15/U16, `ddf5d45`). | human architect + owner | COMPLETE 2026-12-31 — owner signed off all 12 §9 items; stage flipped `7d9513d`; ARCH §3 boundary entries `08c347a` (items 4+11); item 10's attributed red superseded by draft exemption `674980f` (parallel session) |
-| S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | IN PROGRESS — 4 docs landed; peer review PASS conditional on 1 refactor order (implementer running); owner rulings 2027-01-01 executed (red attributed; UC-0007..0009 superseded); stage-2 owner signoff pending |
+| S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | IN PROGRESS — all 4 docs peer-review clean (refactor order 1 applied `37b9960`); owner rulings executed (red attributed; UC-0007..0009 superseded `7c1b9a3`/`a61aafc`/`08df4b0`); awaiting stage-2 owner signoff, then S-f COMPLETE → S-g |
 | S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | blocked: S-f |
 | S-h | Stage 4 design — HLD/DD for the orchestration substrate. Skills-only ⇒ no HLD-0001 §4 amendment. | peer review + owner | blocked: S-g |
 | S-i | File stage issues for all known activities — closes the unchecked REQ-0003 Stage 0 backlog box. Issues MAY be filed per slice as slices activate; S-i verifies the box closes. | owner confirms | blocked: S-h (or earlier, per slice) |
@@ -391,3 +391,19 @@ precedent).
   design). Courtesy heads-up to the #39/#40-chain session: owner's call, not
   this chain's action. Follow-up unchanged: regenerate docs/index.md via
   `dod trace` after S-g (index is generated, never hand-edited).
+- 2027-01-01 (refactor order 1 APPLIED — all four UCs peer-review clean):
+  implementer delivered `37b9960` (docs/UC-0011.md only, 7+/3-, on origin/main
+  via a parallel session's push — verified ancestor). Old S5 bundled two cases
+  and the THEN contradicted the GIVEN; split into S5 [edge] "Several stalled
+  items: the list, and the owner picks" (kept verbatim minus the no-markers
+  sentence) + new S6 [edge] "No open markers: 'nothing to resume', stated"
+  (GIVEN/WHEN/THEN, cites REQ-0003 §4 + HLD-0003 §8.2). No AC-mapping table
+  references needed updating (resolution table lists open questions, not
+  scenario ids; nothing cites UC-0011 S5/S2). Gate verification: dod check
+  byte-identical before/after (known self-edge WARN + attributed
+  file-per-uc red only); check_specs failure text diff-identical. Stage-2
+  gate now: peer review PASS (unconditional), all six FRs + six ACs mapped.
+  REMAINING for S-f COMPLETE: stage-2 owner signoff (November convention —
+  status flip "delivered" → "Approved — Stage 2 gate passed, owner signoff
+  <date>" on the four docs, recorded here). Then S-g UNBLOCKED: Gherkin
+  contracts 1:1 from the approved UCs, with its own human signoff.
