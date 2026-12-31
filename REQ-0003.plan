@@ -57,7 +57,7 @@ precedent).
 | S-c2 | Fill §5–§10: containment enforcement (r4), status view + precedence (r5), spawn/resize mechanics (U4), skills inventory (r2), signoff checklist, UNVERIFIED register. May use V2 docs (bounded: llms.txt index + ≤3 pages); builds on S-c1's committed decisions. | human architect signoff | landed `b26eccd` 2026-12-29 |
 | S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | COMPLETE 2026-12-31: U1 + U7 resolved, evidence folded into HLD-0003 `0d842ab`; one draft contradiction found + corrected (§7.2 kill primitive) |
 | S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 (resolve §10 against probes) DONE via S-d — signoff unblocked. Owner review done: two scope gaps registered (U15/U16, `ddf5d45`). | human architect + owner | COMPLETE 2026-12-31 — owner signed off all 12 §9 items; stage flipped `7d9513d`; ARCH §3 boundary entries `08c347a` (items 4+11); item 10's attributed red superseded by draft exemption `674980f` (parallel session) |
-| S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | IN PROGRESS — owner approved 4-UC decomposition 2026-12-31 (UC-0010..0013); spec-writer dispatched; peer review next |
+| S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | IN PROGRESS — 4 docs landed (`508a969`/`a0d495a`/`a466ef8`/`e9c4145`); coverage verified; peer review dispatched; transient red attributed; two owner rulings pending (red attribution; UC-0007..0009 supersede) |
 | S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | blocked: S-f |
 | S-h | Stage 4 design — HLD/DD for the orchestration substrate. Skills-only ⇒ no HLD-0001 §4 amendment. | peer review + owner | blocked: S-g |
 | S-i | File stage issues for all known activities — closes the unchecked REQ-0003 Stage 0 backlog box. Issues MAY be filed per slice as slices activate; S-i verifies the box closes. | owner confirms | blocked: S-h (or earlier, per slice) |
@@ -313,3 +313,45 @@ precedent).
   boundaries U15/U16 respected; unverified mechanics (U8 freshness, U5/U12
   attribution, session.background) not overclaimed. Stage-2 exit gate
   (peer review) follows, then S-g Gherkin (human signoff).
+- 2026-12-31 (S-f docs landed — peer review + two owner rulings pending):
+  spec-writer delivered four UC docs, one commit each, pathspec-only:
+  UC-0010 flag-started-work `508a969` (130 lines, 5 scenarios);
+  UC-0011 resume-interrupted-work `a0d495a` (138, 5); UC-0012 spawn-resize
+  `a466ef8` (161, 5); UC-0013 status-view `e9c4145` (138, 4). Coverage
+  verified: FR-1→0011, FR-2→0012, FR-3→0010, FR-4→0011, FR-5→0012,
+  FR-6→0013; AC-1..AC-6 all mapped; `dod trace --require REQ-0003` shows
+  all four `uc_covers_req` edges. Format per November precedent; `status:
+  delivered` is interim — flip to "Approved — Stage 2 gate passed, owner
+  signoff <date>" after peer review + owner signoff (November convention).
+  GATE STATE — transient red attributed (owner ruling requested):
+  check_specs FAILs ("expected 13 spec files, found 9" + 4 uncovered UCs)
+  until S-g writes the Gherkin 1:1. Precedent: dd-per-hld attributed red +
+  draft-exemption `674980f`. Options: attribute (recommended — self-resolving
+  at S-g) vs stage-exempt the gate (substrate ruling) vs merge S-f+S-g
+  (violates slice discipline; S-g carries its own human signoff).
+  CONTRADICTION FOUND — UC-0007..0009 (owner ruling requested): commit
+  `83fd3a4` (Dec 26, pre-probes), `status: delivered`, specs landed. Five
+  contradictions with the signed-off HLD-0003, grep-verified: UC-0008:66
+  "no cross-process kill exists (established fact)" — S-d proved
+  `DELETE /api/session/{id}` exists (OpenAPI-verified, probe-used);
+  UC-0008:20 "the harness-side adapter reconciles" — HLD §7.2: spawner
+  reconciles on invocation, adapter decides nothing; UC-0008:106 target
+  count "in the plan trees" — HLD D1/§7.1: `.work/<plan-stem>/target` file;
+  UC-0009:29-34 composite liveness (`idle_outcome`/log-seq persisted store)
+  — U1 proved the harness exposes NOTHING on worker death and transcripts
+  die with the session; UC-0007:75 auto-picks the plan's first open item —
+  HLD §8.2: several stalled → list, owner picks, detection decides nothing.
+  This chain's hard constraint says "do NOT touch docs/UC-0007..0009.md
+  (parallel WIP)" — the files are now committed and clean, and only the
+  owner can lift that constraint. Options: supersede-flip (status →
+  superseded + pointer to UC-0010..0013; files+specs kept as history;
+  check_specs stays 13/13-green after S-g) — RECOMMENDED; leave-and-record
+  (two contradictory "delivered" sets = ambiguity defect, AGENTS §9); ask
+  the owning session (#39/#40 chain) to retire. Cross-session courtesy
+  notification is the owner's call either way.
+  FOLLOW-UP (deferred): docs/index.md REQ-0003 row stale ("delivered ×3" =
+  old set only); regenerate via `dod trace` after the supersede ruling +
+  S-g land (index is generated, never hand-edited).
+  Peer review dispatched (fresh subagent — the writer cannot review its own
+  work, AGENTS §6); verdicts recorded here per November precedent (no
+  docs/review/ files exist; the November Stage-2 gate passed without them).
