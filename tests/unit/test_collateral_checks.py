@@ -236,6 +236,7 @@ def _entry_block(entry_id: str = "COL-0001", **extra: str) -> str:
     return "+++\n" + "\n".join(lines) + "\n+++\n"
 
 
+# Trace: UC-0004
 def test_schema_clean_dir_zero_findings(tmp_path: Path) -> None:
     """A valid entry loads clean: the schema check stays silent (DD §3.1)."""
     _collateral_file(tmp_path, "a.md", _entry_block())
@@ -245,6 +246,7 @@ def test_schema_clean_dir_zero_findings(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0004
 def test_schema_one_fail_per_collected_error_verbatim(tmp_path: Path) -> None:
     """Every collected error becomes one FAIL with the DD-0005 text verbatim.
 
@@ -273,6 +275,7 @@ def test_schema_one_fail_per_collected_error_verbatim(tmp_path: Path) -> None:
     assert result.findings == (expected,)
 
 
+# Trace: UC-0004
 def test_schema_loc_none_defensive_shape() -> None:
     """A loc-less error maps to path='', line=None (DD §3.1's defensive row).
 
@@ -291,6 +294,7 @@ def test_schema_loc_none_defensive_shape() -> None:
     assert finding.message == "a message without a loc"
 
 
+# Trace: UC-0004
 def test_schema_missing_dir_zero_findings_no_crash(tmp_path: Path) -> None:
     """No docs/collateral/ at all: zero findings, no exception (HLD §8.3)."""
     result = DodCollateralSchema().run(_ctx(tmp_path))
@@ -312,6 +316,7 @@ def test_evidence_resolvable_no_findings(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0004
 def test_evidence_broken_exact_warn_text(tmp_path: Path) -> None:
     """A missing evidence file yields the exact §6 WARN, named by loc (UC-0005 S3)."""
     a_path = _collateral_file(
@@ -332,6 +337,7 @@ def test_evidence_broken_exact_warn_text(tmp_path: Path) -> None:
     assert result.findings == (expected,)
 
 
+# Trace: UC-0004
 def test_evidence_anchor_only_difference_resolves(tmp_path: Path) -> None:
     """An anchor is not deep-checked: 'x.md#anchor' resolves when x.md exists."""
     _write(tmp_path / "docs" / "reports" / "x.md", "report body\n")
@@ -342,6 +348,7 @@ def test_evidence_anchor_only_difference_resolves(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0004
 def test_evidence_empty_value_warns(tmp_path: Path) -> None:
     """The empty value does not resolve: one WARN with '' as the offending value.
 
@@ -368,6 +375,7 @@ def test_evidence_empty_value_warns(tmp_path: Path) -> None:
     assert result.findings == (expected,)
 
 
+# Trace: UC-0004
 def test_evidence_missing_dir_no_findings(tmp_path: Path) -> None:
     """No collateral dir: nothing to resolve, no findings, no crash."""
     result = DodCollateralEvidence().run(_ctx(tmp_path))
@@ -384,6 +392,7 @@ def _req_artifact(tmp_path: Path, req_id: str) -> Path:
     return path
 
 
+# Trace: UC-0004
 def test_tag_resolve_all_resolving_no_findings(tmp_path: Path) -> None:
     """Every REQ tag member exists as an artifact: silent."""
     _req_artifact(tmp_path, "REQ-0001")
@@ -394,6 +403,7 @@ def test_tag_resolve_all_resolving_no_findings(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0004
 def test_tag_resolve_dangling_exact_fail_per_member(tmp_path: Path) -> None:
     """Each dangling REQ member is one FAIL, in entry-then-tag order (DD §3.3)."""
     _req_artifact(tmp_path, "REQ-0001")
@@ -419,6 +429,7 @@ def test_tag_resolve_dangling_exact_fail_per_member(tmp_path: Path) -> None:
     assert result.findings == expected
 
 
+# Trace: UC-0004
 def test_tag_resolve_uc_and_slug_members_ignored(tmp_path: Path) -> None:
     """UC ids and feature slugs are not checked (DD §3.3 — REQ members only)."""
     _req_artifact(tmp_path, "REQ-0001")
@@ -429,6 +440,7 @@ def test_tag_resolve_uc_and_slug_members_ignored(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0004
 def test_tag_resolve_degraded_req_treated_as_absent(tmp_path: Path) -> None:
     """A REQ file with malformed front-matter (type '') does not count (DD §4).
 
@@ -462,6 +474,7 @@ def test_empty_file_with_entries_no_findings(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0004
 def test_empty_prose_only_file_exact_warn(tmp_path: Path) -> None:
     """A file with no '+++' blocks yields the exact HLD-0002 §8.2 WARN."""
     a_path = _collateral_file(tmp_path, "a.md", "just prose, no blocks at all\n")
@@ -480,6 +493,7 @@ def test_empty_prose_only_file_exact_warn(tmp_path: Path) -> None:
     assert result.findings == (expected,)
 
 
+# Trace: UC-0004
 def test_empty_all_blocks_malformed_coexists_with_schema_fails(tmp_path: Path) -> None:
     """Zero-entry file: the WARN fires AND schema FAILs name the defects (§3.5).
 
@@ -504,6 +518,7 @@ def test_empty_all_blocks_malformed_coexists_with_schema_fails(tmp_path: Path) -
     assert "never closed" in schema.findings[0].message
 
 
+# Trace: UC-0004
 def test_empty_sorted_glob_order(tmp_path: Path) -> None:
     """Two zero-entry files: findings follow sorted glob order (a before b).
 
@@ -581,6 +596,7 @@ def _integrated_chain(
     return [code_file], {dd_id: [(code_file, 1)]}
 
 
+# Trace: UC-0004
 def test_coverage_integrated_and_covered_no_findings(tmp_path: Path) -> None:
     """A covered integrated REQ is silent (DD §3.4's pass case)."""
     files, traces = _integrated_chain(tmp_path, "REQ-0002", "DD-0001", "HLD-0001")
@@ -595,6 +611,7 @@ def test_coverage_integrated_and_covered_no_findings(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0004
 def test_coverage_integrated_uncovered_exact_warn(tmp_path: Path) -> None:
     """An integrated REQ with no entry yields the exact §6 WARN (UC-0004 S4).
 
@@ -626,6 +643,7 @@ def test_coverage_integrated_uncovered_exact_warn(tmp_path: Path) -> None:
     assert result.findings == (expected,)
 
 
+# Trace: UC-0004
 def test_coverage_missing_dir_flags_every_integrated_req(tmp_path: Path) -> None:
     """No collateral dir at all: every integrated REQ is flagged, no crash.
 
@@ -648,6 +666,7 @@ def test_coverage_missing_dir_flags_every_integrated_req(tmp_path: Path) -> None
     assert all(f.severity == "WARN" for f in result.findings)
 
 
+# Trace: UC-0004
 def test_coverage_no_code_edges_vacuous_pass(tmp_path: Path) -> None:
     """No source files at all: integrated is empty, so no findings (DD §3.4).
 
@@ -661,6 +680,7 @@ def test_coverage_no_code_edges_vacuous_pass(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0004
 def test_coverage_dangling_req_mention_excluded(tmp_path: Path) -> None:
     """A chain reaching a REQ with no artifact is not 'integrated' (DD §4).
 
@@ -679,6 +699,7 @@ def test_coverage_dangling_req_mention_excluded(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0004
 def test_coverage_findings_sorted_by_req_id(tmp_path: Path) -> None:
     """Two uncovered integrated REQs: findings sorted by REQ id, not citation order."""
     files, traces = _integrated_chain(tmp_path, "REQ-0003", "DD-0003", "HLD-0003")
@@ -709,6 +730,7 @@ def test_register_registers_five_unique_ids() -> None:
     ]
 
 
+# Trace: UC-0004
 def test_register_double_raises_duplicate() -> None:
     """A second registration of the same ids raises DuplicateCheckError (DD-0003 §1)."""
     register_collateral_checks()
