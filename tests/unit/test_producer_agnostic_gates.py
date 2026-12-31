@@ -338,6 +338,7 @@ def _producer_vocabulary_hits(text: str) -> list[str]:
 # --- S1: hand-written artifacts pass the same gates -------------------------
 
 
+# Trace: UC-0006
 def test_s1_hand_authored_tree_passes_the_full_pipeline_clean(tmp_path: Path) -> None:
     # Why: S1's whole THEN chain in one run — GIVEN the hand-authored tree
     # (pinned below: no roles/, no AGENTS.md, no .dod/ — no agent machinery
@@ -403,6 +404,7 @@ def test_s1_hand_authored_tree_passes_the_full_pipeline_clean(tmp_path: Path) ->
     assert payload["ok"] is True
 
 
+# Trace: UC-0006
 def test_s1_report_output_carries_no_producer_vocabulary(tmp_path: Path) -> None:
     # Why: S1's final THEN — "no gate finding or output assumes a model
     # wrote any of it". Both report surfaces (the text report and the JSON
@@ -419,6 +421,7 @@ def test_s1_report_output_carries_no_producer_vocabulary(tmp_path: Path) -> None
     assert _producer_vocabulary_hits(json.dumps(payload)) == []
 
 
+# Trace: UC-0006
 def test_s1_gate_data_shapes_carry_no_producer_dimension(tmp_path: Path) -> None:
     # Why: the schema half of the same THEN — the structures every finding
     # and every report element rides on have no field that could carry a
@@ -448,6 +451,7 @@ def test_s1_gate_data_shapes_carry_no_producer_dimension(tmp_path: Path) -> None
     }
 
 
+# Trace: UC-0006
 def test_s1_pipeline_output_is_deterministic_across_fresh_runs(tmp_path: Path) -> None:
     # Why: "the result is exactly what an agent's change must pass" is only
     # meaningful if the result is reproducible — two fresh pipeline runs
@@ -617,6 +621,7 @@ def _scan_module(
     return top_names, edges, abs_imports, anomalies
 
 
+# Trace: UC-0006
 def test_s3_gate_path_import_graph_has_no_network_modules() -> None:
     # Why: S3's THEN clauses, pinned statically per the owner ruling
     # (INCLUDE, transitive reading; clause mapping in the module docstring).
@@ -695,6 +700,7 @@ def test_s3_gate_path_import_graph_has_no_network_modules() -> None:
 # --- S4: untraceable hand-written code is flagged with no producer assumption
 
 
+# Trace: UC-0006
 def test_s4_untraced_code_is_flagged_exactly_like_an_orphan(tmp_path: Path) -> None:
     # Why: S4's THENs — Sam skips the artifact chain one late Friday and
     # hacks code directly; his untraceable code is flagged, and the report
@@ -739,6 +745,7 @@ def test_s4_untraced_code_is_flagged_exactly_like_an_orphan(tmp_path: Path) -> N
     assert _producer_vocabulary_hits(text) == []
 
 
+# Trace: UC-0006
 def test_s4_forest_json_schema_carries_no_producer_field(tmp_path: Path) -> None:
     # Why: S4's report-form THEN, on the trace surface itself. The forest
     # (dod trace) is the OTHER report the scenario names, and its JSON
@@ -776,6 +783,7 @@ def test_s4_forest_json_schema_carries_no_producer_field(tmp_path: Path) -> None
     assert _producer_vocabulary_hits(out) == []
 
 
+# Trace: UC-0006
 def test_s4_lone_persona_orphan_report_is_producer_free(tmp_path: Path) -> None:
     # Why: the orphan-report form itself — S4's "the report has the same
     # form as an agent orphan's report". The minimal reference: a tree with
@@ -811,6 +819,7 @@ def test_s4_lone_persona_orphan_report_is_producer_free(tmp_path: Path) -> None:
     assert _producer_vocabulary_hits(text) == []
 
 
+# Trace: UC-0006
 def test_s4_pipeline_output_is_deterministic_across_fresh_runs(tmp_path: Path) -> None:
     # Why: the S4 flag must be as reproducible as the S1 pass — "flagged
     # exactly like an agent orphan" includes determinism: two fresh
