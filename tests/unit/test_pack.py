@@ -70,6 +70,7 @@ def test_first_nonempty_line_must_be_h1(tmp_path: Path) -> None:
     assert [c.line for c in claims] == [5]
 
 
+# Trace: UC-0005
 def test_leading_text_is_unparseable(tmp_path: Path) -> None:
     """A file whose first non-empty line is prose is not a pack (→ None).
 
@@ -80,6 +81,7 @@ def test_leading_text_is_unparseable(tmp_path: Path) -> None:
     assert parse_pack(path) is None
 
 
+# Trace: UC-0005
 def test_h2_first_is_unparseable(tmp_path: Path) -> None:
     """An H2 as the first line is not an H1 gate pass (→ None).
 
@@ -90,6 +92,7 @@ def test_h2_first_is_unparseable(tmp_path: Path) -> None:
     assert parse_pack(path) is None
 
 
+# Trace: UC-0005
 def test_h1_requires_space_after_hash(tmp_path: Path) -> None:
     """"#Title" (no space) is not an H1 (→ None).
 
@@ -100,6 +103,7 @@ def test_h1_requires_space_after_hash(tmp_path: Path) -> None:
     assert parse_pack(path) is None
 
 
+# Trace: UC-0005
 def test_h1_requires_nonempty_title(tmp_path: Path) -> None:
     """A bare "#" or "# " with an empty title is not an H1 (→ None).
 
@@ -110,6 +114,7 @@ def test_h1_requires_nonempty_title(tmp_path: Path) -> None:
     assert parse_pack(_pack(tmp_path, "# \n\n- a claim\n")) is None
 
 
+# Trace: UC-0005
 def test_empty_file_is_unparseable(tmp_path: Path) -> None:
     """A zero-byte file has no H1 → None (the file EXISTS; this is parse, not existence).
 
@@ -119,6 +124,7 @@ def test_empty_file_is_unparseable(tmp_path: Path) -> None:
     assert parse_pack(_pack(tmp_path, "")) is None
 
 
+# Trace: UC-0005
 def test_whitespace_only_file_is_unparseable(tmp_path: Path) -> None:
     """Whitespace-only content has no non-empty line → no H1 → None.
 
@@ -145,6 +151,7 @@ def test_h1_without_claims_is_empty_list(tmp_path: Path) -> None:
     assert parse_pack(path) == []
 
 
+# Trace: UC-0005
 def test_numbered_items_are_not_claims(tmp_path: Path) -> None:
     """Numbered list items (1. ...) do not open claims.
 
@@ -156,6 +163,7 @@ def test_numbered_items_are_not_claims(tmp_path: Path) -> None:
     assert parse_pack(path) == []
 
 
+# Trace: UC-0005
 def test_claim_line_number_is_one_based(tmp_path: Path) -> None:
     """A claim's line is its 1-based bullet line — its identity in every message.
 
@@ -169,6 +177,7 @@ def test_claim_line_number_is_one_based(tmp_path: Path) -> None:
     assert claims[0].line == 4
 
 
+# Trace: UC-0005
 def test_multiple_claims_keep_file_order(tmp_path: Path) -> None:
     """Claims come back in file order — the audit's reporting order (§8.5).
 
@@ -208,6 +217,7 @@ def test_indented_comment_after_bullet_grounds(tmp_path: Path) -> None:
     assert claims[0].evidence == "docs/ARCHITECTURE.md#5-gates"
 
 
+# Trace: UC-0005
 def test_comment_on_the_bullet_line_grounds(tmp_path: Path) -> None:
     """A receipt comment on the bullet's own line also grounds the claim.
 
@@ -225,6 +235,7 @@ def test_comment_on_the_bullet_line_grounds(tmp_path: Path) -> None:
     assert claims[0].citation == "COL-0001"
 
 
+# Trace: UC-0005
 def test_indented_text_joins_the_zone(tmp_path: Path) -> None:
     """Indented continuation text is claim text; a comment later in the zone grounds it.
 
@@ -245,6 +256,7 @@ def test_indented_text_joins_the_zone(tmp_path: Path) -> None:
     assert claims[0].citation == "COL-0002"
 
 
+# Trace: UC-0005
 def test_blank_line_ends_the_zone(tmp_path: Path) -> None:
     """A comment after a blank line is an orphan — invisible; the claim stays ungrounded.
 
@@ -264,6 +276,7 @@ def test_blank_line_ends_the_zone(tmp_path: Path) -> None:
     assert claims[0].citation is None
 
 
+# Trace: UC-0005
 def test_next_bullet_ends_the_zone(tmp_path: Path) -> None:
     """Another bullet ends the previous claim's zone; the next claim gets its own.
 
@@ -284,6 +297,7 @@ def test_next_bullet_ends_the_zone(tmp_path: Path) -> None:
     assert claims[1].citation == "COL-0004"
 
 
+# Trace: UC-0005
 def test_heading_ends_the_zone(tmp_path: Path) -> None:
     """A heading ends the claim; indented lines after it belong to no claim.
 
@@ -327,6 +341,7 @@ def test_grounded_claim_carries_citation_and_evidence(tmp_path: Path) -> None:
     assert claims[0].evidence == "docs/A.md"
 
 
+# Trace: UC-0005
 def test_evidence_value_kept_verbatim_with_anchor(tmp_path: Path) -> None:
     """The Evidence value keeps its text verbatim — anchors included.
 
@@ -345,6 +360,7 @@ def test_evidence_value_kept_verbatim_with_anchor(tmp_path: Path) -> None:
     assert claims[0].evidence == "docs/ARCHITECTURE.md#5-gates"
 
 
+# Trace: UC-0005
 def test_first_match_wins(tmp_path: Path) -> None:
     """Two comments in one zone: the FIRST well-formed citation grounds the claim.
 
@@ -366,6 +382,7 @@ def test_first_match_wins(tmp_path: Path) -> None:
     assert claims[0].evidence == "docs/first.md"
 
 
+# Trace: UC-0005
 def test_marked_suffix_state(tmp_path: Path) -> None:
     """A bullet ending with the literal "[unverified]" is marked (S3's demoted claim).
 
@@ -381,6 +398,7 @@ def test_marked_suffix_state(tmp_path: Path) -> None:
     assert claims[0].evidence is None
 
 
+# Trace: UC-0005
 def test_marked_suffix_is_case_sensitive(tmp_path: Path) -> None:
     """"[UNVERIFIED]" does not mark — the literal is case-sensitive.
 
@@ -393,6 +411,7 @@ def test_marked_suffix_is_case_sensitive(tmp_path: Path) -> None:
     assert claims[0].state == "ungrounded"
 
 
+# Trace: UC-0005
 def test_marked_suffix_trailing_whitespace_stripped(tmp_path: Path) -> None:
     """Trailing whitespace after "[unverified]" does not defeat the mark.
 
@@ -405,6 +424,7 @@ def test_marked_suffix_trailing_whitespace_stripped(tmp_path: Path) -> None:
     assert claims[0].state == "marked"
 
 
+# Trace: UC-0005
 def test_marked_suffix_must_end_the_bullet(tmp_path: Path) -> None:
     """A mid-line "[unverified]" is not the marker — the claim stays ungrounded.
 
@@ -418,6 +438,7 @@ def test_marked_suffix_must_end_the_bullet(tmp_path: Path) -> None:
     assert claims[0].state == "ungrounded"
 
 
+# Trace: UC-0005
 def test_ungrounded_plain_bullet(tmp_path: Path) -> None:
     """A bullet with neither a receipt nor the marker is ungrounded (S4's catch).
 
@@ -456,6 +477,7 @@ def test_grounded_comment_beats_unverified_suffix(tmp_path: Path) -> None:
     assert claims[0].citation == "COL-0009"
 
 
+# Trace: UC-0005
 def test_malformed_comment_beats_unverified_suffix(tmp_path: Path) -> None:
     """Flag 3 (ruled): a broken receipt is refused even on a marked claim.
 
@@ -474,6 +496,7 @@ def test_malformed_comment_beats_unverified_suffix(tmp_path: Path) -> None:
     assert claims[0].state == "malformed"
 
 
+# Trace: UC-0005
 def test_malformed_col_id_shape(tmp_path: Path) -> None:
     """A Collateral comment whose id is not COL-<four digits> is malformed.
 
@@ -490,6 +513,7 @@ def test_malformed_col_id_shape(tmp_path: Path) -> None:
     assert claims[0].citation is None
 
 
+# Trace: UC-0005
 def test_malformed_missing_evidence_part(tmp_path: Path) -> None:
     """A Collateral comment with the id but no Evidence part is malformed.
 
@@ -505,6 +529,7 @@ def test_malformed_missing_evidence_part(tmp_path: Path) -> None:
     assert claims[0].state == "malformed"
 
 
+# Trace: UC-0005
 def test_lowercase_collateral_trigger_is_ungrounded_not_malformed(tmp_path: Path) -> None:
     """The malformed trigger is case-sensitive: lowercase "collateral:" is invisible.
 
@@ -546,6 +571,7 @@ def test_grammar_whitespace_between_parts_is_flexible() -> None:
     assert spaced.group(1) == "COL-0002"
 
 
+# Trace: UC-0005
 def test_grammar_rejects_short_id() -> None:
     """"COL-99" (two digits) does not match — the id needs exactly four digits.
 
@@ -554,6 +580,7 @@ def test_grammar_rejects_short_id() -> None:
     assert _CITATION_RE.search("<!-- Collateral: COL-99; Evidence: x -->") is None
 
 
+# Trace: UC-0005
 def test_grammar_rejects_long_id() -> None:
     """"COL-00001" (five digits) does not match — the semicolon must follow four digits.
 
@@ -563,6 +590,7 @@ def test_grammar_rejects_long_id() -> None:
     assert _CITATION_RE.search("<!-- Collateral: COL-00001; Evidence: x -->") is None
 
 
+# Trace: UC-0005
 def test_grammar_rejects_trailing_char_id() -> None:
     """"COL-0001x" does not match — no stray character may follow the four digits.
 
@@ -572,6 +600,7 @@ def test_grammar_rejects_trailing_char_id() -> None:
     assert _CITATION_RE.search("<!-- Collateral: COL-0001x; Evidence: x -->") is None
 
 
+# Trace: UC-0005
 def test_grammar_requires_closing_comment() -> None:
     """Without the closing "-->" there is no citation — the grammar requires it.
 
@@ -581,6 +610,7 @@ def test_grammar_requires_closing_comment() -> None:
     assert _CITATION_RE.search("<!-- Collateral: COL-0012; Evidence: x") is None
 
 
+# Trace: UC-0005
 def test_grammar_captures_evidence_verbatim() -> None:
     """Group 2 captures the Evidence text verbatim, anchors and all, up to "-->".
 
@@ -693,6 +723,7 @@ def test_audit_all_grounded_and_resolved_passes(
     assert capsys.readouterr().out == ""
 
 
+# Trace: UC-0005
 def test_audit_marked_claim_passes_without_resolution(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -708,6 +739,7 @@ def test_audit_marked_claim_passes_without_resolution(
     assert capsys.readouterr().out == ""
 
 
+# Trace: UC-0005
 def test_audit_zero_claims_is_a_vacuous_pass(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -723,6 +755,7 @@ def test_audit_zero_claims_is_a_vacuous_pass(
     assert capsys.readouterr().out == ""
 
 
+# Trace: UC-0005
 def test_audit_mixed_grounded_and_marked_passes(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -764,6 +797,7 @@ def test_audit_ungrounded_claim_is_refused(
     assert capsys.readouterr().out == expected + "\n"
 
 
+# Trace: UC-0005
 def test_audit_malformed_comment_is_refused(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -784,6 +818,7 @@ def test_audit_malformed_comment_is_refused(
     assert capsys.readouterr().out == expected + "\n"
 
 
+# Trace: UC-0005
 def test_audit_nonexistent_entry_is_refused(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -809,6 +844,7 @@ def test_audit_nonexistent_entry_is_refused(
     assert capsys.readouterr().out == expected + "\n"
 
 
+# Trace: UC-0005
 def test_audit_entry_without_evidence_is_refused(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -834,6 +870,7 @@ def test_audit_entry_without_evidence_is_refused(
     assert capsys.readouterr().out == expected + "\n"
 
 
+# Trace: UC-0005
 def test_audit_stale_evidence_is_refused(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -882,6 +919,7 @@ def test_audit_missing_pack_file_is_exit_2(
     assert capsys.readouterr().out == expected + "\n"
 
 
+# Trace: UC-0005
 def test_audit_no_h1_is_exit_2_and_says_nothing_about_claims(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -918,6 +956,7 @@ def test_audit_one_line_per_claim_in_file_order(
     assert capsys.readouterr().out == line3 + "\n" + line5 + "\n"
 
 
+# Trace: UC-0005
 def test_audit_missing_collateral_dir_is_refusals_not_a_crash(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -940,6 +979,7 @@ def test_audit_missing_collateral_dir_is_refusals_not_a_crash(
     assert capsys.readouterr().out == expected + "\n"
 
 
+# Trace: UC-0005
 def test_audit_duplicate_id_keeps_the_first_entry(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
