@@ -53,6 +53,7 @@ def _make_workspace(root: Path) -> Path:
 # ------------------------------------------------------------------- happy path
 
 
+# Trace: UC-0001, UC-0003
 def test_load_reads_all_fields_and_body(tmp_path: Path) -> None:
     root = _make_workspace(tmp_path)
     path = _write(
@@ -75,12 +76,14 @@ def test_load_reads_all_fields_and_body(tmp_path: Path) -> None:
     assert art.warnings == []
 
 
+# Trace: UC-0001, UC-0003
 def test_derived_type_strips_trailing_digits(tmp_path: Path) -> None:
     root = _make_workspace(tmp_path)
     path = _write(root, ".dod/docs/UC-0003.md", "---\nid: UC-0003\n---\nb\n")
     assert load_artifact(path).type == "UC"
 
 
+# Trace: UC-0001, UC-0003
 def test_derived_type_keeps_letters_when_id_has_no_digits(tmp_path: Path) -> None:
     # Why: ARCH-0001 §3 derives the type by stripping the trailing serial;
     # an id without digits has nothing to strip, so the whole id is the type.
@@ -89,6 +92,7 @@ def test_derived_type_keeps_letters_when_id_has_no_digits(tmp_path: Path) -> Non
     assert load_artifact(path).type == "ARCH"
 
 
+# Trace: UC-0001, UC-0003
 def test_load_file_without_front_matter_is_not_degraded(tmp_path: Path) -> None:
     # Why: "no front matter" is a legal plain document (parse returns {});
     # only a MALFORMED block degrades. Missing 'id' is still AR002.
@@ -102,6 +106,7 @@ def test_load_file_without_front_matter_is_not_degraded(tmp_path: Path) -> None:
 # ---------------------------------------------------------------- AR001 missing
 
 
+# Trace: UC-0001, UC-0003
 def test_load_missing_file_raises_ar001(tmp_path: Path) -> None:
     root = _make_workspace(tmp_path)
     missing = root / ".dod" / "docs" / "REQ-9999.md"
@@ -110,6 +115,7 @@ def test_load_missing_file_raises_ar001(tmp_path: Path) -> None:
     assert str(exc.value) == AR001.format(path=missing)
 
 
+# Trace: UC-0001, UC-0003
 def test_artifact_not_found_is_dod_error() -> None:
     from dod.errors import DodError, InvalidId
 
@@ -121,6 +127,7 @@ def test_artifact_not_found_is_dod_error() -> None:
 # ---------------------------------------------------------------- AR002 invalid
 
 
+# Trace: UC-0001, UC-0003
 def test_load_missing_id_raises_ar002(tmp_path: Path) -> None:
     root = _make_workspace(tmp_path)
     path = _write(root, ".dod/docs/REQ-0001.md", "---\ntitle: No id\n---\nbody\n")
@@ -129,6 +136,7 @@ def test_load_missing_id_raises_ar002(tmp_path: Path) -> None:
     assert str(exc.value) == AR002.format(path=path, field="id")
 
 
+# Trace: UC-0001, UC-0003
 def test_load_empty_id_raises_ar002(tmp_path: Path) -> None:
     root = _make_workspace(tmp_path)
     path = _write(root, ".dod/docs/REQ-0001.md", "---\nid:\n---\nbody\n")
@@ -137,6 +145,7 @@ def test_load_empty_id_raises_ar002(tmp_path: Path) -> None:
     assert str(exc.value) == AR002.format(path=path, field="id")
 
 
+# Trace: UC-0001, UC-0003
 def test_load_list_id_raises_ar002(tmp_path: Path) -> None:
     # Why: 'id' must be a scalar; a flow list is the only other value the
     # parser can produce and it is just as invalid.
@@ -150,6 +159,7 @@ def test_load_list_id_raises_ar002(tmp_path: Path) -> None:
 # --------------------------------------------------------------- AR003 id token
 
 
+# Trace: UC-0001, UC-0003
 def test_load_id_with_leading_digit_raises_ar003(tmp_path: Path) -> None:
     # Why: human ruling 2026-12-18 — no leading numbers on artifact types;
     # "0001" would derive type "", a trace node with no type at all.
@@ -162,6 +172,7 @@ def test_load_id_with_leading_digit_raises_ar003(tmp_path: Path) -> None:
     assert str(exc.value) == AR003.format(path=path, id="0001")
 
 
+# Trace: UC-0001, UC-0003
 def test_load_id_with_trailing_newline_raises_ar003(tmp_path: Path) -> None:
     # Why: a quoted "\n" escape is legal grammar producing an illegal id
     # character; the door refuses the defect instead of normalizing it
@@ -175,6 +186,7 @@ def test_load_id_with_trailing_newline_raises_ar003(tmp_path: Path) -> None:
     assert str(exc.value) == AR003.format(path=path, id="REQ-0001\n")
 
 
+# Trace: UC-0001, UC-0003
 def test_load_id_with_tab_raises_ar003(tmp_path: Path) -> None:
     # Why: a tab is escape-smuggled whitespace exactly like \n; only space
     # padding is ignored (DD-0001 §3).
@@ -186,6 +198,7 @@ def test_load_id_with_tab_raises_ar003(tmp_path: Path) -> None:
         load_artifact(path)
 
 
+# Trace: UC-0001, UC-0003
 def test_load_id_with_interior_whitespace_raises_ar003(tmp_path: Path) -> None:
     from dod.errors import InvalidId
 
@@ -196,6 +209,7 @@ def test_load_id_with_interior_whitespace_raises_ar003(tmp_path: Path) -> None:
     assert str(exc.value) == AR003.format(path=path, id="REQ 0001")
 
 
+# Trace: UC-0001, UC-0003
 def test_load_id_space_padding_is_stripped(tmp_path: Path) -> None:
     # Why: human ruling 2026-12-18 — space padding is ignored, never stored;
     # `data` still keeps the front matter exactly as parsed (DD-0001 §3).
@@ -207,6 +221,7 @@ def test_load_id_space_padding_is_stripped(tmp_path: Path) -> None:
     assert art.data["id"] == " REQ-0001 "
 
 
+# Trace: UC-0001, UC-0003
 def test_load_spaces_only_id_raises_ar002_not_ar003(tmp_path: Path) -> None:
     # Why: a whitespace-only id strips to empty — it is "missing" (AR002),
     # not "dirty" (AR003); the AR002 check runs first (DD-0001 §3).
@@ -220,6 +235,7 @@ def test_load_spaces_only_id_raises_ar002_not_ar003(tmp_path: Path) -> None:
 # ---------------------------------------------------------- WA001 degraded mode
 
 
+# Trace: UC-0001, UC-0003
 def test_malformed_front_matter_degrades_not_fails(tmp_path: Path) -> None:
     # Why: HLD-0001 §2.1 recovery — a malformed block must not make the file
     # unreadable: id="", whole text as body, degraded flag and one WA001
@@ -236,6 +252,7 @@ def test_malformed_front_matter_degrades_not_fails(tmp_path: Path) -> None:
     assert art.warnings == [WA001.format(path=path)]
 
 
+# Trace: UC-0001, UC-0003
 def test_unclosed_front_matter_degrades(tmp_path: Path) -> None:
     root = _make_workspace(tmp_path)
     text = "---\nid: REQ-0001\nno closing fence\n"
@@ -246,6 +263,7 @@ def test_unclosed_front_matter_degrades(tmp_path: Path) -> None:
     assert art.warnings == [WA001.format(path=path)]
 
 
+# Trace: UC-0001, UC-0003
 def test_degraded_field_is_false_on_good_files(tmp_path: Path) -> None:
     root = _make_workspace(tmp_path)
     path = _write(root, ".dod/docs/REQ-0001.md", "---\nid: REQ-0001\n---\nb\n")
