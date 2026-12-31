@@ -834,6 +834,29 @@ def test_design_dd_per_hld_missing_dd_is_one_fail(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+def test_design_dd_per_hld_draft_hld_is_exempt(tmp_path: Path) -> None:
+    # Why: owner ruling 2026-12-30 — an HLD with `status: draft` is
+    # exempt from dd-per-hld until promoted; a draft awaiting architect
+    # signoff must not FAIL the substrate gate for lacking a DD. The
+    # test above is the non-draft control: no `status` field → still FAIL.
+    _write(tmp_path / "docs" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
+    _write(tmp_path / "docs" / "HLD-0001.md", "---\nid: HLD-0001\nreq: REQ-0001\nstatus: draft\n---\nbody text\n")
+    result = DodDesignDdPerHld().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 0
+
+
+def test_design_dd_per_hld_approved_hld_without_dd_still_fails(tmp_path: Path) -> None:
+    # Why: only the literal string `draft` exempts — `status: approved`
+    # is a promoted HLD, so the DD requirement returns (owner ruling
+    # 2026-12-30, DD-0003 §10 revision-log entry).
+    _write(tmp_path / "docs" / "REQ-0001.md", "---\nid: REQ-0001\n---\nbody text\n")
+    _write(tmp_path / "docs" / "HLD-0001.md", "---\nid: HLD-0001\nreq: REQ-0001\nstatus: approved\n---\nbody text\n")
+    result = DodDesignDdPerHld().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 1
+    assert result.findings[0].check == "dod.design.dd-per-hld"
+    assert result.findings[0].severity == "FAIL"
+
+
 # ------------------------------------------------- h2 pins: TR/ORP/IX id/severity/stage (§3)
 
 
