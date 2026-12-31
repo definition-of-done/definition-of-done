@@ -55,7 +55,7 @@ precedent).
 | S-c | Stage 1 architecture draft — **ERROR 2026-12-29**: first dispatch died mid-session (compaction summary hit the output token limit — task too large for one context). Nothing reached the repo (verified: no `docs/HLD-0003.md`, no commit). Per AGENTS.md §6 the fix goes into the dispatch artifact: S-c is split into S-c1 + S-c2 below. **COMPLETE** via S-c1 `0767cb0` + S-c2 `b26eccd`. | human architect signoff | complete; S-e gate open |
 | S-c1 | Draft skeleton + core state model: §1 artifact-shape proposal, §2 registry format + started-marker protocol, §3 stall-detection rules, §4 adapter boundary under ARCH §2. Repo artifacts only — NO web research, NO `OUTSTANDING-WORK.plan` read. §5–§10 land as one-line stubs. Target ≤350 lines — cut anything that does not change a decision. | human architect signoff | landed `0767cb0` 2026-12-29 |
 | S-c2 | Fill §5–§10: containment enforcement (r4), status view + precedence (r5), spawn/resize mechanics (U4), skills inventory (r2), signoff checklist, UNVERIFIED register. May use V2 docs (bounded: llms.txt index + ≤3 pages); builds on S-c1's committed decisions. | human architect signoff | landed `b26eccd` 2026-12-29 |
-| S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | IN PROGRESS: U1 resolved 2026-12-31 (see work state); U7 pending owner approval; then fold findings into HLD-0003 §3/§4/§10 |
+| S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | PROBES COMPLETE 2026-12-31: U1 resolved, U7 resolved (owner fired the crash); remaining: fold findings into HLD-0003 §3/§4/§7/§10, then S-e signoff |
 | S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 sequences S-d BEFORE signoff (resolve §10's UNVERIFIED register against probe results first); owner may waive and sign off on the premises instead. | human architect + owner | blocked: S-d (or owner waiver) |
 | S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | blocked: S-e |
 | S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | blocked: S-f |
@@ -214,3 +214,41 @@ precedent).
   crashing the server: no proactive signal, spawner-only notice, files are
   the record. S-d's remaining work: U7 (gated), then fold all findings into
   HLD-0003 §3/§4/§10 before S-e signoff.
+- 2026-12-31 (U7 RESOLVED — owner fired the crash probe, kill -9 on the
+  server pid from their own terminal, owner-approved): SIGKILL to
+  `opencode serve --service` (old pid 2668). Verified results:
+  1. SELF-HEALING IS CLIENT-SUPERVISED: the long-lived TUI client (pid
+     2653, up 14h, never died) respawned the service — new pid 51805,
+     ppid=2653, within ~4 minutes. No independent daemon, no systemd.
+     Recovery depends on a client being connected; the skill docs say any
+     opencode command auto-starts the service, so discovery-on-command is
+     the fallback path.
+  2. UI UNINTERRUPTED (owner observation): the TUI reconnected seamlessly;
+     from the user's side the interface never dropped.
+  3. ALL 50 SESSIONS + HISTORIES RESTORED (count verified vs baseline; DB
+     file intact, same 145,494,016-byte size, WAL active; no corruption).
+  4. MID-WORK SESSIONS GET AN EXPLICIT NOTICE (owner observation, primary
+     evidence — not visible in server log): sessions that were WAITING ON
+     PERMISSION for a tool call reported "continuing after restart". The
+     pending-permission state survived the crash in the DB and resumed with
+     a gap notice. Idle sessions (including this orchestrator's) resumed
+     SILENTLY — no restart report.
+  5. SERVER LOG: no graceful-shutdown or crash entry (SIGKILL leaves
+     nothing; the server cannot log its own death) — log delta was normal
+     traffic only. Confirms: a crashed server leaves no death record.
+  Scope: the clean case was tested (all sessions idle or permission-blocked;
+  none mid-shell-execution). Mid-tool-execution presentation remains
+  untested — record U7 as "clean-case recovery verified; mid-execution
+  behavior untested", do not overclaim.
+  Design consequences for HLD-0003 (fold-in dispatch follows):
+  - §3/§4: marker protocol is crash-durable by construction (files survive
+    server death; harness records do not — no death log entry, transcripts
+    die with deleted sessions, spawner-only notices).
+  - §7 (new fact): service recovery is client-supervised — a headless
+    worker farm has no built-in supervisor; the orchestrator must treat
+    "server down" as a first-class state and rely on discovery-on-command.
+  - §6: session.list capped at newest 50 by default (explicit limit param);
+    parentID links exist in the list payload (harness-side anchor for the
+    spawn join).
+  - §10 register: U1 RESOLVED, U7 RESOLVED (clean case), mid-execution
+    behavior stays open; permission-pending state is crash-durable.
