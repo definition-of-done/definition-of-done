@@ -173,6 +173,7 @@ _GOLDEN_TABLE = "\n".join([
 ])
 
 
+# Trace: UC-0002
 def test_render_table_golden_layout() -> None:
     # Why: DD-0002 §2's golden (DD-0002f inventory) — the whole file body in
     # one equality: header + separator verbatim, rows sorted by REQ id, cells
@@ -183,6 +184,7 @@ def test_render_table_golden_layout() -> None:
     assert render_table(TraceGraph(edges=_golden_edges())) == _GOLDEN_TABLE
 
 
+# Trace: UC-0002
 def test_render_table_cells_list_ids_sorted_comma_separated() -> None:
     # Why: §2's rule in isolation — "cells list ids sorted, comma-separated"
     # — seeded deliberately reversed so the sort is what the test observes:
@@ -206,6 +208,7 @@ def test_render_table_cells_list_ids_sorted_comma_separated() -> None:
     assert cells[4] == "DD-0001, DD-0002"  # DDs column
 
 
+# Trace: UC-0002
 def test_render_table_req_with_no_edges_gets_a_dashes_row(tmp_path: Path) -> None:
     # Why: §2 — "a REQ with no edges still gets a row (dashes) — the index
     # shows gaps on purpose". This is the one test a seeded graph CANNOT
@@ -231,6 +234,7 @@ def test_render_table_req_with_no_edges_gets_a_dashes_row(tmp_path: Path) -> Non
     assert "UC-0001" in _row(table, "REQ-0001")[1]
 
 
+# Trace: UC-0002
 def test_render_table_more_than_six_ids_collapse_to_first_ellipsis_plus_n() -> None:
     # Why: §2 — "more than 6 ids collapse to `first, … (+N)`". The ellipsis
     # is the single character `…` (U+2026), pinned verbatim; (+N) counts the
@@ -253,6 +257,7 @@ def test_render_table_more_than_six_ids_collapse_to_first_ellipsis_plus_n() -> N
     assert _row(render_table(six), "REQ-0001")[1] == "UC-0001, UC-0002, UC-0003, UC-0004, UC-0005, UC-0006"
 
 
+# Trace: UC-0002
 def test_render_table_uc_and_hld_columns_come_from_edges_into_the_req() -> None:
     # Why: §2's derivation, step by step — UCs = frm of uc_covers_req edges
     # INTO the REQ; HLDs = frm of hld_fulfills_req edges into it. Both
@@ -272,6 +277,7 @@ def test_render_table_uc_and_hld_columns_come_from_edges_into_the_req() -> None:
     assert _row(render_table(graph), "REQ-0002")[1] == "UC-0009"  # per-REQ
 
 
+# Trace: UC-0002
 def test_render_table_dd_column_is_dd_fulfills_req_plus_details_of_the_hlds() -> None:
     # Why: §2 — DDs = frm of dd_fulfills_req edges into the REQ PLUS frm of
     # dd_details_hld edges FROM the HLDs column. The third DD details
@@ -288,6 +294,7 @@ def test_render_table_dd_column_is_dd_fulfills_req_plus_details_of_the_hlds() ->
     assert _row(render_table(graph), "REQ-0001")[4] == "DD-0001, DD-0002"
 
 
+# Trace: UC-0002
 def test_render_table_specs_column_is_specs_targeting_the_ucs_column() -> None:
     # Why: §2 — Specs = SPEC ids whose spec_implements_uc target is in the
     # UCs column. SPEC-UC-0003 targets UC-9999, a real node (it covers
@@ -307,6 +314,7 @@ def test_render_table_specs_column_is_specs_targeting_the_ucs_column() -> None:
     assert cells[2] == "SPEC-UC-0001, SPEC-UC-0002"  # Specs column
 
 
+# Trace: UC-0002
 def test_render_table_tests_column_is_citing_files_relative_to_repo_root() -> None:
     # Why: §2 — Tests = citing files of test_covers_uc/test_covers_dd edges
     # whose target is in the UCs or DDs column, "repo-root-relative". The
@@ -331,6 +339,7 @@ def test_render_table_tests_column_is_citing_files_relative_to_repo_root() -> No
     assert _row(render_table(graph), "REQ-0001")[5] == "tests/unit/test_one.py"
 
 
+# Trace: UC-0002
 def test_render_table_dangling_target_gets_no_row() -> None:
     # Why: §2 with §4 — "rows are REQ nodes only: a dangling target gets no
     # row — it surfaces as a TR001 finding and as `(missing)` in explain, not
@@ -351,6 +360,7 @@ def test_render_table_dangling_target_gets_no_row() -> None:
 # ---- sync_index (ws-based; red in Workspace setup, DD-0001e precedent) ----
 
 
+# Trace: UC-0002
 def test_sync_index_replaces_only_between_sentinels_hostile_text_survives(
     tmp_path: Path,
 ) -> None:
@@ -379,6 +389,7 @@ def test_sync_index_replaces_only_between_sentinels_hostile_text_survives(
     assert "REQ-0001" in inner  # ...replaced by the fresh table
 
 
+# Trace: UC-0002
 def test_sync_index_appends_the_block_when_absent_and_creates_a_missing_file(
     tmp_path: Path,
 ) -> None:
@@ -409,6 +420,7 @@ def test_sync_index_appends_the_block_when_absent_and_creates_a_missing_file(
     assert "REQ-0001" in created  # the graph's table made it in
 
 
+# Trace: UC-0002
 def test_sync_index_returns_true_when_changed_false_when_current_idempotent(
     tmp_path: Path,
 ) -> None:
@@ -428,6 +440,7 @@ def test_sync_index_returns_true_when_changed_false_when_current_idempotent(
     assert index_path.read_bytes() == after_first  # bytes unchanged
 
 
+# Trace: UC-0002
 def test_sync_index_is_deterministic_two_syncs_two_identical_trees(
     tmp_path: Path,
 ) -> None:
@@ -436,6 +449,7 @@ def test_sync_index_is_deterministic_two_syncs_two_identical_trees(
     # per root, same files) must yield byte-identical index files, and the
     # table must carry no date/time shape (an ISO-date regex stands in: §2
     # pins no timestamp anywhere in the format). Red in Workspace setup.
+    # Trace: UC-0002
     def populate(root: Path) -> None:
         _write(root, "docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
         _write(root, "docs/UC-0001.md", _md("UC-0001", {"req": "REQ-0001"}, "body\n"))
@@ -469,6 +483,7 @@ def _synced_bytes(root: Path) -> bytes:
 # ---- index_state (ws-based; detection primitive only — G3 split) ----
 
 
+# Trace: UC-0002
 def test_index_state_paired_sentinels_is_ok(tmp_path: Path) -> None:
     # Why: §2's index_state contract — paired sentinels → 'ok'. The block's
     # interior is deliberately stale: detection reads the SENTINELS, not the
@@ -481,6 +496,7 @@ def test_index_state_paired_sentinels_is_ok(tmp_path: Path) -> None:
     assert index_state(Workspace(tmp_path)) == "ok"
 
 
+# Trace: UC-0002
 def test_index_state_begin_without_end_is_unpaired(tmp_path: Path) -> None:
     # Why: §2 — begin without end → 'unpaired' (the IX001 detection input;
     # DD-0003 owns the finding text, G3). Red in Workspace setup (stub).
@@ -488,6 +504,7 @@ def test_index_state_begin_without_end_is_unpaired(tmp_path: Path) -> None:
     assert index_state(Workspace(tmp_path)) == "unpaired"
 
 
+# Trace: UC-0002
 def test_index_state_no_file_and_no_sentinels_are_both_absent(tmp_path: Path) -> None:
     # Why: §2 — "no file / no sentinels → absent" (the IX002 detection
     # input). Both halves in one test: the state depends only on the file's
