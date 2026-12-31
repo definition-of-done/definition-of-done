@@ -85,6 +85,7 @@ def test_init_dispatch_routes_cwd_override(
     """
     calls: list[tuple[argparse.Namespace, Path]] = []
 
+    # Trace: UC-0001
     def recorder(args: argparse.Namespace, ws_dir: Path) -> int:
         calls.append((args, ws_dir))
         return 0
@@ -132,6 +133,7 @@ def test_flag_outside_table_is_usage_error_and_runs_nothing(
     """
     calls: list[argparse.Namespace] = []
 
+    # Trace: UC-0001
     def recorder(args: argparse.Namespace) -> int:
         calls.append(args)
         return 0
@@ -284,9 +286,11 @@ class _BrokenPipeStdout:
     stand-in IS the assertion: writing without catching fails the test.
     """
 
+    # Trace: UC-0001
     def write(self, text: str) -> int:
         raise BrokenPipeError
 
+    # Trace: UC-0001
     def flush(self) -> None:
         # Why a no-op: on a real closed pipe the failure surfaces at the
         # first write; flush is never the trip point, so nothing here.
@@ -310,6 +314,7 @@ def test_check_defaults_to_stage_all(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     calls: list[tuple[argparse.Namespace, Path]] = []
 
+    # Trace: UC-0001
     def recorder(args: argparse.Namespace, ws: Path) -> int:
         calls.append((args, ws))
         return 0
@@ -325,6 +330,7 @@ def test_check_defaults_to_stage_all(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.mark.parametrize(
     "stage", ["req", "uc", "spec", "design", "code", "collateral", "all"]
 )
+# Trace: UC-0001
 def test_check_accepts_the_seven_group_names(
     stage: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -340,6 +346,7 @@ def test_check_accepts_the_seven_group_names(
     """
     calls: list[tuple[argparse.Namespace, Path]] = []
 
+    # Trace: UC-0001
     def recorder(args: argparse.Namespace, ws: Path) -> int:
         calls.append((args, ws))
         return 0
@@ -366,6 +373,7 @@ def test_check_fix_and_json_flags_dispatch(monkeypatch: pytest.MonkeyPatch) -> N
     """
     calls: list[tuple[argparse.Namespace, Path]] = []
 
+    # Trace: UC-0001
     def recorder(args: argparse.Namespace, ws: Path) -> int:
         calls.append((args, ws))
         return 0
@@ -395,6 +403,7 @@ def test_check_cwd_overrides_start_directory(
     """
     calls: list[tuple[argparse.Namespace, Path]] = []
 
+    # Trace: UC-0001
     def recorder(args: argparse.Namespace, ws: Path) -> int:
         calls.append((args, ws))
         return 0
@@ -424,6 +433,7 @@ def test_check_stage_flag_form_is_usage_error(monkeypatch: pytest.MonkeyPatch) -
     """
     calls: list[argparse.Namespace] = []
 
+    # Trace: UC-0001
     def recorder(args: argparse.Namespace) -> int:
         calls.append(args)
         return 0
@@ -515,6 +525,7 @@ def test_trace_bare_dispatches_to_cmd_trace(monkeypatch: pytest.MonkeyPatch) -> 
     """
     calls: list[tuple[argparse.Namespace, Path]] = []
 
+    # Trace: UC-0001
     def recorder(args: argparse.Namespace, ws: Path) -> int:
         calls.append((args, ws))
         return 0
@@ -538,6 +549,7 @@ def test_trace_require_carries_the_id(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     calls: list[tuple[argparse.Namespace, Path]] = []
 
+    # Trace: UC-0001
     def recorder(args: argparse.Namespace, ws: Path) -> int:
         calls.append((args, ws))
         return 0
@@ -560,6 +572,7 @@ def test_trace_json_flag_is_parsed(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     calls: list[tuple[argparse.Namespace, Path]] = []
 
+    # Trace: UC-0001
     def recorder(args: argparse.Namespace, ws: Path) -> int:
         calls.append((args, ws))
         return 0
@@ -586,6 +599,7 @@ def test_trace_cwd_overrides_start_directory(
     """
     calls: list[tuple[argparse.Namespace, Path]] = []
 
+    # Trace: UC-0001
     def recorder(args: argparse.Namespace, ws: Path) -> int:
         calls.append((args, ws))
         return 0
@@ -617,6 +631,7 @@ def test_trace_require_without_value_is_usage_error(
     """
     calls: list[argparse.Namespace] = []
 
+    # Trace: UC-0001
     def recorder(args: argparse.Namespace) -> int:
         calls.append(args)
         return 0
@@ -733,6 +748,7 @@ def test_check_with_closed_stdout_exits_0_quietly(
         pytest.param(["version", "--json"], id="version"),
     ],
 )
+# Trace: UC-0001
 def test_json_flag_on_commands_without_it_is_usage_error(
     argv: list[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -757,6 +773,7 @@ def test_json_flag_on_commands_without_it_is_usage_error(
     """
     calls: list[argparse.Namespace] = []
 
+    # Trace: UC-0001
     def recorder(args: argparse.Namespace, ws_dir: Path) -> int:
         calls.append((args, ws_dir))
         return 0
