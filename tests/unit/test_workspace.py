@@ -42,11 +42,13 @@ def _make_dod(root: Path) -> Path:
     return root
 
 
+# Trace: UC-0001, UC-0003
 def test_discover_finds_marker_in_start_dir(tmp_path: Path) -> None:
     _make_dod(tmp_path)
     assert discover(tmp_path) == tmp_path
 
 
+# Trace: UC-0001, UC-0003
 def test_discover_walks_up_from_parent_of_start(tmp_path: Path) -> None:
     root = _make_dod(tmp_path)
     nested = tmp_path / "a" / "b" / "c"
@@ -54,6 +56,7 @@ def test_discover_walks_up_from_parent_of_start(tmp_path: Path) -> None:
     assert discover(nested) == root
 
 
+# Trace: UC-0001, UC-0003
 def test_discover_dod_wins_over_git_in_same_dir(tmp_path: Path) -> None:
     # Why: a workspace repo is often also a git repo; the .dod/ marker is the
     # authoritative one and must win when both live in the same directory.
@@ -62,6 +65,7 @@ def test_discover_dod_wins_over_git_in_same_dir(tmp_path: Path) -> None:
     assert discover(root) == root
 
 
+# Trace: UC-0001, UC-0003
 def test_discover_nearest_ancestor_wins(tmp_path: Path) -> None:
     # Why: the walk stops at the FIRST ancestor holding a marker, so an
     # inner workspace shadows an outer one (git-like semantics).
@@ -73,6 +77,7 @@ def test_discover_nearest_ancestor_wins(tmp_path: Path) -> None:
     assert outer != inner
 
 
+# Trace: UC-0001, UC-0003
 def test_discover_accepts_git_only_dir(tmp_path: Path) -> None:
     # Why: .git/ alone is an accepted fallback marker (DD-0001 §2) so the
     # tool works in a plain clone before .dod/ is created.
@@ -80,6 +85,7 @@ def test_discover_accepts_git_only_dir(tmp_path: Path) -> None:
     assert discover(tmp_path) == tmp_path
 
 
+# Trace: UC-0001, UC-0003
 def test_discover_rejects_empty_dod_dir(tmp_path: Path) -> None:
     # Why: .dod/ must contain docs/ and specs/ to be a workspace; a stray or
     # half-created .dod/ is not one, and silently accepting it would surface
@@ -90,6 +96,7 @@ def test_discover_rejects_empty_dod_dir(tmp_path: Path) -> None:
     assert str(exc.value) == WS001
 
 
+# Trace: UC-0001, UC-0003
 def test_discover_rejects_dod_dir_missing_specs(tmp_path: Path) -> None:
     (tmp_path / ".dod").mkdir()
     (tmp_path / ".dod" / "docs").mkdir()
@@ -97,6 +104,7 @@ def test_discover_rejects_dod_dir_missing_specs(tmp_path: Path) -> None:
         discover(tmp_path)
 
 
+# Trace: UC-0001, UC-0003
 def test_discover_skips_invalid_dod_and_finds_git_ancestor(tmp_path: Path) -> None:
     # Why: an invalid .dod/ does not abort the walk — discovery keeps going
     # up and can still succeed on a .git/ marker higher in the chain.
@@ -107,6 +115,7 @@ def test_discover_skips_invalid_dod_and_finds_git_ancestor(tmp_path: Path) -> No
     assert discover(bad) == tmp_path
 
 
+# Trace: UC-0001, UC-0003
 def test_discover_raises_ws001_when_nothing_found(tmp_path: Path) -> None:
     empty = tmp_path / "deep" / "nested"
     empty.mkdir(parents=True)
@@ -115,6 +124,7 @@ def test_discover_raises_ws001_when_nothing_found(tmp_path: Path) -> None:
     assert str(exc.value) == WS001
 
 
+# Trace: UC-0001, UC-0003
 def test_workspace_not_found_is_dod_error() -> None:
     # Why: the CLI catches the DodError base class only; the hierarchy is
     # contractual (DD-0001 §5).
