@@ -32,6 +32,7 @@ def _block(*lines: str) -> str:
 # ---------------------------------------------------------------- parse_block
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_returns_data_and_consumed_lines() -> None:
     text = _block("id: UC-0003", "status: approved")
     data, consumed = parse_block(text)
@@ -42,22 +43,26 @@ def test_parse_block_returns_data_and_consumed_lines() -> None:
     assert text.splitlines()[consumed] == "body"
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_empty_block() -> None:
     assert parse_block("---\n---\nbody\n") == ({}, 2)
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_strips_spaces_and_keeps_inner_spaces() -> None:
     data, _ = parse_block(_block("id:    UC-0003  ", "title: Hello   World"))
     assert data["id"] == "UC-0003"
     assert data["title"] == "Hello   World"
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_quotes_are_stripped() -> None:
     data, _ = parse_block(_block('id: "UC-0003"', "title: 'The Quick Fox'"))
     assert data["id"] == "UC-0003"
     assert data["title"] == "The Quick Fox"
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_inline_comment_requires_space_prefix() -> None:
     data, _ = parse_block(_block("id: UC-0003 # trailing comment"))
     assert data["id"] == "UC-0003"
@@ -68,11 +73,13 @@ def test_parse_block_inline_comment_requires_space_prefix() -> None:
     assert data["note"] == "#leading"
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_flow_list() -> None:
     data, _ = parse_block(_block("tags: [a, b,c]"))
     assert data["tags"] == ["a", "b", "c"]
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_empty_flow_list_is_empty_list() -> None:
     # Why: "[]" is a valid flow list with zero elements; the inner text is
     # empty, not the "" that a naive split would produce (DD-0001 §1).
@@ -80,6 +87,7 @@ def test_parse_block_empty_flow_list_is_empty_list() -> None:
     assert data["tags"] == []
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_block_list() -> None:
     # Why: the grammar HLD-0001 §2.1 includes ``- item`` lines, and the
     # loader contract DD-0002 §2 reads list values. Consecutive item lines
@@ -92,6 +100,7 @@ def test_parse_block_block_list() -> None:
     assert consumed == 5
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_block_list_after_scalar_replaces_value() -> None:
     # Why: a ``- item`` line attaches to the last key; the scalar it
     # replaces was never a complete value under the grammar.
@@ -100,6 +109,7 @@ def test_parse_block_block_list_after_scalar_replaces_value() -> None:
     assert data["tags"] == ["a", "b"]
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_comment_and_blank_lines_ignored() -> None:
     data, consumed = parse_block(_block("# a comment", "", "id: UC-0003"))
     assert data == {"id": "UC-0003"}
@@ -109,6 +119,7 @@ def test_parse_block_comment_and_blank_lines_ignored() -> None:
     assert consumed == 5
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_custom_fence() -> None:
     text = "+++\nid: UC-0003\n+++\nbody\n"
     data, consumed = parse_block(text, fence="+++")
@@ -116,18 +127,21 @@ def test_parse_block_custom_fence() -> None:
     assert consumed == 3
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_rejects_missing_opening_fence() -> None:
     with pytest.raises(FrontMatterError) as exc:
         parse_block("id: UC-0003\n")
     assert exc.value.line == 1
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_rejects_non_matching_fence_line() -> None:
     with pytest.raises(FrontMatterError) as exc:
         parse_block("---\nid: UC-0003\n+++\n")
     assert exc.value.line == 3
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_rejects_unclosed_block() -> None:
     with pytest.raises(FrontMatterError) as exc:
         parse_block("---\nid: UC-0003\n")
@@ -136,6 +150,7 @@ def test_parse_block_rejects_unclosed_block() -> None:
     assert exc.value.line == 2
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_rejects_bad_key() -> None:
     for bad in ("1id: x", ": x", "a b: x", "-id: x"):
         with pytest.raises(FrontMatterError) as exc:
@@ -143,24 +158,28 @@ def test_parse_block_rejects_bad_key() -> None:
         assert exc.value.line == 2
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_rejects_line_without_colon() -> None:
     with pytest.raises(FrontMatterError) as exc:
         parse_block(_block("just words"))
     assert exc.value.line == 2
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_rejects_block_list_item_before_any_key() -> None:
     with pytest.raises(FrontMatterError) as exc:
         parse_block(_block("- a"))
     assert exc.value.line == 2
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_rejects_duplicate_key() -> None:
     with pytest.raises(FrontMatterError) as exc:
         parse_block(_block("id: a", "id: b"))
     assert exc.value.line == 3
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_error_carries_message_and_line() -> None:
     # Why: FrontMatterError is a ValueError with an optional 1-based .line
     # (DD-0001 §1) — callers format it into WA001-style messages.
@@ -170,6 +189,7 @@ def test_parse_block_error_carries_message_and_line() -> None:
     assert str(err) == "boom"
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_line_numbers_count_from_one() -> None:
     # Why: FM001/FM002 error positions are 1-based line numbers in the block
     # text, so a bad key on the 4th physical line reports line 4.
@@ -181,16 +201,19 @@ def test_parse_block_line_numbers_count_from_one() -> None:
 # --------------------------------------------------------------------- parse
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_no_front_matter() -> None:
     # Why: a document that does not start with the fence has no front matter;
     # the caller gets an empty mapping and the whole text back (DD-0001 §1).
     assert parse("# Hello\nworld\n") == ({}, "# Hello\nworld\n")
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_empty_text() -> None:
     assert parse("") == ({}, "")
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_splits_body_at_consumed_lines() -> None:
     text = _block("id: UC-0003")
     data, body = parse(text)
@@ -198,6 +221,7 @@ def test_parse_splits_body_at_consumed_lines() -> None:
     assert body == "body\n"
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_body_without_trailing_newline() -> None:
     text = "---\nid: UC-0003\n---\nbody"
     data, body = parse(text)
@@ -205,6 +229,7 @@ def test_parse_body_without_trailing_newline() -> None:
     assert body == "body"
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_block_only() -> None:
     # Why: a file that is only a front-matter block has an empty body, and
     # the optional newline after the closing fence (DD-0001 §1 grammar) must
@@ -213,6 +238,7 @@ def test_parse_block_only() -> None:
     assert parse("---\nid: UC-0003\n---") == ({"id": "UC-0003"}, "")
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_body_can_start_with_dashes() -> None:
     # Why: only the first fence pair belongs to front matter; a later "---"
     # is ordinary markdown content and must stay in the body.
@@ -222,6 +248,7 @@ def test_parse_body_can_start_with_dashes() -> None:
     assert body == "before\n---\nafter\n"
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_degrades_on_malformed_block() -> None:
     # Why: HLD-0001 §2.1 recovery — a file that starts with the fence but has
     # a malformed block yields empty metadata and the WHOLE text as body so
@@ -233,6 +260,7 @@ def test_parse_degrades_on_malformed_block() -> None:
     assert body == text
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_degrades_on_unclosed_block() -> None:
     text = "---\nid: UC-0003\nbody\n"
     data, body = parse(text)
@@ -240,6 +268,7 @@ def test_parse_degrades_on_unclosed_block() -> None:
     assert body == text
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_custom_fence() -> None:
     text = "+++\nid: UC-0003\n+++\nbody\n"
     data, body = parse(text, fence="+++")
@@ -247,6 +276,7 @@ def test_parse_custom_fence() -> None:
     assert body == "body\n"
 
 
+# Trace: UC-0001, UC-0003
 def test_parse_lone_fence_line_is_not_front_matter() -> None:
     # Why: a document whose first line is exactly the fence but has no
     # closing fence degrades to ({} , whole text) — same rule as unclosed.
@@ -259,16 +289,19 @@ def test_parse_lone_fence_line_is_not_front_matter() -> None:
 # ------------------------------------------------------------- render / round-trip
 
 
+# Trace: UC-0001, UC-0003
 def test_render_shape() -> None:
     # Why: the renderer is the CLI's only way to rewrite front matter, so the
     # exact byte shape is contractual: fence, key: value lines, fence, body.
     assert render({"id": "UC-0003"}, "body\n") == "---\nid: UC-0003\n---\nbody\n"
 
 
+# Trace: UC-0001, UC-0003
 def test_render_empty_data_and_body() -> None:
     assert render({}, "") == "---\n---\n"
 
 
+# Trace: UC-0001, UC-0003
 def test_render_quotes_ambiguous_scalars() -> None:
     # Why: values that could re-parse as something else (empty, look like a
     # number or boolean, contain ':' or '#', or have stray spaces) are
@@ -295,6 +328,7 @@ def test_render_quotes_ambiguous_scalars() -> None:
     }
 
 
+# Trace: UC-0001, UC-0003
 def test_render_block_lists() -> None:
     text = render({"tags": ["a", "b"]}, "body\n")
     assert text == "---\ntags:\n- a\n- b\n---\nbody\n"
@@ -303,11 +337,13 @@ def test_render_block_lists() -> None:
     assert body == "body\n"
 
 
+# Trace: UC-0001, UC-0003
 def test_render_empty_list_is_empty_flow_list() -> None:
     data, _ = parse(render({"tags": []}, ""))
     assert data == {"tags": []}
 
 
+# Trace: UC-0001, UC-0003
 def test_render_rejects_non_string_scalars() -> None:
     # Why: the parser only ever produces str/list[str]; accepting other types
     # here would hide caller bugs and break the round-trip guarantee.
@@ -328,6 +364,7 @@ def test_render_rejects_non_string_scalars() -> None:
         {"unicode": "héllo — wörld 日本語"},
     ],
 )
+# Trace: UC-0001, UC-0003
 def test_round_trip(data: dict) -> None:
     # Why: render∘parse is the identity on parser-reachable documents
     # (DD-0001 §1); the CLI rewrites files with this, so any drift silently
