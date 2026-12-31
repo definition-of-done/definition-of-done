@@ -152,6 +152,7 @@ def _parametrized_test_file() -> str:
 # --- TS001 pin: id/severity/stage (HLD-0001 §5 row; DD-0003 §10 ruling) ---
 
 
+# Trace: UC-0001, UC-0003
 def test_no_skip_xfail_pins_id_severity_stage() -> None:
     # Why: §5/§10 — the id/severity/stage attributes are the public
     # contract. Canonical id `dod.test.no-skip-xfail` (the owner's
@@ -167,6 +168,7 @@ def test_no_skip_xfail_pins_id_severity_stage() -> None:
 # --- FAIL: one finding per marker (S3: the goalpost-move is refused) ---
 
 
+# Trace: UC-0001, UC-0003
 def test_skip_marker_under_tests_is_one_fail(tmp_path: Path) -> None:
     # Why: UC-0003-S3 — "When an agent marks it skipped or xfail, Then the
     # Stage 6 gate fails its no-skipped/xfail check". One simulated test
@@ -186,6 +188,7 @@ def test_skip_marker_under_tests_is_one_fail(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0003
 def test_xfail_marker_under_tests_is_one_fail(tmp_path: Path) -> None:
     # Why: the xfail half of the S3 refusal — same shape, same
     # one-finding-per-marker granularity, xfail instead of skip.
@@ -201,6 +204,7 @@ def test_xfail_marker_under_tests_is_one_fail(tmp_path: Path) -> None:
     assert finding.fixable is False
 
 
+# Trace: UC-0001, UC-0003
 def test_two_markers_in_one_file_are_two_fails(tmp_path: Path) -> None:
     # Why: the contract's granularity is one FAIL per MARKER, not per file
     # (§10 ruling: "one FAIL per pytest skip/xfail marker found"). Two
@@ -229,6 +233,7 @@ def test_two_markers_in_one_file_are_two_fails(tmp_path: Path) -> None:
 # --- PASS: clean suite and non-skip marks stay silent ---
 
 
+# Trace: UC-0001, UC-0003
 def test_clean_test_suite_passes(tmp_path: Path) -> None:
     # Why: "a clean suite passes" (§10 ruling) — a tests/ tree with no
     # marks at all must yield zero findings, so the gate never fires on
@@ -238,6 +243,7 @@ def test_clean_test_suite_passes(tmp_path: Path) -> None:
     assert result.findings == ()
 
 
+# Trace: UC-0001, UC-0003
 def test_parametrize_marker_is_not_flagged(tmp_path: Path) -> None:
     # Why: "non-skip marks (e.g. @pytest.mark.parametrize) are not
     # flagged" (§10 ruling) — parametrize is legitimate test hygiene and
