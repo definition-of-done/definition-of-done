@@ -56,8 +56,8 @@ precedent).
 | S-c1 | Draft skeleton + core state model: §1 artifact-shape proposal, §2 registry format + started-marker protocol, §3 stall-detection rules, §4 adapter boundary under ARCH §2. Repo artifacts only — NO web research, NO `OUTSTANDING-WORK.plan` read. §5–§10 land as one-line stubs. Target ≤350 lines — cut anything that does not change a decision. | human architect signoff | landed `0767cb0` 2026-12-29 |
 | S-c2 | Fill §5–§10: containment enforcement (r4), status view + precedence (r5), spawn/resize mechanics (U4), skills inventory (r2), signoff checklist, UNVERIFIED register. May use V2 docs (bounded: llms.txt index + ≤3 pages); builds on S-c1's committed decisions. | human architect signoff | landed `b26eccd` 2026-12-29 |
 | S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | COMPLETE 2026-12-31: U1 + U7 resolved, evidence folded into HLD-0003 `0d842ab`; one draft contradiction found + corrected (§7.2 kill primitive) |
-| S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 (resolve §10 against probes) DONE via S-d — signoff unblocked. Owner review done: two scope gaps registered (U15/U16, `ddf5d45`). | human architect + owner | READY — awaiting owner ruling on §9 (12 items) |
-| S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | blocked: S-e |
+| S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 (resolve §10 against probes) DONE via S-d — signoff unblocked. Owner review done: two scope gaps registered (U15/U16, `ddf5d45`). | human architect + owner | COMPLETE 2026-12-31 — owner signed off all 12 §9 items; stage flipped `7d9513d`; ARCH §3 boundary entries `08c347a` (items 4+11); item 10's attributed red superseded by draft exemption `674980f` (parallel session) |
+| S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | ACTIVE — S-e signed off 2026-12-31; UC cluster proposal with owner, dispatch on OK |
 | S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | blocked: S-f |
 | S-h | Stage 4 design — HLD/DD for the orchestration substrate. Skills-only ⇒ no HLD-0001 §4 amendment. | peer review + owner | blocked: S-g |
 | S-i | File stage issues for all known activities — closes the unchecked REQ-0003 Stage 0 backlog box. Issues MAY be filed per slice as slices activate; S-i verifies the box closes. | owner confirms | blocked: S-h (or earlier, per slice) |
@@ -288,3 +288,17 @@ precedent).
   re-presented for ruling; items 10 (attributed DD red) and 11 (boundary-table
   entries for agents/skills) carry the owner's judgment; 1-9 and 12 recommended
   confirm-as-drafted.
+- 2026-12-31 (S-e SIGNED OFF — Stage 1 complete): owner ruled all 12 §9 items
+  confirmed (recommended option: item 10 = accept attributed DD red, item 11 =
+  add boundary-table entries). Closeout: REQ-0003 `stage: stage-0 → stage-1` +
+  status_note signoff record `7d9513d`; ARCH §3 boundary table gained two
+  harness-side rows (orchestration adapter; worker agents + skills) + a
+  naming-collision note (`adapters/*` installs skills; the orchestration
+  adapter reads server state) `08c347a` — gate requirement per §9 items 4+11,
+  not an amendment (§12 locks §4–§9 only). Item 10 fact: the dd-per-hld red on
+  HLD-0003 is RESOLVED — commit `674980f` (parallel session) exempted draft
+  HLDs from the gate; the owner's accept-the-red ruling is superseded by that
+  substrate change (flagged to owner, no action needed). Pre-existing
+  out-of-scope red noted, untouched: UC-0001 → REQ-0101 dangling trace
+  (parallel-session ground). Gates: check_specs PASS; dod check — no new
+  findings from closeout edits. S-f ACTIVE: UC-0010+ decomposition with owner.
