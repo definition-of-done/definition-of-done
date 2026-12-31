@@ -62,6 +62,7 @@ def _h1_ctx(tmp_path: Path, *, build: bool = True, fix: bool = False) -> GateCon
                        options=RunOptions(fix=fix))
 
 
+# Trace: UC-0001, UC-0003
 def test_apply_fixes_index_drift_rewrites_table(tmp_path: Path) -> None:
     # Why: §4 lists IX003 (dod.index.drift) as fixable - "rewrite table".
     # The repair is sync_index's paired-sentinel replacement (DD-0002 §2),
@@ -84,6 +85,7 @@ def test_apply_fixes_index_drift_rewrites_table(tmp_path: Path) -> None:
     )
 
 
+# Trace: UC-0001, UC-0003
 def test_apply_fixes_missing_index_creates_file(tmp_path: Path) -> None:
     # Why: §4 lists the missing index (dod.index.expected) as fixable -
     # "create"; sync_index's no-file branch holds the block (DD-0002 §2).
@@ -104,6 +106,7 @@ def test_apply_fixes_missing_index_creates_file(tmp_path: Path) -> None:
     )
 
 
+# Trace: UC-0001, UC-0003
 def test_apply_fixes_degraded_front_matter_synthesizes_block(tmp_path: Path) -> None:
     # Why: §4 lists degraded front matter (dod.fm.degraded) as fixable -
     # "synthesize block". DD-0001 §4: id ALWAYS comes from the filename
@@ -129,6 +132,7 @@ def test_apply_fixes_degraded_front_matter_synthesizes_block(tmp_path: Path) -> 
     assert doc.read_text(encoding="utf-8") == "---\nid: REQ-0004\n---\nbody\n"
 
 
+# Trace: UC-0001, UC-0003
 def test_apply_fixes_is_idempotent_on_clean_file(tmp_path: Path) -> None:
     # Why: DD-0001 §5 / HLD-0001 §8 property: fixing an already-clean
     # file is byte-identical. A stale fixable FM002 finding over a clean
@@ -147,6 +151,7 @@ def test_apply_fixes_is_idempotent_on_clean_file(tmp_path: Path) -> None:
     assert doc.read_text(encoding="utf-8") == "---\nid: REQ-0004\n---\nbody\n"
 
 
+# Trace: UC-0001, UC-0003
 def test_apply_fixes_noop_on_non_fixable_findings(tmp_path: Path) -> None:
     # Why: §4 verbatim - --fix never touches findings whose fix would
     # change semantics (coverage gaps, dangling edges): the tool cannot
@@ -167,6 +172,7 @@ def test_apply_fixes_noop_on_non_fixable_findings(tmp_path: Path) -> None:
     assert before == after
 
 
+# Trace: UC-0001, UC-0003
 def test_apply_fixes_workspace_error_becomes_finding_not_crash(
     tmp_path: Path,
 ) -> None:
@@ -201,6 +207,7 @@ def test_apply_fixes_workspace_error_becomes_finding_not_crash(
     assert "index.md" in added[0].message
 
 
+# Trace: UC-0001, UC-0003
 def test_apply_fixes_ignores_fixable_findings_outside_section4(
     tmp_path: Path,
 ) -> None:
