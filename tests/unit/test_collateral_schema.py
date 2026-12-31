@@ -124,6 +124,7 @@ def _valid(
 # --------------------------------------------------------- 1. required keys
 
 
+# Trace: UC-0004
 def test_validate_missing_claim_yields_one_error_with_the_pinned_text() -> None:
     # Why: DD-0005 §6 row "Missing required key" verbatim — the fixture
     # reproduces the pinned geometry exactly: entry 1 at line 12, claim
@@ -136,6 +137,7 @@ def test_validate_missing_claim_yields_one_error_with_the_pinned_text() -> None:
     assert errors[0].loc == f"{PATH}:12"
 
 
+# Trace: UC-0004
 @pytest.mark.parametrize("key", ["id", "kind", "tags"])
 def test_validate_missing_required_key_names_the_key(key: str) -> None:
     # Why: §6's row is generic — "Error naming the key" — and only the
@@ -156,6 +158,7 @@ def test_validate_missing_required_key_names_the_key(key: str) -> None:
 # ------------------------------------------------------------- 2. unknown key
 
 
+# Trace: UC-0004
 def test_validate_unknown_key_yields_one_error_with_the_pinned_text() -> None:
     # Why: §6 row "Unknown key" verbatim — the fixture reproduces the
     # pinned geometry exactly: entry 1 at line 15, one 'owner' key
@@ -169,6 +172,7 @@ def test_validate_unknown_key_yields_one_error_with_the_pinned_text() -> None:
     assert errors[0].loc == f"{PATH}:15"
 
 
+# Trace: UC-0004
 @pytest.mark.parametrize("key", ["verfied", "stage"])
 def test_validate_unknown_key_message_names_key_and_allowed_set(key: str) -> None:
     # Why: the §6 row pins the template — name the offending key and the
@@ -190,6 +194,7 @@ def test_validate_unknown_key_message_names_key_and_allowed_set(key: str) -> Non
 # ---------------------------------------------------------------- 3. kind enum
 
 
+# Trace: UC-0004
 @pytest.mark.parametrize("kind", VALID_KINDS)
 def test_validate_every_valid_kind_is_clean(kind: str) -> None:
     # Why: §3 row — the enum is exactly these six values; each accepted
@@ -198,6 +203,7 @@ def test_validate_every_valid_kind_is_clean(kind: str) -> None:
     assert errors == []
 
 
+# Trace: UC-0004
 def test_validate_bad_kind_yields_one_error_with_the_pinned_text() -> None:
     # Why: §6 row "Bad kind" verbatim — 'feature' at line 13, entry 1,
     # the pinned geometry exactly.
@@ -207,6 +213,7 @@ def test_validate_bad_kind_yields_one_error_with_the_pinned_text() -> None:
     assert errors[0].loc == f"{PATH}:13"
 
 
+# Trace: UC-0004
 @pytest.mark.parametrize("kind", ["Feature", "selling_point", "pro-con"])
 def test_validate_invalid_kind_message_names_value_and_allowed_set(
     kind: str,
@@ -228,6 +235,7 @@ def test_validate_invalid_kind_message_names_value_and_allowed_set(
 # ------------------------------------------------- 4. id format + uniqueness
 
 
+# Trace: UC-0004
 @pytest.mark.parametrize("id_value", ["COL-0001", "COL-0007", "COL-9999"])
 def test_validate_valid_id_format_is_clean(id_value: str) -> None:
     # Why: §3 row — ``COL-\d{4}`` boundaries: the first and last valid
@@ -236,6 +244,7 @@ def test_validate_valid_id_format_is_clean(id_value: str) -> None:
     assert errors == []
 
 
+# Trace: UC-0004
 def test_validate_malformed_id_yields_one_error_with_the_pinned_text() -> None:
     # Why: §6 row "Bad id" verbatim — 'COL-7' at line 12, entry 1, the
     # pinned geometry exactly ("write the full 4-digit id, e.g.
@@ -253,6 +262,7 @@ def test_validate_malformed_id_yields_one_error_with_the_pinned_text() -> None:
     # schema (§8); one digit too many. All fail ``COL-\d{4}`` (§3).
     ["COL-12", "col-0001", "COLX-0001", "product-manager", "COL-00001"],
 )
+# Trace: UC-0004
 def test_validate_malformed_id_message_names_value_and_expected_form(
     id_value: str,
 ) -> None:
@@ -265,6 +275,7 @@ def test_validate_malformed_id_message_names_value_and_expected_form(
     assert errors[0].loc == f"{PATH}:12"
 
 
+# Trace: UC-0004
 def test_validate_duplicate_id_errors_at_second_occurrence() -> None:
     # Why: §6 row "Duplicate id" verbatim — the pinned geometry exactly:
     # entry 1 at line 12, entry 2 at line 30, same file, same id
@@ -278,6 +289,7 @@ def test_validate_duplicate_id_errors_at_second_occurrence() -> None:
     assert errors[0].loc == f"{PATH}:30"
 
 
+# Trace: UC-0004
 def test_validate_cross_file_duplicate_id_errors_at_second_occurrence() -> None:
     # Why: §3 row — ids are "unique across all collateral files", and
     # the DD-0005e DoD pins cross-file uniqueness: two different paths,
@@ -316,11 +328,13 @@ def test_validate_cross_file_duplicate_id_errors_at_second_occurrence() -> None:
         ["REQ-0001", "feature-x"],
     ],
 )
+# Trace: UC-0004
 def test_validate_valid_tag_members_are_clean(tags: list[str]) -> None:
     errors = validate([_valid({"tags": tags})])
     assert errors == []
 
 
+# Trace: UC-0004
 def test_validate_bad_tag_member_yields_one_error_with_the_pinned_text() -> None:
     # Why: §6 row "Bad tags member" verbatim — 'UC-1' at line 14, entry
     # 1, the pinned geometry exactly. The entry also carries a valid
@@ -343,6 +357,7 @@ def test_validate_bad_tag_member_yields_one_error_with_the_pinned_text() -> None
     # value substituted, at the template's pinned geometry (line 14).
     ["REQ-1", "Feature"],
 )
+# Trace: UC-0004
 def test_validate_bad_tag_member_message_names_value_and_expected_form(
     member: str,
 ) -> None:
@@ -352,6 +367,7 @@ def test_validate_bad_tag_member_message_names_value_and_expected_form(
     assert errors[0].loc == f"{PATH}:14"
 
 
+# Trace: UC-0004
 def test_validate_lower_case_req_lookalike_is_a_clean_extra_member() -> None:
     # Trace: UC-0004 (file-level anchor; restated on this new pin).
     # Why: human ruling 2026-12-20 — amended DD-0005 §3 + ruling G8 make
@@ -375,6 +391,7 @@ def test_validate_lower_case_req_lookalike_is_a_clean_extra_member() -> None:
     # open gap recorded in the plan work state, never invented here.
     [["UC-0003", "trace-graph"], []],
 )
+# Trace: UC-0004
 def test_validate_tags_without_req_member_yield_one_error(tags: list[str]) -> None:
     errors = validate([_valid({"tags": tags})])
     assert len(errors) == 1
@@ -384,6 +401,7 @@ def test_validate_tags_without_req_member_yield_one_error(tags: list[str]) -> No
 # ------------------------------------------------------- 6. honesty rule (FR-2)
 
 
+# Trace: UC-0004
 def test_validate_verified_true_without_evidence_yields_pinned_error() -> None:
     # Why: §6 row "verified: true without evidence" verbatim — the
     # pinned geometry exactly: entry 1 at line 12, verified true, no
@@ -402,6 +420,7 @@ def test_validate_verified_true_without_evidence_yields_pinned_error() -> None:
     # verified-true + either is clean.
     ["docs/ARCHITECTURE.md", "docs/ARCHITECTURE.md#5-gates"],
 )
+# Trace: UC-0004
 def test_validate_verified_true_with_evidence_is_clean(evidence: str) -> None:
     errors = validate([_valid({"verified": "true", "evidence": evidence})])
     assert errors == []
@@ -418,6 +437,7 @@ def test_validate_verified_true_with_evidence_is_clean(evidence: str) -> None:
         {"verified": "false"},
     ],
 )
+# Trace: UC-0004
 def test_validate_evidence_without_verified_or_verified_false_is_clean(
     fields: dict[str, str | list[str]],
 ) -> None:
@@ -436,6 +456,7 @@ def test_validate_evidence_without_verified_or_verified_false_is_clean(
     # gap recorded in the plan work state, never invented here.
     ["yes", "1", ""],
 )
+# Trace: UC-0004
 def test_validate_non_boolean_verified_yields_one_error(verified: str) -> None:
     errors = validate([_valid({"verified": verified})])
     assert len(errors) == 1
@@ -445,6 +466,7 @@ def test_validate_non_boolean_verified_yields_one_error(verified: str) -> None:
 # ----------------------------------------------------- 7. optional-field formats
 
 
+# Trace: UC-0004
 def test_validate_valid_optional_fields_are_clean() -> None:
     # Why: §3 — every optional field at its valid form at once: ISO
     # date, evidence path with anchor, verified true WITH its evidence
@@ -467,6 +489,7 @@ def test_validate_valid_optional_fields_are_clean() -> None:
     assert errors == []
 
 
+# Trace: UC-0004
 @pytest.mark.parametrize("date", ["11/07/2026", "not-a-date"])
 def test_validate_non_iso_date_yields_one_error_naming_the_value(date: str) -> None:
     # Why: §3 — date is ISO "YYYY-MM-DD"; §6's "Bad id / date /
@@ -480,6 +503,7 @@ def test_validate_non_iso_date_yields_one_error_naming_the_value(date: str) -> N
     assert errors[0].loc == f"{PATH}:12"
 
 
+# Trace: UC-0004
 @pytest.mark.parametrize("supersedes", ["COL-7", "col-0001"])
 def test_validate_malformed_supersedes_yields_one_error_naming_the_value(
     supersedes: str,
@@ -495,6 +519,7 @@ def test_validate_malformed_supersedes_yields_one_error_naming_the_value(
     assert errors[0].loc == f"{PATH}:12"
 
 
+# Trace: UC-0004
 def test_validate_whitespace_only_claim_yields_one_error_naming_claim() -> None:
     # Why: DD-0005e plan step 7 — claim is "required non-empty
     # (whitespace-only → error)"; G8 pins "required non-empty string".
@@ -509,6 +534,7 @@ def test_validate_whitespace_only_claim_yields_one_error_naming_claim() -> None:
 # ------------------------------------- 8. all errors, never first (HLD-0002 §8.1)
 
 
+# Trace: UC-0004
 def test_validate_collects_every_error_in_entry_order_never_stops_at_first() -> None:
     # Why: DD-0005 §4 — "Returns ALL errors, never stops at the first";
     # an author fixing a directory of entries wants the full list in one
@@ -565,6 +591,7 @@ def test_validate_collects_every_error_in_entry_order_never_stops_at_first() -> 
     )
 
 
+# Trace: UC-0004
 def test_validate_empty_entry_list_returns_no_errors() -> None:
     # Why: DD-0005 §4 — validate over an empty list is valid and yields
     # [] (a file with zero blocks is valid, §6's last row; the union of
@@ -575,6 +602,7 @@ def test_validate_empty_entry_list_returns_no_errors() -> None:
 # ------------------------------------------- data shapes (green by design)
 
 
+# Trace: UC-0004
 def test_entry_fixture_is_the_real_dataclass_with_loc() -> None:
     # Why: DD-0005 §2 — Entry is the real frozen dataclass from slice b;
     # these tests build entries directly (no parser coupling), so the
@@ -585,6 +613,7 @@ def test_entry_fixture_is_the_real_dataclass_with_loc() -> None:
     assert entry.fields == {"id": "COL-0001"}
 
 
+# Trace: UC-0004
 def test_collateral_error_carries_message_and_loc() -> None:
     # Why: DD-0005 §2 — the error type validate returns is real
     # (slice b): a ValueError whose .message is the text and .loc is
