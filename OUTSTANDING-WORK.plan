@@ -2156,6 +2156,30 @@ OW-13's REQ-0002 chain becomes the next campaign.
   OW-22 is UNBLOCKED — the other session may now author `docs/collateral/`
   files with the required header. Still open for the owner: the PR-7
   selling-point fold-in question (fold into OW-22 vs a follow-up OW item).
+- 2027-01-02 (#40 chain EXECUTING — contract amendment landed; RED-GATE
+  EXCEPTION ratified by owner, in session): step 1 of the #40 chain (see
+  ownership-reversal entry 2026-12-31 above) landed as `97ce2c1` —
+  DD-0002 §1 prose-extraction paragraph gains the code-formatting mask rule
+  and §10 gains the dated ruling entry (sources: issue #40 comments
+  8200637911/8210050924/8225878713; plan commits c4b2032/d1ba0a0/dd28999).
+  DD-0003 untouched: TR001/TR002 are format-only consumers of the narrowed
+  edge stream (implementer analysis, chain brief). **Red-gate exception
+  (owner ruling 2027-01-02, in session):** `scripts/check_specs.py` is RED
+  at HEAD for an unrelated reason — UC-0011/0012/0013 docs approved
+  2027-01-01 (parallel session, REQ-0003 Stage 2) with their Stage-3 Gherkin
+  specs not yet written (gate: expected 13 specs, found 10). The gate reads
+  only `specs/UC-*.feature` + `docs/UC-*.md`, never `docs/DD-*.md`, so it is
+  structurally blind to this amendment; the implementer verified the post-edit
+  gate output is byte-identical to the pre-edit baseline before committing.
+  Exception applies to docs-only increments until the gate goes green again;
+  any NEW finding beyond the three UC-0011/0012/0013 lines still blocks.
+  Next increments: red tests (`tests/unit/test_trace.py` — fenced/span
+  citations yield no edge; GUARD bare-prose REQ-9999 still dangling; line
+  numbers preserved; TR002 rides along), then green equal-length masking in
+  `src/dod/trace.py` (whole-body finditer confirmed — offsets survive the
+  mask; `checks.py` needs no change and stays untouched). Parallel-session
+  in-flight files (`src/dod/gates/checks.py` dirty, `specs/UC-0010.feature`
+  untracked) attributed, never staged.
 
 ## Next move
 
