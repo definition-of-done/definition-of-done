@@ -57,8 +57,8 @@ precedent).
 | S-c2 | Fill §5–§10: containment enforcement (r4), status view + precedence (r5), spawn/resize mechanics (U4), skills inventory (r2), signoff checklist, UNVERIFIED register. May use V2 docs (bounded: llms.txt index + ≤3 pages); builds on S-c1's committed decisions. | human architect signoff | landed `b26eccd` 2026-12-29 |
 | S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | COMPLETE 2026-12-31: U1 + U7 resolved, evidence folded into HLD-0003 `0d842ab`; one draft contradiction found + corrected (§7.2 kill primitive) |
 | S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 (resolve §10 against probes) DONE via S-d — signoff unblocked. Owner review done: two scope gaps registered (U15/U16, `ddf5d45`). | human architect + owner | COMPLETE 2026-12-31 — owner signed off all 12 §9 items; stage flipped `7d9513d`; ARCH §3 boundary entries `08c347a` (items 4+11); item 10's attributed red superseded by draft exemption `674980f` (parallel session) |
-| S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | IN PROGRESS — all 4 docs peer-review clean (refactor order 1 applied `37b9960`); owner rulings executed (red attributed; UC-0007..0009 superseded `7c1b9a3`/`a61aafc`/`08df4b0`); awaiting stage-2 owner signoff, then S-f COMPLETE → S-g |
-| S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | blocked: S-f |
+| S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | COMPLETE 2027-01-01 — 4 docs peer-review clean; owner signoff 2027-01-01; statuses flipped `3c16765`/`28e0ef7`/`f383ac0`/`86b3428`; red attributed; UC-0007..0009 superseded |
+| S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | READY — S-f signed off 2027-01-01; spec-writer dispatch next; owner reviews contracts before signoff |
 | S-h | Stage 4 design — HLD/DD for the orchestration substrate. Skills-only ⇒ no HLD-0001 §4 amendment. | peer review + owner | blocked: S-g |
 | S-i | File stage issues for all known activities — closes the unchecked REQ-0003 Stage 0 backlog box. Issues MAY be filed per slice as slices activate; S-i verifies the box closes. | owner confirms | blocked: S-h (or earlier, per slice) |
 | S-j | Closeout: OW-24 outcome recorded in `OUTSTANDING-WORK.plan` (pathspec-only; re-check parallel state first), work state, changelog. | — | blocked: S-i |
@@ -407,3 +407,21 @@ precedent).
   status flip "delivered" → "Approved — Stage 2 gate passed, owner signoff
   <date>" on the four docs, recorded here). Then S-g UNBLOCKED: Gherkin
   contracts 1:1 from the approved UCs, with its own human signoff.
+- 2027-01-01 (S-f SIGNED OFF — Stage 2 complete): owner signed off Stage 2
+  (recommended option). Closeout: four UC docs flipped `delivered` →
+  "Approved — Stage 2 gate passed, owner signoff 2027-01-01" (November
+  convention, exact string matched to UC-0001..0006): UC-0010 `3c16765`,
+  UC-0011 `28e0ef7`, UC-0012 `f383ac0`, UC-0013 `86b3428` — one commit per
+  doc, pathspec-only. Gates before commit: dod check — no new findings on the
+  four files (known self-edge WARNs + attributed file-per-uc red only);
+  check_specs failure text unchanged. Stage field: NOT flipped — repo
+  vocabulary has no stage-2 value (stage-1/4/5 exist); the plan mandated only
+  the S-e flip (stage-0→stage-1); no further flip without owner direction.
+  S-g READY: Gherkin contracts 1:1 from the four approved UCs. Carry-over
+  notes from peer review for the spec-writer: UC-0011 S3's GIVEN is
+  disjunctive (feed stale OR feed down) — render two examples (house
+  precedent UC-0001 S6 allows the disjunction in the UC; Stage 3 splits it);
+  UC-0013 S1's "Done" derives from HLD §6.4's row set, not §3.1's vocabulary
+  (no contradiction — mirror the HLD's usage). Target: check_specs GREEN at
+  13 UC / 13 specs when S-g lands (attributed red self-resolves). S-g's human
+  signoff: owner reviews the contracts before any test code is generated.
