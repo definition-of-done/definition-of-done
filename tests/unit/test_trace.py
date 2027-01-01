@@ -520,6 +520,126 @@ def test_field_citing_missing_req_keeps_edge_marked_dangling(tmp_path: Path) -> 
 
 
 # Trace: UC-0002
+def test_body_citation_inside_fenced_block_yields_no_edge(tmp_path: Path) -> None:
+    # Why: DD-0002 §1 (issue #40 amendment) — citations inside code
+    # formatting are not prose: a REQ-9999 inside a fenced example block
+    # is an example, not a citation, so the scanner must yield no edge for
+    # it. RED today: the unamended scanner scans the whole body, fence or
+    # no fence, and records the mention as a dangling uc_covers_req.
+    _write(tmp_path, "docs/UC-0001.md", _md(
+        "UC-0001", {},
+        "Intro line.\n"
+        "\n"
+        "```text\n"
+        "See REQ-9999 inside the example.\n"
+        "```\n"
+        "\n"
+        "Closing prose line.\n",
+    ))
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    assert graph.edges(to="REQ-9999") == []
+
+
+# Trace: UC-0002
+def test_body_citation_inside_inline_code_span_yields_no_edge(tmp_path: Path) -> None:
+    # Why: the same ruling, inline half — `REQ-9999` in backticks inside
+    # ordinary prose is a code span, not a citation. RED today: the
+    # unamended scanner sees the id inside the span and records a dangling
+    # uc_covers_req.
+    _write(
+        tmp_path, "docs/UC-0001.md",
+        _md("UC-0001", {}, "See `REQ-9999` in the example below.\n"),
+    )
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    assert graph.edges(to="REQ-9999") == []
+
+
+# Trace: UC-0002
+def test_bare_prose_citation_of_missing_req_still_dangling(tmp_path: Path) -> None:
+    # Why: the GUARD of the #40 ruling — masking removes code-formatted
+    # occurrences ONLY, so a REQ-9999 in bare prose with no such node must
+    # still keep its edge, marked dangling (TR001 stays detectable). This
+    # test is the regression pin: it must stay GREEN through the mask.
+    _write(
+        tmp_path, "docs/UC-0001.md",
+        _md("UC-0001", {}, "Traces to REQ-9999 in bare prose.\n"),
+    )
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    got = graph.edges(to="REQ-9999")
+    assert [(e.type, e.frm, e.to) for e in got] == [("uc_covers_req", "UC-0001", "REQ-9999")]
+    assert all(e.dangling is True for e in got)
+
+
+# Trace: UC-0002
+def test_masking_preserves_citation_line_numbers(tmp_path: Path) -> None:
+    # Why: the mask must be equal-length and newline-preserving, so a kept
+    # edge's line stays the line a human sees. The fixture puts a fenced
+    # REQ-9999 above the bare-prose one: today both mentions yield edges
+    # (the mask is not implemented yet) and the bare one already reports
+    # the correct line; after the mask only the bare edge survives. In
+    # either world its line must equal the fixture's human-visible line —
+    # that pins offset preservation for the green increment.
+    uc_doc = _md(
+        "UC-0001", {},
+        "Intro line.\n"
+        "\n"
+        "```text\n"
+        "See REQ-9999 inside the example.\n"
+        "```\n"
+        "\n"
+        "The real citation: REQ-9999.\n",
+    )
+    _write(tmp_path, "docs/UC-0001.md", uc_doc)
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    got = graph.edges(to="REQ-9999")
+    bare_line = uc_doc.splitlines().index("The real citation: REQ-9999.") + 1
+    assert any(e.line == bare_line for e in got)
+
+
+# Trace: UC-0002
+def test_self_citation_inside_code_span_not_recorded(tmp_path: Path) -> None:
+    # Why: the #40 ruling covers the whole citation stream — self-citation
+    # recording shares the same match stream as edges (DD-0002 §4's TR002
+    # data source), so a code-formatted self-mention is not recorded either
+    # (TR002 rides along). RED today: the unamended scanner records the
+    # backticked UC-0001 in self_edges.
+    _write(
+        tmp_path, "docs/UC-0001.md",
+        _md("UC-0001", {}, "This use case is described in `UC-0001` above.\n"),
+    )
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    assert graph.edges() == []
+    assert graph.self_edges == []
+
+
+# Trace: UC-0002
+def test_citation_inside_double_backtick_span_yields_no_edge(tmp_path: Path) -> None:
+    # Why: CommonMark pairs backtick runs of equal length — ``REQ-9999``
+    # (double backticks) is one code span, and the #40 mask must cover
+    # runs of 1-5 backticks, not single backticks only. RED today: the
+    # unamended scanner records the mention inside the double-backtick
+    # span as a dangling uc_covers_req.
+    _write(
+        tmp_path, "docs/UC-0001.md",
+        _md("UC-0001", {}, "See ``REQ-9999`` in the example.\n"),
+    )
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+    assert graph.edges(to="REQ-9999") == []
+
+
+# Trace: UC-0002
 def test_trace_source_under_tests_citing_dd_yields_test_covers_dd(tmp_path: Path) -> None:
     # Why: DD-0002 §1 — cited ids coming from TraceSources are typed by the
     # citing file's location + target kind: a file under tests/ citing DD-0001
