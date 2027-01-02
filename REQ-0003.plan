@@ -837,3 +837,24 @@ precedent).
   2 orders — refactor in flight), DD-0012 (approve, zero findings).
   Next: DD-0011 refactor landing → S-h close package (owner signoff
   over all four DDs + status flips + open index ruling).
+- 2027-01-02 (DD-0011 refactor landed; S-h close package prepared):
+  `a079cea` — docs/DD-0011.md only, +26/−25. 26 HLD citations prefixed
+  (HLD-0003 §…); four pointer fixes landed. ONE DEVIATION, verified
+  correct by orchestrator: order 2(a) claimed line-88's "(§6)" →
+  HLD-0003 §3.4 (attribution); at HEAD HLD-0003 §3.4 = "Where reports
+  land" (no attribution content) — the attribution section is DD-0011's
+  OWN §3.4 "Attribution degradation", so the pointer stays bare per
+  order 1's own-file rule. Reviewer's instruction was wrong; the
+  implementer verified against the HLD instead of blindly following —
+  correct behavior, recorded.
+  POINTER CHECK (DD-0012 reviewer note 3) PASSED: every DD-0011
+  section DD-0012 cites (§3, §3.1, §3.4, §3.5, §4, §5.1, §8, §9) exists
+  in the refactored file; sections unmoved; gates identical (check_specs
+  GATE PASS 18; zero DD-0011/HLD-0003 findings).
+  STAGE-4 COMPLETE pending owner signoff. S-h close package presented
+  to owner 2027-01-02: (1) Stage-4 signoff over all four DDs (0008/
+  0010/0011/0012) with status flips per the November convention; (2)
+  open index ruling (A hand-fix our row + register gate-blindness
+  finding [recommended] / B adopt generator now / C defer to S-j).
+  After signoff: S-i (stage issues) → S-j (closeout incl. OW-24
+  outcome).
