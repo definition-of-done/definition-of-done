@@ -57,7 +57,8 @@ Phase 1  (leverage):   OW-03 G10 · OW-04 G11 · OW-05 coined names · OW-06 def
 Phase 2  (scope):      OW-07 #12 · OW-08 #11 · OW-09 CI+#6+#8 · OW-24 REQ-0003 Stage 0 (approved;
                        Stage 1 blocked by OW-25) · OW-25 RFC-0001 work-state research
 Phase 3  (build):      OW-10 DD-0003 g→h→i · OW-11 DD-0004 b→i · OW-12 DD-0005 b→i · OW-13 DD-0006/7
-                       OW-22 collateral capture of PR-1..PR-6 + REQ-0003
+                       OW-22 collateral capture of PR-1..PR-6 + REQ-0003 · OW-27 PR-7 capture
+                       OW-28 collateral template + dod init scaffold
 Phase 4  (closeout):   OW-14 market validation · OW-15 #25 review · OW-16 #26 closeout
 ```
 
@@ -962,6 +963,88 @@ stop and ask the human (PR-2's shape applies) rather than forcing an entry.
 
 Done: entries committed and validated against the landed loader — or the dependency
 on DD-0005 slices recorded honestly in work state.
+
+### OW-27 — Capture PR-7 selling points as collateral entries (REQ-0002)  [agent]
+
+**Owner:** any agent. **Depends on:** the collateral front-matter amendment landed
+(`788bcf0`, 2027-01-01 — library collateral files now carry a required file-level
+`---` front-matter block whose `id` equals the filename stem); coordinate directory
+creation with the OW-22 chain (OW-22's dispatch-prep note records OW-22 as
+first-writer on `docs/collateral/`). **Touches:** `docs/collateral/` (PR-7 feature
+file), this plan.
+
+Context: PR-7 (process requirement added 2026-12-29) governs human-facing briefs:
+every question carries context + example + recommendation; every brief is
+self-contained and conversational; interactive questions split across two surfaces —
+explanation in scrollable session text, short options in the pinned question widget
+(which does not scroll), with "Repeat the explanation" as the first option for
+option-only surfaces like the opencode Telegram plugin. Landed in AGENTS.md §9
+"Asking and briefs", `docs/templates/BRIEF.md`, and REQ-0001 §4 (commits `af7bb5a`,
+`2daa887`, `11521c5`, `32e2a08`, `34287ce`). Owner called it in session 2026-12-31:
+"working exceptionally well and will be a selling point of the final application."
+That value signal is recorded in this plan's work state (entry 2026-12-31), but
+OW-22's capture scope covers PR-1..PR-6 + REQ-0003, not PR-7. Owner ruled
+2027-01-01: spin PR-7 capture into this follow-up item.
+
+Action: draft collateral entries for the PR-7 feature per amended HLD-0002 §2.1:
+file `docs/collateral/<feature-slug>.md` with the required `---` header (`id` =
+slug), `+++` entries tagged `REQ-0001` (the requirement PR-7 lives under) + the
+PR-7 id, each citing evidence per REQ-0002 FR-2. Candidate entries: (1)
+self-contained conversational briefs — owner utterance 2026-12-31 + AGENTS.md §9 +
+BRIEF.md as evidence; (2) question-split across surfaces — differentiator for the
+TUI/pinned-widget and Telegram-plugin surfaces, evidence: AGENTS.md §9 bullets +
+BRIEF.md "Interactive questions" section; (3) template + charter adoption
+(`docs/templates/BRIEF.md`, `human_actions.md` charter) as an adoption/demo-moment
+entry. Mark `verified`/`unverified` honestly per FR-2 — follow OW-22's gating rule:
+if in doubt, `unverified`; never market unapproved value as verified. H1
+approval-round split applies: agent drafts, owner approves or corrects, then the
+entries land. Validate with `dod check` before committing (fm.load, id.integrity,
+collateral group green).
+
+Recommendation: sequence after OW-22's first files land (avoid a two-writer
+collision on the new directory); if OW-22 has not run by then, coordinate with the
+OW-22 session rather than creating the directory independently. The feature slug
+should name the brief/question system (e.g. `human-briefs`), distinct from OW-22's
+process-requirements file.
+
+Done: PR-7 entries committed and validated — or the dependency on OW-22 recorded
+honestly in work state.
+
+### OW-28 — Close the structural capture gap: collateral template + `dod init` scaffold  [agent]
+
+**Owner:** any agent. **Depends on:** the front-matter amendment (`788bcf0`) for the
+template shape. **Touches:** `docs/templates/` (new COLLATERAL.md),
+`src/dod/init.py` (+ template manifest), init tests, this plan.
+
+Context: the capture rule (REQ-0002 FR-1: roles record selling points as collateral
+entries; ARCHITECTURE.md §7; DD-0005) has never fired in practice because nothing in
+the working pipeline references it: `docs/templates/` has no collateral template
+(only BRIEF.md); `dod init`'s template manifest (`src/dod/init.py`
+TEMPLATE_MANIFEST, ~L39–44: index, specs, claims, .dodignore) never creates
+`docs/collateral/`; and role skills — where capture instructions would live — are
+deferred (no SKILL.md files exist yet; `src/dod/trace.py` L45–46, DD-0002 L55). The
+front-matter contract is now amended (`788bcf0`), but the execution-side gap
+remains. Owner flagged 2026-12-31 ("collateral is empty… rules need updating");
+owner ruled 2027-01-01: create this work item as an optional follow-up (not
+urgent).
+
+Action: (1) add `docs/templates/COLLATERAL.md` — collateral entry template
+following the amended HLD-0002 §2.1 shape (file header with `id` = slug; `+++`
+entries with tags/claim/evidence/verified), mirroring BRIEF.md's role (template +
+short usage rules, one page); (2) `dod init` scaffold: create `docs/collateral/` in
+TEMPLATE_MANIFEST — if the scaffold includes a starter file, it MUST carry the
+required front matter or `dod check` will FAIL it (fm.load requires `id` on every
+docs/**/*.md); prefer a minimal conformant sample or a placeholder that does not
+trip the walk; (3) run the init unit tests + `dod check all` and report honestly;
+(4) do NOT pre-empt role-skill capture wiring (roles deferred) — that is separate
+future work.
+
+Recommendation: keep the scaffold minimal (directory + one conformant example entry
+marked `unverified`, or a template-copy step); the template doc follows BRIEF.md's
+one-page style.
+
+Done: template exists; `dod init` produces a gate-clean `docs/collateral/`; tests
+green — or the scaffold decision recorded in work state.
 
 ---
 
@@ -2394,6 +2477,19 @@ OW-13's REQ-0002 chain becomes the next campaign.
   specs) + ruff clean + REQ-0003/REQ-0004 chains landed + draft
   exemption committed. #43's resolution clears the closeout-adjacent
   trace contradiction flagged in `2196837`.
+- 2027-01-01 (session closeout — PR-7 follow-up items created per owner
+  direction): owner ruled "spin PR-7 into a follow-up work item and create the
+  work item for the optional followup." OW-27 created (capture PR-7 selling
+  points — the self-contained brief system + question-split surfaces — as
+  collateral entries; sequenced after OW-22's first files; H1 approval-round
+  split applies) and OW-28 created (structural capture gap: COLLATERAL.md
+  template + `dod init` scaffold for docs/collateral/; optional, not urgent).
+  Both recorded beside OW-22 in Phase 3; sequencing block extended. The PR-7
+  value signal (owner utterance 2026-12-31) remains recorded in the work-state
+  entry above and now has a named home (OW-27). NOTE: a server restart
+  2027-01-01 interrupted the first apply attempt twice; each edit was verified
+  against the current tree before re-applying, and append-only discipline was
+  kept (no existing bullets modified).
 
 ## Next move
 
