@@ -2328,6 +2328,24 @@ OW-13's REQ-0002 chain becomes the next campaign.
   `674980f`'s contract entry claims the implementation; it remains
   uncommitted; see the dd-per-hld anomaly entry above). #43: fix landed;
   GitHub issue closure awaits owner approval (writes need approval).
+- 2027-01-02 (#43 CLOSED + #46 FILED on owner approval — both GitHub
+  writes consumed): #43 closed with the evidence comment citing the
+  chain (e86ef65 → 5cce8c3 → 35b8896 → 376a317) + real-tree result
+  (exit 0, all four personas attached, zero-citation: none). #46 filed
+  (labels: bug + low priority): the dd-per-hld mention-confers-coverage
+  quirk root-caused above — body carries observation, mechanism (prose
+  edges, ("DD","HLD") legal pair, "resolve, not police grammar"), both
+  consequences (fragile: re-word resurrects the FAIL; broad: any DD
+  prose mention earns coverage), three non-prescriptive fix directions
+  (front-matter-only coverage / document the behavior / hybrid WARN),
+  reproduction, and related pointers (674980f, tracker entries).
+  This session's queue is now EMPTY: #40 verified, #43 fixed+closed,
+  F1–F4 landed, tracker current. Remaining OW-16 critical-path items
+  are all outside this session: suite green (#45 fix vehicle — owner
+  ruling pending), `ruff check` clean (I001, same file as #45),
+  REQ-0003/REQ-0004 chains (parallel sessions), draft-exemption
+  implementation commit (REQ-0003 session's dirty checks.py), OW-14's
+  5th conversation (human, deferred).
 
 ## Next move
 
