@@ -696,3 +696,28 @@ precedent).
   (4) INDEX ruling (hand-fix our row vs adopt generator vs defer —
   premise falsified earlier this session) STILL OPEN; rides with the
   S-h close package, not re-asked mid-slice.
+- 2027-01-02 (DD-0010 peer review returned):
+  VERDICT — APPROVE WITH REFACTOR ORDERS (2). Both orders are
+  handoff-accuracy/schema-hygiene; zero content defects. Fidelity
+  re-verified independently against HLD @ 65ecb35 (0 scope exceedances —
+  matches memo §4); hedges verbatim (U7 guard, U8 gap-not-value, U5/U12
+  heuristic string, U15/U16, `session.background` asserted nowhere);
+  G1/G2 stated-not-assumed-away (DD-0010 pre-dates their registration —
+  no retroactive edit; the view slice carries them); boundaries/format/
+  state clean; review strictly read-only.
+  ORDERS: (1) §4.3 — session-dead evidence: the view reads FILES ONLY;
+  cite feed last/absent observation, not the adapter's active-session map
+  (the map is the adapter's read surface per §4.1; the in-flight view
+  slice must not inherit a direct-API assumption). (2) §2.1/§7 — flag
+  feed `ts` format unpinned like `started`/`spawned_at` (§3's
+  last-observation comparison + §5's resume anchor both depend on
+  reading it; the gap fell between DD-0008 §4.2 and this slice — feed
+  mechanics is DD-0010's to own).
+  Reviewer no-action notes recorded: verbatim-guard wording variance
+  (S-d record says "mid-execution behavior untested"; semantics
+  identical); §2.3's newest-50/limit rule given to the adapter (coherent
+  reading of HLD §6.2 "the view"); §1.1 "never kills sessions" = harmless
+  concretization of "decides nothing".
+  Refactor implementer dispatched (docs/DD-0010.md only); status-view
+  writer sent a carry-forward note: base on committed DD-0010, assume
+  the §4.3 map-row becomes files-only, do not wait for the refactor.
