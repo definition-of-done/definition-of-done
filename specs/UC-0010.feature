@@ -2,7 +2,7 @@
 # id: SPEC-UC-0010
 # uc: UC-0010
 # req: REQ-0003
-# status: delivered
+# status: Approved — Stage 3 gate passed, human signoff 2027-01-02
 # ---
 # Behavior contract for UC-0010 — Flag started work.
 # 1:1 with docs/UC-0010.md scenarios S1–S5 (HLD-0003 §2).
