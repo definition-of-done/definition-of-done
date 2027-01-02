@@ -743,3 +743,12 @@ precedent).
   (spawn/resize + `dod-sessions`/`dod-continue`, DD-0012 expected) run
   in parallel — different files. After both: S-h close package (owner
   signoff over all DDs + status flips + the open index ruling).
+- 2027-01-02 (DD-0010 refactor landed):
+  `310cf45` — docs/DD-0010.md only, 8+/6−. Both orders verified in
+  text: §4.3 session-dead evidence is files-only (active-session map
+  named explicitly as NOT view evidence); §2.1 `ts` field + §7 gap item
+  1 flag the feed `ts` format unpinned in the DD-0008 house pattern.
+  Gates: check_specs GATE PASS 18 identical; zero DD-0010/HLD-0003
+  findings. All three DD-0010 review dispositions are now closed
+  (verdict + both orders). Still in flight: DD-0011 peer review,
+  spawn/resize+skills writer.
