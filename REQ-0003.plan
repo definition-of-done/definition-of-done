@@ -1065,3 +1065,25 @@ precedent).
   front-matter hygiene only, no body edits. The owner's Stage-0
   decision (FR acceptance + the three open questions) is presented in
   parallel — the gate fix is independent of it.
+- 2027-01-02 (owner Stage-0 ruling: APPROVE REQ-0006 as drafted):
+  Owner approved REQ-0006 at the market-first gate — problem, JTBD,
+  value proposition, and all eight proposed FRs approved AS DRAFTED.
+  Launch message: stands as the chain's draft (owner had the option to
+  supply their own words at approval and approved as drafted instead —
+  recorded; replaceable later without a gate). FR-8's exclusion list
+  accepted as framed.
+  EXECUTION SEQUENCED behind the in-flight gate fix: one implementer
+  is editing docs/REQ-0006.md front-matter RIGHT NOW (`status: draft`
+  enum fix) — no second writer on the same file until its report lands
+  and is verified.
+  (a) THEN REQ-0006 STAGE-0 FLIP: `status: draft` → `approved`,
+  status_note records owner approval 2027-01-02 (as-drafted); the
+  document's own "Stage 0 exit gate" boxes checked + signoff block
+  filled per its gate section; index row status cell updated from
+  "Stage 0 draft — awaiting owner approval" (pathspec-checked — parallel
+  chains edit the index); November convention, one commit. REQ-0006
+  Stage 0 CLOSED. Stage 1 (architecture) is unblocked but NOT
+  commissioned — separate owner go required; no dispatch yet.
+  (b) THEN S-i (REQ-0003 stage issues; closes its Stage-0 backlog box;
+  the REQ-0006 reference now resolves to an approved document) → S-j
+  (closeout incl. OW-24 outcome referencing REQ-0006's approval).
