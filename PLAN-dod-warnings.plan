@@ -368,6 +368,53 @@ dirty (reproduces with that file + test_producer_agnostic_gates.py alone:
 are byte-identical at `cd6f4ff` (pre-retirement) — the leak predates this
 workstream and is their issue #45, not this plan's scope.
 
+## OW-22 execution record — 2027-01-02 (owner dispatch "lets fix the OW-22 checks")
+
+**Scope (from `OUTSTANDING-WORK.plan` OW-22):** capture the six process
+requirements (PR-1..PR-6, REQ-0001 §4) plus REQ-0003's two headline FRs
+(resume, parallel background orchestration) as collateral value signals —
+the receipts `dod.collateral.coverage` demands before an integrated feature
+may stay silent. OW-22's Done criterion: entries committed AND validated
+against the landed loader.
+
+**Shipped (`6e9be8e`):** three files, nine entries, all `kind:
+selling-point`, dated 2027-01-02 —
+`docs/collateral/process-requirements.md` (COL-0001..0006, one per PR,
+tags `[REQ-0001, pr-N]`, evidence `docs/REQ-0001.md` — the file both OW-22
+cited commits `10727a6`/`98f23e3` touched), `agent-orchestration.md`
+(COL-0007/0008, tags `[REQ-0003]`, evidence `docs/REQ-0003.md` — drafted by
+OW-22's cited `48cfe51`), `value-signals.md` (COL-0009, tags `[REQ-0002]`,
+evidence `src/dod/collateral_checks.py`).
+
+**Owner-ruling points (approved 2027-01-02, "commit as drafted"):**
+- PR tags are lowercase slugs (`pr-1`): the frozen tag grammar (DD-0005 §3)
+  admits only `REQ-`/`UC-`/lowercase-slug members — `PR-1` would schema-FAIL.
+  Only `REQ-` members create graph edges, so slug tags are inert.
+- `verified` split 7/2: PR entries + COL-0009 `true` (receipts exist,
+  discipline enforced today); orchestration entries `false` — REQ-0003 is
+  Stage-0-approved and design-signed (HLD-0003) but the capability is not
+  built; the receipt documents direction, not delivery. Flip at ship via a
+  superseding entry (append-only).
+- COL-0009 closes the H1-found gap: OW-22's own entries tag REQ-0001 and
+  REQ-0003 only, so the REQ-0002 coverage WARN had no guaranteed fix; the
+  entry's value signal is the mechanism itself, verified by its own output
+  (the coverage gate flagged these REQs; the pack is its first end-to-end
+  response).
+
+**Verification:** landed loader `load_collateral` + `validate`: 9 entries,
+0 parse errors, 0 validate errors. Fresh `dod check all`: collateral.coverage
+**3 → 0**; zero findings on all five collateral checks; total 30 → 27, no new
+finding kinds (27 = 19 trace-public + 7 spec.file-per-uc + 1 design.hld-per-req,
+all parallel-session families). Collateral test files: 133 green (artifact-layer
+pins included — new files load clean as slug artifacts, no fm/id-integrity/trace
+noise). `entry_edges` has no production caller, so the entries add no graph
+edges — no dangling/orphan risk.
+
+**Boundaries:** `OUTSTANDING-WORK.plan` NOT edited (parallel-session WIP —
+forbidden); OW-22's Done criterion is met by this record, its OW-plan status
+line is left to the OW owner. REQ-0003.md read-only (other session's
+artifact); the entries cite it, never edit it.
+
 ## Work state
 
 - 2026-12-30: plan created from a measured `dod check all` run (18,433
@@ -422,3 +469,11 @@ workstream and is their issue #45, not this plan's scope.
   7 spec.file-per-uc (their UC drafts), 3 collateral.coverage (OW-22),
   1 design.hld-per-req. Next in queue: trace-public retry in checks.py, then
   OW-22 collateral entries.
+- 2027-01-02: OW-22 executed + committed (`6e9be8e`, full record above): 9
+  collateral entries across 3 files covering REQ-0001/0002/0003, loader-
+  validated before commit per OW-22's gate; owner approved the drafted
+  package incl. the COL-0009 gap closure. collateral.coverage 3 → 0; current
+  `dod check all`: **27 findings** — 19 trace-public (checks.py deferred
+  set), 7 spec.file-per-uc (parallel session's UC drafts), 1 design.hld-per-req.
+  Collateral surface fully clean. Next in queue: trace-public retry in
+  checks.py (the 19-finding deferred set).
