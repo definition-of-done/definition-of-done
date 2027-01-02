@@ -269,6 +269,51 @@ Verified after: `dod check all` 625 → 139 findings; trace-public 506 → 20
 **Deferred follow-up:** `src/dod/gates/checks.py` (20 findings) once the
 parallel session's WIP commits — same method, ~1 minute of work.
 
+## W4b execution record — 2027-01-02 (owner ruling 2026-12-30)
+
+Stages, artifact-first: DD-0003 §3+§10 amendment (`4382cda`) → red tests
+(`b94d18b`: 3 detection-level in test_trace.py + 2 check-level in
+test_checks.py) → detection code (`17af215`: `_H1_RE`, `_FILENAME_TAIL_RE`,
+`_first_h1_line`, exemption branch in `_prose_edges`).
+
+**Mid-flight interaction with issue #40 (parallel session, `66f7ce9`):**
+the parallel session landed code-format masking (inline code spans + fenced
+blocks masked before the prose scan) between measurement and execution. It
+already cleared the 15 backticked `DD-000X.plan` sibling refs — masking
+removes them before detection, so they never reach the TR002 rule. The
+exemption therefore governs the BARE-prose surface only. Two consequences,
+both handled: (1) the first-draft sibling tests used backticked tokens and
+passed for the wrong reason (masking, not exemption) — rewritten to bare
+tokens, which pin the actual rule; (2) the #40 tests already cover the
+backticked path, so no overlap. The DD-0003 amendment needed no re-edit:
+masking (DD-0002 §1) and exemption (DD-0003 §3) compose — mask first, then
+narrow the self-citation record.
+
+**Boundary rule pinned by the narrow-guard test:** exempt = first H1 title
+line, or id followed by `.` + lowercase letter. NOT exempt: hyphen
+compounds (`DD-0002-owned`), sentence periods (`DD-0001. Done.`),
+letter-suffixed slices (`DD-0004j` — never matches the prose regex's word
+boundary). A line carrying both a filename token and a bare self-citation
+still flags (verified on DD-0003.md:622, DD-0004.md:379).
+
+**Verification:** the 5 pins green; suite attribution done WITHOUT touching
+the shared tree (owner rule: parallel sessions active — no stashing; clean
+checkout via throwaway worktree under /tmp/opencode, removed after): the
+worktree baseline-vs-with-change diff shows exactly the 4 red tests flipping
+green and nothing else. The main tree's remaining 18 suite failures are all
+the parallel session's registry-leak family (9 `DuplicateCheckError` ERRORs
+= their filed issue #45; the rest register/run_all tests) — identical at
+clean HEAD without my change, so not attributable to this workstream.
+
+**Corpus effect:** self-edge 95 → 66 (27 titles + filename tokens cleared;
+net count also moved with parallel-session doc churn between runs). The 66
+remaining were machine-verified: every one contains a bare self-citation of
+its document's own id, none is a title line or filename token — the honest
+permanent residual (dated records, catalog rows, the deferred DD-0004 ×21 /
+REQ-0003 ×3 set) until a separate record-section exemption is ruled. No new
+finding kinds from this change. `gates/checks.py` trace-public deferral
+unchanged.
+
 ## Work state
 
 - 2026-12-30: plan created from a measured `dod check all` run (18,433
@@ -299,3 +344,17 @@ parallel session's WIP commits — same method, ~1 minute of work.
   the parallel session's new UCs; that session owns those artifacts, not in
   this plan's scope). H2's `dd-per-hld` FAIL was resolved externally — gone
   from the check.
+- 2027-01-02: W4b executed (full record above): DD-0003 amendment `4382cda`,
+  red tests `b94d18b`, detection code `17af215`. Self-edge 95 → 66; all 66
+  verified genuine bare self-citations (the permanent residual). Issue #40
+  masking (parallel session) had already cleared the backticked sibling refs;
+  the exemption governs bare prose. Current `dod check all`: **97 findings** —
+  66 self-edge (residual), 20 trace-public (checks.py deferred, parallel WIP),
+  3 collateral.coverage (OW-22 scope), 7 `dod.spec.file-per-uc` FAILs
+  (parallel session's new UCs — UC-0010.feature now exists untracked; theirs
+  to land), plus their mid-flight churn (uc.coverage/orphan FAILs appeared
+  and cleared across runs — their area). W2 dangling FAIL resolved by the
+  other session mid-stream. Suite: 18 failures, all the parallel session's
+  registry-leak family (their issue #45) — attribution-verified against a
+  clean-HEAD worktree: my change flips exactly its 4 red tests green, nothing
+  else.
