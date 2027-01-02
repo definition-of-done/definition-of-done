@@ -752,3 +752,26 @@ precedent).
   findings. All three DD-0010 review dispositions are now closed
   (verdict + both orders). Still in flight: DD-0011 peer review,
   spawn/resize+skills writer.
+- 2027-01-02 (DD-0011 peer review returned):
+  VERDICT — APPROVE WITH REFACTOR ORDERS (2). Both orders are
+  citation hygiene (same class as the DD-0008/DD-0010 pointer orders);
+  zero semantic defects. All seven criteria swept clean and verified
+  independently: fidelity (§1 = HLD §3.1 row-for-row; Done =
+  produced+recorded; disagreement table = §6.4's, never merged);
+  files-only (§8 Reads "Files only"; DD-0010's order-1 refactor had
+  landed before review — carry-forward text matches landed §4.3, no
+  contradiction); hedges none-hardened (enum/ts/formats/U8/plan-recency/
+  heuristic string/U15/U16 all carried; `session.background` mentioned
+  once, disclaimed); G1/G2 clean (§3.3 dedicated two-writer hedge, §9 G2,
+  single-spawner assumption stated); boundaries clean; format clean
+  (number-race note accurate); testability clean (§4 ladder mechanically
+  decidable from files; undecidable inputs = the two reported gaps).
+  ORDERS (docs/DD-0011.md only, one commit): (1) prefix HLD citations
+  (§3.2/§3.4/§4.3/§6.4/§8.2/§10) — bare § numbers collide with DD-0011's
+  own sections; (2) fix four wrong pointers: line 88 "(§6)" → §3.4
+  (attribution); lines 130/165/174 "(§10)" → §9's gaps/facts list.
+  Reviewer no-action notes recorded: plan's "+15/−5" was --stat's
+  combined total (actual +10/−5; 285-line count is trailing-newline
+  artifact — bookkeeping only); §3.1 "actual" basis stated, view never
+  acts on it, reconcile-on-invocation belongs to the final slice.
+  Refactor implementer dispatched (docs/DD-0011.md only).
