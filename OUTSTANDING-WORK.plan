@@ -2214,6 +2214,38 @@ OW-13's REQ-0002 chain becomes the next campaign.
   untracked) attributed throughout, never staged. Issue #40: evidence
   posted (comment 8294218158); CLOSED on owner signoff 2027-01-02, in
   session.
+- 2027-01-02 (#40 closeout spot-check DISCHARGED + #44/#45 filed —
+  closeout-ownership session): independently re-ran the gates at
+  `327bffa` (dirty tree: parallel session's `checks.py` WIP = HLD
+  draft-exemption, uncommitted; `specs/UC-0010.feature` untracked —
+  attributed throughout, never staged). CONFIRMED vs `ad75941`:
+  `dod.trace.dangling` FAILs 0 (was 2 at `613ffbe`); self-reference
+  WARNs 95 (matches the 112→95 endpoint; baseline from their line-
+  diff); pytest set identical — 9 FAILED (test_collateral_checks ×2,
+  test_gates ×7) + 9 ERROR (test_producer_agnostic_gates),
+  DuplicateCheckError registry leak from test_collateral_artifact_
+  layer.py (`015529b`) — pre-existing at HEAD, unrelated to #40, the
+  WIP adds none. DISCREPANCIES recorded, not argued: (1) census now
+  25 checks / 124 findings / 5 FAIL — REQ-0004 no-UC + no-HLD (chain
+  in flight; REQ-0004 still `status: draft`), UC-0011/12/13 no-spec
+  (approved 2027-01-01, specs not landed — only UC-0001..0010.feature
+  exist), HLD-0003 dd-per-hld exempted ONLY by the uncommitted draft
+  exemption (clean HEAD would still FAIL) — `ad75941`'s "one unrelated
+  pre-existing finding" undercounts; all five are in-flight-chain
+  artifacts, none a #40 regression. (2) `ruff check` NOT clean at
+  `327bffa`: 1× I001 (unsorted imports) in test_collateral_artifact_
+  layer.py — a COMMITTED file, not the WIP — contradicting `ad75941`'s
+  "ruff check (clean)". Filed: **#44** (RFC — owner ask, in session
+  2027-01-01: wire `dod check` into CI, PR-based workflow + branch-
+  based concurrency model; investigation-only until ruled) and **#45**
+  (registry-leak suite breakage, measured twice; fix vehicle owner-
+  pending; the ruff I001 rides the same file, noted in the issue).
+  OW-16 critical path now: OW-14's 5th conversation (human) + suite
+  green (#45) + `ruff check` clean + REQ-0003/REQ-0004 chains landed
+  + draft exemption committed. Also flagged for owner triage: #43
+  (open, unlabeled — `dod trace` forest flags all four PERSONAs
+  "unattached" while `dod check` passes them; closeout-adjacent
+  contradiction between two dod surfaces).
 
 ## Next move
 
@@ -2244,9 +2276,9 @@ OW-13's REQ-0002 chain becomes the next campaign.
     DONE EARLY (owner directive 2026-12-26: `CHANGELOG.md` created with
     first-release placeholder; work state above). OW-15 (#25) CLOSED
     2026-12-30 — the signoff record is OW-16's Stage-7 input. Remaining
-    critical path: #40 chain lands (item 6 — parallel session
-    executes; BRIEF.md loader red RESOLVED by the #42 chain
-    2026-12-30) → OW-14's 5th conversation
+    critical path: #40 CLOSED 2027-01-02 (item 6; spot-check record in
+    work state) → suite green (#45 registry-leak fix) + `ruff check`
+    clean + REQ-0003/REQ-0004 chains landed → OW-14's 5th conversation
     [human — owner deferred a few weeks, 2026-12-26; script at
     `market-surveys/5th conversation script.md`] → OW-16 execution (5
     remaining items: README quickstart, index.md consistency, REQ-0001
@@ -2258,8 +2290,10 @@ OW-13's REQ-0002 chain becomes the next campaign.
    `5acd534`+`02a9660`; enforcement `721bd89`+`0f5da34`; whitelist-
    collision lesson in work state). v6 contract enforced end-to-end;
    no remaining OW-19 work.
-6. #38–#41 chains — **#38 + #41 + #39 LANDED (issues closed 2026-12-30);
-   #40 APPROVED, chain in flight**. #38: `d2562dd`/`2102206`/`2a905e6`
+6. #38–#41 chains — **ALL FOUR LANDED + CLOSED** (#38/#41/#39 closed
+   2026-12-30; #40 landed `97ce2c1`/`d800c9b`/`66f7ce9`, verified
+   `ad75941`, CLOSED on owner signoff 2027-01-02 — `327bffa`;
+   closeout spot-check record in work state above). #38: `d2562dd`/`2102206`/`2a905e6`
    (ID001 hub-doc exemption; the DD-0003 §3+§10 amendment landed in
    `d2562dd`; stem-coherence audited — ID001 never sees a nested
    index.md). #41: `3f50d14`/`47eb25d`/`ad91e3f` (collateral wiring,
@@ -2270,8 +2304,8 @@ OW-13's REQ-0002 chain becomes the next campaign.
    entry there flags the shorthand discrepancy; ownership REVERSED
    2026-12-31 — this session executes the chain, issue comment
    8225878713; work-state entry 2026-12-31) — chain APPROVED, serialized
-   after the F1–F4 docs slice (F1–F4 NOT yet landed — verify before
-   dispatching; contract-first: DD-0003 §10 TR001 + DD-0002 §4
+   after the F1–F4 docs slice (that note superseded — F1–F4 landed
+   `be801fe`; contract-first: DD-0003 §10 TR001 + DD-0002 §4
    amendment → red → checks.py narrowing → pins; work-state 2026-12-29
    entry). Gate census at `3022aba` (the #25 signoff measurement):
    25 checks / 18,433 findings / 3 FAIL — dangling #40 + REQ-0003 by
@@ -2282,10 +2316,11 @@ OW-13's REQ-0002 chain becomes the next campaign.
    work-state entry above). Gate census at `613ffbe`: 25 checks /
    615 findings / 2 FAIL — dangling #40 + REQ-0003 by design (the
    18,433→615 drop is the parallel session's `9253881` `.venv` scan
-   exclusion, not a chain delta). Remaining: F1–F4 docs slice → #40
-   chain (parallel session executes) → this session's closeout
-   verification of #40 per the ownership record above → cumulative
-   closeout delta re-verified at OW-16 execution.
+   exclusion, not a chain delta). Remaining: none for #38–#41 — OW-16
+   execution gated on OW-14's 5th conversation + suite green (#45) +
+   `ruff check` clean (I001 in test_collateral_artifact_layer.py) +
+   REQ-0003/REQ-0004 chains landed + HLD draft exemption committed;
+   cumulative closeout delta re-verified at OW-16 execution.
 7. OW-26 landed 2026-12-29 — PR-7 (human-facing briefs self-contained +
    conversational) added to REQ-0001 §4; binding rule in AGENTS.md §9;
    `docs/templates/BRIEF.md` created; `human_actions.md` charter points at the
