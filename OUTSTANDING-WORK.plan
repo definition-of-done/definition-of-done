@@ -2625,6 +2625,26 @@ OW-13's REQ-0002 chain becomes the next campaign.
   design. Census at recording: 25/14/FAIL, all transient in-flight
   artifacts; zero findings against the ruled artifacts.
 
+- 2027-01-02 (#44 chain advanced — UC + SPEC signed off, HLD drafted,
+  CENSUS GREEN): owner approved UC-0019 (Stage 2, owner signoff) and
+  SPEC-UC-0019 (Stage 3, human signoff) at reviewed SHA e6a9a9b — recorded
+  in both artifacts (commit abce3ef). HLD-0005 drafted: the dod gate step
+  contract, decisions D1-D8 — (D1) `pip install .` then `dod check all`
+  (tree's own code, verified packaging); (D2) exit-code-only gating;
+  (D3) pins: never --fix, never a check count; (D4) fail closed natively,
+  continue-on-error/`|| true` forbidden; (D5) in-flight FAIL policy:
+  honest reds + sequenced landings, no .dodignore theater, no baseline
+  (R6 = future tool-features REQ); (D6) fourth step, sequential; (D7)
+  push-to-main only, merge_group noted for future queues; (D8) collateral
+  = sibling UC after wiring, --format/baseline = tool-features REQ.
+  **Milestone: `dod check all` census PASS — 25 checks / 9 findings / 0
+  FAIL / exit 0** — first green census of the session; the adopted gate
+  would be green from day one, exactly as RFC-0002 claimed. Remaining 9
+  findings all WARN-tier (trace comments, collateral coverage, REQ-0006
+  orphan). Next: HLD-0005 Stage-4 peer review + signoff → Stage 5
+  tests-first (workflow-contract tests, red until OW-16 creates the YAML)
+  → OW-16 (#26) creates gates.yml against this green census.
+
 ## Next move
 
 1. OW-15 review (#25) — **CLOSED 2026-12-30**. Q1 ruled 2026-12-26 (#41
