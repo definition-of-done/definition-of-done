@@ -415,6 +415,37 @@ forbidden); OW-22's Done criterion is met by this record, its OW-plan status
 line is left to the OW owner. REQ-0003.md read-only (other session's
 artifact); the entries cite it, never edit it.
 
+## trace-public retry execution record — 2027-01-02 (owner dispatch "yes — do the trace-public retry")
+
+**Scope:** the 19 `dod.code.trace-public` WARNs, all in `src/dod/gates/checks.py`
+— every public `run` method lacked a `# Trace:` comment within the 3 preceding
+lines. Deferred while a parallel session held uncommitted WIP in that file;
+unblocked when the WIP landed as `c39a67a`. No behavior change: the contract
+(DD-0003 §3, "public defs carry a Trace comment") already existed; the code
+simply did not meet it. Authoring fix, no artifact amendment needed.
+
+**Shipped (`df3fc0a`):** 19 `# Trace:` comments, one per flagged public unit,
+each mirroring its class's citation — 17× `# Trace: DD-0003 §3`, plus
+`DodArtifactFields.run` `# Trace: DD-0003 §10 (#37)` and
+`DodTestNoSkipXfail.run` `# Trace: DD-0003 §10 (TS001)`. Citation convention:
+the per-method DD citation mirrors `collateral_checks.py` (which passes the
+check clean); DD-0003 is the artifact that defines these checks, and the file
+already cites it, so the 19 new citations add no new graph edges (TraceSource
+code edges are per citing-file→target, already present).
+
+**Verification:** py_compile + ruff + mypy clean. Fresh `dod check all`:
+trace-public **19 → 0**; total 26 → 5 (4 spec.file-per-uc + 1 design.hld-per-req,
+both parallel-session families — the parallel session's UC drafts kept landing,
+7 → 6 → 4 across measurements); no new finding kinds; zero trace/dangling/
+orphan noise from the new citations. Tests: test_producer_agnostic_gates +
+test_checks + test_report = 134 green (verdict strings "19 checks" unaffected
+— comments do not touch the registry surface). No test pins checks.py line
+numbers (grepped).
+
+**Boundaries:** `OUTSTANDING-WORK.plan` showed parallel-session modifications
+during this increment — NOT staged, NOT committed; pathspec commit of
+`src/dod/gates/checks.py` only.
+
 ## Work state
 
 - 2026-12-30: plan created from a measured `dod check all` run (18,433
@@ -477,3 +508,10 @@ artifact); the entries cite it, never edit it.
   set), 7 spec.file-per-uc (parallel session's UC drafts), 1 design.hld-per-req.
   Collateral surface fully clean. Next in queue: trace-public retry in
   checks.py (the 19-finding deferred set).
+- 2027-01-02: trace-public retry executed + committed (`df3fc0a`, full record
+  above): 19 per-method `# Trace:` comments in checks.py mirroring class
+  citations; trace-public 19 → 0; 134 tests green; ruff/mypy/py_compile clean.
+  Current `dod check all`: **5 findings** — 4 spec.file-per-uc + 1
+  design.hld-per-req, all parallel-session families. **This plan's queue is
+  empty** — every backlog item owned by this workstream is closed; the
+  remaining findings belong to the parallel session's UC-draft flow.
