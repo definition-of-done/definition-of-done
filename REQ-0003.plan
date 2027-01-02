@@ -58,8 +58,8 @@ precedent).
 | S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | COMPLETE 2026-12-31: U1 + U7 resolved, evidence folded into HLD-0003 `0d842ab`; one draft contradiction found + corrected (§7.2 kill primitive) |
 | S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 (resolve §10 against probes) DONE via S-d — signoff unblocked. Owner review done: two scope gaps registered (U15/U16, `ddf5d45`). | human architect + owner | COMPLETE 2026-12-31 — owner signed off all 12 §9 items; stage flipped `7d9513d`; ARCH §3 boundary entries `08c347a` (items 4+11); item 10's attributed red superseded by draft exemption `674980f` (parallel session) |
 | S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | COMPLETE 2027-01-01 — 4 docs peer-review clean; owner signoff 2027-01-01; statuses flipped `3c16765`/`28e0ef7`/`f383ac0`/`86b3428`; red attributed; UC-0007..0009 superseded |
-| S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | COMPLETE (docs) — all four contracts committed + pushed `cd841cc`/`79bc4e9`/`141c809`/`db9f184`; 1:1 counts verified (5/6/5/4); amended success bar met (our four off the uncovered list; only REQ-0004's red remains); AWAITING owner Stage-3 human signoff |
-| S-h | Stage 4 design — HLD/DD for the orchestration substrate. Skills-only ⇒ no HLD-0001 §4 amendment. | peer review + owner | blocked: S-g |
+| S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | COMPLETE 2027-01-02 — owner signed off all four contracts; statuses flipped `3b0abcb`/`0bab348`/`1d6f9a5`/`6132835` (November convention, human signoff 2027-01-02) |
+| S-h | Stage 4 design — HLD/DD for the orchestration substrate. Skills-only ⇒ no HLD-0001 §4 amendment. | peer review + owner | READY — DECOMPOSED 2027-01-02 into per-DD slices (S-c lesson: no mega-tasks); first slice S-h1: DD-0008 declared-side file contract + HLD-0003 status bookkeeping; remaining DD slices proposed by S-h1's report, dispatched after review |
 | S-i | File stage issues for all known activities — closes the unchecked REQ-0003 Stage 0 backlog box. Issues MAY be filed per slice as slices activate; S-i verifies the box closes. | owner confirms | blocked: S-h (or earlier, per slice) |
 | S-j | Closeout: OW-24 outcome recorded in `OUTSTANDING-WORK.plan` (pathspec-only; re-check parallel state first), work state, changelog. | — | blocked: S-i |
 
@@ -482,3 +482,32 @@ precedent).
   Then S-h UNBLOCKED: Stage 4 design — HLD/DD for the orchestration substrate
   (dd-per-hld resolves when S-h lands the DDs); skills-only ⇒ no HLD-0001 §4
   amendment.
+- 2027-01-02 (S-g SIGNED OFF — Stage 3 complete): owner signed off all four
+  contracts (recommended option). Closeout: spec statuses flipped `delivered`
+  → "Approved — Stage 3 gate passed, human signoff 2027-01-02" (November
+  convention, exact string per specs/UC-0001.feature): UC-0010 `3b0abcb`,
+  UC-0011 `0bab348`, UC-0012 `1d6f9a5`, UC-0013 `6132835` — one commit per
+  file, pathspec-only. S-g COMPLETE.
+  S-h DECOMPOSITION (orchestrator ruling, recorded per S-c lesson — a task
+  too large for one context killed the first S-c dispatch): S-h is no longer
+  one mega-slice. Reconnaissance: DD-0001..0004 detail HLD-0001, DD-0005..0007
+  detail HLD-0002 — **DD-0008 is the first free number and will be the first
+  DD detailing HLD-0003**. Also found stale: HLD-0003 front matter still says
+  "Human architect signoff pending (REQ-0003.plan S-c gate)" — superseded by
+  the 2026-12-31 Stage-1 ruling; corrected as bookkeeping.
+  S-h1 (first slice, dispatched): DD-0008 = declared-side FILE CONTRACT
+  (foundation-first: the marker/target/spawn-record/plan-residue schemas every
+  later concern reads — HLD-0003 §2 + §6.2 records + §1 artifact shape),
+  status `delivered` (interim; peer review + owner signoff flip it), then
+  HLD-0003 status flip draft → approved (AFTER the DD commits, so
+  dd-per-hld never sees a red intermediate — the draft exemption `674980f`
+  covers HLDs while no DD exists; once approved the gate requires the DD,
+  which S-h1 lands first). Number race noted: parallel chains (REQ-0001/0002/
+  0004) could take DD-0008 — writer re-verifies availability immediately
+  before writing; if taken, write DD-0009 and report. S-h1's report must
+  PROPOSE the remaining DD decomposition (adapter+feed slice? status-view
+  join slice? spawn/resize+skills slice?) for orchestrator dispatch after
+  review — writer does NOT silently write a mega-DD or multiple DDs.
+  Unverified U-items (U2–U6, U7(b), U8, U11–U14): carried as hedges into DD
+  text, never resolved by invention; a DD needing a fact absent from
+  HLD-0003/probes reports back instead of guessing.
