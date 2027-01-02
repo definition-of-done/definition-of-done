@@ -2,7 +2,7 @@
 # id: SPEC-UC-0019
 # uc: UC-0019
 # req: REQ-0005
-# status: draft — Stage 3, pending owner signoff
+# status: Approved — Stage 3 gate passed, human signoff 2027-01-02 (reviewed SHA `e6a9a9b`)
 # ---
 # Behavior contract for UC-0019 — CI verifies the artifact graph on every
 # push to main. 1:1 with docs/UC-0019.md scenarios S1–S6.
