@@ -1,0 +1,77 @@
+---
+id: REQ-0004
+kind: plan
+title: "REQ-0004 — Distributable packaging flow-down chain (index plan)"
+status: active
+---
+
+# REQ-0004 — Distributable packaging flow-down chain: plan index
+
+**Governing REQ:** `docs/REQ-0004.md` (Stage 0 approved 2027-01-02, `2f73301`;
+both owner-decision open questions ruled 2027-01-02 — contract delivery
+`9d2ca53`, PyPI initial registry `02563f8`).
+
+## Objective
+
+Take REQ-0004 (distributable packaging — install the agent workforce into any
+existing project) from approved Stage 0 through the flow-down chain: a
+versioned PyPI release; deterministic checks and the dod-owned agent contract
+accessible in an existing project; refuse-not-overwrite on every collision;
+contract delivery via a one-line pointer the human adds to their own
+`AGENTS.md`. One verifiable slice per commit (PR-4). This index decomposes
+per slice when the slice activates (REQ-0003.plan precedent).
+
+## Rulings that govern — do not re-litigate
+
+| # | Ruling | Source |
+| --- | --- | --- |
+| 1 | PyPI is the initial registry; npm deferred. One install command (`pip install definition-of-done`) ships the `dod` CLI (the deterministic checks) and the dod-owned contract files; the agent runtime is the user's existing harness (REQ-0001 §4.3). Rejected for now: dual PyPI+npm first release. | REQ-0004 §7, owner ruling 2027-01-02 (`02563f8`) |
+| 2 | Contract delivery where the target repo already has an `AGENTS.md`: the human adds one line to their own `AGENTS.md` (owner's example: "obey dod/MANIFESTO.md by following the instructions in dod/AGENTS.md"); dod ships the contract as dod-owned files (e.g. under a `dod/` directory); dod never writes into a pre-existing file. Rejected: dod editing the target's `AGENTS.md` in any form. Exact file layout and scaffold mechanism are Stage 1 design decisions. | REQ-0004 §7, owner ruling 2027-01-02 (`9d2ca53`) |
+| 3 | FR-4 governs the whole install path, not just `dod init`: every collision refuses, lists every colliding path, and writes nothing (extends the `dod init` refusal contract, DD-0004 §4). A refused install leaves the tree byte-identical — no half-scaffolds. | REQ-0004 FR-4 / AC-5 |
+
+## Read first
+
+| File | Why |
+| --- | --- |
+| `docs/REQ-0004.md` | FR-1..FR-5, AC-1..AC-5, §7 ruling record. |
+| `docs/ARCHITECTURE.md` | §2 (CLI/harness meet only through files), §3 (gates pure), §8 (state is files in repo) — packaging must fit existing boundaries (Stage 1 gate). |
+| `docs/HLD-0001.md` | §4 closed CLI surface (`check`, `trace`, `init`, `pack`, `version`) — no new commands without an amendment. |
+| `docs/DD-0004.md` | §4 `dod init` refusal contract + TEMPLATE_MANIFEST — the collision precedent ruling 3 extends. |
+| `AGENTS.md` | The operating contract. |
+
+## Slices
+
+| Slice | What | Gate / owner | Status |
+| --- | --- | --- | --- |
+| S-a | Open this plan tree. | — | this commit |
+| S-b | Stage 2 use cases — UC-0014..UC-0017 (next free numbers), one per FR cluster: install + versioned package (FR-1, FR-5), deterministic checks in an installed project (FR-2), contract delivery via the one-line pointer (FR-3, ruling 2), collision refusal (FR-4, ruling 3). Each traced to REQ-0004 (PR-1), each referencing a defined persona (PR-3). Drafts only — status stays `draft` until signoff. | peer review + owner signoff | dispatched 2027-01-02 |
+| S-c | Stage 3 Gherkin contracts, 1:1 with the approved UCs (#29/#39 precedent): `specs/UC-0014.feature`..; Given/When/Then covering happy path, edge cases, failure modes. | human signoff | blocked: S-b |
+| S-d | Stage 1/4 design — HLD/DD for: PyPI release mechanics + versioning scheme; scaffold surface (`dod/` layout, `dod init` interaction — extend TEMPLATE_MANIFEST or leave frozen); contract file layout (`dod/MANIFESTO.md` + `dod/AGENTS.md` per ruling 2); template shipping (e.g. the brief template as package data). Boundary check vs ARCHITECTURE.md; any CLI change needs an HLD §4 amendment first. REQ-0002 precedent: UCs/specs precede design. | human architect + owner | blocked: S-c |
+| S-e | File stage issues for all known activities — closes the unchecked REQ-0004 Stage 0 backlog box (REQ-0003 S-i precedent). Issues MAY be filed per slice as slices activate; S-e verifies the box closes. | owner confirms | blocked: S-d (or earlier, per slice) |
+| S-f | Closeout: changelog, `docs/index.md` row updates, work state, OW roadmap entry (`OUTSTANDING-WORK.plan` — pathspec-only; re-check parallel state first; this file is touched by parallel sessions). | — | blocked: S-e |
+
+## Hard constraints — every slice
+
+- Pathspec-only commits; `git status --short` immediately before every
+  commit; never stage anything outside the slice's declared scope. Parallel
+  sessions are active — the working tree currently carries unrelated WIP
+  (`src/dod/gates/checks.py`, `docs/DD-0003.md`); never sweep it in.
+- Do NOT touch: `OUTSTANDING-WORK.plan` (except S-f closeout), any
+  approval-locked section, `src/**` or `tests/**` in docs slices,
+  `docs/UC-0001..0013.md` (other chains' artifacts).
+- Commit style `docs: <summary> (REQ-0004)`; push-to-main allowed for this
+  project.
+- Interpreter `.venv/bin/python`. Docs-only slices: run
+  `scripts/check_specs.py` + an honest note; do NOT run full pytest/mypy —
+  parallel WIP pollutes it.
+- No invented commands, APIs, flags, or IDs (AGENTS §8.8). The HLD-0001 §4
+  CLI surface is closed; new commands need an amendment first.
+- Scratch files under `/tmp/opencode`, never into the working tree.
+
+## Work state
+
+- 2027-01-02 (plan opened): REQ-0004 Stage 0 approved (`2f73301`); owner
+  rulings recorded — contract delivery one-line pointer (`9d2ca53`), PyPI
+  initial registry (`02563f8`). S-b (UC-0014..0017 drafting) dispatched same
+  day. Next free action: collect S-b drafts, sanity-check format, commit,
+  and request owner peer review at the Stage 2 gate.
