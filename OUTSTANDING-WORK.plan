@@ -2491,6 +2491,16 @@ OW-13's REQ-0002 chain becomes the next campaign.
   against the current tree before re-applying, and append-only discipline was
   kept (no existing bullets modified).
 
+- 2027-01-02 (#44 owner ruling: investigation GREEN-LIGHTED —
+  comment 8299192412): RFC commission dispatched. Investigation-only,
+  four questions per the filing (adoption; PR-workflow shape; branch
+  concurrency — index.md conflicts, delta-vs-full gating, `--fix` never
+  in CI, determinism; honest cost/benefit vs the OW-09 push-only
+  baseline). Deliverable: RFC-0002 per the RFC-0001 convention; a
+  SECOND owner ruling on the artifact gates any adoption. Not an
+  OW-16 blocker — the closeout gates.yml spec is the three named
+  gates only.
+
 ## Next move
 
 1. OW-15 review (#25) — **CLOSED 2026-12-30**. Q1 ruled 2026-12-26 (#41
