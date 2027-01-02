@@ -47,7 +47,6 @@ from dod.gates.checks import (
     DodSpecFilePerUc,
     DodSpecParse,
     DodTraceDangling,
-    DodTraceSelfEdge,
     DodUcCoverage,
     DodUcNoReq,
     register_all,
@@ -927,14 +926,6 @@ def test_trace_dangling_pins_id_severity_stage() -> None:
 
 
 # Trace: UC-0001, UC-0002, UC-0003
-def test_trace_self_edge_pins_id_severity_stage() -> None:
-    # Why: §3 pins dod.trace.self-edge (TR002) at every stage, WARN.
-    assert DodTraceSelfEdge.id == "dod.trace.self-edge"
-    assert DodTraceSelfEdge.severity == "WARN"
-    assert DodTraceSelfEdge.stage is None
-
-
-# Trace: UC-0001, UC-0002, UC-0003
 def test_graph_orphan_pins_id_severity_stage() -> None:
     # Why: §3 pins dod.graph.orphan (ORP001) at every stage — §3 names no
     # stage, so it runs at all of them — WARN.
@@ -967,7 +958,7 @@ def test_index_drift_pins_id_severity_stage() -> None:
     assert DodIndexDrift.stage == 8
 
 
-# --- slice h2: trace, orphan, and index checks (TR001/2, ORP001, IX001-3) ---
+# --- slice h2: trace, orphan, and index checks (TR001, ORP001, IX001-3) ---
 
 # Why verbatim sentinels: DD-0002 §2 pins the two sentinel lines as the
 # public file format; index.py's own comment says the tests hold the same
@@ -994,52 +985,6 @@ def test_trace_dangling_unresolved_target_is_one_fail(tmp_path: Path) -> None:
     # Why: dangling is never fixable — --fix cannot invent the missing
     # target; it may only reformat (§4: fixes never change semantics).
     assert finding.fixable is False
-
-
-# Trace: UC-0001, UC-0002, UC-0003
-def test_trace_self_edge_citation_is_one_warn(tmp_path: Path) -> None:
-    # Why: §3 TR002 — a body-prose citation of the artifact's own id is
-    # dropped at build and recorded as (path, line, id); the check surfaces
-    # one WARN naming file + line for the human who must delete or correct
-    # the mention. Line 4: three front-matter lines precede the body, and
-    # the citation is the body's first line. Not fixable (§4's list is
-    # exhaustive: IX003, degraded front matter, missing index).
-    _write(tmp_path / "docs" / "UC-0001.md",
-           "---\nid: UC-0001\n---\nThis spec mentions UC-0001 again.\n")
-    result = DodTraceSelfEdge().run(_h1_ctx(tmp_path))
-    assert len(result.findings) == 1
-    finding = result.findings[0]
-    assert finding.check == "dod.trace.self-edge"
-    assert finding.severity == "WARN"
-    assert finding.path.endswith("UC-0001.md")
-    assert finding.line == 4
-    assert "UC-0001" in finding.message
-    assert finding.fixable is False
-
-
-# Trace: UC-0001, UC-0002, UC-0003
-def test_trace_self_edge_h1_title_is_no_finding(tmp_path: Path) -> None:
-    # Why: human ruling 2026-12-30 (DD-0003 §10 TR002) — the own-H1-title
-    # exemption is a detection rule (trace.py records no self-edge for the
-    # title line), so the check sees clean data: a title-only document
-    # yields zero findings. Pins the user-visible contract end to end.
-    _write(tmp_path / "docs" / "UC-0001.md",
-           "---\nid: UC-0001\n---\n# UC-0001 — Gated agent workforce\nBody text.\n")
-    result = DodTraceSelfEdge().run(_h1_ctx(tmp_path))
-    assert len(result.findings) == 0
-
-
-# Trace: UC-0001, UC-0002, UC-0003
-def test_trace_self_edge_sibling_filename_is_no_finding(tmp_path: Path) -> None:
-    # Why: human ruling 2026-12-30 (DD-0003 §10 TR002) — a filename token
-    # (`UC-0001.plan`, a sibling file) is not a citation of this artifact;
-    # the check must emit no finding for it. BARE token on purpose: a
-    # backticked token is masked as code before the scan (#40, DD-0002 §1)
-    # and never reaches the exemption rule.
-    _write(tmp_path / "docs" / "UC-0001.md",
-           "---\nid: UC-0001\n---\nPlan lives in UC-0001.plan.\n")
-    result = DodTraceSelfEdge().run(_h1_ctx(tmp_path))
-    assert len(result.findings) == 0
 
 
 # Trace: UC-0001, UC-0002, UC-0003

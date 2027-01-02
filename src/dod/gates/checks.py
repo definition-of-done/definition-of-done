@@ -5,7 +5,7 @@ Why: `dod check` runs these checks against one GateContext. The canonical-id
 rule (2026-12-18 human decision G1-a) makes the dotted `dod.*` names the
 public surface: registry ids, `Finding.check` values, and messages all use
 them. The §10 mapping table in docs/DD-0003.md is the only place the short
-codes (FM0xx, ID001, COV001-4, TR001/2, ORP001, IX001-3, TC001, RL001,
+codes (FM0xx, ID001, COV001-4, TR001, ORP001, IX001-3, TC001, RL001,
 AF001-4, TS001) appear, as DD-0003-internal aliases.
 
 Why explicit `register_all()` (gap G10): no import-time side effects — the
@@ -55,7 +55,6 @@ __all__ = [
     "DodSpecParse",
     "DodTestNoSkipXfail",
     "DodTraceDangling",
-    "DodTraceSelfEdge",
     "DodUcCoverage",
     "DodUcNoReq",
     "register_all",
@@ -528,32 +527,6 @@ class DodTraceDangling:
                 edge.line,
                 f"{edge.frm} cites {edge.to}, which has no node in the workspace — "
                 f"create {edge.to} or correct the citation",
-            ))
-        return CheckResult(self.id, self.stage, tuple(findings))
-
-
-# Trace: DD-0003 §3
-class DodTraceSelfEdge:
-    """`dod.trace.self-edge` (alias TR002): a self-referencing trace citation."""
-
-    id: str = "dod.trace.self-edge"
-    severity: str = "WARN"
-    stage: int | None = None
-
-    def run(self, ctx: GateContext) -> CheckResult:
-        """One WARN per recorded self-citation — file, line, and id (§3).
-
-        Why format-only: build DROPS self-citations and records them as
-        (path, line, id) (§4); the check formats them — the human must
-        delete or rephrase; §4's fixable list is exhaustive, so no --fix.
-        """
-        findings: list[Finding] = []
-        for path, line, node_id in ctx.graph.self_edges:
-            findings.append(Finding(
-                self.id, self.severity, str(path), line,
-                f"{path.name} cites its own id {node_id} (line {line}) — a "
-                f"self-citation carries no trace information; delete the mention "
-                f"or cite a different artifact",
             ))
         return CheckResult(self.id, self.stage, tuple(findings))
 
@@ -1251,7 +1224,7 @@ def register_all() -> None:
     registry during pytest collection; this repo keeps a conftest-free tree
     (file-local fixtures — STD-0001 §7), so nothing can undo the pollution
     between tests.
-    Why this module's 20 only: collateral checks (DD-0005/6/7) register
+    Why this module's 19 only: collateral checks (DD-0005/6/7) register
     through collateral_checks' own startup wiring; the CLI calls both.
     """
     # Why an explicit tuple: G10's point — adding a check is a conscious
@@ -1269,7 +1242,6 @@ def register_all() -> None:
         DodDesignHldPerReq,
         DodDesignDdPerHld,
         DodTraceDangling,
-        DodTraceSelfEdge,
         DodGraphOrphan,
         DodIndexSentinel,
         DodIndexExpected,

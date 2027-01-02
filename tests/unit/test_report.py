@@ -475,7 +475,7 @@ def _stageless_results() -> list[CheckResult]:
     """Three checks, one stage-less (stage=None), input order against sort order.
 
     Why this shape: stage-less checks are real (HLD-0001 §9.2 rule 3;
-    DD-0003 §1 — ID001, ORP001, TR001/TR002 run at every stage), and G14 pins
+    DD-0003 §1 — ID001, ORP001, TR001 run at every stage), and G14 pins
     their sort placement: a None stage ranks before any stage number. The
     input puts TST.zulu (stage 5) first and TST.mike (stage None) second —
     against the sorted order (None, 2, 5) — so the JSON checks-array order
