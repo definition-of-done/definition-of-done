@@ -2212,7 +2212,8 @@ OW-13's REQ-0002 chain becomes the next campaign.
   fails identically at HEAD — pre-existing; repo gate is `ruff check`
   (clean). Parallel-session files (checks.py dirty, UC-0010.feature
   untracked) attributed throughout, never staged. Issue #40: evidence
-  posted; closure awaiting owner signoff.
+  posted (comment 8294218158); CLOSED on owner signoff 2027-01-02, in
+  session.
 
 ## Next move
 
