@@ -923,3 +923,15 @@ precedent).
   answer without producing one; probing first unavailable (nothing to
   probe). Orchestrator presents this decision to owner 2027-01-02;
   Stage-4 status flips remain HELD until the ruling.
+- 2027-01-02 (owner answer: industry research first; signoff STILL held):
+  Owner answer to the signoff decision: "research other industry
+  solutions. this must have been solved before." — Stage-4 flips remain
+  HELD. Commissioned: industry research memo (web research only,
+  /tmp/opencode) on how products/frameworks coordinate multiple coding
+  agents concurrently — specifically (a) branch/PR-based isolation +
+  handoff, (b) multi-instance/multi-client operation, (c) task
+  assignment without double-claims, (d) liveness/progress tracking,
+  (e) recovery from agent death — with sources, marketing-vs-documented
+  distinction, patterns mapped onto our two conditions, and a
+  recommendation for what a new REQ should adopt. Decision (signoff +
+  new-REQ scope) returns to the owner after the memo lands.
