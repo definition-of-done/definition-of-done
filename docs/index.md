@@ -9,6 +9,7 @@ created; the row is only marked done when the full chain resolves (§7 of AGENTS
 | [REQ-0002](REQ-0002.md) | Value & collateral capture | Stage 4 in progress | [approved](ARCHITECTURE.md) | [approved ×2](UC-0004.md) | [✓ ×2](../specs/UC-0005.feature) | draft: [HLD-0002](HLD-0002.md), [DD-0005](DD-0005.md) | — | — | — |
 | [REQ-0003](REQ-0003.md) | Agent orchestration — resume + parallel background work | Stage 4 in progress | [approved](ARCHITECTURE.md) | [approved ×4](UC-0010.md) | [✓ ×4](../specs/UC-0010.feature) | HLD: [approved](HLD-0003.md); DD delivered ×4 (signoff pending): [DD-0008](DD-0008.md), [DD-0010](DD-0010.md), [DD-0011](DD-0011.md), [DD-0012](DD-0012.md) | — | — | — |
 | [REQ-0004](REQ-0004.md) | Distributable packaging — install the agent workforce into any existing project | Stage 6→7 in progress | — | [approved ×5](UC-0014.md) | draft ×5: [UC-0014](../specs/UC-0014.feature)–[UC-0018](../specs/UC-0018.feature) | draft: [HLD-0004](HLD-0004.md), [DD-0009](DD-0009.md) | ✓ 36 green | contract/install/updatecheck + `dod install` + wired check | — |
+| [REQ-0006](REQ-0006.md) | Isolated parallel agent orchestration — branch/PR worktree + supervisor registry + PR-gated completion | Stage 0 draft — awaiting owner approval | — | — | — | — | — | — | — |
 
 ## Conventions
 
