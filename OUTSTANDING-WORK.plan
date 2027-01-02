@@ -2570,6 +2570,28 @@ OW-13's REQ-0002 chain becomes the next campaign.
   8302077046. Awaiting: owner review of rev-2 → adoption ruling +
   REQ-0005 signoff re-presented together.
 
+- 2027-01-02 (#44 rulings re-presented — answers: finalize-first + new
+  ruff question): owner held REQ-0005 signoff pending RFC finalization
+  ("lets finalie RC first") and answered the adoption question with a
+  NEW one: "should dod check be integrated into ruff so that violations
+  appear as standard linting errors?" Ruff-integration feasibility
+  investigation commissioned (background, read-only): ruff plugin API
+  story + Python-only scope vs dod's cross-file markdown graph checks;
+  industry-standard alternatives for lint-style finding surfacing
+  (workflow annotations, SARIF, GitLab Code Quality); RFC-0002 §7 R2/R4
+  (annotation shim + SARIF) as the likely answer to the underlying
+  intent. Recorded on #44 comment 8302771213. Sequence: investigation →
+  option-weighed entry in RFC → FINALIZE RFC → re-present adoption +
+  REQ-0005 signoff together. RFC-0002 at f3751db; nothing adopted.
+  INCIDENT (shared-tree hazard, realized): a parallel session checked
+  out dcbc864 (detached HEAD) between commits; this entry's first
+  commit landed ORPHANED on that detached HEAD (e609ade, on the stale
+  plan base). Recovered by re-applying to main via a temporary
+  worktree (/tmp/opencode/plan-fix). The shared worktree remains
+  detached at dcbc864 with stale tree contents — whoever resumes it
+  should `git checkout main` first. Lesson reinforced: re-check `git
+  status` AND `git rev-parse --abbrev-ref HEAD` before every commit.
+
 ## Next move
 
 1. OW-15 review (#25) — **CLOSED 2026-12-30**. Q1 ruled 2026-12-26 (#41
