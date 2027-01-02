@@ -808,3 +808,32 @@ precedent).
   DISPATCH: DD-0012 peer review (read-only) — including an explicit
   verdict on the §7.2 reconcile-split deviation. DD-0011 refactor
   still in flight (ses_d2ab87e6...). After both: S-h close package.
+- 2027-01-02 (DD-0012 peer review returned):
+  VERDICT — APPROVE, ZERO FINDINGS. All eight criteria swept clean and
+  verified independently against HLD @ HEAD, DD-0008, DD-0010 (incl.
+  refactor 310cf45), committed DD-0011 (refactor treated as unlanded),
+  memo §3(b), plan Work state. Independent re-verification of memo §4:
+  0 scope exceedances / 0 contradictions / 0 hardened hedges in
+  DD-0012 confirmed.
+  DEVIATION VERDICT — DEFENSIBLE, APPROVED: HLD §7.2 pins the trigger
+  ("when the owner invokes dod sessions or dod status"), not the labor
+  split; the split is forced by the HLD's own pins — §6.4/§8.2/§8.3 make
+  `dod status` read-only/non-acting, §8.2's `dod-sessions` row owns
+  "reconcile target × actual; spawn the difference" — and it matches
+  DD-0011 §3.1's committed division ("view only renders the gap;
+  reconcile-on-invocation belongs to dod sessions"). Flagged in Work
+  state, not silent. Not a finding.
+  No-action notes recorded: (1) §2.4 "server down → report state" in
+  dod-sessions failure modes = legitimate §7.4/DD-0010 §4.3
+  concretization of an unstated branch; (2) §7's U16 row lists markers
+  among committed declared-side state — presentational variance only
+  (both lists true: markers committed per D2, DD-0008 §7 keeps them
+  machine-local); (3) if DD-0011's citation refactor lands mid-close,
+  re-verify DD-0012's DD-0011 §-pointers (§3.1/§3.4/§3.5/§8/§9) still
+  resolve — the refactor's pointer fixes are DD-0011-internal and do
+  not move the sections DD-0012 cites (verify at S-h close).
+  ALL FOUR STAGE-4 DDs NOW REVIEWED: DD-0008 (approve w/ 2 orders —
+  landed), DD-0010 (approve w/ 2 orders — landed), DD-0011 (approve w/
+  2 orders — refactor in flight), DD-0012 (approve, zero findings).
+  Next: DD-0011 refactor landing → S-h close package (owner signoff
+  over all four DDs + status flips + open index ruling).
