@@ -164,7 +164,7 @@ def _installed_version() -> str:
     source the CLI reads (test_cli.py: the test pins the wiring, never a
     copy of the number, which would drift with every release).
     """
-    return importlib.metadata.version("dod")
+    return importlib.metadata.version("definition-of-done")
 
 
 # Trace: HLD-0004 D8 (plain 0.0.x/0.x.y versions only)

@@ -532,18 +532,19 @@ def cmd_pack(args: argparse.Namespace, ws: Path) -> int:
 def cmd_version() -> int:
     """Print the installed distribution version and return 0.
 
-    Why ``importlib.metadata.version("dod")`` (G8, resolved 2026-12-18): the
-    single source is pyproject's ``name = "dod"`` — the former
-    ``"definition-of-done"`` citation would raise ``PackageNotFoundError``, and
-    ``src/`` carries no ``__version__`` to read (HLD §1's expectation is
-    recorded drift, §8).
+    Why ``importlib.metadata.version("definition-of-done")`` (G8, resolved
+    2026-12-18; distribution renamed 2027-01-02 per HLD-0004 F2): the single
+    source is pyproject's ``name`` — now ``"definition-of-done"`` (the console
+    script and import name stay ``dod``). The pre-rename ``"dod"`` citation
+    would now raise ``PackageNotFoundError``; ``src/`` carries no
+    ``__version__`` to read (HLD §1's expectation stays recorded drift, §8).
 
     The availability line (DD-0009 §3 / HLD-0004 D4): AFTER the installed
     line prints, a best-effort PyPI lookup runs; the line appears only when a
     newer published version resolves. ANY failure is silent — exit 0 in
     every case; the check never influences the primary job.
     """
-    installed = importlib.metadata.version("dod")
+    installed = importlib.metadata.version("definition-of-done")
     print(installed)
 
     # Trace: DD-0009 §3 (belt and braces — the helper swallows every exception too)

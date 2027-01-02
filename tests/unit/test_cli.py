@@ -6,8 +6,9 @@ Why this section first: `dod version` and the `init` dispatch are the two
 command surfaces slice DD-0004d lands; slice DD-0004g appends the
 check/trace section beneath the banner at the foot of this file (the file
 grows across slices — DD-0001 precedent, DD-0004.plan taxonomy). Pinned
-here: G8 (version = `importlib.metadata.version("dod")` — the distribution
-is `dod`, pyproject's `name`), §1's `--cwd` override routing `init` to
+here: G8 (version = `importlib.metadata.version("definition-of-done")` —
+distribution renamed 2027-01-02 per HLD-0004 F2; single source = pyproject's
+`name`), §1's `--cwd` override routing `init` to
 `cmd_init(args, ws_dir)`, G1's closed command tree (HLD-0001 §4: "No other
 commands"), and the G2 usage-error mapping (exit 2, no run — HLD-0001
 §9.1).
@@ -49,10 +50,10 @@ from dod.gates import _REGISTRY
 
 # Trace: DD-0004 §5 (G8)
 def test_version_prints_distribution_version(capsys: pytest.CaptureFixture[str]) -> None:
-    """`dod version` prints `importlib.metadata.version("dod")` and returns
-    0 (§5 as amended by G8: single source = pyproject's `name = "dod"` —
-    the former "definition-of-done" citation would raise
-    PackageNotFoundError, and src/ carries no `__version__` to read).
+    """`dod version` prints `importlib.metadata.version("definition-of-done")` and returns
+    0 (§5 as amended by G8; distribution renamed to `definition-of-done`
+    2027-01-02 per HLD-0004 F2 — single source = pyproject's `name`;
+    src/ carries no `__version__` to read).
 
     Why read the expected string from the same metadata source: the test
     pins the wiring (the handler must consult the installed distribution),
@@ -62,13 +63,11 @@ def test_version_prints_distribution_version(capsys: pytest.CaptureFixture[str])
     captured = capsys.readouterr()
 
     assert code == 0
-    assert captured.out.strip() == importlib.metadata.version("dod")
+    assert captured.out.strip() == importlib.metadata.version("definition-of-done")
 
 
 # Trace: DD-0004 §1, §4
-def test_init_dispatch_routes_cwd_override(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_init_dispatch_routes_cwd_override(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`init` routes to `cmd_init(args, ws_dir)` with `--cwd` as ws_dir
     (§1: "--cwd overrides the start directory (tests and CI runners use
     it)"; §4: cmd_init scaffolds "relative to ws_dir (the --cwd-overridden
@@ -117,7 +116,7 @@ def test_out_of_set_commands_are_usage_errors(command: str) -> None:
 
 # Trace: DD-0004 §6, HLD-0001 §4/§9.1
 def test_flag_outside_table_is_usage_error_and_runs_nothing(
-    monkeypatch: pytest.MonkeyPatch
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A flag outside the pinned surface is a usage error → exit 2 with no
     run (HLD-0001 §4: "Flags outside this table are usage errors"; §9.1:
@@ -143,6 +142,7 @@ def test_flag_outside_table_is_usage_error_and_runs_nothing(
 
     assert code == 2
     assert calls == []
+
 
 # ---- section 2 — check/trace argv, usage, dispatch (slice DD-0004g) ----
 #
@@ -269,7 +269,8 @@ def _resolved_trace_tree(root: Path) -> Path:
     _make_workspace(root)
     _write(root, ".dod/docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
     _write(
-        root, ".dod/docs/UC-0001.md",
+        root,
+        ".dod/docs/UC-0001.md",
         _md("UC-0001", {"req": "REQ-0001"}, "body text\n"),
     )
     return root
@@ -327,13 +328,9 @@ def test_check_defaults_to_stage_all(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 # Trace: DD-0004 §8 (G10), HLD-0001 §4
-@pytest.mark.parametrize(
-    "stage", ["req", "uc", "spec", "design", "code", "collateral", "all"]
-)
+@pytest.mark.parametrize("stage", ["req", "uc", "spec", "design", "code", "collateral", "all"])
 # Trace: UC-0001
-def test_check_accepts_the_seven_group_names(
-    stage: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_check_accepts_the_seven_group_names(stage: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """Each of HLD-0001 §4's seven group names parses and dispatches to
     cmd_check carrying that stage value (G10 — positional group names;
     the name → AGENTS-stage-number mapping is cmd_check's job in slice
@@ -678,8 +675,7 @@ def test_trace_require_unknown_id_renders_trace_not_found_exit_2(
     assert code == 2
     assert (
         "no node 'REQ-9999' — no matching node in the graph. Check the "
-        "id, or run 'dod trace' to see what the graph contains."
-        in captured.out + captured.err
+        "id, or run 'dod trace' to see what the graph contains." in captured.out + captured.err
     )
 
 
@@ -1088,7 +1084,8 @@ def test_plain_trace_renders_forest_rooted_at_req_with_sorted_siblings(
     """
     ws = _resolved_trace_tree(tmp_path)
     _write(
-        ws, ".dod/docs/UC-0002.md",
+        ws,
+        ".dod/docs/UC-0002.md",
         _md("UC-0002", {"req": "REQ-0001"}, "body text\n"),
     )
 
@@ -1121,7 +1118,8 @@ def test_plain_trace_one_tree_per_req_ordered_by_req_id(
     for n in ("0001", "0002", "0003"):
         _write(tmp_path, f".dod/docs/REQ-{n}.md", _md(f"REQ-{n}", {}, "body text\n"))
         _write(
-            tmp_path, f".dod/docs/UC-{n}.md",
+            tmp_path,
+            f".dod/docs/UC-{n}.md",
             _md(f"UC-{n}", {"req": f"REQ-{n}"}, "body text\n"),
         )
 
@@ -1167,11 +1165,13 @@ def test_plain_trace_shared_node_back_reference_no_duplicated_subtree(
     _write(tmp_path, ".dod/docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
     _write(tmp_path, ".dod/docs/REQ-0002.md", _md("REQ-0002", {}, "body text\n"))
     _write(
-        tmp_path, ".dod/docs/UC-0001.md",
+        tmp_path,
+        ".dod/docs/UC-0001.md",
         _md("UC-0001", {}, "covers REQ-0001 and REQ-0002\n"),
     )
     _write(
-        tmp_path, ".dod/specs/UC-0001.feature",
+        tmp_path,
+        ".dod/specs/UC-0001.feature",
         "# ---\n# id: SPEC-0001\n# uc: UC-0001\n# ---\n\nFeature: shared\n",
     )
 
@@ -1214,7 +1214,8 @@ def test_plain_trace_unattached_tail_lists_orphan_and_missing_parent(
     """
     ws = _resolved_trace_tree(tmp_path)
     _write(
-        ws, ".dod/docs/UC-0002.md",
+        ws,
+        ".dod/docs/UC-0002.md",
         _md("UC-0002", {"req": "REQ-9999"}, "body text\n"),
     )
 
@@ -1222,11 +1223,9 @@ def test_plain_trace_unattached_tail_lists_orphan_and_missing_parent(
     captured = capsys.readouterr()
 
     assert "unattached:" in captured.out
-    assert "UC-0002" in captured.out   # the forward orphan is listed
+    assert "UC-0002" in captured.out  # the forward orphan is listed
     assert "REQ-9999" in captured.out  # its missing parent is named
-    _assert_lines_in_order(
-        captured.out, ["REQ-0001 (REQ)", "  UC-0001 (UC)"]
-    )
+    _assert_lines_in_order(captured.out, ["REQ-0001 (REQ)", "  UC-0001 (UC)"])
 
 
 # Trace: HLD-0001 §4, DD-0004 §1 (G2/G15)
@@ -1247,7 +1246,8 @@ def test_plain_trace_forward_orphan_exits_1(tmp_path: Path) -> None:
     """
     ws = _resolved_trace_tree(tmp_path)
     _write(
-        ws, ".dod/docs/DD-0001.md",
+        ws,
+        ".dod/docs/DD-0001.md",
         _md("DD-0001", {"hld": "HLD-9999"}, "body text\n"),
     )
 
@@ -1321,7 +1321,10 @@ def test_plain_trace_json_sorted_keys_schema_and_isolated_nodes(
         assert isinstance(payload[key], list)
     ordered = json.loads(captured.out, object_pairs_hook=lambda pairs: pairs)
     assert [key for key, _ in ordered] == [
-        "edges", "nodes", "orphans", "schema_version",
+        "edges",
+        "nodes",
+        "orphans",
+        "schema_version",
     ]
     assert "UC-0002" in captured.out  # isolated node: JSON-only surface
 
@@ -1360,7 +1363,8 @@ def test_plain_trace_mid_chain_break_renders_unattached_tail_and_exits_1(
     ws = _resolved_trace_tree(tmp_path)
     _write(ws, ".dod/docs/UC-0002.md", _md("UC-0002", {}, "body text\n"))
     _write(
-        ws, ".dod/specs/UC-0002.feature",
+        ws,
+        ".dod/specs/UC-0002.feature",
         "# ---\n# id: SPEC-0001\n# uc: UC-0002\n# ---\n\nFeature: broken chain\n",
     )
 
@@ -1426,13 +1430,14 @@ def test_plain_trace_cited_persona_renders_under_citing_uc_and_exits_0(
     """
     ws = _resolved_trace_tree(tmp_path)
     _write(
-        ws, ".dod/docs/PERSONA-0001.md",
+        ws,
+        ".dod/docs/PERSONA-0001.md",
         _md("PERSONA-0001", {"name": "Vera"}, "body text\n"),
     )
     _write(
-        ws, ".dod/docs/UC-0001.md",
-        _md("UC-0001", {"req": "REQ-0001", "personas": "[PERSONA-0001]"},
-            "body text\n"),
+        ws,
+        ".dod/docs/UC-0001.md",
+        _md("UC-0001", {"req": "REQ-0001", "personas": "[PERSONA-0001]"}, "body text\n"),
     )
 
     code = main(["trace", "--cwd", str(ws)])
@@ -1472,7 +1477,8 @@ def test_plain_trace_zero_citation_persona_stays_flagged_and_exits_1(
     """
     ws = _resolved_trace_tree(tmp_path)
     _write(
-        ws, ".dod/docs/PERSONA-0001.md",
+        ws,
+        ".dod/docs/PERSONA-0001.md",
         _md("PERSONA-0001", {"name": "Vera"}, "body text\n"),
     )
 
@@ -1515,18 +1521,19 @@ def test_plain_trace_persona_cited_by_two_ucs_renders_under_both_parents(
     _make_workspace(tmp_path)
     _write(tmp_path, ".dod/docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
     _write(
-        tmp_path, ".dod/docs/PERSONA-0001.md",
+        tmp_path,
+        ".dod/docs/PERSONA-0001.md",
         _md("PERSONA-0001", {"name": "Vera"}, "body text\n"),
     )
     _write(
-        tmp_path, ".dod/docs/UC-0001.md",
-        _md("UC-0001", {"req": "REQ-0001", "personas": "[PERSONA-0001]"},
-            "body text\n"),
+        tmp_path,
+        ".dod/docs/UC-0001.md",
+        _md("UC-0001", {"req": "REQ-0001", "personas": "[PERSONA-0001]"}, "body text\n"),
     )
     _write(
-        tmp_path, ".dod/docs/UC-0002.md",
-        _md("UC-0002", {"req": "REQ-0001", "personas": "[PERSONA-0001]"},
-            "body text\n"),
+        tmp_path,
+        ".dod/docs/UC-0002.md",
+        _md("UC-0002", {"req": "REQ-0001", "personas": "[PERSONA-0001]"}, "body text\n"),
     )
 
     code = main(["trace", "--cwd", str(tmp_path)])
@@ -1541,7 +1548,7 @@ def test_plain_trace_persona_cited_by_two_ucs_renders_under_both_parents(
     positions = [i for i, line in enumerate(lines) if "PERSONA-0001" in line]
     assert len(positions) == 2  # one line under EACH parent — not zero, not one
     assert uc1 < positions[0] < uc2  # first inside UC-0001's child block
-    assert positions[1] > uc2        # second inside UC-0002's block
+    assert positions[1] > uc2  # second inside UC-0002's block
 
 
 # ---- §1 --fix call site (DD-0004j, G20) — RED ----
@@ -1582,7 +1589,8 @@ def _drift_workspace(root: Path) -> Path:
     """
     _make_workspace(root)
     _write(
-        root, ".dod/docs/index.md",
+        root,
+        ".dod/docs/index.md",
         "---\nid: index\n---\n"
         "<!-- dod:index:begin -->\n| WRONG | table |\n"
         "<!-- dod:index:end -->\n",
@@ -1733,9 +1741,7 @@ def _collateral_seed_workspace(root: Path) -> Path:
 
 
 # Trace: DD-0004 §1 (issue #41 amendment), DD-0006 §3.2
-def test_check_collateral_non_vacuous(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_check_collateral_non_vacuous(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """`dod check collateral` on a seeded workspace is NON-VACUOUS: the
     evidence-broken entry produces its `dod.collateral.evidence` WARN on
     stdout, and the report's verdict is exit 1 — the dangling-tag FAIL
@@ -1869,9 +1875,7 @@ def test_fm_load_fail_count_is_invocation_independent(
     the only consumer of the problems channel.
     """
     _make_workspace(tmp_path)
-    bad = _write(
-        tmp_path, ".dod/docs/REQ-9999.md", "---\ntitle: No id here\n---\nbody\n"
-    )
+    bad = _write(tmp_path, ".dod/docs/REQ-9999.md", "---\ntitle: No id here\n---\nbody\n")
 
     for argv in (
         ["check", "all"],

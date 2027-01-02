@@ -3,8 +3,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dod"
-version = "0.0.1"
+name = "definition-of-done"
+version = "0.0.2"
 description = "Definition of Done — document-driven SDLC toolchain (trace core)"
 requires-python = ">=3.12"
 # One runtime dependency by design (ARCHITECTURE.md §8/§13 — ARCH-0001 v4,
@@ -22,6 +22,7 @@ dev = [
     "pytest>=8.0",
     "ruff>=0.5",
     "mypy>=1.10",
+    "build>=1.0",
 ]
 
 [tool.setuptools.packages.find]

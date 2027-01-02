@@ -87,12 +87,11 @@ def _write_ownership(ws_dir: Path) -> None:
     contract files only (the manifest itself is owned by existence).
     `dod_version` comes from the installed distribution metadata — the same
     single source `dod version` reads (G8); the tests deliberately leave the
-    version slot unpinned (F2's rename is pending), so the bytes that ship
-    are what matter.
+    version slot unpinned, so the bytes that ship are what matter.
     """
     payload = {
         "schema_version": 1,
-        "dod_version": importlib.metadata.version("dod"),
+        "dod_version": importlib.metadata.version("definition-of-done"),
         "files": sorted(CONTRACT_MANIFEST),
     }
     dest = ws_dir / OWNERSHIP_PATH
@@ -131,9 +130,7 @@ def _ensure_pointer(ws_dir: Path) -> None:
     prefix = existing
     if prefix and not prefix.endswith("\n"):
         prefix += "\n"
-    agents_path.write_text(
-        prefix + CANONICAL_POINTER_LINE + "\n", encoding="utf-8"
-    )
+    agents_path.write_text(prefix + CANONICAL_POINTER_LINE + "\n", encoding="utf-8")
 
 
 # Trace: UC-0014, UC-0016, UC-0017
@@ -173,9 +170,11 @@ def cmd_install(args: argparse.Namespace, ws_dir: Path) -> int:
             # not-yet-existing tree and a partially-materialized one.
             dest = ws_dir / target.path
             dest.parent.mkdir(parents=True, exist_ok=True)
-            template_text = resources.files("dod").joinpath(
-                "templates", CONTRACT_MANIFEST[target.path]
-            ).read_text(encoding="utf-8")
+            template_text = (
+                resources.files("dod")
+                .joinpath("templates", CONTRACT_MANIFEST[target.path])
+                .read_text(encoding="utf-8")
+            )
             dest.write_text(template_text, encoding="utf-8")
         # Trace: UC-0014 — the marker rides last so a crash mid-write can
         # never leave it claiming files that are not on disk (DD-0009 §2.1).
