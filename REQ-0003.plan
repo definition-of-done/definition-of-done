@@ -889,3 +889,37 @@ precedent).
   unanalyzed; dispatch-text models many agents sharing one checkout
   committing the same main) — neither condition is modeled, and per the
   overclaiming guard nothing may be asserted as working under them.
+- 2027-01-02 (concurrency memo delivered; signoff decision presented):
+  Investigator delivered `/tmp/opencode/req-0003-concurrency-branches-
+  clients.md` (409 lines; repo untouched; scratch — becomes a repo
+  artifact only if the owner rules it in, e.g. as new-REQ Stage-0 input).
+  HONEST ANSWER: NO — concurrency cannot be guaranteed to "continue to
+  work successfully" under branches/PRs or separate clients; the design
+  models neither. Condition 1 (branches/PRs): HOLDS 0 · DEGRADES 1
+  (Done merge-gated) · BREAKS 2 (join chain pre-merge — marker on a
+  branch invisible to the orchestrator; distinct-item guarantee loses
+  shared-checkout visibility — already "dispatch-time discipline, not
+  a mechanism" per DD-0012 §2.3) · UNMODELED 2 (`.work/` merge
+  semantics — target/spawns.jsonl commit rules unpinned merge surfaces;
+  G1/G2 amplification). Condition 2 (separate clients): HOLDS 0 ·
+  DEGRADES 2 (per-client feed visibility — live remote workers render
+  "liveness unattributed — heuristic" or a FALSE "Stalled,
+  resume-eligible" per DD-0011 §4 row 5; N client-supervised recovery
+  domains) · BREAKS 1 (single spawn control point violated N-fold; G2
+  unmodeled) · UNMODELED 2 (`session.background` never probed;
+  multi-client operation — zero mentions in any committed artifact;
+  U16 bounds hosts, not per-agent clients). HOLDS overall: committed
+  declared-side state crossing via git at merge + the honest-degradation
+  posture (flagged strings, never silent wrongness). Overclaiming guard
+  applies; adapter does not exist, so most unknowns cannot even be
+  probed yet.
+  MEMO RECOMMENDATION: sign off the in-scope single-host design as-is
+  (all four DDs complete, peer-reviewed, internally coherent; U16/G1/G2
+  owner-registered pre-signoff), record the owner's two conditions as a
+  registered scope question in the U15/U16 pattern, and offer the
+  Stage-0 new-REQ path (memo §5: pool registry, branch-aware join,
+  claim/lease or PR-gated assignment, `.work/` merge semantics,
+  merge-verified Done, probe program). Holding Stage 4 defers the
+  answer without producing one; probing first unavailable (nothing to
+  probe). Orchestrator presents this decision to owner 2027-01-02;
+  Stage-4 status flips remain HELD until the ruling.
