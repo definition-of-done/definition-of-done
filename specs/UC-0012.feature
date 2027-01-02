@@ -2,7 +2,7 @@
 # id: SPEC-UC-0012
 # uc: UC-0012
 # req: REQ-0003
-# status: delivered
+# status: Approved — Stage 3 gate passed, human signoff 2027-01-02
 # ---
 # Behavior contract for UC-0012 — Spawn and resize parallel workers.
 # 1:1 with docs/UC-0012.md scenarios S1–S5 (HLD-0003 §7, §8.2).
