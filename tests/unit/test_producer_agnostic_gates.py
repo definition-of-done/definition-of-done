@@ -49,11 +49,13 @@ Mapping notes (an honest record of what the contract's wording maps to):
   proxy: the fixture's tests/ tree exists, is discovered by the code
   scanner, carries a resolvable Trace citation, and dod.test.no-skip-xfail
   stays silent. The literal "pass" half is reported, not pinned.
-- The forest's exit code is deliberately NOT pinned: on these trees it
-  exits 1 with an "unattached: PERSONA-0001" tail (PERSONA is connected —
-  UC cites it — but the REQ-root walk never prints it). That is a live
-  forest-walk quirk (G15/G19) outside UC-0006's contract; pinning it would
-  freeze behavior the spec never contracted.
+- The forest's exit code IS now pinned — tests/unit/test_cli.py §3 pins
+  the 2026-12-29 owner ruling (DD-0004 §1 PERSONA attachment amendment,
+  issue #43; chain e86ef65/5cce8c3/35b8896): a cited PERSONA attaches
+  under its citing UC (exit 0), a zero-citation PERSONA stays flagged
+  (exit 1). The quirk this note once recorded (the cited PERSONA in an
+  "unattached:" tail) is fixed; this file still pins the JSON schema
+  only, never the exit.
 - S3's four THENs map as follows. Clause 1 ("every gate passes or fails on
   local files alone") is enforced STRUCTURALLY: the S1 fixture tests run
   the whole pipeline over tmp_path files and nothing else (test_s1_*).
@@ -755,12 +757,11 @@ def test_s4_forest_json_schema_carries_no_producer_field(tmp_path: Path) -> None
     # one spec, all from the hand-authored chain), the edge key set is
     # pinned, and the orphans list is empty (every node connected).
     #
-    # Why the exit code is NOT pinned: on this tree the forest exits 1
-    # with an "unattached: PERSONA-0001" tail — PERSONA is connected (UC
-    # cites it) but the REQ-root walk never prints it. That is a live
-    # forest-walk quirk (G15/G19) outside UC-0006's contract; pinning the
-    # exit would freeze behavior the spec never contracted (module
-    # docstring's mapping notes).
+    # Why this test does not pin the exit: the forest exit IS now pinned
+    # in tests/unit/test_cli.py §3 per the 2026-12-29 owner ruling (DD-0004
+    # §1 PERSONA attachment amendment, issue #43) — the "unattached
+    # PERSONA tail" quirk this note once recorded is fixed (mapping notes
+    # above).
     _hand_authored_workspace(tmp_path, hacked=True)
     _results, ctx = _pipeline(tmp_path)
     out, _exit_code = _render_forest(ctx.graph, as_json=True)
