@@ -58,7 +58,7 @@ precedent).
 | S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | COMPLETE 2026-12-31: U1 + U7 resolved, evidence folded into HLD-0003 `0d842ab`; one draft contradiction found + corrected (§7.2 kill primitive) |
 | S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 (resolve §10 against probes) DONE via S-d — signoff unblocked. Owner review done: two scope gaps registered (U15/U16, `ddf5d45`). | human architect + owner | COMPLETE 2026-12-31 — owner signed off all 12 §9 items; stage flipped `7d9513d`; ARCH §3 boundary entries `08c347a` (items 4+11); item 10's attributed red superseded by draft exemption `674980f` (parallel session) |
 | S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | COMPLETE 2027-01-01 — 4 docs peer-review clean; owner signoff 2027-01-01; statuses flipped `3c16765`/`28e0ef7`/`f383ac0`/`86b3428`; red attributed; UC-0007..0009 superseded |
-| S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | IN PROGRESS — first dispatch died ETIMEDOUT (infra) leaving specs/UC-0010.feature uncommitted (verified sound); re-dispatched 2027-01-02; success bar revised: UC-0010..0013 covered + no new findings (full GATE PASS unreachable — REQ-0004's UC-0014..0017 specs belong to that chain); owner reviews contracts before signoff |
+| S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | COMPLETE (docs) — all four contracts committed + pushed `cd841cc`/`79bc4e9`/`141c809`/`db9f184`; 1:1 counts verified (5/6/5/4); amended success bar met (our four off the uncovered list; only REQ-0004's red remains); AWAITING owner Stage-3 human signoff |
 | S-h | Stage 4 design — HLD/DD for the orchestration substrate. Skills-only ⇒ no HLD-0001 §4 amendment. | peer review + owner | blocked: S-g |
 | S-i | File stage issues for all known activities — closes the unchecked REQ-0003 Stage 0 backlog box. Issues MAY be filed per slice as slices activate; S-i verifies the box closes. | owner confirms | blocked: S-h (or earlier, per slice) |
 | S-j | Closeout: OW-24 outcome recorded in `OUTSTANDING-WORK.plan` (pathspec-only; re-check parallel state first), work state, changelog. | — | blocked: S-i |
@@ -454,3 +454,31 @@ precedent).
   Date note: server restart rolled the date to 2027-01-02; the Stage-2
   signoff status strings keep the ruling date 2027-01-01 (correct — that is
   when the owner ruled).
+- 2027-01-02 (S-g docs landed — Stage-3 human signoff pending): retry
+  writer completed; orchestrator verified all claims. Commits, one file
+  each, pathspec-only, pushed: specs/UC-0010.feature `cd841cc` (53 lines),
+  UC-0011 `79bc4e9` (67), UC-0012 `141c809` (55), UC-0013 `db9f184` (50).
+  1:1 scenario counts confirmed: 5/5, 6/6, 5/5, 4/4; every file carries
+  happy+edge+failure kinds. Salvaged UC-0010 partial committed AS-IS
+  (re-verified against the UC, zero changes). Amended success bar MET:
+  check_specs — UC-0010..0013 absent from the uncovered list, remaining
+  red is only REQ-0004's UC-0014..0017 (their chain, draft stage, their
+  attributed transient); dod check — no file-per-uc findings on our UCs,
+  no new findings. Carry-overs honored: UC-0011 S3 = Scenario Outline, two
+  Examples (feed stale / feed down) — writer empirically confirmed the gate
+  accepts outlines, 1:1 accounting kept; UC-0013 Done mirrors HLD §6.4's
+  row set (produced/recorded, never "approved"); hedges preserved verbatim
+  (U8 freshness window, U5/U12 attribution heuristic, "no documented dedup",
+  "newest 50 sessions"); no U15/U16 violations; `session.background`
+  asserted nowhere. Parallel-session context: OW-22 commits `6e9be8e`/
+  `e86b347` landed between ours (REQ-0002 chain; one records 9 value-signal
+  entries covering REQ-0001/0002/0003 — no pathspec collision); REQ-0001
+  chain retired the self-edge check (`4a127fb` + `308738c`, owner ruling
+  2027-01-02) — the self-edge WARNs this chain attributed are now historical.
+  REMAINING for S-g COMPLETE: Stage-3 human signoff — owner reviews the four
+  contracts (specs/UC-0010..0013.feature); on signoff: flip the four spec
+  `status:` to "Approved — Stage 3 gate passed, human signoff 2027-01-02"
+  (November convention, exact string per specs/UC-0001.feature), record here.
+  Then S-h UNBLOCKED: Stage 4 design — HLD/DD for the orchestration substrate
+  (dd-per-hld resolves when S-h lands the DDs); skills-only ⇒ no HLD-0001 §4
+  amendment.
