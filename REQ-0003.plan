@@ -721,3 +721,25 @@ precedent).
   Refactor implementer dispatched (docs/DD-0010.md only); status-view
   writer sent a carry-forward note: base on committed DD-0010, assume
   the §4.3 map-row becomes files-only, do not wait for the refactor.
+- 2027-01-02 (S-h3 landed — status-view join):
+  Writer delivered TWO pathspec-clean commits: `24fa53e` (main write,
+  docs/DD-0011.md, 281 lines) + `7e90177` (carry-forward amendment,
+  +15/-5). File verified: 285 lines, front-matter correct (status_note
+  records the number race per the first-free policy), 9 sections —
+  vocabulary carried exactly (§3.1), precedence per §6.1/ruling 5, the
+  join (§6.2/DD-0008 §4/DD-0010 §2.3), liveness determination,
+  degradation paths, Done per §6.4 (produced+recorded, never "approved"),
+  disagreement rows first-class, `dod-status` skill contract, complete
+  gaps table. Carry-forward facts verified IN TEXT: files-only rule
+  (§1/§4/§8 — "the skill never queries the harness API directly");
+  feed `ts` consumed as a recorded value, FORMAT unpinned (§3.2+§9);
+  state enum unpinned; U8 window unvalidated (rendered with the
+  unvalidated flag); plan-recency comparison mechanics unpinned (reported
+  gap). Gates: check_specs GATE PASS 18 unchanged; zero DD-0011 findings
+  in dod check. Timeline note: the writer's main commit pre-dated the
+  review-verdict plan push (24fa53e..8fb9a28) — no collision. DD-0010
+  refactor still in flight (ses_d2acd8b4...).
+  DISPATCH: DD-0011 peer review (read-only) + the FINAL slice writer
+  (spawn/resize + `dod-sessions`/`dod-continue`, DD-0012 expected) run
+  in parallel — different files. After both: S-h close package (owner
+  signoff over all DDs + status flips + the open index ruling).
