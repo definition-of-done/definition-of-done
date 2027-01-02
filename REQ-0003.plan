@@ -637,3 +637,42 @@ precedent).
   owner-editing pause, or investigation of an external change. The
   remaining two slices (status-view join; spawn/resize+skills) are NOT
   dispatched; DD-0010's peer review is likewise held pending the ruling.
+- 2027-01-02 (owner ruling: scope audit; audit + pointer fix landed):
+  OWNER RULING — audit the committed HLD-0003's scope before any further
+  slice dispatch ("REQ-0003 will need to understand the scope of HLD-0003
+  so it can be built upon"). Investigator delivered the memo at
+  /tmp/opencode/hld-0003-scope-memo.md (544 lines; audited HEAD blob
+  65ecb35 — unchanged since 6f4d0f3; the editor .swp is gone, no pending
+  owner edit landed).
+  ANSWER — the design's silence on concurrency is COHERENT with scope:
+  "concurrency" 0 occurrences, locking/race machinery 0 occurrences; all
+  six FRs covered; parallelism addressed in exactly six places (worker-
+  target record §2/FR-5; single-writer marker rule §2.1 D1 = the design's
+  only contention device; dispatch-text "re-check parallel plan state"
+  §5.1; pathspec-commit hygiene for the feed §6.3; §7 spawn/resize +
+  N× cost; U15/U16 boundaries the owner registered 2026-12-31). Absent:
+  locks, race guarantees, deadlock detection, multi-host — never in
+  REQ-0003's approved scope. Nothing was dropped relative to the
+  approved REQ. The owner's phrasing is ambiguous between "a capability
+  was lost" (does not hold) and "the topic is absent, understand the
+  scope" (matches); both readings stated in the memo, no silent choice.
+  NEW FINDINGS — two unanalyzed concurrency surfaces: (1) spawns.jsonl
+  has TWO writers (spawner + adapter) with no contention analysis;
+  (2) concurrent `dod sessions` invocations are unmodeled. Both inherit
+  as slice hedges today; owner asked whether to register them as known
+  gaps (orchestrator recommendation: yes, register in plan + hedge in
+  slices).
+  CLEAN CONFIRMATIONS — 0 scope exceedances / 0 contradictions / 0
+  hardened hedges across DD-0008, DD-0010, UC-0010..0013 + their specs
+  (independent field-by-field verification; matches peer reviewers).
+  DD-0008 POINTER FIX LANDED `2e7f0ec` (DD-0008 only, 1 ins/1 del, §4.2
+  now cites the slice by name + "number assigned at write time"; gates
+  clean).
+  UNVALIDATED PARAMETERS (staleness window, inactivity threshold, feed
+  `state` enum): keep report-the-gap per the U7 overclaiming ruling —
+  pinning them requires probing an adapter that does not exist yet.
+  Consolidated ruling asked of owner: proceed on the committed state
+  grounded in the memo (dispatch remaining slices + DD-0010 peer review)
+  vs wait for owner HLD-0003 edits vs commission a new-REQ path if
+  concurrency handling is actually wanted (rulings 1–2 closed amendment
+  paths on this chain). Holds lift on the ruling.
