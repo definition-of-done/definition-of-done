@@ -80,6 +80,106 @@ EDGE_TYPES: dict[str, tuple[str, str]] = {
 # is front matter, not prose — §1).
 _PROSE_RE = re.compile(r"\b(REQ|UC|HLD|DD)-\d{4}\b")
 
+# Why the mask (issue #40, DD-0002 §1; owner ruling 2026-12-30: "code
+# formatting is not prose"; sources: issue #40 comments 8200637911,
+# 8210050924, 8225878713): a citation inside a code span or a fenced block
+# is an example, not a claim, so the prose scanner must never see it. The
+# mask replaces every character of code formatting with 'x' — equal length,
+# newlines verbatim, so every match offset (and the line numbers computed
+# from them) stay identical to the human-visible ones — and 'x' matches no
+# id prefix and cannot merge two citations, because the text between
+# masked regions is real. A bare-prose citation of a nonexistent id still
+# scans (TR001 guard): only code-formatted occurrences are removed.
+_MASK_CHAR = "x"
+_BACKTICK_RUN_RE = re.compile(r"`+")
+# Why a table, not a per-call compile: re.search takes FLAGS as its third
+# positional argument — there is no string-offset form — so the closer
+# patterns are pre-compiled here and searched via .search(line, pos), the
+# one search form that accepts a start offset. Index k-1 is the closer for
+# a run of k backticks (k in 1..5); the look-arounds keep it MAXIMAL — a
+# longer run (say 4 backticks closing a 3-open) is a different span opener
+# in CommonMark, never this span's closer.
+_SPAN_CLOSER_RES: tuple[re.Pattern[str], ...] = tuple(
+    re.compile(rf"(?<!`)`{{{k}}}(?!`)") for k in range(1, 6)
+)
+# Why these two fence patterns: an opening fence is 0-3 leading spaces plus
+# a run of >=3 backticks or tildes; a closing fence is the SAME character,
+# a run at least as long as the opening, optionally followed by trailing
+# whitespace only (so a line with fence chars plus content never closes).
+_OPEN_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+_CLOSE_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})\s*$")
+
+
+def _mask_inline_spans(line: str) -> str:
+    """Mask CommonMark inline code spans in one non-fence line.
+
+    Why per-line pairing: code spans never cross a newline, and fence
+    masking takes precedence (callers only reach here for non-fence lines).
+    A run of 1-5 backticks opens a span iff closed LATER ON THE SAME LINE
+    by a maximal run of EXACTLY the same length; the delimiters plus
+    interior are masked. An unclosed opener stays literal (CommonMark: an
+    unmatched backtick run is literal text) — conservative, aligned with
+    the TR001 guard. Runs longer than 5 are not spans (issue #40,
+    DD-0002 §1).
+    """
+    chars = list(line)
+    pos = 0
+    while (match := _BACKTICK_RUN_RE.search(line, pos)) is not None:
+        run_len = len(match.group(0))
+        if run_len > 5:
+            pos = match.end()
+            continue
+        # Why .search(line, pos): the compiled closer finds the first
+        # maximal run of exactly run_len at or after the opener's end —
+        # "closed LATER ON THE SAME LINE" (issue #40, DD-0002 §1).
+        closer = _SPAN_CLOSER_RES[run_len - 1].search(line, match.end())
+        if closer is None:
+            pos = match.end()  # unclosed opener: stays literal
+            continue
+        for i in range(match.start(), closer.end()):
+            chars[i] = _MASK_CHAR
+        pos = closer.end()
+    return "".join(chars)
+
+
+def _mask_code(text: str) -> str:
+    """Replace inline code spans and fenced blocks in *text* with 'x'.
+
+    Why equal-length and newline-preserving: _prose_edges computes each
+    citation's line from match offsets in this very string, so any length
+    drift would misreport every line below the first masked region
+    (DD-0002 §1, issue #40). Fence masking takes precedence over span
+    masking: the body is processed line by line, and span pairing runs
+    only on lines outside a fence. An unclosed opening fence masks to end
+    of text (CommonMark: it runs to EOF).
+    """
+    out: list[str] = []
+    fence_char = ""  # "" while outside a fence; "`" or "~" inside one
+    fence_len = 0
+    for line in text.split("\n"):
+        if fence_char:
+            # Inside a fence: mask the line (content AND the closing fence
+            # line are masked), then check whether it closes the block.
+            out.append(_MASK_CHAR * len(line))
+            closer = _CLOSE_FENCE_RE.match(line)
+            if (
+                closer is not None
+                and closer.group(1)[0] == fence_char
+                and len(closer.group(1)) >= fence_len
+            ):
+                fence_char = ""
+                fence_len = 0
+            continue
+        opener = _OPEN_FENCE_RE.match(line)
+        if opener is not None:
+            fence_char = opener.group(1)[0]
+            fence_len = len(opener.group(1))
+            out.append(_MASK_CHAR * len(line))
+            continue
+        out.append(_mask_inline_spans(line))
+    return "\n".join(out)
+
+
 # Why: kinds whose bodies yield NO prose edges. The prose regex alone does
 # not decide this: _prose_type() types a prose edge by the SCANNING artifact's
 # own kind, so legalising (RFC, REQ) in EDGE_TYPES is what would let an RFC
@@ -413,10 +513,17 @@ class TraceGraph:
         Kinds in _PROSE_EXCLUDED_KINDS yield no prose edges at all —
         their body is a reference surface, not a citation surface
         (§10 G12; see that constant for the mechanism).
+
+        Citations inside code formatting are not prose (§1, issue #40):
+        the body is masked with _mask_code before the regex runs. The mask
+        is equal-length and newline-preserving, so every offset — and every
+        line number computed from one — stays identical to the unmasked
+        body's; the finditer, the legality filter and the self-edge
+        recording below are untouched and ride the same match stream.
         """
         if artifact.type in _PROSE_EXCLUDED_KINDS:
             return []
-        matches = list(_PROSE_RE.finditer(artifact.body))
+        matches = list(_PROSE_RE.finditer(_mask_code(artifact.body)))
         if not matches:
             return []
         text = artifact.path.read_text(encoding="utf-8")
