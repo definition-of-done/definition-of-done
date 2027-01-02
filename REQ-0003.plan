@@ -858,3 +858,34 @@ precedent).
   finding [recommended] / B adopt generator now / C defer to S-j).
   After signoff: S-i (stage issues) → S-j (closeout incl. OW-24
   outcome).
+- 2027-01-02 (index ruling A executed; owner signoff answer =
+  concurrency question — held open):
+  OWNER RULING — index: (A) hand-fix our row + register the
+  gate-blindness finding for a separate ruling. Executed: the
+  REQ-0003 row in docs/index.md now reads current reality (Stage 4 in
+  progress; Architecture approved; UC approved ×4 → UC-0010; specs ✓ ×4
+  → specs/UC-0010.feature; Design: HLD-0003 approved + DD delivered ×4
+  signoff-pending — DD-0009 skipped, it is REQ-0004's; listed
+  individually, not as a range, to avoid implying DD-0009 is ours).
+  GATE-BLINDNESS FINDING REGISTERED (separate ruling pending, not
+  chased now): docs/index.md is hand-maintained and has never contained
+  the dod:index sentinels; IX003 drift check only fires with paired
+  sentinels, IX002 only WARNs under --fix — the generator
+  (dod.index.render_table/sync_index, shipped 77d8ca9) renders a
+  different 7-column format and has never been adopted; the drift gate
+  is blind to this file and the doctrine unpracticed. Recorded per
+  AGENTS §10.3 ("is there a gate that would have caught this? If no →
+  add the gate") — the gate decision is the owner's, not the chain's.
+  OWNER SIGNOFF ANSWER (Stage 4) — NOT a signoff: "I need to know that
+  concurrency would continue to work successfully in a repo with
+  branches/PRs and with separate clients for each agent." Stage-4 flips
+  HELD pending an honest, grounded answer to that question. Investigation
+  memo commissioned (read-only): what holds / degrades / breaks / is
+  unmodeled under (1) branch/PR-based worker isolation and (2)
+  per-agent separate opencode clients, grounded in the committed
+  artifacts. Orchestrator's interim honest position (stated to owner,
+  not asserted as final): the committed design is explicitly
+  single-host/single-checkout (U16; zero locking/race machinery; G1/G2
+  unanalyzed; dispatch-text models many agents sharing one checkout
+  committing the same main) — neither condition is modeled, and per the
+  overclaiming guard nothing may be asserted as working under them.
