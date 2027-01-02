@@ -2246,6 +2246,54 @@ OW-13's REQ-0002 chain becomes the next campaign.
   (open, unlabeled — `dod trace` forest flags all four PERSONAs
   "unattached" while `dod check` passes them; closeout-adjacent
   contradiction between two dod surfaces).
+- 2027-01-02 (#40 closeout verification DISCHARGED — independent
+  clean-HEAD measurement; ownership discrepancy resolved; dd-per-hld
+  anomaly root-caused; #43 forest chain dispatched): (1) VERIFICATION
+  by the closeout-ownership session: clean worktree at `2196837`
+  (parallel WIP excluded — dirty checks.py, untracked UC-0010.feature
+  / .swp), PYTHONPATH pinned to the worktree src so committed code
+  runs. `dod.trace.dangling` FAILs 2→0 — UC-0001:24 AND DD-0002:595
+  both resolved; #40 delta confirmed independently of `ad75941`/
+  `2196837`. Self-edge WARNs 95 — matches the 112→95 endpoint. Census
+  25 checks / 125 findings / 6 FAIL — all six in-flight-chain artifacts
+  (REQ-0004 no-UC + no-HLD; UC-0010/0011/0012/0013 no-spec ×4; the
+  worktree lacks the main tree's untracked UC-0010.feature, hence 6 vs
+  their dirty-tree 5/124 — composition consistent). Zero #40-
+  attributable findings, zero new. (2) OWNERSHIP RESOLVED: the OW-40
+  session claimed the closeout verification (`ad75941`) and the
+  spot-check (`2196837`, "closeout-ownership session") — the a48181f
+  discrepancy flag fired as designed. Their records stand; this
+  session's independent run confirms the numbers; the only correction
+  is the prediction anomaly in (3). (3) ANOMALY ROOT-CAUSED: HLD-0003
+  dd-per-hld does NOT FAIL at clean HEAD, contra `2196837`'s "clean
+  HEAD would still FAIL". Cause: the DD-0003 §10 dated entry added by
+  `674980f` cites HLD-0003 in prose; prose edges type ("DD","HLD") as
+  dd_details_hld (legal pair in EDGE_TYPES, `_prose_type`) → coverage
+  edge → check passes. The draft-exemption CODE is still uncommitted
+  (main-tree checks.py WIP). Implications: (i) the resolution is
+  accidental — rephrasing that entry could resurrect the FAIL;
+  (ii) broader quirk: ANY HLD mentioned in DD prose earns dd-per-hld
+  coverage — by-design under "resolve, not police grammar" but fragile
+  as a gate; FLAGGED FOR OWNER TRIAGE, no issue filed (filing needs
+  approval); (iii) the REQ-0003 session must still land the exemption
+  implementation its `674980f` contract entry already claims.
+  (4) #43 DISPATCHED: forest baseline captured at clean HEAD — `dod
+  trace` exit 1, tail "unattached: PERSONA-0001..0004"; serialization
+  gate (#40) cleared. Increment 1 (DD-0004 §1 G15/G18/G19 amendment
+  per owner ruling 2026-12-29: personas attach via citing UCs, N-cited
+  → N parents, zero-citation persona stays flagged + exit 1, G18
+  isolated-node neutrality gets a PERSONA-specific exception) in
+  flight; increments 2–4 queued (red tests → cli.py `_render_forest`/
+  exit fix → pins + real `dod trace` re-run, expect exit 0 / empty
+  tail). Scope guards: graph.orphans / trace.py NOT touched by this
+  chain; suite red is pre-existing (#45) → gates = targeted tests +
+  no new failures vs the known-red set. WIP observed and attributed,
+  never staged: checks.py (REQ-0003 draft exemption), trace.py (TR002
+  self-citation exemption narrowing — H1-title-line + filename-tail
+  per the 2026-12-30 ruling; #40 is CLOSED, so this is either a
+  leftover slice of that chain or new work — session unattributed;
+  forest chain unaffected: it does not touch trace.py), UC-0010.
+  feature + .swp untracked (REQ-0003/REQ-0004 sessions).
 
 ## Next move
 
