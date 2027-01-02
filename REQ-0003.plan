@@ -615,3 +615,25 @@ precedent).
   the generator now (sync_index — full-table reformat + sentinels, drift
   gate live, but reformats every chain's rows mid-flight and steps on
   parallel sessions' manual edits); (C) defer to S-h close.
+- 2027-01-02 (S-h2 landed; owner scope message — next slices gated):
+  DD-0010 adapter+feed mechanics landed `dbfb07c` (docs/DD-0010.md only,
+  215 lines; number per the first-free policy — DD-0009 was taken by
+  REQ-0004). Verified: single-file commit, both refactor gap flags
+  carried, overclaiming guard verbatim ("clean-case recovery verified;
+  mid-execution untested"), gates clean (check_specs unchanged, no new
+  findings). DD-0008 pointer fix still in flight (445ad73's order-2
+  sentence cited the now-taken DD-0009 number).
+  OWNER MESSAGE: "HLD-0003 has droped without concurrency. REQ-0003
+  will need to understand the scope of HLD-0003 so it can be built
+  upon." Orchestrator fact-check: committed HLD-0003 UNCHANGED (working
+  tree == HEAD; last touched by our 6f4d0f3 status flip; no parallel
+  commit touched it); the word "concurrency" occurs 0 times in
+  HLD-0003 — parallelism appears only as the Worker-target record
+  (FR-5/§6), §7 spawn/resize, and the N× cost note; docs/.HLD-0003.md.swp
+  present (an editor has the file open; no on-disk change yet).
+  AMBIGUITY IS A DEFECT (AGENTS §9): interpretation asked of the owner
+  before any further slice dispatch — options: scope audit of the
+  committed HLD-0003 (memo: what each remaining slice may assume),
+  owner-editing pause, or investigation of an external change. The
+  remaining two slices (status-view join; spawn/resize+skills) are NOT
+  dispatched; DD-0010's peer review is likewise held pending the ruling.
