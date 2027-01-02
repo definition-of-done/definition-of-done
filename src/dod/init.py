@@ -3,10 +3,11 @@
 
 Why: `dod init` is the only writing command (DD-0004.plan hard constraints):
 it scaffolds the G3 layout — `.dod/docs/index.md` (the DD-0002 §2 sentinel
-pair), `.dod/specs/.gitkeep`, root `marketing/claims.md` (schema-pointing
-placeholder), root `.dodignore` — and refuses (exit 2, listing EVERY
-collision) if ANY target exists: it never overwrites, and it never creates a
-git repo or touches git config (the harness's job, §4).
+pair), `.dod/specs/.gitkeep`, `.dod/docs/collateral/.gitkeep` (the
+collateral library's home, HLD-0002 §2 — OW-28), root `marketing/claims.md`
+(schema-pointing placeholder), root `.dodignore` — and refuses (exit 2,
+listing EVERY collision) if ANY target exists: it never overwrites, and it
+never creates a git repo or touches git config (the harness's job, §4).
 
 Why templates are package data: §4 pins the scaffold files as human-editable
 files under `dod/templates/*` (shipped via `[tool.setuptools.package-data]`),
@@ -39,6 +40,18 @@ __all__ = ["TEMPLATE_MANIFEST", "cmd_init"]
 TEMPLATE_MANIFEST: dict[str, str] = {
     ".dod/docs/index.md": "index.md",
     ".dod/specs/.gitkeep": "gitkeep",
+    # Trace: DD-0004 §8
+    # Why here (OW-28, owner dispatch 2027-01-02): the collateral library's
+    # home — `docs/collateral/` relative to the artifact root (HLD-0002
+    # §2) — must exist from the first scaffold, or the capture rule's
+    # directory never does. Directory-only, via the same .gitkeep
+    # placeholder specs/ uses: a starter entry would FAIL
+    # dod.collateral.tag-resolve on arrival (every entry must tag ≥1 REQ-
+    # member, DD-0005 §3, and a fresh tree has zero REQs to resolve it
+    # against), and any .md here would enter the artifact walk, where
+    # fm.load demands a front-matter id. Inserted inside the .dod/ chain:
+    # G3 order is artifact chain first, root files last.
+    ".dod/docs/collateral/.gitkeep": "gitkeep",
     "marketing/claims.md": "claims.md",
     ".dodignore": "dodignore",
 }

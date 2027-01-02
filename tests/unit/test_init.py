@@ -134,7 +134,12 @@ def test_init_refusal_partial_collision_lists_exactly_existing(
     assert code == 2
     output = captured.out + captured.err
     assert ".dodignore" in output
-    for target in (".dod/docs/index.md", ".dod/specs/.gitkeep", "marketing/claims.md"):
+    for target in (
+        ".dod/docs/index.md",
+        ".dod/specs/.gitkeep",
+        ".dod/docs/collateral/.gitkeep",
+        "marketing/claims.md",
+    ):
         assert target not in output, f"absent target must not be listed: {target}"
     assert ignore.read_text(encoding="utf-8") == "PRE-EXISTING\n"
     assert _relative_tree(tmp_path) == before
