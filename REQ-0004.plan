@@ -150,3 +150,33 @@ per slice when the slice activates (REQ-0003.plan precedent).
   F2–F4) presented in session; on approval → Stage 7 review → Stage 8
   living docs → S-e/S-f closeout → release-prep slice (F2 rename) →
   publish is a human act (twine credentials).
+- 2027-01-02 (owner field test — INCIDENT, fix landed): owner ran
+  `uv pip install definition-of-done` on Windows and got the November
+  2026 name-reservation placeholder (PyPI 0.0.1.dev0, owned by pappes,
+  no code, no `dod` command) — the repo distribution was still named
+  `dod` (F2 pending) and no real release had ever been published. The
+  signoff brief presented a flow against an artifact that did not exist;
+  that communication failure is owned here. Fix — release-prep slice
+  `55413dd`: distribution renamed `definition-of-done` 0.0.2 (console
+  script `dod` and import name unchanged), all three G8 metadata call
+  sites updated (cli.py cmd_version, install.py OWNERSHIP.json,
+  test_updatecheck fixture), stale comments corrected, stale
+  `src/dod.egg-info` removed, and NEW offline artifact gate
+  `scripts/check_release.py` — builds sdist+wheel and asserts METADATA
+  name/version, the `dod` entry point, and the three contract templates
+  (the gate that would have caught placeholder drift). Full suite 648
+  green; ruff clean on all touched files. DRESS REHEARSAL (proof the
+  flow works): `python -m build` → `definition_of_done-0.0.2` wheel +
+  sdist in /tmp/opencode/dist; fresh venv install; `dod version` →
+  0.0.2 (placeholder 0.0.1.dev0 correctly triggers no update nag);
+  `dod install` in a demo project → dod/MANIFESTO.md + dod/AGENTS.md +
+  dod/templates/BRIEF.md + OWNERSHIP.json + AGENTS.md pointer line,
+  exit 0; refusal case (project-own dod/MANIFESTO.md) → refusal block,
+  exit 2, tree byte-identical (md5 verified).
+  BLOCKED on human publish: no ~/.pypirc on this machine; owner
+  credentials needed. Post-publish note for the owner: plain
+  `uv pip install definition-of-done` will NOT upgrade the placeholder
+  (0.0.1.dev0 already satisfies it) — use `uv pip install -U` or, for a
+  CLI on PATH, `uv tool install definition-of-done`; then `dod install`
+  in each project. Next free action: publish decision presented; then
+  Stage 7 review → Stage 8 docs → S-e/S-f.
