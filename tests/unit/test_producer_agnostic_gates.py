@@ -19,7 +19,7 @@ Scenario coverage:
 - S1 — a hand-authored fixture (REQ, UC, HLD, DD, PERSONA, spec, traced
   code, clean tests/) carrying no agent/producer marker anywhere, run
   through the full `dod check` pipeline (cmd_check's construction, direct
-  API): zero findings across exactly the 19 canonical checks, trace markers
+  API): zero findings across exactly the 20 canonical checks, trace markers
   resolve, and the report's schema, text, and JSON carry no
   producer/author/model dimension.
 - S3 — the air-gap clause, pinned STATICALLY (owner ruling 2026-12-29:
@@ -95,7 +95,7 @@ from dod.trace import TraceGraph
 
 @pytest.fixture(autouse=True)
 def _registered_gates() -> Iterator[None]:
-    """Snapshot dod.gates._REGISTRY, register the 19 substrate checks, restore.
+    """Snapshot dod.gates._REGISTRY, register the 20 substrate checks, restore.
 
     Why registration lives in the fixture, not the test bodies: the
     determinism tests run the whole pipeline TWICE inside ONE test, and a
@@ -291,12 +291,13 @@ def _pipeline(root: Path) -> tuple[list[CheckResult], GateContext]:
 
 
 # Why this exact set: transcribed from the registry smoke test's literal
-# (test_checks.py) — the 19 canonical dod.* ids, never guessed (TR002
-# retired 2027-01-02, DD-0003 §10). S1 pins
+# (test_checks.py) — the 20 canonical dod.* ids, never guessed (TR002
+# retired 2027-01-02, DD-0003 §10). The 20th, dod.install.wired, came from
+# REQ-0004's D6 decision (registered through register_all). S1 pins
 # "the result is exactly what an agent's change must pass": the gate set is
 # fixed, so a producer cannot face a different (or extra) bar than anyone
 # else.
-_CANONICAL_19 = frozenset({
+_CANONICAL_20 = frozenset({
     "dod.artifact.fields",
     "dod.fm.load",
     "dod.fm.degraded",
@@ -316,6 +317,7 @@ _CANONICAL_19 = frozenset({
     "dod.test.no-skip-xfail",
     "dod.role.manifest",
     "dod.role.schema",
+    "dod.install.wired",
 })
 
 # Why this word list: S1's THEN "no gate finding or output assumes a model
@@ -348,7 +350,7 @@ def test_s1_hand_authored_tree_passes_the_full_pipeline_clean(tmp_path: Path) ->
     # dod.spec.parse result runs and stays silent), trace markers resolve
     # (the positive edge assertions below: the code citation and the test
     # citation both exist and nothing dangles), and the result is exactly
-    # what an agent's change must pass — the fixed canonical 19-check gate
+    # what an agent's change must pass — the fixed canonical 20-check gate
     # set, verdict PASS, zero findings. The per-check silences pin the
     # checks that WOULD fire on malformed input (spec.parse, trace.dangling,
     # trace-public, no-skip-xfail): their quiet here is the contract, not
@@ -362,9 +364,9 @@ def test_s1_hand_authored_tree_passes_the_full_pipeline_clean(tmp_path: Path) ->
 
     results, ctx = _pipeline(tmp_path)
 
-    # The gate set is fixed: exactly the 19 canonical checks ran.
-    assert len(results) == 19
-    assert {r.check_id for r in results} == _CANONICAL_19
+    # The gate set is fixed: exactly the 20 canonical checks ran.
+    assert len(results) == 20
+    assert {r.check_id for r in results} == _CANONICAL_20
     assert all(r.ok for r in results)
     findings = [f for r in results for f in r.findings]
     assert findings == []
@@ -397,9 +399,9 @@ def test_s1_hand_authored_tree_passes_the_full_pipeline_clean(tmp_path: Path) ->
     assert test_edges[0].to == "UC-0001"
     assert all(not edge.dangling for edge in ctx.graph.edges())
 
-    # The verdict CI greps, byte-exact: 19 checks, zero findings, PASS.
+    # The verdict CI greps, byte-exact: 20 checks, zero findings, PASS.
     assert render_text(results, color=False) == (
-        "19 checks, 0 findings (0 fixable) -> PASS\n"
+        "20 checks, 0 findings (0 fixable) -> PASS\n"
     )
     payload = json.loads(render_json(results, started_ms=0))
     assert payload["version"] == 1
@@ -742,7 +744,7 @@ def test_s4_untraced_code_is_flagged_exactly_like_an_orphan(tmp_path: Path) -> N
     assert text == (
         f"{hacked_path}:4: {_TRACE_PUBLIC_SEVERITY} "
         f"[dod.code.trace-public] {finding.message}\n"
-        f"19 checks, 1 findings (0 fixable) -> PASS\n"
+        f"20 checks, 1 findings (0 fixable) -> PASS\n"
     )
     assert _producer_vocabulary_hits(text) == []
 
@@ -815,7 +817,7 @@ def test_s4_lone_persona_orphan_report_is_producer_free(tmp_path: Path) -> None:
     text = render_text(results, color=False)
     assert text == (
         f"{persona_path}: WARN [dod.graph.orphan] {finding.message}\n"
-        f"19 checks, 1 findings (0 fixable) -> PASS\n"
+        f"20 checks, 1 findings (0 fixable) -> PASS\n"
     )
     assert _producer_vocabulary_hits(text) == []
 

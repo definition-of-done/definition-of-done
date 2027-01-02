@@ -16,19 +16,45 @@ here is green on arrival — it goes red only if the coexistence breaks.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 
+import dod.cli
 from dod.artifact import load_artifact
 from dod.cli import main
-from dod.collection import Workspace
 from dod.codescan import CodeIndex
-from dod.gates import GateContext, RunOptions
+from dod.collection import Workspace
+from dod.gates import _REGISTRY, GateContext, RunOptions
 from dod.gates.checks import DodFmLoad, DodIdIntegrity
 from dod.trace import TraceGraph
 
 SLUG = "trace-graph"
+
+
+@pytest.fixture(autouse=True)
+def _restore_registry() -> Iterator[None]:
+    """Snapshot dod.gates._REGISTRY before each test; restore it after.
+
+    Why file-local and autouse: the repo keeps no conftest.py (STD-0001 §7),
+    and the CLI test here runs main(), whose registration (register_all +
+    register_collateral_checks) mutates the global registry exactly once per
+    process and never restores it. Without snapshot/restore every later test
+    file in the same process inherits those registrations (the
+    test_gates.py `_restore_registry` precedent). The in-place restore keeps
+    the module-level list's identity — nothing else ever rebinds it.
+
+    It also restores dod.cli._checks_registered (the test_cli.py precedent):
+    a True flag over an emptied registry would make later main() calls skip
+    re-registration and silently run zero checks.
+    """
+    saved_registry = list(_REGISTRY)
+    saved_flag = dod.cli._checks_registered
+    yield
+    _REGISTRY[:] = saved_registry
+    dod.cli._checks_registered = saved_flag
+
 
 # Why this fixture: the amended HLD-0002 §2.1 shape — a leading `---` block
 # whose `id` equals the filename stem, then `+++` entries in the body. The
