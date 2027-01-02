@@ -472,7 +472,9 @@ class DodDesignDdPerHld:
 
         The Stage-4 mechanical gate's second clause (ARCHITECTURE.md §5):
         an HLD without a DD cannot be implemented. Formats findings from
-        the graph's edges only (DD-0002).
+        the graph's edges only (DD-0002). HLDs whose front-matter
+        ``status`` is exactly ``draft`` are exempt (owner ruling
+        2026-12-30; HLD-0001 §5).
         """
         # Why one covered-set pass: same determinism rule as COV004a —
         # edges() is sorted and all_artifacts() is path-sorted, so the
@@ -480,6 +482,13 @@ class DodDesignDdPerHld:
         covered: set[str] = {e.to for e in ctx.graph.edges(type="dd_details_hld")}
         findings: list[Finding] = []
         for artifact in ctx.ws.all_artifacts():
+            # Why the draft skip: owner ruling 2026-12-30 — an HLD whose
+            # front-matter `status` is exactly `draft` (awaiting architect
+            # signoff) is exempt until promoted; missing or other status
+            # values stay subject to the check. Precedent for the
+            # data["status"] access: the REQ-status enum pass below.
+            if artifact.type == "HLD" and artifact.data.get("status") == "draft":
+                continue
             if artifact.type == "HLD" and artifact.id not in covered:
                 # Parallel to §3's COV001 exemplar: what is missing, then
                 # the next step (§9.3). Never fixable (§4).
