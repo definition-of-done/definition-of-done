@@ -2548,6 +2548,28 @@ OW-13's REQ-0002 chain becomes the next campaign.
   artifact. RFC-0002/REQ-0005 remain draft; nothing adopted
   (no code/config until the second ruling).
 
+- 2027-01-02 (#44 RFC-0002 REV 2 DELIVERED — `3bc2dbc`): owner's three
+  revision asks all addressed. Industry research agent returned sourced
+  report (web-only); revised RFC: new §2 industry-standards grounding
+  (required-checks primitive; ArchUnit "fitness functions" precedent for
+  AI-generated code; only-new-violations adoption pattern; annotation +
+  merge-queue/`merge_group` standards; push-to-main industry-normal per
+  starter-workflows + trunkbaseddevelopment.com; adoption drivers), new §7
+  PR-compatibility requirements R1–R11 for dod as a distributable tool
+  (have: exit-code honesty, JSON, determinism, no-protection, full-tree
+  cheap; gaps: R2 file+line annotations adoption-critical, R6
+  baseline/only-new retention-critical; belong to a future tool-features
+  REQ / REQ-0004 chain, NOT REQ-0005 scope), new §8 selling point +
+  collateral formats (badge, 3-line action snippet, per-provider docs,
+  exit-code contract, observer-first onboarding; niche: nobody else gates
+  doc traceability graphs deterministically in CI). §4 now splits PR
+  question into repo decision (still no) vs tool decision (§7). §11.4
+  records revision delivered. REQ-0005 §6 pointers refreshed (§2→§3,
+  §3→§4, §5→§6, §7→§10) + scope note added. Census unchanged: 25/8/2
+  FAIL — REQ-0005's own in-flight pair. Recorded on #44 comment
+  8302077046. Awaiting: owner review of rev-2 → adoption ruling +
+  REQ-0005 signoff re-presented together.
+
 ## Next move
 
 1. OW-15 review (#25) — **CLOSED 2026-12-30**. Q1 ruled 2026-12-26 (#41
