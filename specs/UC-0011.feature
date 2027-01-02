@@ -2,7 +2,7 @@
 # id: SPEC-UC-0011
 # uc: UC-0011
 # req: REQ-0003
-# status: delivered
+# status: Approved — Stage 3 gate passed, human signoff 2027-01-02
 # ---
 # Behavior contract for UC-0011 — Resume interrupted work.
 # 1:1 with docs/UC-0011.md scenarios S1–S6 (HLD-0003 §3, §8.2).
