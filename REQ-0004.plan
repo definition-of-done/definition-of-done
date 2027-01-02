@@ -26,8 +26,9 @@ per slice when the slice activates (REQ-0003.plan precedent).
 | # | Ruling | Source |
 | --- | --- | --- |
 | 1 | PyPI is the initial registry; npm deferred. One install command (`pip install definition-of-done`) ships the `dod` CLI (the deterministic checks) and the dod-owned contract files; the agent runtime is the user's existing harness (REQ-0001 §4.3). Rejected for now: dual PyPI+npm first release. | REQ-0004 §7, owner ruling 2027-01-02 (`02563f8`) |
-| 2 | Contract delivery where the target repo already has an `AGENTS.md`: the human adds one line to their own `AGENTS.md` (owner's example: "obey dod/MANIFESTO.md by following the instructions in dod/AGENTS.md"); dod ships the contract as dod-owned files (e.g. under a `dod/` directory); dod never writes into a pre-existing file. Rejected: dod editing the target's `AGENTS.md` in any form. Exact file layout and scaffold mechanism are Stage 1 design decisions. | REQ-0004 §7, owner ruling 2027-01-02 (`9d2ca53`) |
-| 3 | FR-4 governs the whole install path, not just `dod init`: every collision refuses, lists every colliding path, and writes nothing (extends the `dod init` refusal contract, DD-0004 §4). A refused install leaves the tree byte-identical — no half-scaffolds. | REQ-0004 FR-4 / AC-5 |
+| 2 | Contract delivery where the target repo already has an `AGENTS.md`: **REFINED 2027-01-02** — the default install method remains the manual human edit (owner's example line: "obey dod/MANIFESTO.md by following the instructions in dod/AGENTS.md"); an OPTIONAL command-line invocation may update `AGENTS.md` for the user, and only when explicitly invoked. Owner named both candidate surfaces: extending `dod init` (collides with DD-0004 §4's pinned never-overwrite contract) or a new `dod install` (avoids the collision; needs an HLD-0001 §4 amendment). Stage 1 picks. Rejected: automatic edits without explicit invocation. | REQ-0004 §7, owner rulings 2027-01-02 (`9d2ca53`, refinement in the scope-expansion commit) |
+| 3 | FR-4 governs the whole install path, not just `dod init`: every collision refuses, lists every colliding path, and writes nothing (extends the `dod init` refusal contract, DD-0004 §4). A refused install leaves the tree byte-identical — no half-scaffolds. **REFINED 2027-01-02:** the refuse rule applies to pre-existing artifacts NOT owned by dod; dod-owned paths are upgradable on reinstall, never refused as collisions. | REQ-0004 §7, owner rulings 2027-01-02 (`9d2ca53`, refinement in the scope-expansion commit) |
+| 4 | Scope expansion IN: FR-6 (version check, silent-fail), FR-7 (update prompt, human-confirmed), FR-8 (unwired-contract warning), FR-9 (upgrade-on-reinstall). Owner delegated placement ("seperate issue or part of this scope"); recorded in scope — one coherent "keep the install current, safely" job. | REQ-0004 §2/§3/§7, owner direction 2027-01-02 |
 
 ## Read first
 
@@ -44,7 +45,7 @@ per slice when the slice activates (REQ-0003.plan precedent).
 | Slice | What | Gate / owner | Status |
 | --- | --- | --- | --- |
 | S-a | Open this plan tree. | — | this commit |
-| S-b | Stage 2 use cases — UC-0014..UC-0017 (next free numbers), one per FR cluster: install + versioned package (FR-1, FR-5), deterministic checks in an installed project (FR-2), contract delivery via the one-line pointer (FR-3, ruling 2), collision refusal (FR-4, ruling 3). Each traced to REQ-0004 (PR-1), each referencing a defined persona (PR-3). Drafts only — status stays `draft` until signoff. | peer review + owner signoff | dispatched 2027-01-02 |
+| S-b | Stage 2 use cases — UC-0014..UC-0017 (next free numbers), one per FR cluster: install + versioned package (FR-1, FR-5), deterministic checks in an installed project (FR-2), contract delivery via the one-line pointer (FR-3, ruling 2), collision refusal (FR-4, ruling 3). Each traced to REQ-0004 (PR-1), each referencing a defined persona (PR-3). Drafts only — status stays `draft` until signoff. **REOPENED 2027-01-02** (ruling 4): revise for FR-6..FR-9 — UC-0016 gains the unwired-contract warning (FR-8) + optional-command scenarios (ruling 2 refinement); UC-0017 gains the dod-owned-upgrade carve-out (FR-9, ruling 3 refinement); new UC-0018 "keep the install current" carries FR-6 + FR-7 (version check, update prompt). | peer review + owner signoff | revised drafts dispatched 2027-01-02 |
 | S-c | Stage 3 Gherkin contracts, 1:1 with the approved UCs (#29/#39 precedent): `specs/UC-0014.feature`..; Given/When/Then covering happy path, edge cases, failure modes. | human signoff | blocked: S-b |
 | S-d | Stage 1/4 design — HLD/DD for: PyPI release mechanics + versioning scheme; scaffold surface (`dod/` layout, `dod init` interaction — extend TEMPLATE_MANIFEST or leave frozen); contract file layout (`dod/MANIFESTO.md` + `dod/AGENTS.md` per ruling 2); template shipping (e.g. the brief template as package data). Boundary check vs ARCHITECTURE.md; any CLI change needs an HLD §4 amendment first. REQ-0002 precedent: UCs/specs precede design. | human architect + owner | blocked: S-c |
 | S-e | File stage issues for all known activities — closes the unchecked REQ-0004 Stage 0 backlog box (REQ-0003 S-i precedent). Issues MAY be filed per slice as slices activate; S-e verifies the box closes. | owner confirms | blocked: S-d (or earlier, per slice) |
@@ -85,3 +86,13 @@ per slice when the slice activates (REQ-0003.plan precedent).
   treated as absolute (no consent-to-write path — ruling 2 closed it).
   Next free action: owner review at the Stage 2 gate; on approval, flip
   statuses and dispatch S-c (Gherkin 1:1).
+- 2027-01-02 (scope expansion, owner direction): owner added FR-6..FR-9
+  (version check silent-fail; human-confirmed update prompt; unwired-
+  contract warning; upgrade-on-reinstall) and refined rulings 2 (optional
+  explicit command may edit AGENTS.md — default stays manual) and 3 (refuse
+  rule covers non-dod-owned artifacts only; dod-owned paths upgrade).
+  Owner delegated placement; recorded in scope (ruling 4). REQ-0004 amended
+  (FR-6..FR-9, AC-6..AC-10, §7 refinement bullets) and this plan updated in
+  the scope-expansion commit. S-b reopened: UC-0016/UC-0017 revised, new
+  UC-0018 drafted. Next free action: collect revised drafts, commit, and
+  re-request owner peer review at the Stage 2 gate.
