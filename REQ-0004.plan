@@ -46,8 +46,8 @@ per slice when the slice activates (REQ-0003.plan precedent).
 | --- | --- | --- | --- |
 | S-a | Open this plan tree. | — | this commit |
 | S-b | Stage 2 use cases — UC-0014..UC-0017 (next free numbers), one per FR cluster: install + versioned package (FR-1, FR-5), deterministic checks in an installed project (FR-2), contract delivery via the one-line pointer (FR-3, ruling 2), collision refusal (FR-4, ruling 3). Each traced to REQ-0004 (PR-1), each referencing a defined persona (PR-3). Drafts only — status stays `draft` until signoff. **REOPENED 2027-01-02** (ruling 4): revise for FR-6..FR-9 — UC-0016 gains the unwired-contract warning (FR-8) + optional-command scenarios (ruling 2 refinement); UC-0017 gains the dod-owned-upgrade carve-out (FR-9, ruling 3 refinement); new UC-0018 "keep the install current" carries FR-6 + FR-7 (version check, update prompt). | peer review + owner signoff | **CLOSED 2027-01-02** — UC-0014..0018 approved, owner signoff pappes |
-| S-c | Stage 3 Gherkin contracts, 1:1 with the approved UCs (#29/#39 precedent): `specs/UC-0014.feature`..; Given/When/Then covering happy path, edge cases, failure modes. | human signoff | dispatched 2027-01-02 (UC-0014..0018 approved) |
-| S-d | Stage 1/4 design — HLD/DD for: PyPI release mechanics + versioning scheme; scaffold surface (`dod/` layout, `dod init` interaction — extend TEMPLATE_MANIFEST or leave frozen); contract file layout (`dod/MANIFESTO.md` + `dod/AGENTS.md` per ruling 2); template shipping (e.g. the brief template as package data). Boundary check vs ARCHITECTURE.md; any CLI change needs an HLD §4 amendment first. REQ-0002 precedent: UCs/specs precede design. | human architect + owner | blocked: S-c |
+| S-c | Stage 3 Gherkin contracts, 1:1 with the approved UCs (#29/#39 precedent): `specs/UC-0014.feature`..; Given/When/Then covering happy path, edge cases, failure modes. | human signoff | drafted + gate green `68e1e16` 2027-01-02; signoff batched per owner full-flow direction |
+| S-d | Stage 1/4 design — HLD/DD for: PyPI release mechanics + versioning scheme; scaffold surface (`dod/` layout, `dod init` interaction — extend TEMPLATE_MANIFEST or leave frozen); contract file layout (`dod/MANIFESTO.md` + `dod/AGENTS.md` per ruling 2); template shipping (e.g. the brief template as package data). Boundary check vs ARCHITECTURE.md; any CLI change needs an HLD §4 amendment first. REQ-0002 precedent: UCs/specs precede design. | human architect + owner | dispatched 2027-01-02 (full-flow direction) |
 | S-e | File stage issues for all known activities — closes the unchecked REQ-0004 Stage 0 backlog box (REQ-0003 S-i precedent). Issues MAY be filed per slice as slices activate; S-e verifies the box closes. | owner confirms | blocked: S-d (or earlier, per slice) |
 | S-f | Closeout: changelog, `docs/index.md` row updates, work state, OW roadmap entry (`OUTSTANDING-WORK.plan` — pathspec-only; re-check parallel state first; this file is touched by parallel sessions). | — | blocked: S-e |
 
@@ -106,3 +106,15 @@ per slice when the slice activates (REQ-0003.plan precedent).
   one gate per turn. S-c (Gherkin 1:1, specs/UC-0014..0018.feature)
   dispatched. Next free action: S-c drafts land → format check
   (`scripts/check_specs.py`) → commit → S-d design dispatch.
+- 2027-01-02 (S-c landed): specs/UC-0014..0018.feature written 1:1 with
+  the approved UCs (19 scenarios total: 0014 ×5, 0015 ×3, 0016 ×4,
+  0017 ×4, 0018 ×3); `scripts/check_specs.py` GATE PASS (18 specs — the
+  five new + 13 existing); committed `68e1e16`. Statuses `draft` pending
+  Stage 3 signoff, batched per the owner's full-flow direction. Open
+  design questions carried into S-d: integration-command surface (extend
+  `dod init` vs new `dod install` — ruling 2), timeout value + registry
+  endpoint (FR-6), update executor (FR-7), contract file layout, template
+  shipping, check-all-before-write vs rollback (UC-0017 S3). S-d
+  (HLD/DD design) dispatched. Next free action: S-d design lands →
+  review → tests-first (stage 5) → implementation (stage 6), per the
+  owner's full-flow expectation.

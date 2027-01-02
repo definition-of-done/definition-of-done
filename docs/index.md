@@ -8,7 +8,7 @@ created; the row is only marked done when the full chain resolves (§7 of AGENTS
 | [REQ-0001](REQ-0001.md) | Founding product requirement | Stage 4 in progress | [approved](ARCHITECTURE.md) | [approved ×4](UC-0001.md) | [✓ ×4](../specs/UC-0001.feature) | draft: [HLD-0001](HLD-0001.md), [DD-0001](DD-0001.md)–[DD-0004](DD-0004.md) | — | — | — |
 | [REQ-0002](REQ-0002.md) | Value & collateral capture | Stage 4 in progress | [approved](ARCHITECTURE.md) | [approved ×2](UC-0004.md) | [✓ ×2](../specs/UC-0005.feature) | draft: [HLD-0002](HLD-0002.md), [DD-0005](DD-0005.md) | — | — | — |
 | [REQ-0003](REQ-0003.md) | Agent orchestration — resume + parallel background work | Stage 2 in progress | — | [delivered ×3](UC-0007.md) | [✓ ×3](../specs/UC-0007.feature) | — | — | — | — |
-| [REQ-0004](REQ-0004.md) | Distributable packaging — install the agent workforce into any existing project | Stage 3 in progress | — | [approved ×5](UC-0014.md) | — | — | — | — | — |
+| [REQ-0004](REQ-0004.md) | Distributable packaging — install the agent workforce into any existing project | Stage 3→4 in progress | — | [approved ×5](UC-0014.md) | draft ×5: [UC-0014](../specs/UC-0014.feature)–[UC-0018](../specs/UC-0018.feature) | — | — | — | — |
 
 ## Conventions
 
