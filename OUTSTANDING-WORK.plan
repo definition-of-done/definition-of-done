@@ -2610,6 +2610,21 @@ OW-13's REQ-0002 chain becomes the next campaign.
   #44 comment 8304086447. NEXT: both rulings re-presented on the final
   artifact — adoption (rec: B) + REQ-0005 Stage-0 signoff.
 
+- 2027-01-02 (#44 BOTH RULINGS LANDED — chain commissioned): owner
+  approved REQ-0005 Stage-0 at reviewed SHA 1ad1142 (status draft →
+  approved; signoff recorded in the REQ itself) and RULED ADOPTION = B
+  (fourth push-to-main step in gates.yml, FAIL-only via exit code, never
+  --fix, no hardcoded check count). Recorded: REQ-0005 front matter +
+  exit gate + open questions (Q1 ruled B, Q3 index-ruling A, Q4 #45 fixed
+  / suite green), RFC-0002 §11.1/§11.2 + status_note, #44 comment
+  8304314633. Commit 82e56e5. CHAIN STARTED per RFC-0002 §10
+  sequencing: UC-0019 (CI runs dod check on push-to-main) → Gherkin
+  (owner signoff) → HLD (peer review) → tests-first → gates.yml wiring
+  lands at OW-16 (#26) against a green census. Interim reds expected
+  until the UC/HLD land (REQ-0005's own coverage pair) — transient by
+  design. Census at recording: 25/14/FAIL, all transient in-flight
+  artifacts; zero findings against the ruled artifacts.
+
 ## Next move
 
 1. OW-15 review (#25) — **CLOSED 2026-12-30**. Q1 ruled 2026-12-26 (#41
