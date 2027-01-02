@@ -1379,6 +1379,171 @@ def test_plain_trace_mid_chain_break_renders_unattached_tail_and_exits_1(
     assert "SPEC-0001" not in payload["orphans"]  # G17: orphans = zero-edge only
 
 
+# ---- PERSONA attachment (issue #43, owner ruling 2026-12-29; DD-0004 §1) — RED ----
+#
+# Why this sub-section: the 2027-01-02 contract amendment (DD-0004 §1's
+# "PERSONA attachment" paragraph + §8's dated entry) rules a PERSONA
+# attaches to the UC(s) that cite it via `uc_references_persona` edges (the
+# UC's `personas:` field — DD-0002 §10 OW-19): cited by N UCs → renders
+# under N parents (reuse, not duplication); cited by NO UC → "has no
+# value", stays in the `unattached:` tail and keeps exit 1 — a
+# PERSONA-specific exception to G18's isolated-node neutrality, which
+# stands for every other kind (the boundary's non-PERSONA half is already
+# pinned above: test_plain_trace_omits_isolated_nodes_from_text keeps the
+# isolated UC exit-neutral; test_plain_trace_json_sorted_keys_schema_and_isolated_nodes
+# keeps the JSON `orphans` zero-edge vocabulary). Empirical red state at
+# authoring (clean HEAD): the walk prints every PERSONA as unattached and
+# exits 1 (cited), or swallows a zero-citation PERSONA as G18-isolated and
+# exits 0 — both halves red against the ruling. Fixtures reuse section 3's
+# builders and stay off the gate registry (the trace path never touches
+# it — this section's scope note), so the issue #45 registry leak cannot
+# interact with these tests.
+
+
+# Trace: DD-0004 §1 (PERSONA attachment, issue #43)
+def test_plain_trace_cited_persona_renders_under_citing_uc_and_exits_0(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A PERSONA cited by UC-0001 (`personas: [PERSONA-0001]` → a
+    `uc_references_persona` edge) renders UNDER its citing UC in the plain
+    forest — `ID (PERSONA)` at the UC's child depth (§3.3: 2-space indent
+    per level) — and is absent from the `unattached:` tail; with attachment
+    as the only anomaly the command exits 0 (HLD §4: "0 no forward
+    orphans"; DD-0004 §1: "a persona cited by N UCs renders under N
+    parents").
+
+    Why extend `_resolved_trace_tree` with the citation: the fixture is the
+    minimal resolving tree — nothing for G15's exit-1 row to bite on — so
+    adding the persona edge makes attachment the ONLY thing the forest can
+    get wrong: a tail entry or a non-zero exit can only mean attachment is
+    missing.
+
+    Red state (declared, empirical at authoring): the walk prints
+    REQ-0001 + UC-0001 but never PERSONA-0001 — the persona lands in the
+    `unattached:` tail and the command exits 1. Red via assertion on the
+    real forest output, never a fixture error. Green arrives with the
+    forest-walk fix (issue #43 chain, next increment).
+    """
+    ws = _resolved_trace_tree(tmp_path)
+    _write(
+        ws, ".dod/docs/PERSONA-0001.md",
+        _md("PERSONA-0001", {"name": "Vera"}, "body text\n"),
+    )
+    _write(
+        ws, ".dod/docs/UC-0001.md",
+        _md("UC-0001", {"req": "REQ-0001", "personas": "[PERSONA-0001]"},
+            "body text\n"),
+    )
+
+    code = main(["trace", "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    # Tail absence first: it is the ruling's core evidence — a cited
+    # persona is attached, so no tail prints at all (the header prints
+    # only for a non-empty tail, per the render contract above).
+    assert "unattached:" not in captured.out
+    assert code == 0
+    _assert_lines_in_order(
+        captured.out,
+        ["REQ-0001 (REQ)", "  UC-0001 (UC)", "    PERSONA-0001 (PERSONA)"],
+    )
+
+
+# Trace: DD-0004 §1 (PERSONA attachment, issue #43)
+def test_plain_trace_zero_citation_persona_stays_flagged_and_exits_1(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A PERSONA cited by NO UC "has no value" (owner ruling 2026-12-29):
+    it stays in the `unattached:` tail and the command keeps exit 1 — the
+    PERSONA-specific exception to G18's isolated-node exit neutrality
+    ("which stands for every other kind", DD-0004 §1). The resolvable
+    forest still renders around the flagged persona.
+
+    Why this is a defect pin, not a preserved-behaviour pin: today the
+    zero-citation persona IS isolated (zero edges), and G18's neutrality
+    swallows it — exit 0, no tail (empirical at authoring). The ruling
+    makes it the real anomaly: flagged, exit 1. The fix must carve
+    PERSONA out of G18's neutrality without touching it for any other
+    kind — the isolated-UC test above stays green throughout.
+
+    Red state (declared, empirical at authoring): today exit 0 with no
+    tail — red on the exit assertion, never a fixture error. Green arrives
+    with the forest-walk fix (issue #43 chain, next increment).
+    """
+    ws = _resolved_trace_tree(tmp_path)
+    _write(
+        ws, ".dod/docs/PERSONA-0001.md",
+        _md("PERSONA-0001", {"name": "Vera"}, "body text\n"),
+    )
+
+    code = main(["trace", "--cwd", str(ws)])
+    captured = capsys.readouterr()
+
+    assert code == 1
+    assert "unattached:" in captured.out
+    assert "PERSONA-0001" in captured.out  # the zero-citation persona is named
+    _assert_lines_in_order(captured.out, ["REQ-0001 (REQ)", "  UC-0001 (UC)"])
+
+
+# Trace: DD-0004 §1 (PERSONA attachment, issue #43)
+def test_plain_trace_persona_cited_by_two_ucs_renders_under_both_parents(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """One PERSONA cited by TWO UCs renders under BOTH parents — reuse,
+    not duplication (owner ruling 2026-12-29: "a persona cited by N UCs
+    renders under N parents — the same persona may legitimately serve
+    several UCs"). One graph node, two citation edges, one rendered line
+    under each citing UC; no `unattached:` tail, exit 0 (attachment is the
+    only anomaly).
+
+    Why positions and not exact lines: the ruling pins WHERE the persona
+    renders (under each citing UC) but not the second occurrence's exact
+    grammar — §3.3's `(see <req-id>)` back-reference and a second full
+    `ID (PERSONA)` line both satisfy "renders under N parents", and the
+    entry grammar is free per this section's gap-note-2 precedent. The
+    pin: exactly two lines carry the persona id, the first inside
+    UC-0001's child block (after its line, before UC-0002's), the second
+    after UC-0002's — a persona rendered once, under neither UC, at REQ
+    depth, or in the tail fails this test.
+
+    Red state (declared, empirical at authoring): PERSONA-0001 is
+    connected but never printed — it lands in the `unattached:` tail once,
+    the command exits 1, and neither UC has a persona child. Red via
+    assertion on the real forest output, never a fixture error. Green
+    arrives with the forest-walk fix (issue #43 chain, next increment).
+    """
+    _make_workspace(tmp_path)
+    _write(tmp_path, ".dod/docs/REQ-0001.md", _md("REQ-0001", {}, "body text\n"))
+    _write(
+        tmp_path, ".dod/docs/PERSONA-0001.md",
+        _md("PERSONA-0001", {"name": "Vera"}, "body text\n"),
+    )
+    _write(
+        tmp_path, ".dod/docs/UC-0001.md",
+        _md("UC-0001", {"req": "REQ-0001", "personas": "[PERSONA-0001]"},
+            "body text\n"),
+    )
+    _write(
+        tmp_path, ".dod/docs/UC-0002.md",
+        _md("UC-0002", {"req": "REQ-0001", "personas": "[PERSONA-0001]"},
+            "body text\n"),
+    )
+
+    code = main(["trace", "--cwd", str(tmp_path)])
+    captured = capsys.readouterr()
+
+    # Tail absence first — same evidence ordering as the cited-persona test.
+    assert "unattached:" not in captured.out
+    assert code == 0
+    lines = captured.out.splitlines()
+    uc1 = lines.index("  UC-0001 (UC)")
+    uc2 = lines.index("  UC-0002 (UC)")
+    positions = [i for i, line in enumerate(lines) if "PERSONA-0001" in line]
+    assert len(positions) == 2  # one line under EACH parent — not zero, not one
+    assert uc1 < positions[0] < uc2  # first inside UC-0001's child block
+    assert positions[1] > uc2        # second inside UC-0002's block
+
+
 # ---- §1 --fix call site (DD-0004j, G20) — RED ----
 #
 # Why this section: DD-0004 closed (`3bd75f1`) with `--fix` a declared
