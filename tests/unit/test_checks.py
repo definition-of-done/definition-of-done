@@ -1018,6 +1018,31 @@ def test_trace_self_edge_citation_is_one_warn(tmp_path: Path) -> None:
 
 
 # Trace: UC-0001, UC-0002, UC-0003
+def test_trace_self_edge_h1_title_is_no_finding(tmp_path: Path) -> None:
+    # Why: human ruling 2026-12-30 (DD-0003 §10 TR002) — the own-H1-title
+    # exemption is a detection rule (trace.py records no self-edge for the
+    # title line), so the check sees clean data: a title-only document
+    # yields zero findings. Pins the user-visible contract end to end.
+    _write(tmp_path / "docs" / "UC-0001.md",
+           "---\nid: UC-0001\n---\n# UC-0001 — Gated agent workforce\nBody text.\n")
+    result = DodTraceSelfEdge().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 0
+
+
+# Trace: UC-0001, UC-0002, UC-0003
+def test_trace_self_edge_sibling_filename_is_no_finding(tmp_path: Path) -> None:
+    # Why: human ruling 2026-12-30 (DD-0003 §10 TR002) — a filename token
+    # (`UC-0001.plan`, a sibling file) is not a citation of this artifact;
+    # the check must emit no finding for it. BARE token on purpose: a
+    # backticked token is masked as code before the scan (#40, DD-0002 §1)
+    # and never reaches the exemption rule.
+    _write(tmp_path / "docs" / "UC-0001.md",
+           "---\nid: UC-0001\n---\nPlan lives in UC-0001.plan.\n")
+    result = DodTraceSelfEdge().run(_h1_ctx(tmp_path))
+    assert len(result.findings) == 0
+
+
+# Trace: UC-0001, UC-0002, UC-0003
 def test_graph_orphan_unconnected_node_is_one_warn(tmp_path: Path) -> None:
     # Why: §3 ORP001 — a node with zero edges of any type is an orphan:
     # one WARN. UC-0002 carries no req: field and nothing cites it.

@@ -489,6 +489,64 @@ def test_self_citations_are_dropped_at_build_and_recorded_with_exact_lines(
 
 
 # Trace: UC-0002
+def test_self_edge_exempts_own_h1_title(tmp_path: Path) -> None:
+    # Why: human ruling 2026-12-30 (DD-0003 §10 TR002) — a document's H1
+    # title carries its own id by definition; the mention is the document's
+    # name, not a citation, so build() records no self-edge. The exemption
+    # pins to the FIRST H1 line of the file text (deterministic: every
+    # artifact in the corpus carries exactly one).
+    doc = _md("DD-0001", {}, "# DD-0001 — Front-matter parser\nBody text.\n")
+    _write(tmp_path, "docs/DD-0001.md", doc)
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+
+    assert graph.self_edges == []
+
+
+# Trace: UC-0002
+def test_self_edge_exempts_sibling_filename_token(tmp_path: Path) -> None:
+    # Why: human ruling 2026-12-30 (DD-0003 §10 TR002) — an id occurrence
+    # immediately followed by "." + a lowercase letter is a filename token
+    # naming a sibling file (`DD-0001.plan` is a different artifact), not a
+    # citation of this artifact. BARE token on purpose: a backticked token
+    # never reaches this rule — the #40 mask (DD-0002 §1) removes code spans
+    # before the scan, and that path has its own tests below. Letter-
+    # suffixed slices (`DD-0004j`) never match _PROSE_RE's word boundary,
+    # so the extension rule is the whole token class — no second rule.
+    doc = _md("DD-0001", {}, "Gaps G1–G8 from DD-0001.plan are listed.\n")
+    _write(tmp_path, "docs/DD-0001.md", doc)
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+
+    assert graph.self_edges == []
+
+
+# Trace: UC-0002
+def test_self_edge_token_exemptions_are_narrow(tmp_path: Path) -> None:
+    # Why: the 2026-12-30 exemptions cover the H1 title line and filename
+    # tokens ONLY. A hyphen compound ("DD-0001-owned") is prose about this
+    # artifact — a genuine self-citation — and a sentence period ("DD-0001.
+    # Done.") is punctuation, not a filename; both must stay recorded, or
+    # the check would stop catching the copy-paste errors it exists for.
+    doc = _md(
+        "DD-0001", {},
+        "A new DD-0001-owned module.\nEnds the sentence DD-0001. Done.\n",
+    )
+    dd_path = _write(tmp_path, "docs/DD-0001.md", doc)
+
+    graph = TraceGraph()
+    graph.build(Workspace(tmp_path))
+
+    lines = dd_path.read_text(encoding="utf-8").splitlines()
+    assert graph.self_edges == [
+        (dd_path, lines.index("A new DD-0001-owned module.") + 1, "DD-0001"),
+        (dd_path, lines.index("Ends the sentence DD-0001. Done.") + 1, "DD-0001"),
+    ]
+
+
+# Trace: UC-0002
 def test_body_citing_missing_req_keeps_edge_marked_dangling(tmp_path: Path) -> None:
     # Why: DD-0002 §4 — a body citing REQ-9999 when no such node exists keeps
     # the edge, marked dangling and queryable via edges(); build raises
