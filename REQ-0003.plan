@@ -676,3 +676,23 @@ precedent).
   vs wait for owner HLD-0003 edits vs commission a new-REQ path if
   concurrency handling is actually wanted (rulings 1–2 closed amendment
   paths on this chain). Holds lift on the ruling.
+- 2027-01-02 (owner ruling: PROCEED on committed state):
+  OWNER RULING — proceed grounded in the audit memo. Executing:
+  (1) TWO NEW GAPS REGISTERED as known gaps — recorded here (plan =
+  governing index; HLD-0003 §10 NOT edited: approved design content, and
+  an amendment needs a ruling naming that artifact — owner may request a
+  one-line §10 amendment separately if wanted):
+  G1 — spawns.jsonl has TWO writers (spawner + adapter) with no
+  contention analysis; G2 — concurrent `dod sessions` invocations
+  unmodeled. Both carried as hedges in every remaining slice brief.
+  (2) UNVALIDATED PARAMETERS keep report-the-gap (staleness window,
+  inactivity threshold, feed `state` enum) — per the U7 overclaiming
+  ruling; pinning them requires probing an adapter that does not exist
+  yet.
+  (3) DISPATCHES: DD-0010 peer review + status-view-join slice writer
+  run in parallel (different files); spawn/resize+skills follows
+  sequentially after status-view lands (DD-number-race safety — each
+  writer takes the first free number at write time).
+  (4) INDEX ruling (hand-fix our row vs adopt generator vs defer —
+  premise falsified earlier this session) STILL OPEN; rides with the
+  S-h close package, not re-asked mid-slice.
