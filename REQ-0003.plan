@@ -1087,3 +1087,24 @@ precedent).
   (b) THEN S-i (REQ-0003 stage issues; closes its Stage-0 backlog box;
   the REQ-0006 reference now resolves to an approved document) → S-j
   (closeout incl. OW-24 outcome referencing REQ-0006's approval).
+- 2027-01-02 (REQ-0006 STAGE-0 FLIP LANDED — flip verified):
+  `9a63f8a` — docs/REQ-0006.md + docs/index.md only, 8+/8−. Verified:
+  `status: approved`; status_note records owner signoff as-drafted +
+  all eight FRs approved + launch-message stands as chain draft
+  (replaceable later without a gate); exit gate — four boxes checked,
+  the issues box CORRECTLY left unchecked (owner signoff does not
+  attest issues exist; filing is post-approval), signoff block filled
+  ("human product owner — GO, approved as drafted, 2027-01-02");
+  index row "Stage 0 approved", row-only diff. Gates: check_specs
+  GATE PASS (count now 19 — the 19th spec, specs/UC-0019.feature, is
+  the REQ-0005 adoption chain's, `e6a9a9b`; NOT our flip — we touched
+  no specs; gate PASSes at 19); dod check on REQ-0006 — only the three
+  stage-0-inherent findings (orphan WARN + uc.coverage + hld-per-req
+  FAILs), no new. REQ-0006's OWN issues box rides its own pipeline
+  (post-approval, per its exit gate) — S-i files the shared backlog
+  list once; REQ-0006's chain verifies the same filings when it runs.
+  NEXT: S-i presented to owner — candidate issue list (G1, G2, index
+  gate-blindness, unpinned-parameters cluster, session.background
+  probe) + the framing question (does an HLD-0003 interim-implementation
+  issue exist, or does the interim ride entirely inside REQ-0006's
+  pipeline). Then S-j closeout.
