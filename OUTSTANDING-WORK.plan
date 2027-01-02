@@ -2533,6 +2533,21 @@ OW-13's REQ-0002 chain becomes the next campaign.
   10.2 parent = REQ-0005 (ruling recorded), 10.3 index-doctrine
   interaction pending.
 
+- 2027-01-02 (#44 REVISION ASKED — owner, in-session): RFC-0002 ruled
+  too repo-centric ("looking at the current repo only"). Owner asks:
+  (1) industry standards/expectations grounding for CI structural
+  gating (required checks, PR annotations, merge queues, delta gating,
+  trunk-based development); (2) PR-compatibility as a TOOL requirement
+  — no-PR is fine for small projects and can be fine for large ones,
+  provided dod is PR-compatible for projects that choose PRs (dod is
+  distributable — REQ-0004); (3) selling-point/marketing-collateral
+  angle for the tool. REQ-0005 Stage-0 signoff HELD (not approved as
+  filed). Recorded on #44 comment 8301989286. Industry research
+  commissioned (background subagent — web-only, read-only); revised
+  RFC to follow; adoption + signoff rulings re-present on the revised
+  artifact. RFC-0002/REQ-0005 remain draft; nothing adopted
+  (no code/config until the second ruling).
+
 ## Next move
 
 1. OW-15 review (#25) — **CLOSED 2026-12-30**. Q1 ruled 2026-12-26 (#41
