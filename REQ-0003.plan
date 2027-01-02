@@ -59,7 +59,7 @@ precedent).
 | S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 (resolve §10 against probes) DONE via S-d — signoff unblocked. Owner review done: two scope gaps registered (U15/U16, `ddf5d45`). | human architect + owner | COMPLETE 2026-12-31 — owner signed off all 12 §9 items; stage flipped `7d9513d`; ARCH §3 boundary entries `08c347a` (items 4+11); item 10's attributed red superseded by draft exemption `674980f` (parallel session) |
 | S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | COMPLETE 2027-01-01 — 4 docs peer-review clean; owner signoff 2027-01-01; statuses flipped `3c16765`/`28e0ef7`/`f383ac0`/`86b3428`; red attributed; UC-0007..0009 superseded |
 | S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | COMPLETE 2027-01-02 — owner signed off all four contracts; statuses flipped `3b0abcb`/`0bab348`/`1d6f9a5`/`6132835` (November convention, human signoff 2027-01-02) |
-| S-h | Stage 4 design — HLD/DD for the orchestration substrate. Skills-only ⇒ no HLD-0001 §4 amendment. | peer review + owner | IN PROGRESS — owner approved 3-slice decomposition 2027-01-02; DD-0008 peer review: APPROVE WITH 2 refactor orders (dispatched); DD-0009 (adapter+feed) dispatched in parallel; DD-0010/DD-0011 follow sequentially |
+| S-h | Stage 4 design — HLD/DD for the orchestration substrate. Skills-only ⇒ no HLD-0001 §4 amendment. | peer review + owner | IN PROGRESS — DD-0008 peer review APPROVE WITH 2 refactor orders, landed `445ad73` (order-2 pointer defect → fix dispatched: DD-0009 number was taken by REQ-0004); adapter+feed slice renumbered (race → halted clean → redispatched under first-free-number policy, DD-0010 expected, running); remaining slices follow sequentially; index follow-up premise falsified — owner ruling pending |
 | S-i | File stage issues for all known activities — closes the unchecked REQ-0003 Stage 0 backlog box. Issues MAY be filed per slice as slices activate; S-i verifies the box closes. | owner confirms | blocked: S-h (or earlier, per slice) |
 | S-j | Closeout: OW-24 outcome recorded in `OUTSTANDING-WORK.plan` (pathspec-only; re-check parallel state first), work state, changelog. | — | blocked: S-i |
 
@@ -572,3 +572,46 @@ precedent).
   file; brief carries order 2's carry-over explicitly — the `state` enum
   must be flagged unpinned, never invented, whether or not the refactor
   lands first).
+- 2027-01-02 (S-h2 events: refactor landed w/ pointer defect; DD-number
+  race materialized; index follow-up premise falsified):
+  (1) DD-0008 REFACTOR LANDED `445ad73` (both orders, DD-0008-only file,
+  gates clean — check_specs identical, zero DD-0008/HLD-0003 findings).
+  DEFECT: order 2's sentence cites "DD-0009 (adapter+feed mechanics
+  slice, in progress)" — but DD-0009 now belongs to REQ-0004 (their
+  HLD-0004 install design, `2292cc1`). Pointer fix dispatched: cite the
+  slice by name (S-h2), number-agnostic, so no second fix is needed.
+  (2) DD-NUMBER RACE MATERIALIZED: REQ-0004 committed their own
+  docs/DD-0009.md (`2292cc1`, "Stage 1/4 design — HLD-0004 + DD-0009")
+  while this chain's S-h2 writer was in flight. Halt order sent; writer
+  CONFIRMED clean — no file written, nothing committed, REQ-0004's file
+  untouched; it returned its gathered research (probe facts U1/U7, gap-flag
+  inventory incl. both refactor flags, "no missing facts — the slice is
+  fully coverable from HLD-0003 + probes + DD-0008"). POLICY CHANGE
+  (recorded): NUMBERS ARE LABELS, CONTENT DEFINES THE SLICE — each slice
+  takes the FIRST FREE number at write time under a re-check (ls + git
+  log), never overwrites a tracked file, reports the number loudly.
+  S-h2 redispatched (adapter+feed mechanics, DD-0010 expected, running);
+  the two later slices (status-view join; spawn/resize+skills) take
+  first-free numbers at their dispatches. The owner-approved decomposition
+  is unchanged in CONTENT and ORDER — only the numbers shift.
+  (3) INDEX FOLLOW-UP (this plan's "regenerate docs/index.md after S-g"
+  line) — PREMISE FALSIFIED; owner ruling pending. Investigation:
+  docs/index.md has NEVER contained the `<!-- dod:index:begin/end -->`
+  sentinels (git log -S over its history: empty) — it is a hand-maintained
+  10-column table; the repo's index generator (dod.index.render_table +
+  sync_index, shipped 77d8ca9) renders a DIFFERENT 7-column format
+  (REQ | UCs | SPECS | HLD | DDs | tests). Gate IX003 (byte-drift) only
+  fires when sentinels are paired; absent sentinels → index_state
+  'absent' → IX002, which by amendment 5afe43f only WARNs under --fix.
+  Net: the "index is generated, never hand-edited" doctrine is neither
+  practiced nor enforced, and the REQ-0003 row ("Stage 2 in progress",
+  "delivered ×3 → UC-0007.md" — the superseded set) has been stale since
+  Stage 2 with the gate silent. REQ-0004's index commits (34567d3/
+  2ad9dc1) were manual edits of the same table. Also observed: the
+  generator's current render puts DD-0003 (an HLD-0001 detail) under
+  REQ-0003's row — derivation question, noted not chased. Options put to
+  owner: (A) hand-fix our row to current reality + register the
+  gate-blindness finding for a separate ruling (recommended); (B) adopt
+  the generator now (sync_index — full-table reformat + sentinels, drift
+  gate live, but reformats every chain's rows mid-flight and steps on
+  parallel sessions' manual edits); (C) defer to S-h close.
