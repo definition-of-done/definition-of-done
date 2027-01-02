@@ -109,6 +109,33 @@ _SPAN_CLOSER_RES: tuple[re.Pattern[str], ...] = tuple(
 _OPEN_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 _CLOSE_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})\s*$")
 
+# Why these two: the TR002 self-citation exemptions of owner ruling
+# 2026-12-30 (DD-0003 §10/§3). (1) The document's own FIRST H1 title
+# line carries its id by definition — a name, not a citation. Indent
+# 0-3 follows the same CommonMark window the fence patterns use, and
+# "# " (space required) keeps "#tag" prose from matching. (2) An id
+# occurrence immediately followed by "." + a lowercase letter is a
+# filename token naming a sibling file ("DD-0002.plan" is a different
+# artifact whose name contains this id). Both are deliberately NARROW:
+# hyphen compounds ("DD-0002-owned") and sentence periods ("DD-0001.
+# Done.") are NOT exempt — they remain genuine self-citations, or the
+# check stops catching the copy-paste errors it exists for.
+_H1_RE = re.compile(r"^ {0,3}# ")
+_FILENAME_TAIL_RE = re.compile(r"\.[a-z]")
+
+
+def _first_h1_line(text: str) -> int | None:
+    """Return the 1-based line number of *text*'s first H1 line, else None.
+
+    Why a first-match scan: the ruling exempts "the document's own first
+    H1 title line" — the deterministic reading is the first heading line
+    of the file text; the corpus carries exactly one H1 per document.
+    """
+    for i, ln in enumerate(text.split("\n"), 1):
+        if _H1_RE.match(ln):
+            return i
+    return None
+
 
 def _mask_inline_spans(line: str) -> str:
     """Mask CommonMark inline code spans in one non-fence line.
@@ -520,14 +547,25 @@ class TraceGraph:
         line number computed from one — stays identical to the unmasked
         body's; the finditer, the legality filter and the self-edge
         recording below are untouched and ride the same match stream.
+
+        Self-citations are narrowed further by owner ruling 2026-12-30
+        (DD-0003 §3/§10 TR002): the first H1 title line and bare sibling
+        filename tokens ("DD-0002.plan") carry the document's name, not a
+        citation, and are not recorded — see the exemption check in the
+        self-edge branch below.
         """
         if artifact.type in _PROSE_EXCLUDED_KINDS:
             return []
-        matches = list(_PROSE_RE.finditer(_mask_code(artifact.body)))
+        masked = _mask_code(artifact.body)
+        matches = list(_PROSE_RE.finditer(masked))
         if not matches:
             return []
         text = artifact.path.read_text(encoding="utf-8")
         prefix_newlines = text[: len(text) - len(artifact.body)].count("\n")
+        # Why per artifact, not per match: the H1 scan runs once per build
+        # over the file text and every self-edge candidate compares against
+        # the same line number.
+        first_h1_line = _first_h1_line(text)
         edges: list[Edge] = []
         for match in matches:
             target = match.group(0)
@@ -537,6 +575,17 @@ class TraceGraph:
                 + 1
             )
             if target == artifact.id:
+                # Why exempt before recording (ruling 2026-12-30, DD-0003
+                # §10 TR002): (1) the first H1 title line carries the id
+                # as the document's name; (2) an id followed by "." + a
+                # lowercase letter is a sibling FILENAME token — a
+                # different artifact (the suffix check runs on the masked
+                # text, so a backticked token is already gone via #40).
+                # Everything else — hyphen compounds, sentence periods,
+                # body mentions — stays recorded.
+                if line == first_h1_line or _FILENAME_TAIL_RE.match(
+                        masked, match.end()):
+                    continue
                 # Why before legality: a self-citation is dropped and
                 # recorded whatever its kind pair would be (§4's TR002
                 # data source; the record names file and line for the
