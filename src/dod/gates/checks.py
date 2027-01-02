@@ -98,6 +98,7 @@ class DodFmLoad:
     severity: str = "FAIL"
     stage: int | None = None
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per load defect, from two channels that never double-count (§3, G6).
 
@@ -146,6 +147,7 @@ class DodFmDegraded:
     severity: str = "WARN"
     stage: int | None = None
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One fixable WARN per degraded artifact (WA001), naming file + fix (§3, §4).
 
@@ -197,6 +199,7 @@ class DodIdIntegrity:
     # range, so the integrity check runs at every stage (§3).
     stage: int | None = None
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per id rule broken — uniqueness, filename↔id, padding (§3).
 
@@ -274,6 +277,7 @@ class DodUcCoverage:
     severity: str = "FAIL"
     stage: int | None = 2
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per REQ with no incoming uc_covers_req (§3).
 
@@ -309,6 +313,7 @@ class DodUcNoReq:
     severity: str = "FAIL"
     stage: int | None = 2
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per UC with no outgoing uc_covers_req (§3).
 
@@ -344,6 +349,7 @@ class DodSpecFilePerUc:
     severity: str = "FAIL"
     stage: int | None = 3
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per UC without a spec file, naming the path to create (§3).
 
@@ -382,6 +388,7 @@ class DodSpecParse:
     severity: str = "FAIL"
     stage: int | None = 3
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per ParseError (gherkin line/message) and per empty feature (§3).
 
@@ -434,6 +441,7 @@ class DodDesignHldPerReq:
     severity: str = "FAIL"
     stage: int | None = 4
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per REQ with no incoming hld_fulfills_req (§3).
 
@@ -466,6 +474,7 @@ class DodDesignDdPerHld:
     severity: str = "FAIL"
     stage: int | None = 4
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per HLD with no incoming dd_details_hld (§3).
 
@@ -507,6 +516,7 @@ class DodTraceDangling:
     severity: str = "FAIL"
     stage: int | None = None
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per dangling edge — the cited target has no node (§3).
 
@@ -543,6 +553,7 @@ class DodGraphOrphan:
     severity: str = "WARN"
     stage: int | None = None
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One WARN per orphan node, exclusions consumed from ctx.code.ignore (§3).
 
@@ -594,6 +605,7 @@ class DodIndexSentinel:
     severity: str = "FAIL"
     stage: int | None = 8
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL when the index block is unpaired — begin without end (§3).
 
@@ -620,6 +632,7 @@ class DodIndexExpected:
     severity: str = "WARN"
     stage: int | None = 8
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One fixable WARN when --fix was requested and the index is absent (§3).
 
@@ -647,6 +660,7 @@ class DodIndexDrift:
     severity: str = "FAIL"
     stage: int | None = 8
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL when the table differs byte-for-byte; --fix available (§3).
 
@@ -691,6 +705,7 @@ class DodCodeTracePublic:
     severity: str = _TRACE_PUBLIC_SEVERITY
     stage: int | None = 6
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One finding per public def with no Trace: comment within the 3 preceding lines (§3).
 
@@ -902,6 +917,7 @@ class DodRoleManifest:
     severity: str = "FAIL"
     stage: int | None = 1
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per malformed role manifest, naming the rule broken (§3).
 
@@ -946,6 +962,7 @@ class DodRoleSchema:
     severity: str = "WARN"
     stage: int | None = 1
 
+    # Trace: DD-0003 §3
     def run(self, ctx: GateContext) -> CheckResult:
         """One WARN per unknown `dod:` key, naming file, key, value, next step (§3).
 
@@ -1056,6 +1073,7 @@ class DodArtifactFields:
     # register_all() registers an instance and run_all() calls instance.run,
     # which a classmethod serves identically, and cls.id/cls.severity/cls.stage
     # resolve to the same class attributes the Check protocol reads.
+    # Trace: DD-0003 §10 (#37)
     @classmethod
     def run(cls, ctx: GateContext) -> CheckResult:
         """One FAIL per §2.2 field-rule break, in four fixed passes per artifact.
@@ -1181,6 +1199,7 @@ class DodTestNoSkipXfail:
     # synthesised; HLD-0001 §5 stages the row like TC001's (§3).
     stage: int | None = 6
 
+    # Trace: DD-0003 §10 (TS001)
     def run(self, ctx: GateContext) -> CheckResult:
         """One FAIL per skip/xfail marker line under <root>/tests (§10 ruling).
 
