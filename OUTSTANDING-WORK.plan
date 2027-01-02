@@ -698,6 +698,30 @@ design DEFERRED on owner ruling 2026-12-22 pending RFC-0001 (OW-25) — the
 flow-down chain is blocked until RFC-0001 exists and the owner rules on it.
 Action and Recommendation above stand unchanged; only the outcome is recorded.
 
+Outcome (2027-01-02): CLOSED — the full flow-down chain completed.
+Stage 0 SIGNED OFF 2026-12-22 (`ca0f195`); Stage 1 approved 2026-12-31
+(HLD-0003, all 12 §9 items; U15/U16 registered); Stage 2 approved
+2027-01-01 (UC-0010..0013 + Gherkin specs); Stage 4 approved
+2027-01-02 — four DDs (DD-0008 declared-side file contracts, DD-0010
+adapter + feed, DD-0011 status-view join, DD-0012 spawn/resize +
+skills), each peer-reviewed with zero open findings, signed off as an
+INTERIM single-host arrangement with a documented deviation
+(direct-to-main commits — no surveyed industry product permits this;
+successor fixes it). Owner's concurrency question (branches/PRs +
+separate clients per agent) answered by investigation: the pattern
+family is solved and shipping (PR handoff + CI-gated completion +
+isolated workers + single supervisor); coordinator-less multi-client
+operation exists nowhere to adopt. Backlog filed + owner-confirmed
+(#47–#51: G1 two-writer contention, G2 concurrent invocations, index
+drift blind spot, unpinned formats/enums/thresholds,
+`session.background` probe); REQ-0003 Stage-0 backlog box closed.
+SUCCESSOR: REQ-0006 (isolated parallel agent orchestration) approved
+at Stage 0 2027-01-02 as drafted — the HLD-0003 interim implementation
+rides inside its pipeline per owner ruling (no separate issue). Live
+tracker REQ-0003.plan (slices S-a..S-j all closed). No REQ-0003
+implementation code landed — design-only chain; no changelog entry per
+the 2026-12-26 convention ruling.
+
 ### OW-25 — Write RFC-0001: work-state management research (REQ-0003)  [agent session + human review]
 
 **Owner:** agent session writes the paper; human product owner reviews and
@@ -2644,6 +2668,30 @@ OW-13's REQ-0002 chain becomes the next campaign.
   orphan). Next: HLD-0005 Stage-4 peer review + signoff → Stage 5
   tests-first (workflow-contract tests, red until OW-16 creates the YAML)
   → OW-16 (#26) creates gates.yml against this green census.
+
+- 2027-01-02 (REQ-0003 chain CLOSED — OW-24 outcome recorded): the full
+  flow-down chain completed. Stage 4 signed off 2027-01-02 — four DDs
+  (DD-0008/0010/0011/0012), each peer-reviewed with zero open findings,
+  signed off as interim single-host / deviation-documented (owner
+  ruling A: the direct-to-main deviation is documented; the successor
+  fixes it). Owner's concurrency question (branches/PRs + separate
+  clients) answered by industry research: the pattern family is solved
+  and shipping (PR handoff + CI gate + isolated workers + single
+  supervisor); coordinator-less multi-client operation exists nowhere —
+  research adopted as docs/RESEARCH-0001.md (`0011efa`). Backlog filed
+  + owner-confirmed: #47 (G1 two-writer contention), #48 (G2 concurrent
+  invocations), #49 (index drift blind spot), #50 (unpinned
+  formats/enums/thresholds), #51 (`session.background` probe);
+  REQ-0003 Stage-0 backlog box closed (`ddaaf62`). SUCCESSOR REQ-0006
+  (isolated parallel agent orchestration) approved at Stage 0 as
+  drafted (`9a63f8a`) — worktree isolation, claim-on-assign, PR-gated
+  completion, supervisor registry, append-only records; the HLD-0003
+  interim implementation rides inside its pipeline per owner ruling;
+  Stage 1+ not commissioned. OW-24 Outcome recorded in its entry;
+  terminal note on REQ-0003.md status_note; index row updated.
+  Changelog: NO entry — campaign-level work lives here per the
+  2026-12-26 convention ruling, and REQ-0003 landed zero toolchain
+  code (design-only chain).
 
 ## Next move
 
