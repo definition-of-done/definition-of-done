@@ -705,7 +705,14 @@ rules. **Depends on:** the RFC trace-kind question below — RESOLVED 2026-12-25
 Stage 1). **Touches:** this plan's work state; then `docs/RFC-0001.md` (new
 file).
 
-Status (2026-12-25/26): IN FLIGHT — `RFC-0001.plan` opened (`fb33336`,
+Outcome (2026-12-30): CLOSED — RFC-0001 delivered 2026-12-26 (`ae96992`,
+paper written per `RFC-0001.plan`); all six §10 questions ruled 2026-12-26
+(`13855a3`); owner granted paper-wide signoff 2026-12-30 (`bac9a0a`
+records it); front-matter status `delivered` → `approved`. OW-24's
+flow-down chain unblocked; live tracker `REQ-0003.plan` (stages S-a..S-j).
+Historical status below, kept for the audit trail:
+
+Status (2026-12-25/26) — SUPERSEDED: IN FLIGHT — `RFC-0001.plan` opened (`fb33336`,
 2026-12-25) carrying the owner directive verbatim: research multiple options
 INCLUDING options that amend the architecture (the REQs/HLDs stand — they
 were written without considering concurrency and the difficulty of detecting
@@ -1421,7 +1428,10 @@ OW-13's REQ-0002 chain becomes the next campaign.
   strict). Dogfood: silent over the repo's own artifacts — 0 AF findings,
   migrated chain conforms. Guardrails held: field resolution, structural
   rules, spec tags, unknown-field WARN all out of scope (D2 = future
-  extension). **Hand-off note (OW-19):** §2.2 is now enforced by code — a
+  extension — CLOSED will-not-build, owner ruling 2026-12-29, recorded
+  `2fb0f95` 2026-12-30: unknown front-matter fields are silently
+  ignored; a misspelled required field still FAILs as missing).
+  **Hand-off note (OW-19):** §2.2 is now enforced by code — a
   future §2.2 amendment (e.g. UC `personas:` Required) must ride the §2.2
   row + fixture + per-type table edit together, red first. #25's stale
   blocker list pruned (all five closed, verified); OW-15 evidence pack
@@ -2471,3 +2481,14 @@ OW-13's REQ-0002 chain becomes the next campaign.
    Telegram plugin shows options only: explanation in session text, short options
    in the widget, "Repeat the explanation" first option (AGENTS.md §9,
    docs/templates/BRIEF.md, REQ-0001 §4, global-rules PR-7 row).
+9. RFC-0001 signoff + D2 closure + draft-HLD exemption recorded 2027-01-02
+   (REQ-0003 chain, owner rulings): RFC-0001 paper-wide signoff granted
+   2026-12-30 — status `delivered` → `approved` (`bac9a0a`); OW-25 CLOSED
+   (Outcome line in its entry). D2 unknown-field WARN closed
+   will-not-build per owner ruling 2026-12-29 — unknown front-matter
+   fields silently ignored, ratified (`2fb0f95`; the OW-24 guardrail
+   line carries the correction). Owner ruling 2026-12-30 exempts
+   `status: draft` HLDs from `dod.design.dd-per-hld` until promoted —
+   docs `674980f`, red pins `cf495d3`, green code `c39a67a`; clears the
+   known-red HLD-0003 finding (verified at clean HEAD: the dd-per-hld
+   FAIL is gone).
