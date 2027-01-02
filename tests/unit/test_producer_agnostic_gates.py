@@ -291,11 +291,12 @@ def _pipeline(root: Path) -> tuple[list[CheckResult], GateContext]:
 
 
 # Why this exact set: transcribed from the registry smoke test's literal
-# (test_checks.py) — the 20 canonical dod.* ids, never guessed. S1 pins
+# (test_checks.py) — the 19 canonical dod.* ids, never guessed (TR002
+# retired 2027-01-02, DD-0003 §10). S1 pins
 # "the result is exactly what an agent's change must pass": the gate set is
 # fixed, so a producer cannot face a different (or extra) bar than anyone
 # else.
-_CANONICAL_20 = frozenset({
+_CANONICAL_19 = frozenset({
     "dod.artifact.fields",
     "dod.fm.load",
     "dod.fm.degraded",
@@ -307,7 +308,6 @@ _CANONICAL_20 = frozenset({
     "dod.design.hld-per-req",
     "dod.design.dd-per-hld",
     "dod.trace.dangling",
-    "dod.trace.self-edge",
     "dod.graph.orphan",
     "dod.index.sentinel",
     "dod.index.expected",
@@ -362,9 +362,9 @@ def test_s1_hand_authored_tree_passes_the_full_pipeline_clean(tmp_path: Path) ->
 
     results, ctx = _pipeline(tmp_path)
 
-    # The gate set is fixed: exactly the 20 canonical checks ran.
-    assert len(results) == 20
-    assert {r.check_id for r in results} == _CANONICAL_20
+    # The gate set is fixed: exactly the 19 canonical checks ran.
+    assert len(results) == 19
+    assert {r.check_id for r in results} == _CANONICAL_19
     assert all(r.ok for r in results)
     findings = [f for r in results for f in r.findings]
     assert findings == []
