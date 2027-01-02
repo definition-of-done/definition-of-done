@@ -2592,6 +2592,24 @@ OW-13's REQ-0002 chain becomes the next campaign.
   should `git checkout main` first. Lesson reinforced: re-check `git
   status` AND `git rev-parse --abbrev-ref HEAD` before every commit.
 
+- 2027-01-02 (#44 RFC-0002 REV 3 FINAL — `1ad1142`): ruff-integration
+  investigation returned; Option E weighed and rejected in §7.1 (no ruff
+  plugin API — astral-sh/ruff#283 open since 2022; Python-only scope;
+  per-file rule model vs corpus-level graph findings; no industry precedent
+  for embedding structural gates in a linter). Owner intent served by R2
+  (annotations) + R4 (SARIF), promoted to a native `--format github|gitlab|
+  sarif` flag (§7 disposition). R2 refined from code inspection (mixed path
+  rootedness — normalize against discovered root, `cli.py:697`/`checks.py:
+  183-188,375,589`; null-line rule — never `:0`). Status flipped draft →
+  final per owner directive. Verification at finalization (own
+  re-measurement): pytest GREEN exit 0 (#45 fix confirmed landed), ruff 2
+  fixable, dod census 25/13/FAIL — all transient in-flight artifacts
+  (REQ-0005 + REQ-0006 coverage pairs; REQ-0006 status-enum +
+  RESEARCH-0001 missing-id field defects — dod's own gates caught them the
+  moment they landed); zero findings against RFC-0002 itself. Recorded on
+  #44 comment 8304086447. NEXT: both rulings re-presented on the final
+  artifact — adoption (rec: B) + REQ-0005 Stage-0 signoff.
+
 ## Next move
 
 1. OW-15 review (#25) — **CLOSED 2026-12-30**. Q1 ruled 2026-12-26 (#41
