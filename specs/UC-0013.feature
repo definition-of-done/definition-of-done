@@ -2,7 +2,7 @@
 # id: SPEC-UC-0013
 # uc: UC-0013
 # req: REQ-0003
-# status: delivered
+# status: Approved — Stage 3 gate passed, human signoff 2027-01-02
 # ---
 # Behavior contract for UC-0013 — View cross-worker status.
 # 1:1 with docs/UC-0013.md scenarios S1–S4 (HLD-0003 §6, §8.2).
