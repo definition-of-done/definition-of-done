@@ -1,3 +1,6 @@
+---
+id: RESEARCH-0001
+---
 # RESEARCH-0001 — Industry agent-orchestration patterns (input to REQ-0006)
 
 **Provenance.** Adopted into the repo 2027-01-02 by owner ruling A (REQ-0003
