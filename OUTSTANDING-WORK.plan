@@ -2294,6 +2294,40 @@ OW-13's REQ-0002 chain becomes the next campaign.
   leftover slice of that chain or new work — session unattributed;
   forest chain unaffected: it does not touch trace.py), UC-0010.
   feature + .swp untracked (REQ-0003/REQ-0004 sessions).
+- 2027-01-02 (#43 FOREST CHAIN FULLY LANDED + pushed — contract → red →
+  fix → pin-hygiene; serialization gate had cleared on #40 close): four
+  increments by this session's implementer — `e86ef65` contract
+  (DD-0004 §1 "PERSONA attachment" paragraph + §8 dated entry; G15/G18/
+  G19 log text stays verbatim per the F1 precedent — the file's own
+  convention; JSON `orphans` surface untouched, G17 vocabulary),
+  `5cce8c3` red tests (tests/unit/test_cli.py §3, 3 tests: cited persona
+  renders under citing UC + exit 0; zero-citation persona flagged + exit
+  1; N=2 renders under both parents — positions pinned, render grammar
+  free, ruling states neither), `35b8896` fix (src/dod/cli.py +35/−9:
+  `uc_references_persona` edge inversion — the one child→parent inversion,
+  rides the existing printed-map machinery; zero-citation PERSONA enters
+  the tail explicitly, kind-scoped, G18 neutrality untouched for every
+  other kind; exit rule shared text/JSON per G13), `376a317` stale-note
+  retirement (test_producer_agnostic_gates.py docstring + inline comment —
+  the "deliberately unpinned" records now point at the test_cli.py §3
+  pins). Evidence: test_cli 58 green; test_trace 56 green (trace.py
+  untouched); full-suite red set byte-identical before/after (known #45
+  leak, 18 lines); REAL TREE — all four personas cited (17 `personas:`
+  fields: P-0001 ←10 UCs, P-0002 ←8, P-0003 ←1, P-0004 ←3), ZERO-citation
+  personas: NONE, `dod trace` exit 0 with no tail, `--json` exit 0
+  (G13), personas render full-line under first citing UC + back-reference
+  under later ones. Judgment calls recorded, no owner rulings pending:
+  grammar pin (positions only), JSON-orphans clarification clause, dangling
+  `personas:` citations caught by the dangling check (edge-target test,
+  not node test). Push disclosure: the push carried 5 committed-but-
+  unpushed parallel-session commits (02563f8, 5d01057, 1abf391, 17af215,
+  7a6a10e — all docs/feat, fast-forward). Parallel deltas observed: W4b
+  TR002 exemptions landed (17af215/7a6a10e — self-edge 95→66; future
+  census baseline shifts), UC-0014..0017 drafts landed (1abf391, carry
+  personas: fields), checks.py STILL dirty (REQ-0003 draft-exemption —
+  `674980f`'s contract entry claims the implementation; it remains
+  uncommitted; see the dd-per-hld anomaly entry above). #43: fix landed;
+  GitHub issue closure awaits owner approval (writes need approval).
 
 ## Next move
 
