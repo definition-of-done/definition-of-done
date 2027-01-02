@@ -283,7 +283,15 @@ def test_wired_check_warn_does_not_block_the_rest_of_the_suite(
     never a run-stopper. The fixture is a bare project tree (no docs/, no
     specs/) — the UC-0015 S2 shape — so the sibling checks must report
     honestly over an empty workspace instead of crashing.
+
+    Why register_all() is called HERE and not only via _wired_check(): the
+    file's _registry_restored fixture restores the global registry after
+    every test, so this test starts from an EMPTY registry — run_all() would
+    iterate nothing and the "more than one result" assertion would be
+    unsatisfiable. Registering inside the test (the same path the CLI takes)
+    is what makes run_all see the real suite; the assertions are unchanged.
     """
+    register_all()
     _install(tmp_path)
     _write(tmp_path, "AGENTS.md", "# project agents\n\nno pointer here\n")
     results = run_all(_ctx(tmp_path))

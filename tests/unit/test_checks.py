@@ -1115,7 +1115,7 @@ def _registry_restored() -> Iterator[None]:
 
     Why file-local (and no conftest — STD-0001 §7): the smoke test is the
     only test in this file that touches the global registry; without
-    snapshot/restore its 19 registrations would leak into later files
+    snapshot/restore its 20 registrations would leak into later files
     (test_gates.py's registry assertions expect a clean start). Mirrors
     test_gates.py's _restore_registry: in-place restore keeps the
     module-level list's identity.
@@ -1126,12 +1126,12 @@ def _registry_restored() -> Iterator[None]:
 
 
 # Trace: UC-0001, UC-0002, UC-0003
-def test_registry_smoke_covers_all_nineteen_checks(
+def test_registry_smoke_covers_all_twenty_checks(
     _registry_restored: None,
 ) -> None:
     # Why: UC-0001 (gate pass/fail) — `dod check` only runs what the
     # registry holds, so a check missing from register_all() silently never
-    # runs; UC-0002 (trace checks) — the 19 substrate checks are the
+    # runs; UC-0002 (trace checks) — the 20 substrate checks are the
     # trace-contract enforcement surface; UC-0003 (approve, don't redo) —
     # this one test is the approval evidence: one call proves the whole
     # suite is wired, sorted, and canonical.
@@ -1141,11 +1141,12 @@ def test_registry_smoke_covers_all_nineteen_checks(
     register_all()
     registered = registry()
     ids = [check.id for check in registered]
-    # The §10 mapping table is the public contract (DD-0003 §6): exactly
-    # these 19 canonical ids — transcribed from the approved table, never
-    # guessed (TR002 retired 2027-01-02, DD-0003 §10 — the row is kept
-    # there as a dead-check record); registration order must never leak
-    # (HLD-0001 §9.2 rule 5).
+    # The mapping table is the public contract (DD-0003 §6): exactly these
+    # 20 canonical ids — transcribed from the approved table, never guessed
+    # (TR002 retired 2027-01-02, DD-0003 §10 — the row is kept there as a
+    # dead-check record); registration order must never leak (HLD-0001 §9.2
+    # rule 5). The 20th, dod.install.wired, is REQ-0004's unwired-contract
+    # check (HLD-0004 D6, DD-0009 §1) — added to register_all() there.
     assert set(ids) == {
         "dod.artifact.fields",
         "dod.fm.load",
@@ -1166,8 +1167,9 @@ def test_registry_smoke_covers_all_nineteen_checks(
         "dod.test.no-skip-xfail",
         "dod.role.manifest",
         "dod.role.schema",
+        "dod.install.wired",
     }
-    assert len(ids) == 19
+    assert len(ids) == 20
     assert ids == sorted(ids)
     assert all(check_id.startswith("dod.") for check_id in ids)
 

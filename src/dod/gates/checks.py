@@ -33,6 +33,7 @@ from gherkin.parser import Parser
 
 from dod.artifact import Artifact, load_artifact
 from dod.codescan import TRACE_RE
+from dod.contract import CANONICAL_POINTER_LINE, wiring_state
 from dod.errors import InvalidArtifact, InvalidId
 from dod.gates import CheckResult, Finding, GateContext, register
 from dod.index import index_state, render_table
@@ -49,6 +50,7 @@ __all__ = [
     "DodIndexDrift",
     "DodIndexExpected",
     "DodIndexSentinel",
+    "DodInstallWired",
     "DodRoleManifest",
     "DodRoleSchema",
     "DodSpecFilePerUc",
@@ -1235,6 +1237,72 @@ class DodTestNoSkipXfail:
         return CheckResult(self.id, self.stage, tuple(findings))
 
 
+# Trace: UC-0016
+class DodInstallWired:
+    """`dod.install.wired`: an installed dod whose AGENTS.md wiring is absent or broken.
+
+    Why WARN and never FAIL (HLD-0004 D6, FR-8/AC-9): the unwired state is a
+    completion hint, not a defect — the checks still run and report, and the
+    exit code is unaffected. A FAIL here would block a project that merely
+    has not finished installing.
+    Why the check body is a pure delegation to contract.wiring_state():
+    DD-0009 §1 — the read side (contract.py) owns every file read the check
+    needs (ownership manifest, pointer lines, named-but-absent paths); the
+    check only composes the state into findings and never re-reads the tree
+    itself (ARCH §3: gates stay pure; contract is the L1-read substrate the
+    gates layer MAY import).
+    """
+
+    # Canonical id — HLD-0004 D6; the public contract is the id (G1-a).
+    id: str = "dod.install.wired"
+    # Severity WARN — D6: "WARN never blocks (FR-8/AC-9)".
+    severity: str = "WARN"
+    # Why stage None: stage-less (HLD-0004 D6: "runs at every named stage and
+    # under `all`") — the G9 idiom the stage-less siblings use (DodFmLoad,
+    # DodTraceDangling): a stage number would hide the check from some runs.
+    stage: int | None = None
+
+    # Trace: UC-0016
+    def run(self, ctx: GateContext) -> CheckResult:
+        """One WARN at most per run, for the three wiring states that warrant one.
+
+        Why the verdicts decompose this way (HLD-0004 §2.4, pinned by
+        test_install_wired.py): not installed → ZERO findings (a project
+        that never installed dod is never nagged — this repo's own tree
+        stays silent); installed + wired → zero findings (the happy path,
+        ANY surrounding prose around the pointer); installed + pointer
+        absent → ONE WARN carrying the completion instructions verbatim —
+        the canonical line AND the `dod install` alternative (§2.4 names
+        both remedies); installed + pointer naming an absent dod/*.md →
+        ONE WARN naming each missing path + the fix hint (repair the line
+        or re-run `dod install`). The verdict vocabulary has no SKIP/N-A
+        state, so "not installed" IS the zero-findings result (the
+        DodIndexExpected-without---fix precedent).
+        """
+        state = wiring_state(ctx.ws.root)
+        agents_path = str(ctx.ws.root / "AGENTS.md")
+        if not state.installed:
+            return CheckResult(self.id, self.stage, ())
+        if not state.pointer_present:
+            return CheckResult(self.id, self.stage, (Finding(
+                self.id, self.severity, agents_path, None,
+                "dod contract files are installed, but the integration is "
+                "not wired — AGENTS.md has no pointer line; add this line "
+                f"to it:\n  {CANONICAL_POINTER_LINE}\n"
+                "or run 'dod install' to wire it for you",
+            ),))
+        if state.missing:
+            missing = ", ".join(state.missing)
+            return CheckResult(self.id, self.stage, (Finding(
+                self.id, self.severity, agents_path, None,
+                f"the pointer in AGENTS.md names {missing}, which is absent "
+                "from the project — repair the pointer line to name paths "
+                "that exist, or re-run 'dod install' to restore the "
+                "contract files",
+            ),))
+        return CheckResult(self.id, self.stage, ())
+
+
 # Trace: DD-0003 §3
 def register_all() -> None:
     """Register every substrate check — the CLI (DD-0004) calls this at startup.
@@ -1243,7 +1311,7 @@ def register_all() -> None:
     registry during pytest collection; this repo keeps a conftest-free tree
     (file-local fixtures — STD-0001 §7), so nothing can undo the pollution
     between tests.
-    Why this module's 19 only: collateral checks (DD-0005/6/7) register
+    Why this module's 20 only: collateral checks (DD-0005/6/7) register
     through collateral_checks' own startup wiring; the CLI calls both.
     """
     # Why an explicit tuple: G10's point — adding a check is a conscious
@@ -1270,5 +1338,6 @@ def register_all() -> None:
         DodRoleSchema,
         DodArtifactFields,
         DodTestNoSkipXfail,
+        DodInstallWired,
     ):
         register(cls())

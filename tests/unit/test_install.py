@@ -403,11 +403,112 @@ def test_install_reinstall_refreshes_owned_and_leaves_the_rest_untouched(
     # The marker rewritten: valid JSON claiming exactly the contract files.
     manifest = json.loads((tmp_path / OWNERSHIP_PATH).read_text(encoding="utf-8"))
     assert manifest["files"] == sorted(CONTRACT_MANIFEST)
-    # Every pre-existing artifact byte-identical (FR-9/AC-10's second clause).
+    # Every pre-existing artifact byte-identical (FR-9/AC-10's second
+    # clause) — EXCEPT the two things the refresh rewrites by design: the
+    # owned contract files (§2.6: refresh overwrites them with the shipped
+    # content, already asserted above) and the marker (§2.6: manifest last).
     after = _tree_digest(tmp_path)
     for rel, digest in pre_existing.items():
-        if rel == OWNERSHIP_PATH:
-            continue  # the marker is rewritten by design (§2.6: manifest last)
+        if rel == OWNERSHIP_PATH or rel in CONTRACT_MANIFEST:
+            continue
         assert after[rel] == digest, f"pre-existing artifact touched: {rel}"
     # No new paths beyond the marker rewrite: the tree is the same set.
     assert set(after) == set(pre_existing)
+
+
+# ---- pointer-ensure: DD-0009 §5's table, pinned directly (UC-0016 S4) ----
+
+
+# Trace: DD-0009 §5/§6, UC-0016 S4 — FR-3/AC-4
+def test_install_agents_md_absent_is_created_with_exactly_the_pointer(
+    tmp_path: Path,
+) -> None:
+    """AGENTS.md ABSENT at the project root ⇒ cmd_install CREATES it
+    containing exactly CANONICAL_POINTER_LINE + newline (DD-0009 §5 row 1).
+
+    Why "exactly" and not "contains": §5 pins the created bytes — a new
+    dod-created file carrying nothing else, so FR-4's no-pre-existing-
+    artifact-touched claim holds trivially (there was no artifact). The
+    fresh-tree fixture has no AGENTS.md at all: this is the row the happy-
+    install test above deliberately routes AROUND (its fixture is already
+    wired); this test pins the created row directly.
+    """
+    from dod.install import cmd_install
+
+    code = cmd_install(_args(), tmp_path)
+
+    assert code == 0
+    agents_path = tmp_path / "AGENTS.md"
+    assert agents_path.is_file()
+    assert agents_path.read_text(encoding="utf-8") == CANONICAL_POINTER + "\n"
+
+
+# Trace: DD-0009 §5/§6, UC-0016 S4 — FR-3/AC-4, FR-4/AC-5
+def test_install_agents_md_present_without_pointer_is_appended_bytes_preserved(
+    tmp_path: Path,
+) -> None:
+    """AGENTS.md PRESENT, pointer substring ABSENT ⇒ the pointer line is
+    APPENDED: existing bytes are preserved exactly (here: a file with no
+    trailing newline — the ensure-a-newline leg), and exactly ONE pointer
+    line results (DD-0009 §5 row 2).
+
+    Why the fixture deliberately lacks a trailing newline: §5 says "ensure a
+    trailing newline, THEN append" — without this shape the newline leg is
+    unexercised and a naive `existing + line` would glue the pointer onto
+    the last prose line. The prefix assertion is the byte-identity pin:
+    existing bytes never modified, only appended to (UC-0016 S4).
+    """
+    from dod.contract import POINTER_SUBSTRING
+    from dod.install import cmd_install
+
+    existing_text = "# project agents\n\nNo pointer line here yet."
+    agents_path = _write(tmp_path, "AGENTS.md", existing_text)
+    before_bytes = agents_path.read_bytes()
+
+    code = cmd_install(_args(), tmp_path)
+
+    assert code == 0
+    after_bytes = agents_path.read_bytes()
+    # Existing bytes untouched, at the byte level: the original file's bytes
+    # are an exact prefix of the new file's bytes (the trailing newline was
+    # appended BEFORE the pointer, never mixed in).
+    assert after_bytes.startswith(before_bytes)
+    after_text = after_bytes.decode("utf-8")
+    # The pointer line landed on its own line, exactly once, and nothing
+    # else was added.
+    assert after_text == existing_text + "\n" + CANONICAL_POINTER + "\n"
+    assert after_text.count(POINTER_SUBSTRING) == 1
+
+
+# Trace: DD-0009 §5/§6, UC-0016 S4 — FR-3/AC-4, FR-9/AC-10
+def test_install_agents_md_present_with_pointer_is_noop_and_idempotent(
+    tmp_path: Path,
+) -> None:
+    """AGENTS.md PRESENT with the pointer ⇒ no-op, and a SECOND cmd_install
+    run (re-install over the wired install) is still a no-op: the pointer
+    line's digest is unchanged across both runs (DD-0009 §5 row 3 —
+    "idempotent — the upgrade re-run path, HLD-0004 §2.6").
+
+    Why two runs in one test: §5's no-op row covers BOTH the pre-wired
+    project (the human hand-added the line, ruling 2's default) and the
+    upgrade re-run over an already-wired install — the second run is the
+    only one that exercises the refresh path landing on a wired tree, so
+    the test pins both in sequence.
+    """
+    from dod.contract import POINTER_SUBSTRING
+    from dod.install import cmd_install
+
+    agents_path = _write(
+        tmp_path, "AGENTS.md",
+        f"# project agents\n\n{CANONICAL_POINTER}\n",
+    )
+    before = agents_path.read_bytes()
+
+    assert cmd_install(_args(), tmp_path) == 0
+    assert agents_path.read_bytes() == before  # wired ⇒ no-op
+
+    # Re-install over the wired install: refreshes owned files, but the
+    # pointer line stays byte-identical (no duplicate, no rewrite).
+    assert cmd_install(_args(), tmp_path) == 0
+    assert agents_path.read_bytes() == before
+    assert agents_path.read_text(encoding="utf-8").count(POINTER_SUBSTRING) == 1

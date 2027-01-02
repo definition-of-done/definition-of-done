@@ -5,7 +5,8 @@ Why: pyproject.toml declares the ``dod`` console script (``dod.cli:main``);
 this module owns the command tree and is the ONLY module that calls
 ``sys.exit`` (DD-0004 header — everything below it returns). The tree mirrors
 HLD-0001 §4 exactly (G1, resolved 2026-12-18 — §8): the closed table
-``check``, ``trace``, ``init``, ``pack``, ``version``; nothing else ships, and
+``check``, ``trace``, ``init``, ``pack``, ``version``, plus ``install``
+(HLD-0001 §12 amendment, HLD-0004 D2); nothing else ships, and
 flags outside that table are argparse usage errors (exit 2).
 
 Exit mapping (G2 — HLD wins, DD-0004 §1): handlers return 0/1/2 only; exit 3+
@@ -45,12 +46,21 @@ from dod.fixes import apply_fixes
 from dod.gates import GateContext, RunOptions, run_all
 from dod.gates.checks import register_all
 from dod.init import cmd_init
+from dod.install import cmd_install
 from dod.pack import audit_pack
 from dod.report import render_json, render_text
 from dod.trace import TraceGraph, TraceNotFound, explain
 from dod.workspace import discover
 
-__all__ = ["cmd_check", "cmd_init", "cmd_pack", "cmd_trace", "cmd_version", "main"]
+__all__ = [
+    "cmd_check",
+    "cmd_init",
+    "cmd_install",
+    "cmd_pack",
+    "cmd_trace",
+    "cmd_version",
+    "main",
+]
 
 # Trace: DD-0004 §8 (G10)
 # Why a dict and not two parallel lists: it is the ONE source for both the
@@ -518,7 +528,7 @@ def cmd_pack(args: argparse.Namespace, ws: Path) -> int:
     return audit_pack(workspace, Path(args.file))
 
 
-# Trace: DD-0004 §5 (G8)
+# Trace: DD-0004 §5 (G8); DD-0009 §3 (version-check boundary)
 def cmd_version() -> int:
     """Print the installed distribution version and return 0.
 
@@ -527,8 +537,32 @@ def cmd_version() -> int:
     ``"definition-of-done"`` citation would raise ``PackageNotFoundError``, and
     ``src/`` carries no ``__version__`` to read (HLD §1's expectation is
     recorded drift, §8).
+
+    The availability line (DD-0009 §3 / HLD-0004 D4): AFTER the installed
+    line prints, a best-effort PyPI lookup runs; the line appears only when a
+    newer published version resolves. ANY failure is silent — exit 0 in
+    every case; the check never influences the primary job.
     """
-    print(importlib.metadata.version("dod"))
+    installed = importlib.metadata.version("dod")
+    print(installed)
+
+    # Trace: DD-0009 §3 (belt and braces — the helper swallows every exception too)
+    # Why swallow everything here: D4's silent-fail contract — the primary job
+    # (the line above) never depends on the registry, so any failure of the
+    # check degrades to "no availability line", never to a traceback or a
+    # non-zero exit.
+    try:
+        from dod.updatecheck import fetch_latest_version, is_newer
+
+        latest = fetch_latest_version()
+    except Exception:
+        latest = None
+    if latest is not None and is_newer(installed, latest):
+        print(
+            f"A newer dod version is available: {latest} "
+            f"(installed: {installed}). "
+            "Update: pip install -U definition-of-done"
+        )
     return 0
 
 
@@ -598,6 +632,15 @@ def _build_parser() -> argparse.ArgumentParser:
     init = sub.add_parser("init", help="scaffold the .dod/ workspace layout")
     init.add_argument("--cwd", help=cwd_help)
 
+    # Trace: DD-0009 §1 (HLD-0001 §12 amendment, HLD-0004 D2)
+    # Why a separate command: `dod init` is frozen (DD-0004 §4) and must
+    # never touch an existing AGENTS.md; `dod install` materializes the
+    # dod-owned contract tree and refuses on any foreign collision.
+    install = sub.add_parser(
+        "install", help="install the dod contract files into this project"
+    )
+    install.add_argument("--cwd", help=cwd_help)
+
     pack = sub.add_parser("pack", help="audit one collateral pack")
     pack.add_argument("file", help="the collateral pack file to audit")
     pack.add_argument("--cwd", help=cwd_help)
@@ -656,6 +699,8 @@ def main(argv: list[str] | None = None) -> int:
     match args.command:
         case "init":
             return cmd_init(args, ws_dir)
+        case "install":
+            return cmd_install(args, ws_dir)
         case "version":
             return cmd_version()
         # All four workspace commands are wired; pack's body is an honest
@@ -668,7 +713,7 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_pack(args, ws_dir)
 
     # Unreachable: subparsers(dest="command", required=True) admits exactly
-    # the five branches above (G1's closed table).
+    # the six branches above (G1's closed table as amended by HLD-0001 §12).
     raise AssertionError(f"unreachable dispatch for command {args.command!r}")
 
 
