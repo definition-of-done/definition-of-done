@@ -96,3 +96,13 @@ per slice when the slice activates (REQ-0003.plan precedent).
   the scope-expansion commit. S-b reopened: UC-0016/UC-0017 revised, new
   UC-0018 drafted. Next free action: collect revised drafts, commit, and
   re-request owner peer review at the Stage 2 gate.
+- 2027-01-02 (Stage 2 gate PASSED): owner approved UC-0014..UC-0018 as
+  drafted (signoff: pappes, human product owner) — including the flagged
+  judgment calls (UC-0014 S4 contrapositive; UC-0016 S3 no named check for
+  pointer validation; UC-0017 [edge]/[failure] tagging). Statuses flipped
+  to Approved; index row and this plan updated; committed `34567d3`.
+  Owner direction recorded: subsequent tasks are expected to run the FULL
+  flow (requirements → tests → code) with signoff requests batched, not
+  one gate per turn. S-c (Gherkin 1:1, specs/UC-0014..0018.feature)
+  dispatched. Next free action: S-c drafts land → format check
+  (`scripts/check_specs.py`) → commit → S-d design dispatch.
