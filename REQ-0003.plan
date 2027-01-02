@@ -1108,3 +1108,22 @@ precedent).
   probe) + the framing question (does an HLD-0003 interim-implementation
   issue exist, or does the interim ride entirely inside REQ-0006's
   pipeline). Then S-j closeout.
+- 2027-01-02 (owner confirmed S-i; S-i EXECUTED — verified):
+  Owner rulings: (1) file all five backlog issues as drafted; (2) the
+  HLD-0003 interim implementation RIDES INSIDE REQ-0006's pipeline —
+  no sixth issue (build the orchestration once, in the shape that
+  works). Executed + verified: issues #47 (G1 two-writer contention,
+  engineering/medium), #48 (G2 concurrent invocations, engineering/
+  medium), #49 (index drift blind spot, documentation/low), #50
+  (unpinned formats/enums/thresholds, engineering/low), #51
+  (session.background probe, engineering/medium) — all OPEN, titles
+  verified via gh; labels matched existing repo labels, no mismatches.
+  REQ-0003 Stage-0 exit gate: backlog box CLOSED (`ddaaf62`, docs/
+  REQ-0003.md only, 4+/4−) — all five boxes now checked; the filed
+  record names #47-#51 + the interim-rides-REQ-0006 ruling. Gate:
+  check_specs GATE PASS 19 (parallel chain's 19th spec, unrelated).
+  S-i CLOSED. Remaining: S-j closeout (OW-24 outcome into
+  OUTSTANDING-WORK.plan — parallel-state re-check first; terminal note
+  on REQ-0003.md status_note; changelog: NO entry per the 2026-12-26
+  convention ruling — campaign-level work lives in OW.plan, and
+  REQ-0003 landed zero toolchain code).
