@@ -314,6 +314,60 @@ REQ-0003 ×3 set) until a separate record-section exemption is ruled. No new
 finding kinds from this change. `gates/checks.py` trace-public deferral
 unchanged.
 
+## TR002 retirement execution record — 2027-01-02 (owner ruling 2027-01-02)
+
+**Ruling (owner, in-session):** "if there are this many self mentions then
+surely a self-mention is a valid situation, not a health check failure."
+Reached via an intent analysis of the rule: all 95 self-mentions in the
+repo's history (66 after the 2026-12-30 carve-outs) were verified
+legitimate — dated records, catalog source columns, scope statements — zero
+typos. TR002's "delete or correct" action model offered no action valid
+right now for records (HLD-0001 §9.3), and unresolvable WARNs train humans
+to ignore warnings — destroying the signal the rule existed to protect.
+The check is RETIRED; the build-time drop (graph hygiene) and the
+`self_edges` recorder (diagnostic-only) stay.
+
+**Rejected alternatives:** deictic rewrites of ~59 record lines (tampers
+with audit history; 4 lines carry the id inside a direct quote, so zero
+findings was unreachable); record-section/table exemptions (fuzzy predicate,
+no resolved state for the next legitimate record); inline acknowledgment
+markers (machinery for a 100%-false-positive check).
+
+**Execution (artifact-first):**
+- `9a8dd1b` — DD-0003 §3 amended (TR002 retired; the 2026-12-30 exemption
+  paragraph marked superseded, carve-outs noted as still governing the
+  recording), §10 TR002 row marked RETIRED (row kept as a dead-check
+  record, D3 precedent), §10 dated ruling record appended; DD-0002 §1
+  docstring, masking note, §4 table row, §4 ownership paragraph, and design
+  note aligned to the retired check.
+- `7d79381` — red: registry pins expect 19 canonical checks (smoke test
+  renamed; `_CANONICAL_19` in test_producer_agnostic_gates.py). Failed for
+  the right reason: `dod.trace.self-edge` still registered.
+- `4a127fb` — green: `DodTraceSelfEdge` class + `__all__` + `register_all`
+  entry removed; 4 TR002 pins removed; byte-exact verdict strings updated
+  (20 → 19 checks); stale count references in test_report.py and the
+  producer-agnostic docstrings updated. 190 tests across the 4 affected
+  files green; ruff clean.
+- `c39a67a` — the parallel session's checks.py WIP (draft-status HLD
+  exemption) landed first per owner direction; its test passes; required to
+  unblock the checks.py edit without committing someone else's work blind.
+
+**Verification:** fresh `dod check all`: self-edge **66 → 0**; registry 20 →
+19 (the verdict counts 24 = 19 substrate + 5 collateral). The 30 remaining
+findings are all parallel-session families, none from this change: 19
+trace-public (their deferred set), 7 spec.file-per-uc (their UC drafts), 3
+collateral.coverage (OW-22), 1 design.hld-per-req. The 3 REQ-0003.md
+self-edge findings needed no edit — the check that formatted them is gone;
+the artifact stays owned by the other session.
+
+**Suite attribution (for the record):** full suite 9 FAILED + 9 ERROR — all
+the parallel session's #45 registry-leak family, leak source now pinpointed:
+`tests/unit/test_collateral_artifact_layer.py` leaves the substrate registry
+dirty (reproduces with that file + test_producer_agnostic_gates.py alone:
+`DuplicateCheckError: dod.fm.load`). Those files and the producer fixture
+are byte-identical at `cd6f4ff` (pre-retirement) — the leak predates this
+workstream and is their issue #45, not this plan's scope.
+
 ## Work state
 
 - 2026-12-30: plan created from a measured `dod check all` run (18,433
@@ -358,3 +412,13 @@ unchanged.
   registry-leak family (their issue #45) — attribution-verified against a
   clean-HEAD worktree: my change flips exactly its 4 red tests green, nothing
   else.
+- 2027-01-02: TR002 retired under the owner ruling "a self-mention is a
+  valid situation, not a health check failure" (full record above): artifacts
+  `9a8dd1b`, red `7d79381`, green `4a127fb` (parallel checks.py WIP landed
+  first as `c39a67a` per owner direction). Registry 20 → 19; self-edge 66 → 0
+  on a fresh `dod check all`. Build-time drop and the `self_edges`
+  recorder stay (diagnostic-only). Remaining 30 findings are all
+  parallel-session families: 19 trace-public (their deferred checks.py set),
+  7 spec.file-per-uc (their UC drafts), 3 collateral.coverage (OW-22),
+  1 design.hld-per-req. Next in queue: trace-public retry in checks.py, then
+  OW-22 collateral entries.
