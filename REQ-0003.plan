@@ -59,7 +59,7 @@ precedent).
 | S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 (resolve §10 against probes) DONE via S-d — signoff unblocked. Owner review done: two scope gaps registered (U15/U16, `ddf5d45`). | human architect + owner | COMPLETE 2026-12-31 — owner signed off all 12 §9 items; stage flipped `7d9513d`; ARCH §3 boundary entries `08c347a` (items 4+11); item 10's attributed red superseded by draft exemption `674980f` (parallel session) |
 | S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | COMPLETE 2027-01-01 — 4 docs peer-review clean; owner signoff 2027-01-01; statuses flipped `3c16765`/`28e0ef7`/`f383ac0`/`86b3428`; red attributed; UC-0007..0009 superseded |
 | S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | COMPLETE 2027-01-02 — owner signed off all four contracts; statuses flipped `3b0abcb`/`0bab348`/`1d6f9a5`/`6132835` (November convention, human signoff 2027-01-02) |
-| S-h | Stage 4 design — HLD/DD for the orchestration substrate. Skills-only ⇒ no HLD-0001 §4 amendment. | peer review + owner | READY — DECOMPOSED 2027-01-02 into per-DD slices (S-c lesson: no mega-tasks); first slice S-h1: DD-0008 declared-side file contract + HLD-0003 status bookkeeping; remaining DD slices proposed by S-h1's report, dispatched after review |
+| S-h | Stage 4 design — HLD/DD for the orchestration substrate. Skills-only ⇒ no HLD-0001 §4 amendment. | peer review + owner | IN PROGRESS — S-h1 COMPLETE (DD-0008 `5eacc5f` + HLD-0003 status flip `6f4d0f3`, verified); DD-0008 peer review dispatched; remaining decomposition (DD-0009..0011) proposed, owner review pending; slices dispatch sequentially |
 | S-i | File stage issues for all known activities — closes the unchecked REQ-0003 Stage 0 backlog box. Issues MAY be filed per slice as slices activate; S-i verifies the box closes. | owner confirms | blocked: S-h (or earlier, per slice) |
 | S-j | Closeout: OW-24 outcome recorded in `OUTSTANDING-WORK.plan` (pathspec-only; re-check parallel state first), work state, changelog. | — | blocked: S-i |
 
@@ -511,3 +511,40 @@ precedent).
   Unverified U-items (U2–U6, U7(b), U8, U11–U14): carried as hedges into DD
   text, never resolved by invention; a DD needing a fact absent from
   HLD-0003/probes reports back instead of guessing.
+- 2027-01-02 (S-h1 COMPLETE — DD-0008 landed; attribution red MOOT):
+  writer delivered `5eacc5f` (docs/DD-0008.md only, 211 lines) +
+  `6f4d0f3` (docs/HLD-0003.md, 2 lines: status draft → approved +
+  status_note recording the 2026-12-31 Stage-1 signoff, U15/U16, DD-0008;
+  body untouched — diff verified). Number race: DD-0008 was free (verified
+  twice before writing). DD-0008 scope: §1 `.work/` layout (target/spawns
+  commit rules recorded as UNPINNED by HLD-0003 — reported as gaps, not
+  invented); §2 marker contract (D3 schema, D4 single-writer, first-action-
+  first, close order, resume-rewrite-fresh, fail-open, uncommitted residue);
+  §3 target file; §4 spawn+feed records + join chain; §5 plan-tree residue;
+  §6 failure table (§2.3 substance); §7 hedges (U5/U12, U7(b), U8, U13, U14,
+  U15/U16) + U2/U6/U11 punted to later slices. Front matter: `hld: HLD-0003`,
+  `status: delivered` (interim). Modules statement: no `dod` packages (ruling
+  2) — file contracts are the interface.
+  GATE STATE — attribution red MOOT: check_specs now GATE PASS, 18 specs —
+  the REQ-0004 chain landed their own contracts `68e1e16` (UC-0014..0018,
+  1:1 with their approved UCs; their index+plan `2ad9dc1` landed between
+  ours). The "expected red until S-g" attribution (owner ruling A) is
+  satisfied repo-wide: 9 → 13 (S-g) → 18 (REQ-0004 chain). dd-per-hld:
+  silent — DD-0008 (`hld: HLD-0003`) satisfies the gate on the now-approved
+  HLD-0003; no red intermediate existed (DD committed before the flip, as
+  ordered). dod check: no new findings.
+  DECOMPOSITION PROPOSED (writer's, for owner review before dispatch):
+  DD-0009 adapter+feed mechanics (HLD §4, §6.3, §3.3 — adapter write
+  surface, feed durability/gaps, staleness degradation; U7(b)/U13 hedges
+  concentrate here); DD-0010 status-view join (§3.1–§3.2, §6.1, §6.4, §8
+  `dod-status` — vocabulary, precedence, join rendering, disagreement rows;
+  reads all four DD-0008 contracts); DD-0011 spawn/resize + skills (§5, §7,
+  §8 `dod-sessions`/`dod-continue` — containment chain, spawn loop,
+  drain-not-kill, target reconcile; U2/U11 hedges + dispatch-text contract).
+  Dispatch order: SEQUENTIAL (DD-0009 → review → DD-0010 → review →
+  DD-0011 → review) — small-slice discipline + DD-number race safety against
+  parallel chains. DD-0008 peer review dispatched in parallel with the owner
+  decomposition question (review of a landed artifact does not depend on the
+  owner's answer about future slices). Stage-4 owner signoff comes at S-h
+  close (all four DDs), S-f pattern: peer review per slice, one owner ruling
+  at stage end.
