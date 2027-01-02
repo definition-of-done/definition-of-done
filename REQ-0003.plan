@@ -987,3 +987,30 @@ precedent).
   research memo into the repo (scratch → artifact only on owner ruling;
   successor REQ number: REQ-0005 taken by parallel chain, next-free to
   be verified at draft time).
+- 2027-01-02 (owner ruling A executed — signoff + successor + memo):
+  OWNER RULING — A: (1) sign off Stage 4 as interim/single-host/
+  deviation-documented; (2) commission the successor REQ at the
+  research's 8-FR scope; (3) adopt the research memo into the repo as
+  Stage-0 input. Executing:
+  (a) DD STATUS FLIPS — DD-0008/0010/0011/0012 `status: delivered` →
+  `approved` per the November convention, one pathspec-only commit per
+  file (Stage-3 precedent: separate commits per artifact); status_note
+  records the signoff date + the research's caveat (interim,
+  single-host, deviation documented: direct-to-main permitted here and
+  by no surveyed industry product; successor FR-1/FR-3 fix once landed)
+  + the peer-review disposition. THIS CLOSES S-h.
+  (b) SUCCESSOR DRAFT — research memo adopted as `docs/RESEARCH-0001.md`
+  (provenance header; new document class — research input, not a
+  pipeline artifact; flagged in plan); `docs/REQ-0006.md` drafted at
+  Stage 0 (problem/JTBD/value/launch message per AGENTS §5 stage 0;
+  FRs = research §5's 8 proposals, marked proposals pending owner
+  approval; out-of-scope list carried; evidence base = RESEARCH-0001 +
+  the concurrency memo's findings as recorded here + U15/U16 + the
+  owner's two conditions verbatim); index row added. REQ-0006 number
+  verified free (REQ-0005 taken by parallel chain `7094f88`). Stage-0
+  approval is the owner's ("no" valid — market-first gate).
+  (c) CONCURRENCY MEMO stays scratch — its findings are distilled into
+  this plan's record above; no repo adoption ruled.
+  After both streams land + verify: S-i (stage issues, closes REQ-0003
+  Stage-0 backlog box) → S-j (closeout incl. OW-24 outcome); REQ-0006
+  Stage 0 presented to owner for approval.
