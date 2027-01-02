@@ -19,6 +19,10 @@ marker) without rewriting what the project already has (§4: never
 overwrites). Out of scope (declared, DD-0004c.plan): the `main(["init"])`
 dispatch path — it lives in test_cli.py section 1; the workspace-not-found
 rendering (G6) belongs to slice g.
+
+OW-28 (owner dispatch 2027-01-02) extends the manifest with one more
+target — the collateral library's home, `.dod/docs/collateral/`
+(HLD-0002 §2) — pinned by `test_init_scaffolds_collateral_directory`.
 """
 
 from __future__ import annotations
@@ -229,6 +233,29 @@ def test_init_creates_g3_layout(tmp_path: Path) -> None:
 
     assert (tmp_path / ".dod" / "specs" / ".gitkeep").is_file()
     assert (tmp_path / ".dodignore").is_file()
+
+
+# Trace: DD-0004 §8
+def test_init_scaffolds_collateral_directory(tmp_path: Path) -> None:
+    """`dod init` creates the collateral library's home —
+    `.dod/docs/collateral/` — with no starter `.md` file inside it.
+
+    Why the directory and not a sample entry (OW-28's rejected option):
+    every collateral entry must tag ≥1 `REQ-` member (DD-0005 §3), and
+    `dod.collateral.tag-resolve` FAILs any REQ tag that does not resolve
+    against an existing REQ artifact — a freshly scaffolded tree has zero
+    REQs, so any sample entry would be red on arrival. Any `.md` file
+    here would also enter the artifact walk, where `dod.fm.load` demands
+    a front-matter `id`. The directory-only scaffold trips nothing:
+    HLD-0002 §8.3 pins a missing or empty collateral directory as never
+    an error, so the capture home exists from the first scaffold,
+    gate-clean.
+    """
+    assert cmd_init(_args(), tmp_path) == 0
+
+    collateral = tmp_path / ".dod" / "docs" / "collateral"
+    assert collateral.is_dir()
+    assert not list(collateral.glob("*.md"))
 
 
 # Trace: DD-0004 §4
