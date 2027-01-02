@@ -2181,6 +2181,39 @@ OW-13's REQ-0002 chain becomes the next campaign.
   in-flight files (`src/dod/gates/checks.py` dirty, `specs/UC-0010.feature`
   untracked) attributed, never staged.
 
+- 2027-01-02 (#40 chain LANDED + closeout-verified — code-formatting citation
+  skip; owner ruling option (b) 2026-12-30; executed end-to-end by this
+  session per the 2026-12-31 ownership reversal): three increments —
+  `97ce2c1` contract (DD-0002 §1 mask rule + §10 dated entry; landed under
+  the ratified red-gate exception recorded in `65fa00c`), `d800c9b` red tests
+  (6 added: fenced/span/double-backtick/self-citation reds + GUARD bare-prose
+  REQ-9999 pin + line-preservation pin; 4 red for the right reason, GUARD
+  green), `66f7ce9` green (`_mask_code` equal-length masking in
+  src/dod/trace.py applied once before `_PROSE_RE.finditer`; finditer, line
+  math, legality filter, self-edge recording untouched; checks.py untouched —
+  TR002 rides the same match stream). **Closeout deltas (verified via clean
+  HEAD worktree baseline, then re-spot-checked in the main tree):**
+  `dod.trace.dangling` FAILs 2→0 — docs/UC-0001.md:24 (the chain's target)
+  AND docs/DD-0002.md:595 (the §10 entry's own backticked `REQ-0101` quote,
+  also code-formatted); TR002 self-WARNs 112→95 (−17, line-diffed: all
+  code-formatted self-mentions in DD docs, none added); targeted
+  tests/unit/test_trace.py 53/53 green; GUARD (bare-prose REQ-9999 still
+  dangling) green in red, green, and post-green runs. Discrepancy tripwire
+  satisfied: bare-prose citations of nonexistent ids STILL FAIL — only
+  code-formatting citations are exempt. **Observations flagged to owner, NOT
+  fixed (out of scope):** (1) full pytest suite carries pre-existing
+  failures at HEAD — 9 failed + 9 errors, root cause
+  tests/unit/test_collateral_artifact_layer.py leaking global gate-registry
+  registrations into test_collateral_checks/test_gates/
+  test_producer_agnostic_gates (DuplicateCheckError at fixture setup);
+  candidate new OW item. (2) `dod check all` still exits FAIL on one
+  unrelated pre-existing finding: "REQ-0004 has no HLD fulfilling it"
+  (parallel session's REQ-0004 chain, in flight). (3) `ruff format --check`
+  fails identically at HEAD — pre-existing; repo gate is `ruff check`
+  (clean). Parallel-session files (checks.py dirty, UC-0010.feature
+  untracked) attributed throughout, never staged. Issue #40: evidence
+  posted; closure awaiting owner signoff.
+
 ## Next move
 
 1. OW-15 review (#25) — **CLOSED 2026-12-30**. Q1 ruled 2026-12-26 (#41
