@@ -1014,3 +1014,54 @@ precedent).
   After both streams land + verify: S-i (stage issues, closes REQ-0003
   Stage-0 backlog box) → S-j (closeout incl. OW-24 outcome); REQ-0006
   Stage 0 presented to owner for approval.
+- 2027-01-02 (BOTH STREAMS LANDED — S-h CLOSED):
+  (a) DD STATUS FLIPS: `142c256` (DD-0008), `6570d7a` (DD-0010),
+  `ef98ca0` (DD-0011), `77467ac` (DD-0012) — each single-file,
+  `status: delivered` → `approved`, status_note records signoff +
+  interim/deviation caveat + per-file peer-review disposition
+  (verified: all four now `status: approved`; check_specs GATE PASS 18
+  identical before every commit). **STAGE 4 (S-h) CLOSED.**
+  (b) SUCCESSOR: `0011efa` — docs/REQ-0006.md (149 lines, Stage-0
+  draft), docs/RESEARCH-0001.md (252 lines, adopted with provenance
+  header; new document class — research input, not a pipeline artifact),
+  docs/index.md (+1 row, verified row-only diff). REQ-0006 carries the
+  owner's two conditions verbatim (§1), JTBD (§2), value proposition
+  (§3), draft launch message (§4 — flagged as the chain's draft, not
+  the owner's), the 8 FRs each marked "proposed — pending owner
+  approval" (§5), REQ-0003 relationship + inherited U15/U16/G1/G2
+  (§6), evidence base (§7), and THREE open questions for the owner
+  (§8): pattern-family framing acceptance; FR-8 exclusion-list
+  acceptance; launch message in the owner's own words. Stage-0 exit
+  gate + signoff block included; "NO-GO is a valid, respected answer"
+  stated in the doc. Gates: check_specs GATE PASS 18 identical.
+  REQ-0006 Stage 0 presented to owner 2027-01-02. Stream-2 writer's
+  formal report pending; commit independently verified (3 files,
+  single commit, gates clean).
+  NEXT: owner Stage-0 ruling on REQ-0006 → S-i (REQ-0003 stage issues,
+  closes its Stage-0 backlog box; REQ-0006 issues filed post-approval
+  per its exit gate) → S-j (closeout incl. OW-24 outcome referencing
+  REQ-0006).
+- 2027-01-02 (stream-2 formal report landed; two gate findings on the
+  new docs; fix dispatched):
+  Writer's report confirms commit 0011efa (independently verified: 3
+  files, 402 insertions, row-only index diff, gates clean). dod check
+  findings on the NEW files, all reported honestly by the writer, now
+  re-verified against the live gate: (1) REQ-0006 FAIL
+  dod.artifact.fields — status value "draft — awaiting owner approval"
+  outside the allowed enum {draft, approved, deprecated}; FIX:
+  `status: draft` — precedent: REQ-0005 (parallel chain, same day)
+  uses exactly this pattern (status: draft + status_note carrying
+  "signoff pending" semantics). REQ-0006's status_note already carries
+  the awaiting-approval semantics — no loss. (2) RESEARCH-0001 FAIL
+  dod.fm.load — field 'id' required for files under docs/; FIX:
+  minimal front-matter block `id: RESEARCH-0001` (document class stays
+  research input; the provenance block records everything else).
+  (3) REQ-0006 WARN dod.graph.orphan + FAIL dod.uc.coverage + FAIL
+  dod.design.hld-per-req — INHERENT to a stage-0 draft (no UC/HLD
+  exists until stages 1-2 run post-approval); REQ-0005 carries the
+  identical coverage/HLD FAILs today — repo-accepted stage-0 state;
+  NOT chased (resolution rides REQ-0006's own pipeline).
+  FIX DISPATCHED: one implementer, two pathspec'd files, one commit —
+  front-matter hygiene only, no body edits. The owner's Stage-0
+  decision (FR acceptance + the three open questions) is presented in
+  parallel — the gate fix is independent of it.
