@@ -775,3 +775,36 @@ precedent).
   artifact — bookkeeping only); §3.1 "actual" basis stated, view never
   acts on it, reconcile-on-invocation belongs to the final slice.
   Refactor implementer dispatched (docs/DD-0011.md only).
+- 2027-01-02 (S-h4 landed — spawn/resize + skills, FINAL slice):
+  Writer delivered `69f4cdc` — docs/DD-0012.md only, 343 lines (342 +
+  no trailing newline, matching DD house convention; count verified).
+  Number DD-0012, no race (verified free twice per first-free policy;
+  status_note records it). 7 sections: containment chain (§5, dispatch-
+  text contract verbatim in substance, whitelist-agreement per memo
+  open-q5, shell residual gap flagged); spawn/resize (§7 — reconcile
+  ON INVOCATION no daemon, two-route spawn loop + idempotency, up =
+  distinct items/shortfall, down = DRAIN-never-kill, server-down, §2.6
+  record-schema compatibility); N× cost BEFORE spawning + U11;
+  `dod-sessions` contract (files-only, G2 hedge); `dod-continue`
+  (nothing-to-resume, list+owner-picks, fresh-marker resume); skill
+  form; complete gaps table + missing-facts list.
+  ALL HEDGES CARRIED, none resolved: session.background (exists,
+  UNPROBED, relied nowhere, probe = owner-approval territory); U2/U11;
+  G1 (no exclusivity/atomicity on spawner writes); G2; state enum
+  unpinned (liveness on presence/recency/absence only); started/
+  spawned_at/ts formats unpinned; U4/U5-U6/U8/U13-U14; U15/U16;
+  target/spawns.jsonl commit rules unpinned. Record schemas byte-
+  compatible with DD-0008/0010/0011; no new field/file/format.
+  MISSING FACTS reported not invented: session.background behavior;
+  state vocabulary; skill advertisement wording; racing-invocation
+  behavior on G1/G2 surfaces.
+  ONE DELIBERATE DEVIATION (flagged by writer, for reviewer verdict):
+  HLD §7.2 says reconcile runs on invocation of `dod sessions` OR
+  `dod status`; the writer split the labor per DD-0011's committed
+  reading — both compute the gap at invocation; `dod status` renders
+  only (read-only), `dod sessions` acts. Built on committed DD-0011
+  as ordered.
+  Gates: check_specs GATE PASS 18 identical; zero DD-0012 findings.
+  DISPATCH: DD-0012 peer review (read-only) — including an explicit
+  verdict on the §7.2 reconcile-split deviation. DD-0011 refactor
+  still in flight (ses_d2ab87e6...). After both: S-h close package.
