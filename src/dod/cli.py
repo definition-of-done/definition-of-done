@@ -209,7 +209,8 @@ def cmd_trace(args: argparse.Namespace, ws: Path) -> int:
     no partial report (G16 keeps stdout clean for data). The PLAIN forest
     (no ``--require``) renders the whole graph — text lines by default, the
     G17 JSON surface under ``--json`` — with the G15/G19 exit row: 1 iff an
-    unattached non-isolated node exists or any edge dangles. ``--require``
+    unattached node exists (the set carries the PERSONA exception, DD-0004
+    §1 — #43) or any edge dangles. ``--require``
     renders DD-0002 §3's explain surface — the ONE report, through the
     existing fmt parameter (G13: never a second renderer) — and exits per
     the G15/G18 confirmed reading: 0 iff the subtree carries no
@@ -295,14 +296,15 @@ def cmd_trace(args: argparse.Namespace, ws: Path) -> int:
     return 1 if missing_target else 0
 
 
-# Trace: DD-0004 §1 (G15, G17, G19)
+# Trace: DD-0004 §1 (G15, G17, G19; PERSONA attachment, #43)
 def _render_forest(graph: TraceGraph, *, as_json: bool) -> tuple[str, int]:
     """Render the whole graph: forest text lines or the G17 JSON surface.
 
     Why one helper for both surfaces: the plain forest and ``--json`` are
     two renderings of ONE report (G13's one-report rule, extended to the
-    forest), and both exits follow the same G15/G19 row — an unattached
-    non-isolated node or any dangling edge — so the rule lives here once
+    forest), and both exits follow the same row — an unattached
+    non-isolated node, a zero-citation PERSONA (G18's PERSONA exception,
+    DD-0004 §1), or any dangling edge — so the rule lives here once
     and the branches cannot drift. Returns (output, exit code); the caller
     owns the stream write and the §6 BrokenPipeError courtesy.
 
@@ -325,10 +327,20 @@ def _render_forest(graph: TraceGraph, *, as_json: bool) -> tuple[str, int]:
     # citing file's path — never an artifact node — so code citations
     # cannot sprout path-string "children" (G17's node vocabulary is
     # artifacts and specs only).
+    # Why the one inversion (issue #43, owner ruling 2026-12-29; DD-0004
+    # §1 "PERSONA attachment"): a persona-reference edge runs UC →
+    # PERSONA like every field edge (child → parent, G1), but the forest
+    # hangs a PERSONA UNDER its citing UC — for this edge type the UC is
+    # the forest parent, the reverse of G1's direction. Inverting only
+    # `uc_references_persona` leaves every other kind's walk untouched,
+    # so G18's isolated-node neutrality for non-PERSONA kinds stands.
     children: dict[str, list[str]] = {}
     for edge in edges:
         if edge.frm in nodes and edge.to in nodes:
-            children.setdefault(edge.to, []).append(edge.frm)
+            if edge.type == "uc_references_persona":
+                children.setdefault(edge.frm, []).append(edge.to)
+            else:
+                children.setdefault(edge.to, []).append(edge.frm)
     for siblings in children.values():
         siblings.sort()  # siblings render sorted by id (pinned: sorted test)
 
@@ -372,14 +384,26 @@ def _render_forest(graph: TraceGraph, *, as_json: bool) -> tuple[str, int]:
     # are deliberately absent: they are exit-neutral, JSON-only, and must
     # never reach the text (pinned: the isolated test keeps UC-0002 out
     # of `out` entirely).
+    # Why the PERSONA exception rides here (owner ruling 2026-12-29;
+    # DD-0004 §1): a PERSONA cited by NO UC "has no value" — the real
+    # anomaly — so it joins the tail and drives exit 1 even though zero
+    # edges make it G18-isolated. The exception is kind-scoped: every
+    # other kind's G18 neutrality stands (the isolated-UC test above).
+    # `cited` tests edge TARGETS, not nodes — a dangling persona
+    # citation names a missing id and flags nothing that exists; a cited
+    # persona is attached by the walk above, so it never lands here.
     connected: set[str] = set()
     for edge in edges:
         connected.add(edge.frm)
         connected.add(edge.to)
+    cited_personas = {
+        edge.to for edge in edges if edge.type == "uc_references_persona"
+    }
     unattached = sorted(
         node_id
         for node_id in nodes
-        if node_id in connected and node_id not in printed
+        if (node_id in connected and node_id not in printed)
+        or (nodes[node_id] == "PERSONA" and node_id not in cited_personas)
     )
 
     # Trace: DD-0004 §1 (G15, G19)
@@ -401,10 +425,12 @@ def _render_forest(graph: TraceGraph, *, as_json: bool) -> tuple[str, int]:
             else:
                 lines.append(f"  {node_id}")
 
-    # Trace: DD-0004 §1 (G15/G19 exit row; G17 JSON surface)
+    # Trace: DD-0004 §1 (G15/G19 exit row; PERSONA exception, #43)
     # Why dangling OR unattached: the exit rule composes G15's two clauses
-    # — 1 iff an unattached (non-isolated, REQ-homeless) node exists OR any
-    # edge dangles. Isolated nodes never drive the exit (G18, pinned: the
+    # — 1 iff an unattached node exists OR any edge dangles. The unattached
+    # set now carries the PERSONA exception (a zero-citation PERSONA is
+    # flagged and drives the exit, owner ruling 2026-12-29 — DD-0004 §1);
+    # every OTHER kind's isolated-node neutrality stands (G18, pinned: the
     # isolated test exits 0); a clean forest is 0.
     dangling = any(edge.dangling for edge in edges)
     exit_code = 1 if (unattached or dangling) else 0
