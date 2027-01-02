@@ -75,3 +75,13 @@ per slice when the slice activates (REQ-0003.plan precedent).
   initial registry (`02563f8`). S-b (UC-0014..0017 drafting) dispatched same
   day. Next free action: collect S-b drafts, sanity-check format, commit,
   and request owner peer review at the Stage 2 gate.
+- 2027-01-02 (S-b drafts landed): UC-0014..UC-0017 drafted, one per FR
+  cluster (0014 install+version/FR-1+5, 0015 checks/FR-2, 0016 pointer/
+  FR-3, 0017 refusal/FR-4); format checked against UC-0013; statuses stay
+  `draft` pending owner peer review. Draft judgment calls recorded in the
+  dispatch report: UC-0014 S4 [failure] derived from AC-2's contrapositive
+  (a version matching no published release must not ship); UC-0017 tags
+  collision-refusal [edge] and half-scaffold [failure]; FR-4's refuse rule
+  treated as absolute (no consent-to-write path — ruling 2 closed it).
+  Next free action: owner review at the Stage 2 gate; on approval, flip
+  statuses and dispatch S-c (Gherkin 1:1).
