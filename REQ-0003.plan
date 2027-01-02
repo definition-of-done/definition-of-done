@@ -935,3 +935,55 @@ precedent).
   distinction, patterns mapped onto our two conditions, and a
   recommendation for what a new REQ should adopt. Decision (signoff +
   new-REQ scope) returns to the owner after the memo lands.
+- 2027-01-02 (industry research memo delivered; decision presented):
+  `/tmp/opencode/industry-agent-orchestration.md` (~17 KB, 7 sections,
+  13 sources tagged [D]ocumented/[M]arketing/[U]ndocumented/community;
+  repo untouched).
+  HEADLINE — PARTIALLY SOLVED: PR-as-handoff + CI-as-gate + isolated
+  worker is a mature, documented, shipping pattern family (GitHub
+  Copilot coding agent, Devin coordinator, Jules, Codex cloud/local,
+  Cursor, OpenHands, Factory all documented [D]); but EVERY product runs
+  it through a single supervisor, and NO product ships coordinator-less
+  peer coordination across separate clients — the shape the owner's
+  condition-2 imagined does not exist anywhere to adopt.
+  PATTERNS EXTRACTED (8, each ≥2 documented precedents): PR-gated
+  completion; claim-on-assign; per-worker isolated environment
+  (worktree/branch/VM); single supervisor + registry; CI as liveness
+  oracle; human-in-the-loop resume; event-sourced append-only progress
+  log; concurrency caps instead of locks. ABSENT EVERYWHERE: locks,
+  leases, fencing tokens, live cross-branch liveness (the absence is
+  documented by exhaustive absence; leases/fencing = Kleppmann
+  vocabulary no agent product adopted).
+  MAPPING: join visibility → supervisor registry w/ explicit states;
+  double-claims → claim-on-assign (one assigner; no leases);
+  merge-gated Done → Done = PR merged, never agent-asserted (matches
+  our gate philosophy); `.work/` merge semantics → no vendor precedent
+  [U]; closest analogue = OpenHands append-only event log → design
+  `.work/` as append-only records, merge question mostly dissolves;
+  live cross-branch liveness → unsolved industry-wide, keep OUT of
+  scope, CI + supervisor status is the substitute everyone uses.
+  PROPOSED SUCCESSOR-REQ FRs (§5, 8): FR-1 isolated checkout per task
+  (worktree, branch named per task, no writes outside); FR-2
+  claim-on-assign (self-claim only w/ first-writer-wins recorded);
+  FR-3 completion = PR opened, Done = CI green + human merged, never
+  self-merge/approve; FR-4 one supervisor view w/ worker states
+  (Working/Needs input/Idle/Completed/Failed/Stopped), human re-enters
+  via Needs-input; FR-5 `.work/` records append-only event records,
+  replayable, never mutated; FR-6 resumable by task ID, state in the
+  event log not the process; FR-7 parallelism capped by count, not
+  locks; FR-8 out of scope: live cross-branch liveness, multi-client/
+  multi-host coordination, locks/leases/fencing.
+  STAGE-4 VERDICT — GO: sign off the current single-host design as-is,
+  BUT as "interim, single-host, deviation documented" — caveat: current
+  design lets agents commit directly to main, which NO surveyed product
+  permits (all branch/worktree/VM + PR); successor FR-1/FR-3 fix this
+  once landed. NO-GO on any scope involving multi-client peer
+  coordination or lease/fencing machinery (unsolved industry-wide;
+  zero evidence it works). Closest commercial analogue to our `.work/`
+  design: Claude Code experimental agent teams (shared task list,
+  self-claim, JSON mailboxes, one host) — vendor flags it experimental.
+  Decision presented to owner 2027-01-02: signoff wording + whether to
+  commission the successor REQ at §5 scope + whether to adopt the
+  research memo into the repo (scratch → artifact only on owner ruling;
+  successor REQ number: REQ-0005 taken by parallel chain, next-free to
+  be verified at draft time).
