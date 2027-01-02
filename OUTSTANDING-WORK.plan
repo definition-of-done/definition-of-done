@@ -2501,6 +2501,38 @@ OW-13's REQ-0002 chain becomes the next campaign.
   OW-16 blocker — the closeout gates.yml spec is the three named
   gates only.
 
+- 2027-01-02 (#44 rulings executed — REQ-0005 + RFC-0002 filed at
+  `3bb26ba`; adoption deferred to artifact review): owner rulings
+  2027-01-02 (in-session, post-brief): (1) parent REQ = CREATE NEW →
+  **REQ-0005** (CI gating & gate-surface operations) filed stage-0
+  draft — problem/JTBD/value/launch per §5, signoff pending at filing;
+  (2) adoption ruling DEFERRED to the RFC artifact review (RFC-0001
+  convention). Investigation report received + independently verified;
+  census re-pinned at `f4f87b0` + WIP: `dod check` 25 checks / 8
+  findings / 2 FAIL — both FAILs are REQ-0005's own coverage pair (no
+  UC / no HLD), by design while its chain is in flight (the REQ-0004
+  pattern); committed tree minus REQ-0005: 24/6/0/PASS; check_specs
+  GREEN (18 specs); ruff 3 tracked fixables unchanged; pytest in flux
+  (parallel session mid-implementation of the REQ-0004 modules at pin —
+  `contract.py`/`install.py`/`updatecheck.py` untracked, `checks.py` WIP
+  registers `dod.install.wired`, registry 24→25 live — the never-hardcode
+  lesson made flesh). Wave during investigation: 48 commits
+  `1da31eb..f4f87b0` — TR002 retirement `9a8dd1b`/`7d79381`/`4a127fb`
+  (registry 20→19 base; self-edge 66→0), UC-0011..0018 specs `68e1e16`,
+  HLD-0004+DD-0009 `2292cc1`, tests-first 36 reds committed `dcbc864`,
+  DD-number race + policy `5d9d39a` (index premise falsified — their
+  A/B/C ruling pending, RFC-0002 does not pre-empt), HLD-0003 draft→
+  approved `6f4d0f3`. RFC-0002 findings: recommendation B (gates.yml
+  4th step, push-to-main, FAIL-only, never `--fix` — verified hazard:
+  `--fix` appends to the hand-written index even at "0 fixable"); PR
+  flow not adoptable (zero PRs ever, dod zero git awareness, delta
+  gating unbuilt + unstable keys); index gate blind (zero sentinels in
+  `docs/index.md` history); §7 sequencing note: adoption work becomes
+  REQ-0005's child chain, no CI exists until #26, closeout requires
+  green — ordering self-enforcing. §10: 10.1 adoption pending review,
+  10.2 parent = REQ-0005 (ruling recorded), 10.3 index-doctrine
+  interaction pending.
+
 ## Next move
 
 1. OW-15 review (#25) — **CLOSED 2026-12-30**. Q1 ruled 2026-12-26 (#41
@@ -2531,11 +2563,14 @@ OW-13's REQ-0002 chain becomes the next campaign.
     first-release placeholder; work state above). OW-15 (#25) CLOSED
     2026-12-30 — the signoff record is OW-16's Stage-7 input. Remaining
     critical path: #40 CLOSED 2027-01-02 (item 6; spot-check record in
-    work state) → suite green (#45) + check_specs green (UC-0011..0017
-    specs) + `ruff check` clean (3 fixable — #45 comment 8295661248) +
-    REQ-0003/REQ-0004 chains landed + draft exemption committed →
-    OW-14's 5th conversation
-    [human — owner deferred a few weeks, 2026-12-26; script at
+    work state) → suite green (#45 fix vehicle — owner ruling pending;
+    pytest also carries 36 tests-first reds from `dcbc864`, flipping as
+    the REQ-0004 implementations land) + `ruff check` clean (3 tracked
+    fixables — #45 comment 8295661248) + REQ-0003/REQ-0004 chains landed
+    (in flight — parallel session live at `f4f87b0`, mid-implementation
+    of the REQ-0004 modules) + REQ-0005 chain (no UC / no HLD until the
+    adopted CI work starts — RFC-0002 §7 sequencing) → OW-14's 5th
+    conversation [human — owner deferred a few weeks, 2026-12-26; script at
     `market-surveys/5th conversation script.md`] → OW-16 execution (5
     remaining items: README quickstart, index.md consistency, REQ-0001
     `status: done`, ARCH closeout amendment vs v6, `gates.yml`; B3–B5 ride
