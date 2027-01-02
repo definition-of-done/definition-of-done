@@ -58,7 +58,7 @@ precedent).
 | S-d | Run probes; record verbatim results; correct or confirm S-c's premises. Crash phase requires human approval when ready (ruling 7). | owner | COMPLETE 2026-12-31: U1 + U7 resolved, evidence folded into HLD-0003 `0d842ab`; one draft contradiction found + corrected (§7.2 kill primitive) |
 | S-e | Stage 1 signoff; flip REQ-0003 `stage:` field per owner direction. Draft §9 item 12 (resolve §10 against probes) DONE via S-d — signoff unblocked. Owner review done: two scope gaps registered (U15/U16, `ddf5d45`). | human architect + owner | COMPLETE 2026-12-31 — owner signed off all 12 §9 items; stage flipped `7d9513d`; ARCH §3 boundary entries `08c347a` (items 4+11); item 10's attributed red superseded by draft exemption `674980f` (parallel session) |
 | S-f | Stage 2 use cases — UC-0010+ (next free numbers), one per FR cluster; each traced to REQ-0003 (PR-1: flow-down at most two levels). | peer review | COMPLETE 2027-01-01 — 4 docs peer-review clean; owner signoff 2027-01-01; statuses flipped `3c16765`/`28e0ef7`/`f383ac0`/`86b3428`; red attributed; UC-0007..0009 superseded |
-| S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | READY — S-f signed off 2027-01-01; spec-writer dispatch next; owner reviews contracts before signoff |
+| S-g | Stage 3 Gherkin contracts regenerated from the approved UCs, 1:1 (#29/#39 precedent). | human signoff | IN PROGRESS — first dispatch died ETIMEDOUT (infra) leaving specs/UC-0010.feature uncommitted (verified sound); re-dispatched 2027-01-02; success bar revised: UC-0010..0013 covered + no new findings (full GATE PASS unreachable — REQ-0004's UC-0014..0017 specs belong to that chain); owner reviews contracts before signoff |
 | S-h | Stage 4 design — HLD/DD for the orchestration substrate. Skills-only ⇒ no HLD-0001 §4 amendment. | peer review + owner | blocked: S-g |
 | S-i | File stage issues for all known activities — closes the unchecked REQ-0003 Stage 0 backlog box. Issues MAY be filed per slice as slices activate; S-i verifies the box closes. | owner confirms | blocked: S-h (or earlier, per slice) |
 | S-j | Closeout: OW-24 outcome recorded in `OUTSTANDING-WORK.plan` (pathspec-only; re-check parallel state first), work state, changelog. | — | blocked: S-i |
@@ -425,3 +425,32 @@ precedent).
   (no contradiction — mirror the HLD's usage). Target: check_specs GREEN at
   13 UC / 13 specs when S-g lands (attributed red self-resolves). S-g's human
   signoff: owner reviews the contracts before any test code is generated.
+- 2027-01-02 (server restarted; S-g first dispatch ERROR + red attribution
+  amended):
+  ERROR — S-g spec-writer died on ETIMEDOUT (connection failure — error, not
+  drift). It left exactly one artifact: `specs/UC-0010.feature`, UNCOMMITTED
+  (untracked, never staged; `git log -- specs/` confirms no commit). Orchestrator
+  verification of the partial: COMPLETE (5 scenarios), house format correct
+  (header block id/uc/req/status, tags `@UC-0010-Sn` + kind tag), tags match
+  docs/UC-0010.md exactly (S1/S2 happy, S3/S4 edge, S5 failure), semantics
+  faithful to HLD-0003 §2 (`.work/` markers, fail-open, close order,
+  resume-rewrite-fresh, uncommitted residue stated) and it no longer appears in
+  check_specs' uncovered list. SALVAGEABLE. Re-dispatched with continuation
+  orders: verify once more against the UC, commit as-is, then write UC-0011..0013.
+  If it dies again: split per-file dispatches (S-c lesson — the fix goes into
+  the dispatch artifact, not a retry of the same shape).
+  RED ATTRIBUTION AMENDED (extends owner ruling A of 2027-01-01): a parallel
+  session committed UC-0014..0017 (REQ-0004 distributable packaging,
+  `status: draft`, `1abf391`) — check_specs now expects 17 specs, found 10.
+  This chain's attributed red narrows to "UC-0011..0013 uncovered until S-g
+  lands"; UC-0010 is covered by the salvaged partial. UC-0014..0017's missing
+  specs are REQ-0004's chain's own transient red (draft stage, same pattern) —
+  not this chain's files, not touched. Consequence: full GATE PASS (17/17) is
+  UNREACHABLE by this chain alone — S-g success bar revised: UC-0010..0013 off
+  the uncovered list + no new failure modes + dod check clean on this
+  chain's files. Do NOT chase 17/17, do NOT edit the gate or the REQ-0004
+  files. Parallel-session commits observed on shared main (4382cda DD-0003
+  TR002, 1f74e31 + 1abf391 REQ-0004 chain) — no pathspec collision.
+  Date note: server restart rolled the date to 2027-01-02; the Stage-2
+  signoff status strings keep the ruling date 2027-01-01 (correct — that is
+  when the owner ruled).
