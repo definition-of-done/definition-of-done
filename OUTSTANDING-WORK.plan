@@ -2347,6 +2347,44 @@ OW-13's REQ-0002 chain becomes the next campaign.
   implementation commit (REQ-0003 session's dirty checks.py), OW-14's
   5th conversation (human, deferred).
 
+- 2027-01-02 (latest-state check at `1da31eb` — post-#40-close landings
+  + census delta; parallel session LIVE during the check: `checks.py`
+  WIP + untracked `specs/UC-0010.feature` + UC-0014..0017 `.swp` files
+  — attributed, never staged): LANDED since `2196837` — **#43 forest
+  chain CLOSED on owner approval** (contract `e86ef65` → red `5cce8c3`
+  → fix `35b8896` forest attaches personas under citing UCs,
+  zero-citation persona flagged → `376a317` → record `da2d128` → close
+  `1da31eb`); **#46 filed low** (dd-per-hld prose-edge fragility the
+  fix surfaced); **W4b TR002 exemptions** (red `b94d18b` → feat
+  `17af215` own-H1-title + sibling filename tokens → record `7a6a10e`;
+  self-edge WARNs 95→66); **REQ-0004 chain in flight** (Stage 0
+  approved `2f73301`, flow-down `5d01057`, PyPI + contract-delivery
+  rulings `02563f8`/`9d2ca53`, UC-0014..0017 drafts `1abf391`).
+  CORRECTION to `2196837`: "clean HEAD would still FAIL" for HLD-0003
+  dd-per-hld was WRONG — root-caused by the parallel session
+  (`09251df`): the DD-0003 §10 entry (`674980f`) mentions HLD-0003 in
+  prose; prose citations type ("DD","HLD") as dd_details_hld →
+  coverage edge → check passes even at clean HEAD. The draft-exemption
+  CODE is still uncommitted; #46 records the fragility consequence.
+  Ownership-discrepancy flag fired and resolved: both sessions verified
+  #40 independently, numbers match. CENSUS at `1da31eb` (dirty tree):
+  pytest 9 FAILED + 9 ERROR (set unchanged = #45, unfixed; exit 1;
+  observation: output ends after the short-summary lines, count line
+  missing — cosmetic, confirm on the #45 fix); check_specs FAIL —
+  UC-0011..0017 uncovered (7 UCs; was PASS at 9–10 specs); `dod check
+  all` = 25 checks / 97 findings / 8 FAIL — UC-0011..0017 no-spec ×7 +
+  REQ-0004 no-HLD ×1 (REQ-0004 no-UC resolved by the drafts; HLD-0003
+  passes via the prose-edge quirk, not the WIP); `ruff check` = 3
+  fixable errors (I001 test_collateral_artifact_layer.py + I001
+  test_collection.py + W292 test_templates_exclusion.py — the #42
+  file; corrects the "1× I001" undercount in `2196837` and #45's body
+  — comment 8295661248 posted; lesson: add `ruff` to the standard
+  verification battery, it was absent from #42's). OW-16 critical path
+  (item 4): OW-14 (human) + #45 suite green + check_specs green (7 UC
+  specs) + ruff clean + REQ-0003/REQ-0004 chains landed + draft
+  exemption committed. #43's resolution clears the closeout-adjacent
+  trace contradiction flagged in `2196837`.
+
 ## Next move
 
 1. OW-15 review (#25) — **CLOSED 2026-12-30**. Q1 ruled 2026-12-26 (#41
@@ -2377,8 +2415,10 @@ OW-13's REQ-0002 chain becomes the next campaign.
     first-release placeholder; work state above). OW-15 (#25) CLOSED
     2026-12-30 — the signoff record is OW-16's Stage-7 input. Remaining
     critical path: #40 CLOSED 2027-01-02 (item 6; spot-check record in
-    work state) → suite green (#45 registry-leak fix) + `ruff check`
-    clean + REQ-0003/REQ-0004 chains landed → OW-14's 5th conversation
+    work state) → suite green (#45) + check_specs green (UC-0011..0017
+    specs) + `ruff check` clean (3 fixable — #45 comment 8295661248) +
+    REQ-0003/REQ-0004 chains landed + draft exemption committed →
+    OW-14's 5th conversation
     [human — owner deferred a few weeks, 2026-12-26; script at
     `market-surveys/5th conversation script.md`] → OW-16 execution (5
     remaining items: README quickstart, index.md consistency, REQ-0001
